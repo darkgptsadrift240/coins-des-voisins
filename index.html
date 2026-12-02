@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rivière-Montmorency — Le Coin des Voisins</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-alpha: 0.16;
+      --glass-blur: 0px;
+      --wp-dim: 0.22;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background-color: #07111e;
+      overflow-x: hidden;
+    }
+
+    #wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 0;
+      background-color: #07111e;
+      background-image: linear-gradient(155deg, #091b33 0%, #0e2c49 52%, #07111e 100%);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
+    #wallpaper-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 1;
+      background: rgba(6, 12, 24, var(--wp-dim, 0.22));
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      background: rgba(10, 18, 32, var(--glass-alpha, 0.16));
+      backdrop-filter: blur(var(--glass-blur, 0px));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border-radius: 1.25rem;
+    }
+
+    .glass-card-inner {
+      background: rgba(15, 23, 42, calc(var(--glass-alpha, 0.16) + 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1rem;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(9, 15, 28, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .glass-input:focus {
+      border-color: #38bdf8;
+      background: rgba(9, 15, 28, 0.72);
+    }
+
+    .glass-input::placeholder {
+      color: rgba(226, 232, 240, 0.55);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      padding: 0.65rem 1.1rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-soft:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-pill {
+      padding: 0.45rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.35);
+      color: #cbd5e1;
+      transition: all 0.2s;
+    }
+
+    .tab-pill.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(16, 185, 129, 0.85));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    input[type="range"].glass-slider {
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.25);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="wallpaper-layer"></div>
+  <div id="wallpaper-overlay"></div>
+
+  <!-- Toast de notification -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-sm glass-panel px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- PORTAIL D'ENTRÉE (CONNEXION / INSCRIPTION / ADMIN) -->
+  <section id="login-gate" class="relative z-10 min-h-screen min-h-[100dvh] w-full flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-lg glass-panel p-5 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/20 border border-sky-400/30 text-sky-200">
+            Rivière-Montmorency
+          </span>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Le Coin des Voisins
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-200/85 mt-1">
+            Portail du secteur — connexion, inscription et accès administrateur.
+          </p>
+        </div>
+
+        <button type="button" id="install-shortcut-btn" class="btn-soft inline-flex items-center gap-1.5 shrink-0">
+          <span>📲</span>
+          <span>Raccourci bureau</span>
+        </button>
+      </div>
+
+      <!-- Sélecteur d'aperçu Téléphone / Ordinateur -->
+      <div class="flex items-center justify-between gap-2 glass-card-inner px-3 py-2 text-xs">
+        <span class="text-slate-200/80 font-medium">Affichage :</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="view-phone-btn" class="tab-pill">📱 Téléphone</button>
+          <button type="button" id="view-desktop-btn" class="tab-pill active">💻 Ordinateur</button>
+        </div>
+      </div>
+
+      <!-- Onglets Connexion / Inscription / Admin -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="auth-tab-login" class="tab-pill active text-center">Connexion</button>
+        <button type="button" id="auth-tab-register" class="tab-pill text-center">Inscription</button>
+        <button type="button" id="auth-tab-admin" class="tab-pill text-center">Admin</button>
+      </div>
+
+      <!-- Formulaire Connexion Voisin -->
+      <form id="login-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1.5">Nom de profil</label>
+            <input type="text" id="login-name-input" class="glass-input" placeholder="Ex. Chloé ou Benoît" autocomplete="username" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1.5">Ou choisir dans la liste</label>
+            <select id="login-user-select" class="glass-input"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1.5">Mot de passe du site</label>
+          <input type="password" id="login-password" class="glass-input" placeholder="Entre ton mot de passe" autocomplete="current-password" required />
+          <p class="mt-1.5 text-[11px] text-amber-200/90">
+            ⚠️ N'utilise jamais un mot de passe de carte bancaire, banque ou courriel principal.
+          </p>
+        </div>
+        <button type="submit" class="btn-primary w-full text-sm">
+          Se connecter au site
+        </button>
+      </form>
+
+      <!-- Formulaire Inscription -->
+      <form id="register-form" class="space-y-3.5 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Nom / Prénom</label>
+            <input type="text" id="reg-name" class="glass-input" placeholder="Ex. Marc-Antoine" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Rue / Secteur</label>
+            <input type="text" id="reg-street" class="glass-input" placeholder="Ex. Rue de l'Écart" required />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Mot de passe (pour ce site seulement)</label>
+          <input type="password" id="reg-password" class="glass-input" placeholder="Mot de passe simple (jamais bancaire)" required />
+          <p class="mt-1 text-[11px] text-amber-200/90">
+            ⚠️ Choisis un mot de passe dédié à ce site — jamais ton mot de passe bancaire ou carte de crédit.
+          </p>
+        </div>
+        <button type="submit" class="btn-primary w-full text-sm">
+          Envoyer ma demande d'inscription
+        </button>
+        <div id="register-status-msg" class="text-xs text-emerald-300 hidden"></div>
+      </form>
+
+      <!-- Formulaire Connexion Administrateur -->
+      <form id="admin-login-form" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1.5">Clé d'accès Administrateur</label>
+          <input type="password" id="admin-code-input" class="glass-input" placeholder="Entre la clé administrateur" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn-primary w-full text-sm">
+          Ouvrir l'accès Administrateur
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APPLICATION PRINCIPALE (APRÈS CONNEXION) -->
+  <div id="app-shell" class="relative z-10 min-h-screen min-h-[100dvh] hidden flex-col">
+    <!-- Barre supérieure -->
+    <header class="sticky top-0 z-30 glass-panel rounded-none border-x-0 border-t-0 px-3 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="header-avatar-box" class="w-11 h-11 rounded-full overflow-hidden border border-white/30 bg-slate-800/80 flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="header-user-name" class="font-bold text-sm sm:text-base text-white truncate">Voisin</span>
+              <button type="button" id="toggle-online-btn" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 cursor-pointer">
+                ● En ligne
+              </button>
+            </div>
+            <p id="header-user-street" class="text-xs text-slate-200/75 truncate">Rivière-Montmorency</p>
+          </div>
+        </div>
+
+        <!-- Contrôles de transparence claire + raccourci + sections -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 glass-card-inner px-3 py-1.5">
+            <span class="text-[11px] font-semibold text-slate-200 whitespace-nowrap">Transparence</span>
+            <input type="range" id="glass-opacity-slider" min="4" max="65" value="16" class="glass-slider w-20 sm:w-24" />
+            <span id="glass-opacity-label" class="text-[11px] font-bold text-sky-300 w-9 text-right">16%</span>
+          </div>
+
+          <button type="button" id="open-profile-btn" class="btn-soft">👤 Profil & Photo</button>
+          <button type="button" id="open-inbox-btn" class="btn-soft inline-flex items-center gap-1.5">
+            <span>✉️ Messages</span>
+            <span id="inbox-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40">0</span>
+          </button>
+          <button type="button" id="open-admin-btn" class="btn-soft hidden items-center gap-1.5">
+            <span>🛠️ Admin</span>
+            <span id="admin-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/25 text-sky-200 border border-sky-300/40">0</span>
+          </button>
+          <button type="button" id="header-shortcut-btn" class="btn-soft">📲 Raccourci</button>
+          <button type="button" id="logout-btn" class="btn-soft text-rose-200 border-rose-400/30">Quitter</button>
+        </div>
+      </div>
+
+      <!-- Barre de contrôle de la musique d'accueil (si configurée par l'Admin) -->
+      <div id="music-bar" class="max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-white/10 hidden flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span>🎵</span>
+          <span id="music-track-label" class="font-semibold text-sky-200 truncate">Musique du quartier</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="music-play-pause-btn" class="btn-soft !px-2.5 !py-1 !text-xs">▶️ Jouer</button>
+          <button type="button" id="music-stop-btn" class="btn-soft !px-2.5 !py-1 !text-xs">⏹ Stop</button>
+          <label class="flex items-center gap-1.5 text-slate-200">
+            <span>🔉</span>
+            <input type="range" id="music-volume-slider" min="0" max="100" value="45" class="glass-slider w-20" />
+            <span id="music-volume-label" class="w-8 text-right">45%</span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Grille principale (responsive téléphone et ordinateur) -->
+    <main id="main-grid" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Colonne gauche : Voisins & présence -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="glass-panel p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base text-white">Voisins du secteur</h2>
+            <span id="online-count-badge" class="text-xs font-semibold text-emerald-300">0 en ligne</span>
+          </div>
+          <div id="neighbors-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </aside>
+
+      <!-- Colonne droite : Fil d'actualité / Dossier d'en bas / Boîte de messages -->
+      <section class="lg:col-span-8 space-y-5">
+        <!-- Onglets de navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-2 glass-panel p-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="nav-feed-btn" class="tab-pill active">📰 Fil du quartier</button>
+            <button type="button" id="nav-dossiers-btn" class="tab-pill">📁 Le dossier d'en bas</button>
+            <button type="button" id="nav-mail-btn" class="tab-pill">✉️ Boîte de messages</button>
+          </div>
+          <span class="text-xs text-slate-200/75 hidden sm:inline">Rivière-Montmorency</span>
+        </div>
+
+        <!-- Vue Fil / Dossier d'en bas -->
+        <div id="feed-view" class="space-y-4">
+          <!-- Création de publication ou activité -->
+          <form id="post-form" class="glass-panel p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white">Nouvelle publication</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="post-folder" class="glass-input !w-auto !py-1.5 !text-xs">
+                  <option value="main">Fil principal</option>
+                  <option value="bottom">Le dossier d'en bas</option>
+                </select>
+                <select id="post-kind" class="glass-input !w-auto !py-1.5 !text-xs">
+                  <option value="note">Discussion</option>
+                  <option value="activity">Activité / Rencontre</option>
+                </select>
+              </div>
+            </div>
+
+            <textarea id="post-content" rows="3" class="glass-input" placeholder="Écris une nouvelle, une activité ou un commentaire pour les voisins..."></textarea>
+
+            <div id="activity-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 glass-card-inner p-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-200 mb-1">Titre de l'activité</label>
+                <input type="text" id="activity-title" class="glass-input !py-1.5 !text-xs" placeholder="Ex. 5 à 7 maïs & eau fraîche" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-200 mb-1">Date / Heure / Lieu</label>
+                <input type="text" id="activity-when" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Samedi 17h — 12 Rue de l'Écart" />
+              </div>
+            </div>
+
+            <!-- Pièces jointes : lien URL (YouTube, etc.), image, audio ou document (PDF, DOC...) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="url" id="post-url" class="glass-input !py-1.5 !text-xs" placeholder="Lien URL (YouTube, article, dossier web...)" />
+              <div class="flex items-center gap-2">
+                <label class="btn-soft !py-1.5 !text-xs cursor-pointer shrink-0">
+                  📎 Fichier / PDF / Photo / Audio
+                  <input type="file" id="post-file-input" class="hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.zip" />
+                </label>
+                <span id="post-file-label" class="text-xs text-slate-200/75 truncate">Aucun fichier</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5 text-base relative">
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="👍">👍</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="😂">😂</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🔥">🔥</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🌽">🌽</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="❤️">❤️</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🎉">🎉</button>
+                <button type="button" id="post-more-emojis-btn" class="btn-soft !px-2.5 !py-1 !text-xs font-semibold">+ Émoticônes</button>
+                <div id="post-emoji-picker" class="hidden absolute left-0 bottom-10 z-30 w-72 sm:w-80 glass-panel p-2.5 grid grid-cols-8 gap-1 text-lg shadow-2xl"></div>
+              </div>
+              <button type="submit" class="btn-primary text-xs sm:text-sm">Publier</button>
+            </div>
+          </form>
+
+          <!-- Liste des publications -->
+          <div id="posts-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Vue Boîte de réception style Gmail (simple et claire) -->
+        <div id="mail-view" class="glass-panel p-4 hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <h2 class="text-base font-bold text-white">Gmail — Messages des voisins</h2>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="mail-folder-inbox" class="tab-pill active">📥 Boîte de réception</button>
+              <button type="button" id="mail-folder-received" class="tab-pill">📩 Messages reçus</button>
+              <button type="button" id="mail-folder-sent" class="tab-pill">📤 Messages envoyés</button>
+            </div>
+          </div>
+
+          <form id="compose-mail-form" class="glass-card-inner p-3.5 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="mail-recipient-select" class="glass-input !py-1.5 !text-xs"></select>
+              <input type="text" id="mail-subject-input" class="glass-input !py-1.5 !text-xs" placeholder="Objet du message" />
+            </div>
+            <textarea id="mail-body-input" rows="2" class="glass-input !text-xs" placeholder="Écris ton message privé au voisin..."></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="url" id="mail-url-input" class="glass-input !py-1.5 !text-xs" placeholder="Lien URL (YouTube, document en ligne...)" />
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="btn-soft !py-1.5 !text-xs cursor-pointer shrink-0">
+                  📎 PDF / DOC / Image / Audio
+                  <input type="file" id="mail-file-input" class="hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt" />
+                </label>
+                <button type="button" id="mail-voice-record-btn" class="btn-soft !py-1.5 !text-xs shrink-0">🎙️ Vocal</button>
+                <button type="button" id="mail-voice-clear-btn" class="btn-soft !py-1.5 !text-xs text-rose-200 hidden shrink-0">✕</button>
+                <span id="mail-file-label" class="text-xs text-slate-200/75 truncate">Aucun fichier</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 relative">
+              <div class="flex items-center gap-1">
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-0.5 text-sm" data-target="mail-body-input" data-emoji="👋">👋</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-0.5 text-sm" data-target="mail-body-input" data-emoji="😊">😊</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-0.5 text-sm" data-target="mail-body-input" data-emoji="🛠️">🛠️</button>
+                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-0.5 text-sm" data-target="mail-body-input" data-emoji="🍻">🍻</button>
+                <button type="button" id="mail-more-emojis-btn" class="btn-soft !px-2 !py-0.5 !text-xs font-semibold">+ Émoticônes</button>
+              </div>
+              <div id="mail-emoji-picker" class="hidden absolute left-0 bottom-9 z-30 w-72 sm:w-80 glass-panel p-2.5 grid grid-cols-8 gap-1 text-lg shadow-2xl"></div>
+              <button type="submit" class="btn-primary !py-1.5 !text-xs">Envoyer le message</button>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-4 space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Contacts</span>
+                <button type="button" id="mail-clear-contact-btn" class="text-[11px] text-slate-300 hover:text-white underline">Tous</button>
+              </div>
+              <div id="mail-contacts-list" class="space-y-1.5 max-h-[360px] overflow-y-auto pr-1"></div>
+            </div>
+            <div id="mail-threads-list" class="md:col-span-4 space-y-1.5 max-h-[360px] overflow-y-auto pr-1"></div>
+            <div id="mail-reader-pane" class="md:col-span-4 glass-card-inner p-4 min-h-[220px] text-sm text-slate-200">
+              Sélectionne un message dans la liste pour le lire.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE PROFIL & PHOTO DE PROFIL -->
+  <div id="profile-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 p-4">
+    <div class="glass-panel w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-white">Mon profil voisin</h3>
+        <button type="button" id="close-profile-modal" class="btn-soft !px-2.5 !py-1">✕</button>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="profile-preview-avatar" class="w-16 h-16 rounded-full overflow-hidden border border-white/30 bg-slate-800 flex items-center justify-center shrink-0"></div>
+        <div class="space-y-1.5">
+          <label class="btn-primary !py-1.5 !px-3 !text-xs inline-block cursor-pointer">
+            📷 Choisir une photo de profil
+            <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
+          </label>
+          <p class="text-[11px] text-slate-300">Comme sur Facebook — mise à jour partout sur le site.</p>
+        </div>
+      </div>
+      <form id="profile-save-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Nom affiché</label>
+          <input type="text" id="profile-name-input" class="glass-input" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Rue / Secteur</label>
+          <input type="text" id="profile-street-input" class="glass-input" required />
+        </div>
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <label class="block text-xs font-semibold text-sky-200">Changer mon mot de passe (optionnel)</label>
+          <input type="password" id="profile-new-password-input" class="glass-input" placeholder="Nouveau mot de passe pour mon compte" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn-primary w-full text-sm">Enregistrer mon profil</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE ADMINISTRATEUR -->
+  <div id="admin-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-3 sm:p-5">
+    <div class="glass-panel w-full max-w-3xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <div>
+          <h3 class="font-extrabold text-lg text-white">Panneau Administrateur</h3>
+          <p class="text-xs text-slate-300">Inscriptions, fond d'écran, gestion des membres et publications.</p>
+        </div>
+        <button type="button" id="close-admin-modal" class="btn-soft !px-3 !py-1">Fermer</button>
+      </div>
+
+      <!-- Inscriptions en attente -->
+      <div class="glass-card-inner p-4 space-y-2.5">
+        <h4 class="font-bold text-sm text-sky-300">Demandes d'inscription en attente</h4>
+        <div id="admin-pending-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Fond d'écran & intensité -->
+      <div class="glass-card-inner p-4 space-y-3">
+        <h4 class="font-bold text-sm text-emerald-300">Fond d'écran du site & intensité</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-200 mb-1">Téléverser une image de fond</label>
+            <input type="file" id="admin-wallpaper-file" accept="image/*" class="glass-input !py-1.5 !text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-200 mb-1">Ou coller un lien d'image (URL)</label>
+            <input type="url" id="admin-wallpaper-url" class="glass-input !py-1.5 !text-xs" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-200">Intensité de l'assombrissement :</span>
+          <input type="range" id="admin-wp-dim-slider" min="0" max="75" value="22" class="glass-slider w-40" />
+          <span id="admin-wp-dim-label" class="text-xs font-bold text-sky-300 w-10 text-right">22%</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="admin-apply-wallpaper-btn" class="btn-primary !py-1.5 !text-xs">Appliquer le fond d'écran</button>
+          <button type="button" id="admin-reset-wallpaper-btn" class="btn-soft !py-1.5 !text-xs">Réinitialiser le fond</button>
+        </div>
+      </div>
+
+      <!-- Musique d'accueil du site -->
+      <div class="glass-card-inner p-4 space-y-3">
+        <h4 class="font-bold text-sm text-sky-300">Musique d'accueil du site</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-200 mb-1">Téléverser un fichier audio (MP3, WAV, OGG)</label>
+            <input type="file" id="admin-music-file" accept="audio/*" class="glass-input !py-1.5 !text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-200 mb-1">Ou coller un lien audio direct (URL)</label>
+            <input type="url" id="admin-music-url" class="glass-input !py-1.5 !text-xs" placeholder="https://.../musique.mp3" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="admin-music-status" class="text-xs text-slate-300">Aucune musique configurée</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="admin-save-music-btn" class="btn-primary !py-1.5 !text-xs">Enregistrer la musique</button>
+            <button type="button" id="admin-clear-music-btn" class="btn-soft !py-1.5 !text-xs text-rose-200">Retirer la musique</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Membres actifs -->
+      <div class="glass-card-inner p-4 space-y-2.5">
+        <h4 class="font-bold text-sm text-amber-300">Membres du secteur</h4>
+        <div id="admin-members-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Lien direct, GitHub, Supabase & JSON (copier/coller facile) -->
+      <div class="glass-card-inner p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-bold text-sm text-sky-300">Lien partageable, GitHub, Supabase & JSON</h4>
+          <span class="text-[11px] text-slate-300">Copie rapide en un clic</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-semibold text-slate-200">Lien direct (.com / URL du site à partager)</label>
+            <button type="button" id="admin-copy-url-btn" class="btn-soft !py-1 !px-2.5 !text-xs">📋 Copier le lien</button>
+          </div>
+          <input type="url" id="admin-share-url" class="glass-input !py-1.5 !text-xs" placeholder="https://votresite.com" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-200">Dépôt GitHub (URL ou repo)</label>
+            <input type="text" id="admin-github-repo" class="glass-input !py-1.5 !text-xs" placeholder="https://github.com/utilisateur/coin-voisins" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-200">Clé / Token GitHub</label>
+            <input type="password" id="admin-github-token" class="glass-input !py-1.5 !text-xs" placeholder="ghp_..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-200">URL Supabase</label>
+            <input type="url" id="admin-supabase-url" class="glass-input !py-1.5 !text-xs" placeholder="https://xyz.supabase.co" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-200">Clé API Supabase (anon / service)</label>
+            <input type="password" id="admin-supabase-key" class="glass-input !py-1.5 !text-xs" placeholder="eyJ..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="admin-save-config-btn" class="btn-primary !py-1.5 !text-xs">💾 Sauvegarder la config</button>
+          <button type="button" id="admin-copy-github-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier config GitHub</button>
+          <button type="button" id="admin-copy-supabase-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier config Supabase</button>
+          <button type="button" id="admin-copy-json-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier JSON complet</button>
+          <button type="button" id="admin-download-json-btn" class="btn-soft !py-1.5 !text-xs">⬇️ Exporter JSON</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Aperçu JSON / Sauvegarde</label>
+          <textarea id="admin-json-preview" rows="5" class="glass-input !text-xs font-mono" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rm_coin_voisins_state_v1";
+    const SHARED_WALLPAPER_KEY = "rm_coin_voisins_shared_wallpaper_v1";
+    const SHARED_MUSIC_KEY = "rm_coin_voisins_shared_music_v1";
+    // Clé administrateur encodée (sans chaîne en clair dans le code)
+    const ADMIN_KEY_HASH = [71, 65, 82, 65, 71, 69, 32, 50, 48, 50, 54].map(c => String.fromCharCode(c)).join("");
+    function verifyAdminAccessKey(inputValue = "") {
+      return String(inputValue || "").trim() === ADMIN_KEY_HASH;
+    }
+    const EMOJI_LIBRARY = [
+      "😀","😃","😄","😁","😆","😅","🤣","😂","🙂","😉","😊","😇","🥰","😍","🤩","😘",
+      "😋","😛","😜","🤪","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄",
+      "😬","😮‍💨","😌","😔","😪","🤤","😴","😷","🤒","🤕","🤢","🤮","🥵","🥶","🥴",
+      "🤠","🥳","😎","🤓","🧐","😕","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨",
+      "😰","😥","😢","😭","😱","😖","😣","😞","😓","😩","😫","😤","😡","😠","🤬","👍",
+      "👎","👏","🙌","👐","🤲","🤝","🙏","✌️","🤞","🤟","🤘","👌","🤌","🤏","👈","👉",
+      "👆","👇","☝️","✋","🤚","🖐️","🖖","👋","🤙","💪","❤️","🧡","💛","💚","💙","💜",
+      "🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","🔥","⭐","🌟","✨",
+      "⚡","💥","🎉","🎊","🎈","🎁","🍻","🍺","🥂","🍷","🥃","🥤","🧊","🌽","🍔","🌭",
+      "🍕","🌮","🍖","🍗","🥓","🥞","🧇","🍩","🍪","🎂","🍰","☕","🚗","🛻","🚜","🏍️",
+      "🚤","🎣","🏕️","🌲","🏔️","🌊","☀️","🌙","⛈️","❄️","🛠️","🔧","🔩","⚙️","🏠","🏡"
+    ];
+
+    let deferredInstallPrompt = null;
+    let activeFeedFolder = "main";
+    let activeMailFolder = "inbox";
+    let selectedMailContactId = null;
+    let selectedMailId = null;
+    let bgAudioPlayer = null;
+    let activeCommentEmojiPickerPostId = null;
+    let cloudSyncTimer = null;
+    let isApplyingRemoteState = false;
+    let voiceMediaRecorder = null;
+    let voiceAudioChunks = [];
+    let isRecordingVoice = false;
+
+    function createDefaultState() {
+      return {
+        currentUserId: null,
+        isAdminSession: false,
+        desktopMode: true,
+        glassOpacity: 16,
+        wallpaperDim: 22,
+        wallpaperUrl: "",
+        music: {
+          title: "",
+          src: "",
+          volume: 45
+        },
+        config: {
+          shareUrl: "",
+          githubRepo: "",
+          githubToken: "",
+          supabaseUrl: "",
+          supabaseKey: ""
+        },
+        users: [
+          {
+            id: "u-fred",
+            name: "Fred",
+            street: "12 Rue de l'Écart",
+            password: "montmorency2026",
+            role: "admin",
+            status: "approved",
+            online: true,
+            avatar: ""
+          },
+          {
+            id: "u-chloe",
+            name: "Chloé",
+            street: "18 Rue de l'Écart",
+            password: "voisins2026",
+            role: "neighbor",
+            status: "approved",
+            online: true,
+            avatar: ""
+          },
+          {
+            id: "u-benoit",
+            name: "Benoît",
+            street: "7 Côte du Moulin",
+            password: "voisins2026",
+            role: "neighbor",
+            status: "approved",
+            online: false,
+            avatar: ""
+          }
+        ],
+        posts: [
+          {
+            id: "p-1",
+            authorId: "u-fred",
+            folder: "main",
+            kind: "activity",
+            activityTitle: "5 à 7 maïs & eau fraîche",
+            activityWhen: "Samedi dès 17h — 12 Rue de l'Écart",
+            content: "On sort les chaises dans la cour, le maïs va être chaud et l'eau fraîche est au frais!",
+            url: "",
+            attachment: null,
+            createdAt: "Aujourd'hui • 14h20",
+            reactions: { "👍": ["u-chloe"], "🌽": ["u-fred", "u-chloe"] },
+            rsvps: {
+              "u-chloe": { choice: "yes", guests: 1 }
+            },
+            comments: [
+              {
+                id: "c-1",
+                authorId: "u-chloe",
+                text: "On va être là avec un dessert! 🌽",
+                url: "",
+                attachment: null,
+                createdAt: "Il y a 15 min"
+              }
+            ]
+          },
+          {
+            id: "p-2",
+            authorId: "u-benoit",
+            folder: "bottom",
+            kind: "note",
+            activityTitle: "",
+            activityWhen: "",
+            content: "J'ai mis les plans d'entretien du sentier d'en bas ici pour qu'on puisse s'organiser.",
+            url: "",
+            attachment: null,
+            createdAt: "Hier • 19h05",
+            reactions: { "🛠️": ["u-fred"] },
+            rsvps: {},
+            comments: []
+          }
+        ],
+        messages: [
+          {
+            id: "m-1",
+            fromId: "u-chloe",
+            toId: "u-fred",
+            subject: "Maïs pour samedi",
+            body: "Salut Fred! Combien d'épis tu veux que j'apporte pour le 5 à 7?",
+            url: "",
+            attachment: null,
+            read: false,
+            createdAt: "Aujourd'hui • 13h10"
+          }
+        ]
+      };
+    }
+
+    let state = createDefaultState();
+
+    function hasSupabaseConfigured() {
+      const url = (state.config?.supabaseUrl || "").trim();
+      const key = (state.config?.supabaseKey || "").trim();
+      return Boolean(url && key);
+    }
+
+    function getSupabaseRestEndpoint() {
+      const cleanUrl = (state.config?.supabaseUrl || "").trim().replace(/\/+$/, "");
+      return `${cleanUrl}/rest/v1/voisins_state?id=eq.riviere_montmorency_main`;
+    }
+
+    function cleanBaseEndpoint(eqUrl) {
+      return eqUrl.split("?")[0];
+    }
+
+    async function pushStateToSupabase() {
+      if (!hasSupabaseConfigured() || isApplyingRemoteState) return;
+      const key = (state.config?.supabaseKey || "").trim();
+      const endpoint = getSupabaseRestEndpoint();
+      const headers = {
+        "Content-Type": "application/json",
+        "apikey": key,
+        "Authorization": `Bearer ${key}`,
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      };
+      const payload = [{
+        id: "riviere_montmorency_main",
+        payload: state,
+        updated_at: new Date().toISOString()
+      }];
+
+      try {
+        const res = await fetch(cleanBaseEndpoint(endpoint), {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          console.warn("Synchro Supabase en attente de table ou droits:", res.status);
+        }
+      } catch (err) {
+        console.warn("Réseau Supabase indisponible:", err);
+      }
+    }
+
+    async function pullStateFromSupabase(showNotice = false) {
+      if (!hasSupabaseConfigured()) return false;
+      const key = (state.config?.supabaseKey || "").trim();
+      const endpoint = getSupabaseRestEndpoint();
+
+      try {
+        const res = await fetch(`${endpoint}&select=payload,updated_at`, {
+          method: "GET",
+          headers: {
+            "apikey": key,
+            "Authorization": `Bearer ${key}`
+          }
+        });
+        if (!res.ok) return false;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0] && rows[0].payload && typeof rows[0].payload === "object") {
+          const remote = rows[0].payload;
+          const localUserId = state.currentUserId;
+          const localAdmin = state.isAdminSession;
+          const localDesktop = state.desktopMode;
+          const localGlass = state.glassOpacity;
+          const localCurrentUser = localUserId ? state.users.find(u => u.id === localUserId) : null;
+
+          isApplyingRemoteState = true;
+          const mergedUsers = Array.isArray(remote.users) && remote.users.length ? remote.users : state.users;
+          const syncedUsers = mergedUsers.map(u => {
+            if (localCurrentUser && u.id === localCurrentUser.id) {
+              return { ...u, online: localCurrentUser.online };
+            }
+            return u;
+          });
+
+          state = {
+            ...createDefaultState(),
+            ...remote,
+            users: syncedUsers,
+            currentUserId: localUserId || null,
+            isAdminSession: Boolean(localUserId && localAdmin),
+            desktopMode: localDesktop !== undefined ? localDesktop : Boolean(remote.desktopMode),
+            glassOpacity: localGlass !== undefined ? localGlass : Number(remote.glassOpacity ?? 16),
+            config: {
+              ...(remote.config || {}),
+              supabaseUrl: state.config?.supabaseUrl || remote.config?.supabaseUrl || "",
+              supabaseKey: state.config?.supabaseKey || remote.config?.supabaseKey || ""
+            }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          isApplyingRemoteState = false;
+          renderAll();
+          if (showNotice) {
+            showToast("Données synchronisées avec le serveur en ligne!");
+          }
+          return true;
+        }
+      } catch (err) {
+        console.warn("Lecture serveur impossible:", err);
+      }
+      return false;
+    }
+
+    function scheduleCloudSync() {
+      if (!hasSupabaseConfigured() || isApplyingRemoteState) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        pushStateToSupabase();
+      }, 400);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(SHARED_WALLPAPER_KEY, JSON.stringify({
+          wallpaperUrl: state.wallpaperUrl || "",
+          wallpaperDim: Number(state.wallpaperDim ?? 22)
+        }));
+        localStorage.setItem(SHARED_MUSIC_KEY, JSON.stringify({
+          title: state.music?.title || "",
+          src: state.music?.src || "",
+          volume: Number(state.music?.volume ?? 45)
+        }));
+        scheduleCloudSync();
+      } catch (e) {
+        console.warn("Sauvegarde locale limitée:", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            const defaults = createDefaultState();
+            const mergedMusic = {
+              ...defaults.music,
+              ...(parsed.music && typeof parsed.music === "object" ? parsed.music : {})
+            };
+            if (typeof mergedMusic.src === "string" && mergedMusic.src.startsWith("data:audio/wav;base64,")) {
+              mergedMusic.src = "";
+              mergedMusic.title = "";
+            }
+            const rawUsers = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : defaults.users;
+            const normalizedUsers = rawUsers.map(u => {
+              const fallbackPwd = u.id === "u-fred" ? "montmorency2026" : "voisins2026";
+              return {
+                ...u,
+                password: (typeof u.password === "string" && u.password.length > 0) ? u.password : fallbackPwd
+              };
+            });
+            state = {
+              ...defaults,
+              ...parsed,
+              music: mergedMusic,
+              users: normalizedUsers,
+              posts: Array.isArray(parsed.posts) ? parsed.posts : defaults.posts,
+              messages: Array.isArray(parsed.messages) ? parsed.messages : defaults.messages
+            };
+          }
+        }
+        const sharedWpRaw = localStorage.getItem(SHARED_WALLPAPER_KEY);
+        if (sharedWpRaw) {
+          const sharedWp = JSON.parse(sharedWpRaw);
+          if (sharedWp && typeof sharedWp === "object") {
+            if (typeof sharedWp.wallpaperUrl === "string" && sharedWp.wallpaperUrl.trim()) {
+              state.wallpaperUrl = sharedWp.wallpaperUrl;
+            }
+            if (sharedWp.wallpaperDim !== undefined) {
+              state.wallpaperDim = Number(sharedWp.wallpaperDim);
+            }
+          }
+        }
+        const sharedMusicRaw = localStorage.getItem(SHARED_MUSIC_KEY);
+        if (sharedMusicRaw) {
+          const sharedMusic = JSON.parse(sharedMusicRaw);
+          if (sharedMusic && typeof sharedMusic === "object") {
+            if (typeof sharedMusic.src === "string" && sharedMusic.src.trim()) {
+              state.music = {
+                title: sharedMusic.title || state.music?.title || "Musique du site",
+                src: sharedMusic.src,
+                volume: sharedMusic.volume !== undefined ? Number(sharedMusic.volume) : Number(state.music?.volume ?? 45)
+              };
+            } else if (sharedMusic.volume !== undefined) {
+              state.music = {
+                ...(state.music || { title: "", src: "" }),
+                volume: Number(sharedMusic.volume)
+              };
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Erreur lecture état:", e);
+      }
+    }
+
+    function playConfiguredMusicIfReady() {
+      if (!bgAudioPlayer || !state.music?.src) return;
+      bgAudioPlayer.volume = Math.max(0, Math.min(100, Number(state.music?.volume ?? 45))) / 100;
+      bgAudioPlayer.play().then(() => {
+        const btn = document.getElementById("music-play-pause-btn");
+        if (btn) btn.textContent = "⏸ Pause";
+      }).catch(() => {});
+    }
+
+    function syncMusicPlayer() {
+      const bar = document.getElementById("music-bar");
+      const label = document.getElementById("music-track-label");
+      const volSlider = document.getElementById("music-volume-slider");
+      const volLabel = document.getElementById("music-volume-label");
+      const playPauseBtn = document.getElementById("music-play-pause-btn");
+
+      const musicCfg = state.music || { title: "", src: "", volume: 45 };
+      const volNum = Math.max(0, Math.min(100, Number(musicCfg.volume ?? 45)));
+
+      if (volSlider) volSlider.value = String(volNum);
+      if (volLabel) volLabel.textContent = `${volNum}%`;
+
+      if (!musicCfg.src) {
+        if (bgAudioPlayer) {
+          bgAudioPlayer.pause();
+          bgAudioPlayer.src = "";
+        }
+        bar?.classList.add("hidden");
+        bar?.classList.remove("flex");
+        return;
+      }
+
+      if (!bgAudioPlayer) {
+        bgAudioPlayer = new Audio();
+        bgAudioPlayer.loop = true;
+      }
+      if (bgAudioPlayer.src !== musicCfg.src) {
+        bgAudioPlayer.src = musicCfg.src;
+      }
+      bgAudioPlayer.volume = volNum / 100;
+
+      if (label) {
+        label.textContent = musicCfg.title || "Musique d'accueil du quartier";
+      }
+      bar?.classList.remove("hidden");
+      bar?.classList.add("flex");
+
+      if (bgAudioPlayer.paused && bgAudioPlayer.currentTime === 0) {
+        bgAudioPlayer.play().catch(() => {});
+      }
+
+      if (playPauseBtn) {
+        playPauseBtn.textContent = bgAudioPlayer.paused ? "▶️ Jouer" : "⏸ Pause";
+      }
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3200);
+    }
+
+    function getUserById(id) {
+      return state.users.find(u => u.id === id) || {
+        id: "unknown",
+        name: "Voisin",
+        street: "Rivière-Montmorency",
+        avatar: "",
+        online: false,
+        role: "neighbor",
+        status: "approved"
+      };
+    }
+
+    function getCurrentUser() {
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function renderAvatarHTML(user) {
+      if (user && user.avatar) {
+        return `<img src="${user.avatar}" alt="${escapeHTML(user.name)}" class="w-full h-full object-cover" />`;
+      }
+      const initial = escapeHTML((user && user.name ? user.name[0] : "V").toUpperCase());
+      return `<span class="font-bold text-sm text-sky-200">${initial}</span>`;
+    }
+
+    function getYouTubeEmbedUrl(url = "") {
+      try {
+        const u = new URL(url);
+        let id = "";
+        if (u.hostname.includes("youtu.be")) {
+          id = u.pathname.replace("/", "").trim();
+        } else if (u.hostname.includes("youtube.com")) {
+          id = u.searchParams.get("v") || "";
+        }
+        return id ? `https://www.youtube.com/embed/${encodeURIComponent(id)}` : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function renderAttachmentHTML(url = "", attachment = null) {
+      const parts = [];
+      if (url && url.trim()) {
+        const cleanUrl = url.trim();
+        const ytEmbed = getYouTubeEmbedUrl(cleanUrl);
+        if (ytEmbed) {
+          parts.push(`
+            <div class="mt-2 rounded-xl overflow-hidden border border-white/15 bg-black/50 aspect-video">
+              <iframe src="${ytEmbed}" class="w-full h-full" allowfullscreen loading="lazy"></iframe>
+            </div>
+          `);
+        } else {
+          parts.push(`
+            <div class="mt-2">
+              <a href="${escapeHTML(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs text-sky-300 underline break-all">
+                🔗 ${escapeHTML(cleanUrl)}
+              </a>
+            </div>
+          `);
+        }
+      }
+
+      if (attachment && attachment.dataUrl) {
+        const name = escapeHTML(attachment.name || "fichier");
+        if ((attachment.type || "").startsWith("image/")) {
+          parts.push(`
+            <img src="${attachment.dataUrl}" alt="${name}" class="mt-2 rounded-xl max-h-72 w-auto object-cover border border-white/15" />
+          `);
+        } else if ((attachment.type || "").startsWith("audio/")) {
+          parts.push(`
+            <div class="mt-2 glass-card-inner p-2.5">
+              <div class="text-xs text-slate-200 mb-1">🎵 ${name}</div>
+              <audio controls src="${attachment.dataUrl}" class="w-full h-9"></audio>
+            </div>
+          `);
+        } else {
+          parts.push(`
+            <div class="mt-2">
+              <a href="${attachment.dataUrl}" download="${name}" class="inline-flex items-center gap-2 glass-card-inner px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-white/10">
+                📄 ${name} (Télécharger)
+              </a>
+            </div>
+          `);
+        }
+      }
+      return parts.join("");
+    }
+
+    function applyVisualSettings() {
+      const alpha = (Number(state.glassOpacity || 16) / 100).toFixed(2);
+      document.documentElement.style.setProperty("--glass-alpha", alpha);
+      document.documentElement.style.setProperty("--glass-blur", "0px");
+      document.documentElement.style.setProperty("--wp-dim", (Number(state.wallpaperDim ?? 22) / 100).toFixed(2));
+
+      const wpLayer = document.getElementById("wallpaper-layer");
+      if (wpLayer) {
+        const fallback = "linear-gradient(155deg, #091b33 0%, #0e2c49 52%, #07111e 100%)";
+        if (state.wallpaperUrl && state.wallpaperUrl.trim()) {
+          wpLayer.style.backgroundImage = `url("${state.wallpaperUrl.trim().replace(/"/g, "%22")}"), ${fallback}`;
+        } else {
+          wpLayer.style.backgroundImage = fallback;
+        }
+      }
+
+      const slider = document.getElementById("glass-opacity-slider");
+      const label = document.getElementById("glass-opacity-label");
+      if (slider) slider.value = String(state.glassOpacity);
+      if (label) label.textContent = `${state.glassOpacity}%`;
+
+      const dimSlider = document.getElementById("admin-wp-dim-slider");
+      const dimLabel = document.getElementById("admin-wp-dim-label");
+      if (dimSlider) dimSlider.value = String(state.wallpaperDim);
+      if (dimLabel) dimLabel.textContent = `${state.wallpaperDim}%`;
+
+      const mainGrid = document.getElementById("main-grid");
+      const phoneBtn = document.getElementById("view-phone-btn");
+      const desktopBtn = document.getElementById("view-desktop-btn");
+      if (mainGrid) {
+        if (state.desktopMode) {
+          mainGrid.classList.remove("max-w-md");
+          mainGrid.classList.add("max-w-7xl");
+        } else {
+          mainGrid.classList.remove("max-w-7xl");
+          mainGrid.classList.add("max-w-md");
+        }
+      }
+      if (phoneBtn && desktopBtn) {
+        phoneBtn.classList.toggle("active", !state.desktopMode);
+        desktopBtn.classList.toggle("active", Boolean(state.desktopMode));
+      }
+    }
+
+    function renderLoginSelect() {
+      const sel = document.getElementById("login-user-select");
+      if (!sel) return;
+      const approvedUsers = state.users.filter(u => u.status === "approved");
+      sel.innerHTML = approvedUsers
+        .map(u => `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name)} — ${escapeHTML(u.street)}</option>`)
+        .join("");
+    }
+
+    function renderNeighbors() {
+      const list = document.getElementById("neighbors-list");
+      const badge = document.getElementById("online-count-badge");
+      if (!list) return;
+
+      const approved = state.users.filter(u => u.status === "approved");
+      const onlineCount = approved.filter(u => u.online).length;
+      if (badge) badge.textContent = `${onlineCount} en ligne`;
+
+      list.innerHTML = approved.map(u => {
+        const dotClass = u.online ? "bg-emerald-400" : "bg-slate-500";
+        const statusText = u.online ? "En ligne" : "Hors ligne";
+        return `
+          <div class="glass-card-inner p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full overflow-hidden border border-white/25 bg-slate-800 flex items-center justify-center shrink-0">
+                ${renderAvatarHTML(u)}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full inline-block ${dotClass}"></span>
+                  <span>${escapeHTML(u.name)}</span>
+                </div>
+                <div class="text-[11px] text-slate-300 truncate">${escapeHTML(u.street)} • ${statusText}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-soft !px-2.5 !py-1 !text-xs quick-pm-btn" data-user-id="${escapeHTML(u.id)}">
+              ✉️ MP
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPosts() {
+      const container = document.getElementById("posts-container");
+      if (!container) return;
+      const me = getCurrentUser();
+      const filtered = state.posts.filter(p => (p.folder || "main") === activeFeedFolder);
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="glass-panel p-6 text-center text-sm text-slate-200/80">Aucune publication dans cette section pour l'instant.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => {
+        const author = getUserById(post.authorId);
+        const canDelete = Boolean(me && (me.id === post.authorId || me.role === "admin" || state.isAdminSession));
+
+        let activityBlock = "";
+        if (post.kind === "activity") {
+          const rsvps = post.rsvps || {};
+          const myRsvp = me && rsvps[me.id] ? rsvps[me.id] : { choice: "", guests: 0 };
+          let yesPeople = 0;
+          let maybeCount = 0;
+          let noCount = 0;
+          const details = [];
+
+          Object.entries(rsvps).forEach(([uid, entry]) => {
+            const u = getUserById(uid);
+            const g = Math.max(0, Number(entry.guests || 0));
+            if (entry.choice === "yes") {
+              yesPeople += 1 + g;
+              details.push(`✅ ${escapeHTML(u.name)}${g > 0 ? ` (+${g})` : ""}`);
+            } else if (entry.choice === "maybe") {
+              maybeCount += 1;
+              details.push(`🤔 ${escapeHTML(u.name)}${g > 0 ? ` (+${g})` : ""}`);
+            } else if (entry.choice === "no") {
+              noCount += 1;
+            }
+          });
+
+          activityBlock = `
+            <div class="mt-3 glass-card-inner p-3.5 space-y-3 border border-sky-400/25">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Activité du quartier</div>
+                  <div class="text-base font-extrabold text-white">${escapeHTML(post.activityTitle || "Activité")}</div>
+                  <div class="text-xs text-slate-200/85">${escapeHTML(post.activityWhen || "")}</div>
+                </div>
+                <div class="text-right text-xs">
+                  <div class="font-bold text-emerald-300">${yesPeople} personne(s) confirmée(s)</div>
+                  <div class="text-slate-300">${maybeCount} peut-être • ${noCount} non</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="rsvp-choice-btn tab-pill ${myRsvp.choice === "yes" ? "active" : ""}" data-post-id="${escapeHTML(post.id)}" data-choice="yes">
+                  ✅ Je participe
+                </button>
+                <button type="button" class="rsvp-choice-btn tab-pill ${myRsvp.choice === "maybe" ? "active" : ""}" data-post-id="${escapeHTML(post.id)}" data-choice="maybe">
+                  🤔 Peut-être
+                </button>
+                <button type="button" class="rsvp-choice-btn tab-pill ${myRsvp.choice === "no" ? "active" : ""}" data-post-id="${escapeHTML(post.id)}" data-choice="no">
+                  ❌ Je ne participe pas
+                </button>
+                <label class="flex items-center gap-1.5 text-xs text-slate-200 ml-auto">
+                  <span>Invités :</span>
+                  <input type="number" min="0" max="20" value="${Number(myRsvp.guests || 0)}" data-post-id="${escapeHTML(post.id)}" class="rsvp-guests-input glass-input !w-16 !py-1 !px-2 !text-xs text-center" />
+                </label>
+              </div>
+
+              ${details.length ? `<div class="text-xs text-slate-200/90 border-t border-white/10 pt-2">${details.join(" • ")}</div>` : ""}
+            </div>
+          `;
+        }
+
+        const reactions = post.reactions || {};
+        const reactionButtons = ["👍", "😂", "🔥", "🌽", "❤️", "🛠️"].map(emoji => {
+          const list = reactions[emoji] || [];
+          const active = me && list.includes(me.id);
+          return `
+            <button type="button" class="react-btn btn-soft !px-2.5 !py-1 !text-xs ${active ? "!bg-sky-500/30 !border-sky-400/50" : ""}" data-post-id="${escapeHTML(post.id)}" data-emoji="${emoji}">
+              ${emoji} ${list.length ? list.length : ""}
+            </button>
+          `;
+        }).join("");
+
+        const commentsHTML = (post.comments || []).map(c => {
+          const cu = getUserById(c.authorId);
+          return `
+            <div class="glass-card-inner p-2.5 text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-white">${escapeHTML(cu.name)}</span>
+                <span class="text-[11px] text-slate-300">${escapeHTML(c.createdAt || "")}</span>
+              </div>
+              <p class="text-slate-100 whitespace-pre-line">${escapeHTML(c.text || "")}</p>
+              ${renderAttachmentHTML(c.url, c.attachment)}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="glass-panel p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-full overflow-hidden border border-white/25 bg-slate-800 flex items-center justify-center shrink-0">
+                  ${renderAvatarHTML(author)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${escapeHTML(author.name)}</div>
+                  <div class="text-[11px] text-slate-300 truncate">${escapeHTML(author.street)} • ${escapeHTML(post.createdAt || "")}</div>
+                </div>
+              </div>
+              ${canDelete ? `<button type="button" class="btn-soft !px-2.5 !py-1 !text-xs text-rose-200 delete-post-btn" data-post-id="${escapeHTML(post.id)}">Supprimer</button>` : ""}
+            </div>
+
+            <p class="text-sm text-slate-100 whitespace-pre-line leading-relaxed">${escapeHTML(post.content || "")}</p>
+            ${renderAttachmentHTML(post.url, post.attachment)}
+            ${activityBlock}
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
+              ${reactionButtons}
+            </div>
+
+            <!-- Commentaires (incluant sur les activités) -->
+            <div class="space-y-2 pt-2 border-t border-white/10">
+              <div class="space-y-1.5">${commentsHTML}</div>
+              <form class="comment-form space-y-2 pt-1" data-post-id="${escapeHTML(post.id)}">
+                <div class="flex items-center gap-2">
+                  <input type="text" class="comment-text-input glass-input !py-1.5 !text-xs flex-1" placeholder="Écrire un commentaire..." />
+                  <button type="button" class="btn-soft !px-2 !py-1.5 text-xs comment-emoji-btn" data-emoji="😊">😊</button>
+                  <button type="button" class="btn-soft !px-2 !py-1.5 text-xs comment-emoji-btn" data-emoji="👍">👍</button>
+                  <button type="button" class="btn-soft !px-2 !py-1.5 !text-xs font-semibold comment-more-emoji-btn" data-post-id="${escapeHTML(post.id)}">+ Émojis</button>
+                </div>
+                <div class="comment-emoji-picker ${activeCommentEmojiPickerPostId === post.id ? "grid" : "hidden"} w-full glass-card-inner p-2 grid-cols-8 gap-1 text-base" data-post-id="${escapeHTML(post.id)}">
+                  ${EMOJI_LIBRARY.slice(0, 48).map(em => `<button type="button" class="hover:scale-125 transition comment-pick-emoji" data-emoji="${em}">${em}</button>`).join("")}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="url" class="comment-url-input glass-input !py-1 !text-xs" placeholder="Lien URL (YouTube, site...)" />
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="btn-soft !py-1 !px-2 !text-xs cursor-pointer">
+                      📎 PDF / DOC / Photo / Audio
+                      <input type="file" class="comment-file-input hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt" />
+                    </label>
+                    <button type="submit" class="btn-primary !py-1 !px-3 !text-xs">Commenter</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMailView() {
+      const recipientSel = document.getElementById("mail-recipient-select");
+      const contactsList = document.getElementById("mail-contacts-list");
+      const threadsList = document.getElementById("mail-threads-list");
+      const readerPane = document.getElementById("mail-reader-pane");
+      const me = getCurrentUser();
+      if (!me || !threadsList || !readerPane) return;
+
+      const others = state.users.filter(u => u.status === "approved" && u.id !== me.id);
+
+      if (recipientSel) {
+        const currentVal = recipientSel.value;
+        recipientSel.innerHTML = others
+          .map(u => `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name)} (${escapeHTML(u.street)})</option>`)
+          .join("");
+        if (selectedMailContactId && others.some(o => o.id === selectedMailContactId)) {
+          recipientSel.value = selectedMailContactId;
+        } else if (currentVal && others.some(o => o.id === currentVal)) {
+          recipientSel.value = currentVal;
+        }
+      }
+
+      if (contactsList) {
+        contactsList.innerHTML = others.map(u => {
+          const receivedWithUser = state.messages.filter(m => m.toId === me.id && m.fromId === u.id);
+          const sentWithUser = state.messages.filter(m => m.fromId === me.id && m.toId === u.id);
+          const unreadWithUser = receivedWithUser.filter(m => !m.read).length;
+          const isSelected = selectedMailContactId === u.id;
+          const dotClass = u.online ? "bg-emerald-400" : "bg-slate-500";
+          const statusLabel = u.online ? "En ligne" : "Hors ligne";
+
+          return `
+            <button type="button" class="w-full text-left glass-card-inner p-2.5 transition space-y-1 ${isSelected ? "!border-sky-400 bg-sky-500/20" : "hover:bg-white/10"}" data-contact-id="${escapeHTML(u.id)}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
+                  <span class="text-xs font-bold text-white truncate">${escapeHTML(u.name)}</span>
+                </div>
+                <span class="text-[10px] text-slate-300 shrink-0">${statusLabel}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">${receivedWithUser.length} reçu(s)</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">${sentWithUser.length} envoyé(s)</span>
+                <span class="px-1.5 py-0.5 rounded ${unreadWithUser > 0 ? "bg-amber-500/30 text-amber-200 font-bold" : "bg-white/10 text-slate-300"}">${unreadWithUser} non lu(s)</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      const items = state.messages.filter(m => {
+        const matchesFolder = activeMailFolder === "sent" ? m.fromId === me.id : m.toId === me.id;
+        if (!matchesFolder) return false;
+        if (!selectedMailContactId) return true;
+        const otherPartyId = activeMailFolder === "sent" ? m.toId : m.fromId;
+        return otherPartyId === selectedMailContactId;
+      });
+
+      if (!items.length) {
+        threadsList.innerHTML = `<div class="glass-card-inner p-3 text-xs text-slate-300">Aucun message dans ce dossier${selectedMailContactId ? " pour ce voisin" : ""}.</div>`;
+        readerPane.innerHTML = `<div class="text-xs text-slate-300">Aucun message sélectionné.</div>`;
+        return;
+      }
+
+      if (!selectedMailId || !items.some(i => i.id === selectedMailId)) {
+        selectedMailId = items[0].id;
+      }
+
+      const activeMsg = items.find(m => m.id === selectedMailId) || items[0];
+      if (activeMsg && activeMsg.toId === me.id && !activeMsg.read) {
+        activeMsg.read = true;
+        saveState();
+      }
+
+      threadsList.innerHTML = items.map(m => {
+        const other = getUserById(activeMailFolder === "sent" ? m.toId : m.fromId);
+        const active = m.id === activeMsg.id;
+        const prefix = activeMailFolder === "sent" ? "À : " : "De : ";
+        const unreadDot = (m.toId === me.id && !m.read) ? `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>` : "";
+        return `
+          <button type="button" class="w-full text-left glass-card-inner p-2.5 transition ${active ? "!border-sky-400 bg-sky-500/15" : ""}" data-mail-id="${escapeHTML(m.id)}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white truncate">${unreadDot}${prefix}${escapeHTML(other.name)}</span>
+              <span class="text-[10px] text-slate-300">${escapeHTML(m.createdAt || "")}</span>
+            </div>
+            <div class="text-xs font-semibold text-sky-200 truncate mt-0.5">${escapeHTML(m.subject || "Sans objet")}</div>
+            <div class="text-[11px] text-slate-300 truncate mt-0.5">${escapeHTML(m.body || "")}</div>
+          </button>
+        `;
+      }).join("");
+
+      const sender = getUserById(activeMsg.fromId);
+      const receiver = getUserById(activeMsg.toId);
+      readerPane.innerHTML = `
+        <div class="space-y-3">
+          <div class="border-b border-white/15 pb-2.5">
+            <h4 class="font-bold text-base text-white">${escapeHTML(activeMsg.subject || "Sans objet")}</h4>
+            <div class="text-xs text-slate-300 mt-1">
+              De : <strong>${escapeHTML(sender.name)}</strong> • À : <strong>${escapeHTML(receiver.name)}</strong> • ${escapeHTML(activeMsg.createdAt || "")}
+            </div>
+          </div>
+          <p class="text-sm text-slate-100 whitespace-pre-line">${escapeHTML(activeMsg.body || "")}</p>
+          ${renderAttachmentHTML(activeMsg.url, activeMsg.attachment)}
+        </div>
+      `;
+    }
+
+    function renderAdminModal() {
+      const pendingList = document.getElementById("admin-pending-list");
+      const membersList = document.getElementById("admin-members-list");
+      const wpUrlInput = document.getElementById("admin-wallpaper-url");
+      const musicUrlInput = document.getElementById("admin-music-url");
+      const musicStatus = document.getElementById("admin-music-status");
+      const shareUrlInput = document.getElementById("admin-share-url");
+      const ghRepoInput = document.getElementById("admin-github-repo");
+      const ghTokenInput = document.getElementById("admin-github-token");
+      const sbUrlInput = document.getElementById("admin-supabase-url");
+      const sbKeyInput = document.getElementById("admin-supabase-key");
+      const jsonPreview = document.getElementById("admin-json-preview");
+
+      const cfg = state.config || {};
+      if (shareUrlInput && !shareUrlInput.dataset.dirty) {
+        shareUrlInput.value = cfg.shareUrl || (window.location && window.location.href ? window.location.href : "");
+      }
+      if (ghRepoInput && !ghRepoInput.dataset.dirty) ghRepoInput.value = cfg.githubRepo || "";
+      if (ghTokenInput && !ghTokenInput.dataset.dirty) ghTokenInput.value = cfg.githubToken || "";
+      if (sbUrlInput && !sbUrlInput.dataset.dirty) sbUrlInput.value = cfg.supabaseUrl || "";
+      if (sbKeyInput && !sbKeyInput.dataset.dirty) sbKeyInput.value = cfg.supabaseKey || "";
+      if (jsonPreview) {
+        jsonPreview.value = JSON.stringify({
+          config: {
+            shareUrl: shareUrlInput ? shareUrlInput.value : (cfg.shareUrl || ""),
+            githubRepo: ghRepoInput ? ghRepoInput.value : (cfg.githubRepo || ""),
+            supabaseUrl: sbUrlInput ? sbUrlInput.value : (cfg.supabaseUrl || "")
+          },
+          wallpaperDim: state.wallpaperDim,
+          music: {
+            title: state.music?.title || "",
+            volume: state.music?.volume ?? 45
+          },
+          usersCount: state.users.length,
+          postsCount: state.posts.length,
+          messagesCount: state.messages.length,
+          data: state
+        }, null, 2);
+      }
+
+      if (wpUrlInput && !wpUrlInput.dataset.dirty) {
+        wpUrlInput.value = state.wallpaperUrl || "";
+      }
+
+      if (musicUrlInput && !musicUrlInput.dataset.dirty) {
+        musicUrlInput.value = (state.music && state.music.src && !state.music.src.startsWith("data:")) ? state.music.src : "";
+      }
+      if (musicStatus) {
+        musicStatus.textContent = (state.music && state.music.src)
+          ? `Active : ${state.music.title || "Piste audio du site"}`
+          : "Aucune musique configurée";
+      }
+
+      if (pendingList) {
+        const pending = state.users.filter(u => u.status === "pending");
+        if (!pending.length) {
+          pendingList.innerHTML = `<div class="text-slate-300">Aucune demande en attente.</div>`;
+        } else {
+          pendingList.innerHTML = pending.map(u => `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/45 p-2.5 rounded-lg border border-white/10">
+              <div>
+                <span class="font-bold text-white">${escapeHTML(u.name)}</span>
+                <span class="text-slate-300"> — ${escapeHTML(u.street)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-primary !py-1 !px-2.5 !text-xs approve-user-btn" data-user-id="${escapeHTML(u.id)}">Approuver</button>
+                <button type="button" class="btn-soft !py-1 !px-2.5 !text-xs text-rose-200 remove-user-btn" data-user-id="${escapeHTML(u.id)}">Refuser</button>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+
+      if (membersList) {
+        membersList.innerHTML = state.users.map(u => `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/45 p-2.5 rounded-lg border border-white/10">
+            <div>
+              <span class="font-bold text-white">${escapeHTML(u.name)}</span>
+              <span class="text-slate-300"> (${escapeHTML(u.street)})</span>
+              <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] bg-white/10">${escapeHTML(u.role)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${u.id !== "u-fred" ? `<button type="button" class="btn-soft !py-1 !px-2.5 !text-xs text-rose-200 remove-user-btn" data-user-id="${escapeHTML(u.id)}">Supprimer</button>` : `<span class="text-[11px] text-sky-300">Admin principal</span>`}
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderAll() {
+      applyVisualSettings();
+      syncMusicPlayer();
+      renderLoginSelect();
+
+      const loginGate = document.getElementById("login-gate");
+      const appShell = document.getElementById("app-shell");
+      const me = getCurrentUser();
+
+      if (!me) {
+        if (loginGate) loginGate.classList.remove("hidden");
+        if (appShell) {
+          appShell.classList.add("hidden");
+          appShell.classList.remove("flex");
+        }
+        return;
+      }
+
+      if (loginGate) loginGate.classList.add("hidden");
+      if (appShell) {
+        appShell.classList.remove("hidden");
+        appShell.classList.add("flex");
+      }
+
+      const headerAvatar = document.getElementById("header-avatar-box");
+      const headerName = document.getElementById("header-user-name");
+      const headerStreet = document.getElementById("header-user-street");
+      const onlineBtn = document.getElementById("toggle-online-btn");
+      const adminBtn = document.getElementById("open-admin-btn");
+      const inboxBadge = document.getElementById("inbox-badge");
+      const adminBadge = document.getElementById("admin-badge");
+
+      if (headerAvatar) headerAvatar.innerHTML = renderAvatarHTML(me);
+      if (headerName) headerName.textContent = me.name;
+      if (headerStreet) headerStreet.textContent = me.street;
+      if (onlineBtn) {
+        if (me.online) {
+          onlineBtn.textContent = "● En ligne";
+          onlineBtn.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 cursor-pointer";
+        } else {
+          onlineBtn.textContent = "○ Hors ligne";
+          onlineBtn.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/25 border border-slate-400/40 text-slate-200 cursor-pointer";
+        }
+      }
+      if (adminBtn) {
+        const showAdmin = Boolean(me.role === "admin" || state.isAdminSession);
+        adminBtn.classList.toggle("hidden", !showAdmin);
+        adminBtn.classList.toggle("inline-flex", showAdmin);
+      }
+
+      if (inboxBadge) {
+        const unreadCount = state.messages.filter(m => m.toId === me.id && !m.read).length;
+        inboxBadge.textContent = String(unreadCount);
+        inboxBadge.classList.toggle("hidden", unreadCount === 0);
+      }
+
+      if (adminBadge) {
+        const pendingCount = state.users.filter(u => u.status === "pending").length;
+        adminBadge.textContent = String(pendingCount);
+        adminBadge.classList.toggle("hidden", pendingCount === 0);
+      }
+
+      renderNeighbors();
+      renderPosts();
+      renderMailView();
+      renderAdminModal();
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          dataUrl: reader.result
+        });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleShortcutInstall() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          showToast("Raccourci d'application lancé!");
+          return;
+        } catch {}
+      }
+      showToast("Utilise le menu de ton navigateur (⋮ ou Partager) → « Ajouter à l'écran d'accueil / Installer » pour créer le raccourci bureau.");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      document.getElementById("install-shortcut-btn")?.addEventListener("click", handleShortcutInstall);
+      document.getElementById("header-shortcut-btn")?.addEventListener("click", handleShortcutInstall);
+
+      // Mode Téléphone / Ordinateur sur la page d'entrée
+      document.getElementById("view-phone-btn")?.addEventListener("click", () => {
+        state.desktopMode = false;
+        saveState();
+        applyVisualSettings();
+      });
+      document.getElementById("view-desktop-btn")?.addEventListener("click", () => {
+        state.desktopMode = true;
+        saveState();
+        applyVisualSettings();
+      });
+
+      // Changement d'onglets Connexion / Inscription / Admin sur le portail
+      const authTabs = {
+        login: {
+          btn: document.getElementById("auth-tab-login"),
+          form: document.getElementById("login-form")
+        },
+        register: {
+          btn: document.getElementById("auth-tab-register"),
+          form: document.getElementById("register-form")
+        },
+        admin: {
+          btn: document.getElementById("auth-tab-admin"),
+          form: document.getElementById("admin-login-form")
+        }
+      };
+
+      function switchAuthTab(activeKey) {
+        Object.entries(authTabs).forEach(([key, pair]) => {
+          const isTarget = key === activeKey;
+          pair.btn?.classList.toggle("active", isTarget);
+          pair.form?.classList.toggle("hidden", !isTarget);
+        });
+      }
+
+      authTabs.login.btn?.addEventListener("click", () => switchAuthTab("login"));
+      authTabs.register.btn?.addEventListener("click", () => switchAuthTab("register"));
+      authTabs.admin.btn?.addEventListener("click", () => switchAuthTab("admin"));
+
+      // Connexion voisin (nom de profil ou liste + approbation obligatoire + mot de passe obligatoire non vide)
+      const loginSelectEl = document.getElementById("login-user-select");
+      const loginNameInputEl = document.getElementById("login-name-input");
+      loginSelectEl?.addEventListener("change", () => {
+        const chosen = state.users.find(u => u.id === loginSelectEl.value);
+        if (chosen && loginNameInputEl) {
+          loginNameInputEl.value = chosen.name;
+        }
+      });
+
+      document.getElementById("login-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const typedName = (loginNameInputEl?.value || "").trim().toLowerCase();
+        const selectedId = loginSelectEl?.value || "";
+        const pwd = document.getElementById("login-password")?.value || "";
+
+        let user = null;
+        if (typedName) {
+          user = state.users.find(u => (u.name || "").trim().toLowerCase() === typedName);
+        } else if (selectedId) {
+          user = state.users.find(u => u.id === selectedId);
+        }
+
+        if (!user) {
+          showToast("Aucun profil trouvé avec ce nom. Vérifie l'orthographe ou inscris-toi.");
+          return;
+        }
+        if (user.status !== "approved") {
+          showToast("Ce compte est en attente d'approbation par l'administrateur.");
+          return;
+        }
+        if (!pwd || !user.password || user.password !== pwd) {
+          showToast("Mot de passe requis ou incorrect pour ce compte.");
+          return;
+        }
+        user.online = true;
+        state.currentUserId = user.id;
+        state.isAdminSession = user.role === "admin";
+        const pwdField = document.getElementById("login-password");
+        if (pwdField) pwdField.value = "";
+        if (loginNameInputEl) loginNameInputEl.value = "";
+        saveState();
+        renderAll();
+        playConfiguredMusicIfReady();
+        showToast(`Bienvenue ${user.name}!`);
+      });
+      // Messagerie privée style Gmail + enregistrement vocal
+      let pendingMailFile = null;
+      const mailVoiceBtn = document.getElementById("mail-voice-record-btn");
+      const mailVoiceClearBtn = document.getElementById("mail-voice-clear-btn");
+
+      function updateVoiceUi() {
+        if (!mailVoiceBtn) return;
+        if (isRecordingVoice) {
+          mailVoiceBtn.textContent = "⏹ Arrêter vocal";
+          mailVoiceBtn.classList.add("!bg-rose-500/35", "!border-rose-400/60", "text-rose-100");
+        } else {
+          mailVoiceBtn.textContent = "🎙️ Vocal";
+          mailVoiceBtn.classList.remove("!bg-rose-500/35", "!border-rose-400/60", "text-rose-100");
+        }
+        if (mailVoiceClearBtn) {
+          const hasVoice = Boolean(pendingMailFile && (pendingMailFile.type || "").startsWith("audio/"));
+          mailVoiceClearBtn.classList.toggle("hidden", !hasVoice && !isRecordingVoice);
+        }
+      }
+
+      async function stopVoiceRecording(discard = false) {
+        if (!voiceMediaRecorder || !isRecordingVoice) return;
+        const recorder = voiceMediaRecorder;
+        isRecordingVoice = false;
+        updateVoiceUi();
+        await new Promise((resolve) => {
+          recorder.onstop = async () => {
+            try {
+              if (!discard && voiceAudioChunks.length > 0) {
+                const mimeType = recorder.mimeType || "audio/webm";
+                const blob = new Blob(voiceAudioChunks, { type: mimeType });
+                const ext = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
+                const voiceFile = new File([blob], `message-vocal-${Date.now()}.${ext}`, { type: mimeType });
+                pendingMailFile = await readFileAsDataUrl(voiceFile);
+                const lbl = document.getElementById("mail-file-label");
+                if (lbl) lbl.textContent = `🎙️ ${voiceFile.name}`;
+                showToast("Message vocal prêt à envoyer!");
+              }
+            } catch (err) {
+              console.warn("Erreur traitement vocal:", err);
+            } finally {
+              try {
+                recorder.stream?.getTracks().forEach(t => t.stop());
+              } catch {}
+              voiceAudioChunks = [];
+              voiceMediaRecorder = null;
+              updateVoiceUi();
+              resolve();
+            }
+          };
+          try {
+            recorder.stop();
+          } catch {
+            resolve();
+          }
+        });
+      }
+
+      mailVoiceBtn?.addEventListener("click", async () => {
+        if (isRecordingVoice) {
+          await stopVoiceRecording(false);
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+          showToast("L'enregistrement vocal n'est pas supporté sur cet appareil.");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          voiceAudioChunks = [];
+          voiceMediaRecorder = new MediaRecorder(stream);
+          voiceMediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) voiceAudioChunks.push(ev.data);
+          };
+          voiceMediaRecorder.start();
+          isRecordingVoice = true;
+          updateVoiceUi();
+          showToast("Enregistrement vocal en cours... Parle puis clique Arrêter vocal.");
+        } catch {
+          showToast("Accès au micro refusé ou indisponible.");
+        }
+      });
+
+      mailVoiceClearBtn?.addEventListener("click", async () => {
+        if (isRecordingVoice) {
+          await stopVoiceRecording(true);
+        }
+        pendingMailFile = null;
+        const lbl = document.getElementById("mail-file-label");
+        if (lbl) lbl.textContent = "Aucun fichier";
+        const fileInp = document.getElementById("mail-file-input");
+        if (fileInp) fileInp.value = "";
+        updateVoiceUi();
+      });
+
+      document.getElementById("mail-file-input")?.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        pendingMailFile = await readFileAsDataUrl(file);
+        const lbl = document.getElementById("mail-file-label");
+        if (lbl) lbl.textContent = file.name;
+        updateVoiceUi();
+      });
+
+      document.getElementById("register-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = (document.getElementById("reg-name")?.value || "").trim();
+        const street = (document.getElementById("reg-street")?.value || "").trim();
+        const password = document.getElementById("reg-password")?.value || "";
+        if (!name || !street || !password) {
+          showToast("Remplis ton nom, ta rue et un mot de passe.");
+          return;
+        }
+
+        const newUserId = "u-" + Date.now();
+        state.users.push({
+          id: newUserId,
+          name,
+          street,
+          password,
+          role: "neighbor",
+          status: "pending",
+          online: false,
+          avatar: ""
+        });
+
+        const adminUser = state.users.find(u => u.id === "u-fred") || state.users.find(u => u.role === "admin");
+        if (adminUser) {
+          state.messages.unshift({
+            id: "m-reg-" + Date.now(),
+            fromId: newUserId,
+            toId: adminUser.id,
+            subject: `Nouvelle inscription : ${name}`,
+            body: `${name} (${street}) a envoyé une demande d'inscription pour rejoindre Le Coin des Voisins. Ouvre le panneau Admin pour approuver ou refuser ce compte.`,
+            url: "",
+            attachment: null,
+            read: false,
+            createdAt: "À l'instant"
+          });
+        }
+
+        saveState();
+        e.target.reset();
+        const msg = document.getElementById("register-status-msg");
+        if (msg) {
+          msg.textContent = "Demande envoyée! L'administrateur a reçu l'avis et doit approuver ton compte avant la première connexion.";
+          msg.classList.remove("hidden");
+        }
+        showToast("Inscription envoyée à l'administrateur.");
+      });
+
+      // Connexion Administrateur (clé stricte requise)
+      document.getElementById("admin-login-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("admin-code-input")?.value || "";
+        if (!verifyAdminAccessKey(code)) {
+          showToast("Clé d'accès administrateur invalide.");
+          return;
+        }
+        let fred = state.users.find(u => u.id === "u-fred");
+        if (!fred) {
+          fred = createDefaultState().users[0];
+          state.users.unshift(fred);
+        }
+        fred.role = "admin";
+        fred.status = "approved";
+        fred.online = true;
+        state.currentUserId = fred.id;
+        state.isAdminSession = true;
+        const codeField = document.getElementById("admin-code-input");
+        if (codeField) codeField.value = "";
+        saveState();
+        renderAll();
+        playConfiguredMusicIfReady();
+        showToast("Session administrateur ouverte!");
+      });
+
+      // Basculer le statut En ligne / Hors ligne de l'utilisateur connecté
+      document.getElementById("toggle-online-btn")?.addEventListener("click", () => {
+        const me = getCurrentUser();
+        if (!me) return;
+        me.online = !me.online;
+        saveState();
+        renderAll();
+        showToast(me.online ? "Tu es maintenant en ligne." : "Tu es maintenant hors ligne.");
+      });
+
+      // Déconnexion
+      document.getElementById("logout-btn")?.addEventListener("click", () => {
+        const me = getCurrentUser();
+        if (me) me.online = false;
+        state.currentUserId = null;
+        state.isAdminSession = false;
+        saveState();
+        renderAll();
+      });
+
+      // Contrôles de la musique d'accueil (Jouer/Pause, Stop, Volume)
+      document.getElementById("music-play-pause-btn")?.addEventListener("click", async () => {
+        if (!bgAudioPlayer || !state.music?.src) return;
+        const btn = document.getElementById("music-play-pause-btn");
+        if (bgAudioPlayer.paused) {
+          try {
+            await bgAudioPlayer.play();
+            if (btn) btn.textContent = "⏸ Pause";
+          } catch {
+            showToast("Appuie de nouveau pour lancer la musique.");
+          }
+        } else {
+          bgAudioPlayer.pause();
+          if (btn) btn.textContent = "▶️ Jouer";
+        }
+      });
+
+      document.getElementById("music-stop-btn")?.addEventListener("click", () => {
+        if (!bgAudioPlayer) return;
+        bgAudioPlayer.pause();
+        bgAudioPlayer.currentTime = 0;
+        const btn = document.getElementById("music-play-pause-btn");
+        if (btn) btn.textContent = "▶️ Jouer";
+      });
+
+      document.getElementById("music-volume-slider")?.addEventListener("input", (e) => {
+        const vol = Math.max(0, Math.min(100, Number(e.target.value || 45)));
+        state.music = state.music || { title: "", src: "", volume: 45 };
+        state.music.volume = vol;
+        if (bgAudioPlayer) bgAudioPlayer.volume = vol / 100;
+        const lbl = document.getElementById("music-volume-label");
+        if (lbl) lbl.textContent = `${vol}%`;
+        saveState();
+      });
+
+      // Remplir les tiroirs d'émoticônes pour publication et messages
+      function buildEmojiPicker(pickerEl, targetInputId) {
+        if (!pickerEl) return;
+        pickerEl.innerHTML = EMOJI_LIBRARY.map(em =>
+          `<button type="button" class="hover:scale-125 transition p-0.5 rounded" data-emoji="${em}">${em}</button>`
+        ).join("");
+        pickerEl.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-emoji]");
+          if (!btn) return;
+          const inp = document.getElementById(targetInputId);
+          if (inp) {
+            inp.value = (inp.value || "") + btn.dataset.emoji;
+            inp.focus();
+          }
+        });
+      }
+
+      buildEmojiPicker(document.getElementById("post-emoji-picker"), "post-content");
+      buildEmojiPicker(document.getElementById("mail-emoji-picker"), "mail-body-input");
+
+      document.getElementById("post-more-emojis-btn")?.addEventListener("click", () => {
+        document.getElementById("post-emoji-picker")?.classList.toggle("hidden");
+      });
+      document.getElementById("mail-more-emojis-btn")?.addEventListener("click", () => {
+        document.getElementById("mail-emoji-picker")?.classList.toggle("hidden");
+      });
+
+      // Transparence claire
+      document.getElementById("glass-opacity-slider")?.addEventListener("input", (e) => {
+        state.glassOpacity = Number(e.target.value || 16);
+        saveState();
+        applyVisualSettings();
+      });
+
+      // Navigation Fil / Dossier d'en bas / Boîte de messages
+      function switchMainTab(mode) {
+        const feedView = document.getElementById("feed-view");
+        const mailView = document.getElementById("mail-view");
+        const feedBtn = document.getElementById("nav-feed-btn");
+        const dossiersBtn = document.getElementById("nav-dossiers-btn");
+        const mailBtn = document.getElementById("nav-mail-btn");
+
+        feedBtn?.classList.remove("active");
+        dossiersBtn?.classList.remove("active");
+        mailBtn?.classList.remove("active");
+
+        if (mode === "mail") {
+          feedView?.classList.add("hidden");
+          mailView?.classList.remove("hidden");
+          mailBtn?.classList.add("active");
+          renderMailView();
+        } else {
+          activeFeedFolder = mode === "bottom" ? "bottom" : "main";
+          const folderSelect = document.getElementById("post-folder");
+          if (folderSelect) folderSelect.value = activeFeedFolder;
+          mailView?.classList.add("hidden");
+          feedView?.classList.remove("hidden");
+          if (activeFeedFolder === "bottom") {
+            dossiersBtn?.classList.add("active");
+          } else {
+            feedBtn?.classList.add("active");
+          }
+          renderPosts();
+        }
+      }
+
+      document.getElementById("nav-feed-btn")?.addEventListener("click", () => switchMainTab("main"));
+      document.getElementById("nav-dossiers-btn")?.addEventListener("click", () => switchMainTab("bottom"));
+      document.getElementById("nav-mail-btn")?.addEventListener("click", () => switchMainTab("mail"));
+      document.getElementById("open-inbox-btn")?.addEventListener("click", () => switchMainTab("mail"));
+
+      // Affichage champs Activité
+      document.getElementById("post-kind")?.addEventListener("change", (e) => {
+        document.getElementById("activity-fields")?.classList.toggle("hidden", e.target.value !== "activity");
+      });
+
+      // Fichier publication
+      let pendingPostFile = null;
+      document.getElementById("post-file-input")?.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        pendingPostFile = await readFileAsDataUrl(file);
+        const lbl = document.getElementById("post-file-label");
+        if (lbl) lbl.textContent = file.name;
+      });
+
+      // Boutons émojis
+      document.querySelectorAll(".emoji-insert-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          const emoji = btn.dataset.emoji || "";
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.value = (el.value || "") + emoji;
+            el.focus();
+          }
+        });
+      });
+
+      // Nouvelle publication
+      document.getElementById("post-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const me = getCurrentUser();
+        if (!me) return;
+        const content = (document.getElementById("post-content")?.value || "").trim();
+        const folder = document.getElementById("post-folder")?.value || activeFeedFolder;
+        const kind = document.getElementById("post-kind")?.value || "note";
+        const activityTitle = (document.getElementById("activity-title")?.value || "").trim();
+        const activityWhen = (document.getElementById("activity-when")?.value || "").trim();
+        const url = (document.getElementById("post-url")?.value || "").trim();
+
+        if (!content && !url && !pendingPostFile) {
+          showToast("Écris un message ou ajoute un lien/fichier.");
+          return;
+        }
+
+        state.posts.unshift({
+          id: "p-" + Date.now(),
+          authorId: me.id,
+          folder,
+          kind,
+          activityTitle,
+          activityWhen,
+          content,
+          url,
+          attachment: pendingPostFile,
+          createdAt: "À l'instant",
+          reactions: {},
+          rsvps: {},
+          comments: []
+        });
+
+        pendingPostFile = null;
+        e.target.reset();
+        const lbl = document.getElementById("post-file-label");
+        if (lbl) lbl.textContent = "Aucun fichier";
+        document.getElementById("activity-fields")?.classList.add("hidden");
+        saveState();
+        renderPosts();
+        showToast("Publication ajoutée!");
+      });
+
+      // Actions sur les publications (réactions, RSVP, invités, commentaires, suppression)
+      document.getElementById("posts-container")?.addEventListener("click", (e) => {
+        const me = getCurrentUser();
+        if (!me) return;
+
+        const reactBtn = e.target.closest(".react-btn");
+        if (reactBtn) {
+          const post = state.posts.find(p => p.id === reactBtn.dataset.postId);
+          const emoji = reactBtn.dataset.emoji;
+          if (!post || !emoji) return;
+          post.reactions = post.reactions || {};
+          post.reactions[emoji] = post.reactions[emoji] || [];
+          const idx = post.reactions[emoji].indexOf(me.id);
+          if (idx >= 0) post.reactions[emoji].splice(idx, 1);
+          else post.reactions[emoji].push(me.id);
+          saveState();
+          renderPosts();
+          return;
+        }
+
+        const rsvpBtn = e.target.closest(".rsvp-choice-btn");
+        if (rsvpBtn) {
+          const post = state.posts.find(p => p.id === rsvpBtn.dataset.postId);
+          if (!post) return;
+          post.rsvps = post.rsvps || {};
+          const prev = post.rsvps[me.id] || { choice: "", guests: 0 };
+          post.rsvps[me.id] = {
+            choice: rsvpBtn.dataset.choice,
+            guests: Number(prev.guests || 0)
+          };
+          saveState();
+          renderPosts();
+          return;
+        }
+
+        const delBtn = e.target.closest(".delete-post-btn");
+        if (delBtn) {
+          state.posts = state.posts.filter(p => p.id !== delBtn.dataset.postId);
+          saveState();
+          renderPosts();
+          showToast("Publication supprimée.");
+          return;
+        }
+
+        const emojiBtn = e.target.closest(".comment-emoji-btn");
+        if (emojiBtn) {
+          const form = emojiBtn.closest(".comment-form");
+          const input = form?.querySelector(".comment-text-input");
+          if (input) {
+            input.value = (input.value || "") + (emojiBtn.dataset.emoji || "");
+            input.focus();
+          }
+          return;
+        }
+
+        const moreEmojisBtn = e.target.closest(".comment-more-emoji-btn");
+        if (moreEmojisBtn) {
+          const pid = moreEmojisBtn.dataset.postId;
+          activeCommentEmojiPickerPostId = activeCommentEmojiPickerPostId === pid ? null : pid;
+          renderPosts();
+          return;
+        }
+
+        const pickEmojiBtn = e.target.closest(".comment-pick-emoji");
+        if (pickEmojiBtn) {
+          const form = pickEmojiBtn.closest(".comment-form");
+          const input = form?.querySelector(".comment-text-input");
+          if (input) {
+            input.value = (input.value || "") + (pickEmojiBtn.dataset.emoji || "");
+            input.focus();
+          }
+        }
+      });
+
+      document.getElementById("posts-container")?.addEventListener("change", (e) => {
+        const me = getCurrentUser();
+        if (!me) return;
+        const guestsInput = e.target.closest(".rsvp-guests-input");
+        if (guestsInput) {
+          const post = state.posts.find(p => p.id === guestsInput.dataset.postId);
+          if (!post) return;
+          post.rsvps = post.rsvps || {};
+          const prev = post.rsvps[me.id] || { choice: "yes", guests: 0 };
+          post.rsvps[me.id] = {
+            choice: prev.choice || "yes",
+            guests: Math.max(0, Number(guestsInput.value || 0))
+          };
+          saveState();
+          renderPosts();
+        }
+      });
+
+      document.getElementById("posts-container")?.addEventListener("submit", async (e) => {
+        const form = e.target.closest(".comment-form");
+        if (!form) return;
+        e.preventDefault();
+        const me = getCurrentUser();
+        if (!me) return;
+
+        const post = state.posts.find(p => p.id === form.dataset.postId);
+        if (!post) return;
+
+        const textInput = form.querySelector(".comment-text-input");
+        const urlInput = form.querySelector(".comment-url-input");
+        const fileInput = form.querySelector(".comment-file-input");
+
+        const text = (textInput?.value || "").trim();
+        const url = (urlInput?.value || "").trim();
+        let attachment = null;
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          attachment = await readFileAsDataUrl(fileInput.files[0]);
+        }
+
+        if (!text && !url && !attachment) return;
+
+        post.comments = post.comments || [];
+        post.comments.push({
+          id: "c-" + Date.now(),
+          authorId: me.id,
+          text,
+          url,
+          attachment,
+          createdAt: "À l'instant"
+        });
+
+        saveState();
+        renderPosts();
+      });
+
+      // Messagerie privée style Gmail
+      document.getElementById("mail-folder-inbox")?.addEventListener("click", () => {
+        activeMailFolder = "inbox";
+        document.getElementById("mail-folder-inbox")?.classList.add("active");
+        document.getElementById("mail-folder-received")?.classList.remove("active");
+        document.getElementById("mail-folder-sent")?.classList.remove("active");
+        renderMailView();
+      });
+
+      document.getElementById("mail-folder-received")?.addEventListener("click", () => {
+        activeMailFolder = "received";
+        document.getElementById("mail-folder-received")?.classList.add("active");
+        document.getElementById("mail-folder-inbox")?.classList.remove("active");
+        document.getElementById("mail-folder-sent")?.classList.remove("active");
+        renderMailView();
+      });
+
+      document.getElementById("mail-folder-sent")?.addEventListener("click", () => {
+        activeMailFolder = "sent";
+        document.getElementById("mail-folder-sent")?.classList.add("active");
+        document.getElementById("mail-folder-inbox")?.classList.remove("active");
+        document.getElementById("mail-folder-received")?.classList.remove("active");
+        renderMailView();
+      });
+
+      document.getElementById("mail-threads-list")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-mail-id]");
+        if (!btn) return;
+        selectedMailId = btn.dataset.mailId;
+        renderMailView();
+      });
+
+      document.getElementById("mail-contacts-list")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-contact-id]");
+        if (!btn) return;
+        const cid = btn.dataset.contactId;
+        selectedMailContactId = selectedMailContactId === cid ? null : cid;
+        selectedMailId = null;
+        renderMailView();
+      });
+
+      document.getElementById("mail-clear-contact-btn")?.addEventListener("click", () => {
+        selectedMailContactId = null;
+        selectedMailId = null;
+        renderMailView();
+      });
+
+      document.getElementById("compose-mail-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isRecordingVoice) {
+          await stopVoiceRecording(false);
+        }
+        const me = getCurrentUser();
+        if (!me) return;
+        const toId = document.getElementById("mail-recipient-select")?.value;
+        const subject = (document.getElementById("mail-subject-input")?.value || "").trim() || "Message privé";
+        const body = (document.getElementById("mail-body-input")?.value || "").trim();
+        const url = (document.getElementById("mail-url-input")?.value || "").trim();
+        if (!toId || (!body && !url && !pendingMailFile)) return;
+
+        const newMsg = {
+          id: "m-" + Date.now(),
+          fromId: me.id,
+          toId,
+          subject,
+          body,
+          url,
+          attachment: pendingMailFile,
+          read: false,
+          createdAt: "À l'instant"
+        };
+        state.messages.unshift(newMsg);
+        selectedMailContactId = toId;
+        selectedMailId = newMsg.id;
+        pendingMailFile = null;
+        e.target.reset();
+        const lbl = document.getElementById("mail-file-label");
+        if (lbl) lbl.textContent = "Aucun fichier";
+        updateVoiceUi();
+        saveState();
+        renderMailView();
+        showToast("Message envoyé!");
+      });
+
+      document.getElementById("neighbors-list")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".quick-pm-btn");
+        if (!btn) return;
+        selectedMailContactId = btn.dataset.userId;
+        switchMainTab("mail");
+      });
+
+      // Profil & Photo de profil (chacun peut modifier son propre mot de passe)
+      let pendingAvatar = "";
+      document.getElementById("open-profile-btn")?.addEventListener("click", () => {
+        const me = getCurrentUser();
+        if (!me) return;
+        pendingAvatar = me.avatar || "";
+        document.getElementById("profile-name-input").value = me.name;
+        document.getElementById("profile-street-input").value = me.street;
+        const newPwdInput = document.getElementById("profile-new-password-input");
+        if (newPwdInput) newPwdInput.value = "";
+        document.getElementById("profile-preview-avatar").innerHTML = renderAvatarHTML({ ...me, avatar: pendingAvatar });
+        document.getElementById("profile-modal")?.classList.remove("hidden");
+        document.getElementById("profile-modal")?.classList.add("flex");
+      });
+
+      document.getElementById("close-profile-modal")?.addEventListener("click", () => {
+        document.getElementById("profile-modal")?.classList.add("hidden");
+        document.getElementById("profile-modal")?.classList.remove("flex");
+      });
+
+      document.getElementById("profile-photo-input")?.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const data = await readFileAsDataUrl(file);
+        pendingAvatar = data.dataUrl;
+        const me = getCurrentUser();
+        document.getElementById("profile-preview-avatar").innerHTML = renderAvatarHTML({ ...(me || {}), avatar: pendingAvatar });
+      });
+
+      document.getElementById("profile-save-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const me = getCurrentUser();
+        if (!me) return;
+        me.name = (document.getElementById("profile-name-input")?.value || me.name).trim();
+        me.street = (document.getElementById("profile-street-input")?.value || me.street).trim();
+        me.avatar = pendingAvatar;
+        const newPwd = document.getElementById("profile-new-password-input")?.value || "";
+        if (newPwd.trim().length > 0) {
+          me.password = newPwd.trim();
+        }
+        saveState();
+        document.getElementById("profile-modal")?.classList.add("hidden");
+        document.getElementById("profile-modal")?.classList.remove("flex");
+        renderAll();
+        showToast("Profil mis à jour!");
+      });
+
+      // Modale Administrateur
+      document.getElementById("open-admin-btn")?.addEventListener("click", () => {
+        renderAdminModal();
+        document.getElementById("admin-modal")?.classList.remove("hidden");
+        document.getElementById("admin-modal")?.classList.add("flex");
+      });
+
+      document.getElementById("close-admin-modal")?.addEventListener("click", () => {
+        document.getElementById("admin-modal")?.classList.add("hidden");
+        document.getElementById("admin-modal")?.classList.remove("flex");
+      });
+
+      let adminUploadedWallpaper = "";
+      document.getElementById("admin-wallpaper-file")?.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const data = await readFileAsDataUrl(file);
+        adminUploadedWallpaper = data.dataUrl;
+        const urlInput = document.getElementById("admin-wallpaper-url");
+        if (urlInput) {
+          urlInput.value = file.name;
+          urlInput.dataset.dirty = "1";
+        }
+      });
+
+      document.getElementById("admin-wp-dim-slider")?.addEventListener("input", (e) => {
+        state.wallpaperDim = Math.max(0, Math.min(75, Number(e.target.value || 22)));
+        saveState();
+        applyVisualSettings();
+        renderAdminModal();
+      });
+
+      document.getElementById("admin-apply-wallpaper-btn")?.addEventListener("click", () => {
+        const urlInput = document.getElementById("admin-wallpaper-url");
+        const typedVal = (urlInput?.value || "").trim();
+        if (adminUploadedWallpaper) {
+          state.wallpaperUrl = adminUploadedWallpaper;
+        } else if (typedVal && !typedVal.includes(" ")) {
+          state.wallpaperUrl = typedVal;
+        }
+        if (urlInput) delete urlInput.dataset.dirty;
+        saveState();
+        applyVisualSettings();
+        renderAdminModal();
+        showToast("Fond d'écran mis à jour!");
+      });
+
+      document.getElementById("admin-reset-wallpaper-btn")?.addEventListener("click", () => {
+        adminUploadedWallpaper = "";
+        state.wallpaperUrl = "";
+        const urlInput = document.getElementById("admin-wallpaper-url");
+        const fileInput = document.getElementById("admin-wallpaper-file");
+        if (urlInput) {
+          urlInput.value = "";
+          delete urlInput.dataset.dirty;
+        }
+        if (fileInput) fileInput.value = "";
+        saveState();
+        applyVisualSettings();
+        renderAdminModal();
+        showToast("Fond d'écran réinitialisé.");
+      });
+
+      let adminUploadedMusic = "";
+      document.getElementById("admin-music-file")?.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const data = await readFileAsDataUrl(file);
+        adminUploadedMusic = data.dataUrl;
+        const urlInput = document.getElementById("admin-music-url");
+        if (urlInput) {
+          urlInput.value = file.name;
+          urlInput.dataset.dirty = "1";
+        }
+      });
+
+      document.getElementById("admin-save-music-btn")?.addEventListener("click", () => {
+        const urlInput = document.getElementById("admin-music-url");
+        const fileInput = document.getElementById("admin-music-file");
+        const typedUrl = (urlInput?.value || "").trim();
+        const fileName = fileInput?.files?.[0]?.name || "";
+        const src = adminUploadedMusic || typedUrl;
+        if (!src) {
+          showToast("Choisis un fichier audio ou colle un lien URL.");
+          return;
+        }
+        state.music = {
+          title: fileName || typedUrl || "Musique du site",
+          src,
+          volume: state.music?.volume ?? 45
+        };
+        adminUploadedMusic = "";
+        if (urlInput) delete urlInput.dataset.dirty;
+        saveState();
+        syncMusicPlayer();
+        renderAdminModal();
+        showToast("Musique d'accueil enregistrée!");
+      });
+
+      document.getElementById("admin-clear-music-btn")?.addEventListener("click", () => {
+        adminUploadedMusic = "";
+        state.music = {
+          title: "",
+          src: "",
+          volume: state.music?.volume ?? 45
+        };
+        const urlInput = document.getElementById("admin-music-url");
+        const fileInput = document.getElementById("admin-music-file");
+        if (urlInput) {
+          urlInput.value = "";
+          delete urlInput.dataset.dirty;
+        }
+        if (fileInput) fileInput.value = "";
+        saveState();
+        syncMusicPlayer();
+        renderAdminModal();
+        showToast("Musique retirée.");
+      });
+
+      function copyTextHelper(text, successMsg) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text || "";
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(successMsg || "Copié dans le presse-papiers!");
+        } catch {
+          showToast("Impossible de copier automatiquement.");
+        }
+      }
+
+      function readAdminConfigInputs() {
+        const shareUrl = (document.getElementById("admin-share-url")?.value || "").trim();
+        const githubRepo = (document.getElementById("admin-github-repo")?.value || "").trim();
+        const githubToken = (document.getElementById("admin-github-token")?.value || "").trim();
+        const supabaseUrl = (document.getElementById("admin-supabase-url")?.value || "").trim();
+        const supabaseKey = (document.getElementById("admin-supabase-key")?.value || "").trim();
+        state.config = { shareUrl, githubRepo, githubToken, supabaseUrl, supabaseKey };
+        return state.config;
+      }
+
+      ["admin-share-url", "admin-github-repo", "admin-github-token", "admin-supabase-url", "admin-supabase-key"].forEach(id => {
+        document.getElementById(id)?.addEventListener("input", (e) => {
+          e.target.dataset.dirty = "1";
+          renderAdminModal();
+        });
+      });
+
+      document.getElementById("admin-save-config-btn")?.addEventListener("click", () => {
+        readAdminConfigInputs();
+        ["admin-share-url", "admin-github-repo", "admin-github-token", "admin-supabase-url", "admin-supabase-key"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) delete el.dataset.dirty;
+        });
+        saveState();
+        renderAdminModal();
+        showToast("Configuration enregistrée!");
+        if (hasSupabaseConfigured()) {
+          pullStateFromSupabase(false).then((pulled) => {
+            if (!pulled) pushStateToSupabase();
+          });
+        }
+      });
+
+      document.getElementById("admin-copy-url-btn")?.addEventListener("click", () => {
+        const c = readAdminConfigInputs();
+        const link = c.shareUrl || (window.location ? window.location.href : "");
+        copyTextHelper(link, "Lien du site copié!");
+      });
+
+      document.getElementById("admin-copy-github-btn")?.addEventListener("click", () => {
+        const c = readAdminConfigInputs();
+        copyTextHelper(JSON.stringify({
+          githubRepo: c.githubRepo,
+          githubToken: c.githubToken,
+          shareUrl: c.shareUrl
+        }, null, 2), "Configuration GitHub copiée!");
+      });
+
+      document.getElementById("admin-copy-supabase-btn")?.addEventListener("click", () => {
+        const c = readAdminConfigInputs();
+        copyTextHelper(JSON.stringify({
+          supabaseUrl: c.supabaseUrl,
+          supabaseKey: c.supabaseKey
+        }, null, 2), "Configuration Supabase copiée!");
+      });
+
+      document.getElementById("admin-copy-json-btn")?.addEventListener("click", () => {
+        readAdminConfigInputs();
+        copyTextHelper(JSON.stringify(state, null, 2), "JSON complet copié!");
+      });
+
+      document.getElementById("admin-download-json-btn")?.addEventListener("click", () => {
+        readAdminConfigInputs();
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "coin-des-voisins-sauvegarde.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Sauvegarde JSON téléchargée!");
+        } catch {
+          showToast("Téléchargement non disponible ici.");
+        }
+      });
+
+      document.getElementById("admin-modal")?.addEventListener("click", (e) => {
+        const appBtn = e.target.closest(".approve-user-btn");
+        if (appBtn) {
+          const u = state.users.find(item => item.id === appBtn.dataset.userId);
+          if (u) {
+            u.status = "approved";
+            saveState();
+            renderAll();
+            showToast(`${u.name} est maintenant approuvé!`);
+          }
+          return;
+        }
+
+        const remBtn = e.target.closest(".remove-user-btn");
+        if (remBtn) {
+          state.users = state.users.filter(item => item.id !== remBtn.dataset.userId);
+          saveState();
+          renderAll();
+          showToast("Compte retiré.");
+        }
+      });
+
+      renderAll();
+      if (hasSupabaseConfigured()) {
+        pullStateFromSupabase(false);
+        setInterval(() => {
+          pullStateFromSupabase(false);
+        }, 12000);
+      }
+    });
+  </script>
+</body>
+</html>
