@@ -681,11 +681,11 @@
           volume: 45
         },
         config: {
-          shareUrl: "",
-          githubRepo: "",
+          shareUrl: "https://darkgptsadrift240.github.io/coins-des-voisins/",
+          githubRepo: "https://github.com/darkgptsadrift240/coins-des-voisins",
           githubToken: "",
-          supabaseUrl: "",
-          supabaseKey: ""
+          supabaseUrl: "https://pdztozavznvbnpiteyda.supabase.co",
+          supabaseKey: "sb_publishable_jwuaKKTSClBRUUMCb3eQZg_iXn340Ng"
         },
         users: [
           {
@@ -937,6 +937,14 @@
             state = {
               ...defaults,
               ...parsed,
+              config: {
+                ...defaults.config,
+                ...(parsed.config && typeof parsed.config === "object" ? parsed.config : {}),
+                supabaseUrl: (parsed.config?.supabaseUrl || "").trim() || defaults.config.supabaseUrl,
+                supabaseKey: (parsed.config?.supabaseKey || "").trim() || defaults.config.supabaseKey,
+                shareUrl: (parsed.config?.shareUrl || "").trim() || defaults.config.shareUrl,
+                githubRepo: (parsed.config?.githubRepo || "").trim() || defaults.config.githubRepo
+              },
               music: mergedMusic,
               users: normalizedUsers,
               posts: Array.isArray(parsed.posts) ? parsed.posts : defaults.posts,
