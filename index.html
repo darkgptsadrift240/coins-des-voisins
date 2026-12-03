@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rivière-Montmorency — Le Coin des Voisins</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coin des Voisins" />
+  <meta name="theme-color" content="#07111e" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <link id="app-icon-link" rel="icon" type="image/png" href="" />
+  <link id="app-manifest-link" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -149,6 +156,21 @@
       cursor: pointer;
     }
 
+    .spell-underline {
+      text-decoration: underline wavy #f87171 2px;
+      text-underline-offset: 3px;
+      background: rgba(248, 113, 113, 0.18);
+      color: #fecaca;
+      border-radius: 0.45rem;
+      padding: 0.1rem 0.4rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .spell-underline:hover {
+      background: rgba(248, 113, 113, 0.34);
+    }
+
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -287,7 +309,7 @@
           </div>
         </div>
 
-        <!-- Contrôles de transparence claire + raccourci + sections -->
+        <!-- Contrôles de transparence claire + raccourci + notifications + sections -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-2 glass-card-inner px-3 py-1.5">
             <span class="text-[11px] font-semibold text-slate-200 whitespace-nowrap">Transparence</span>
@@ -300,6 +322,46 @@
             <span>✉️ Messages</span>
             <span id="inbox-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40">0</span>
           </button>
+
+          <!-- Bulle de notifications non vues + sonnerie / vibration / silence -->
+          <div class="relative">
+            <button type="button" id="notif-bell-btn" class="btn-soft inline-flex items-center gap-1.5" title="Notifications non vues et réglages de sonnerie">
+              <span id="notif-bell-icon">🔔</span>
+              <span class="hidden sm:inline">Alertes</span>
+              <span id="notif-unseen-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white border border-rose-300/60">0</span>
+            </button>
+
+            <div id="notif-popover" class="hidden absolute right-0 mt-2 w-80 sm:w-96 glass-panel p-4 space-y-3 z-50 shadow-2xl border border-white/25" style="background: rgba(10, 18, 32, 0.94);">
+              <div class="flex items-center justify-between border-b border-white/15 pb-2">
+                <span class="font-bold text-sm text-white">🔔 Notifications (<span id="notif-popover-count">0</span> non vue(s))</span>
+                <button type="button" id="notif-mark-all-seen-btn" class="text-[11px] font-semibold text-sky-300 hover:text-white underline">Tout marquer vu</button>
+              </div>
+
+              <!-- Choix de sonnerie / vibration / silence -->
+              <div class="glass-card-inner p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="notif-sound-select" class="text-[11px] font-semibold text-slate-200">Sonnerie & Alerte :</label>
+                  <button type="button" id="notif-test-sound-btn" class="btn-soft !px-2 !py-0.5 !text-[11px]">🔊 Tester</button>
+                </div>
+                <select id="notif-sound-select" class="glass-input !py-1.5 !text-xs">
+                  <option value="chime">🔔 Carillon doux (défaut)</option>
+                  <option value="double">🎵 Double bip moderne</option>
+                  <option value="cabin">🏡 Cloche chalet</option>
+                  <option value="alert">⚡ Alerte rapide</option>
+                  <option value="vibrate">📳 Vibration seulement</option>
+                  <option value="silent">🔇 Mode silence</option>
+                </select>
+                <label class="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer pt-0.5">
+                  <input type="checkbox" id="notif-vibrate-checkbox" class="accent-sky-400 w-3.5 h-3.5" checked />
+                  <span>Activer la vibration sur téléphone avec la sonnerie</span>
+                </label>
+              </div>
+
+              <!-- Liste des notifications non vues -->
+              <div id="notif-items-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+
           <button type="button" id="open-admin-btn" class="btn-soft hidden items-center gap-1.5">
             <span>🛠️ Admin</span>
             <span id="admin-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/25 text-sky-200 border border-sky-300/40">0</span>
@@ -329,12 +391,15 @@
 
     <!-- Grille principale (responsive téléphone et ordinateur) -->
     <main id="main-grid" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Colonne gauche : Voisins & présence -->
+      <!-- Colonne gauche : Voisins & présence (repliable) -->
       <aside class="lg:col-span-4 space-y-4">
         <div class="glass-panel p-4 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="font-bold text-base text-white">Voisins du secteur</h2>
-            <span id="online-count-badge" class="text-xs font-semibold text-emerald-300">0 en ligne</span>
+            <div class="flex items-center gap-2">
+              <span id="online-count-badge" class="text-xs font-semibold text-emerald-300">0 en ligne</span>
+              <button type="button" id="toggle-neighbors-btn" class="btn-soft !px-2.5 !py-1 !text-xs">− Réduire</button>
+            </div>
           </div>
           <div id="neighbors-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
@@ -349,15 +414,18 @@
             <button type="button" id="nav-dossiers-btn" class="tab-pill">📁 Le dossier d'en bas</button>
             <button type="button" id="nav-mail-btn" class="tab-pill">✉️ Boîte de messages</button>
           </div>
-          <span class="text-xs text-slate-200/75 hidden sm:inline">Rivière-Montmorency</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="collapse-all-posts-btn" class="btn-soft !px-2.5 !py-1 !text-xs" title="Fermer toutes les bulles en gardant les titres">📦 Tout réduire</button>
+            <button type="button" id="expand-all-posts-btn" class="btn-soft !px-2.5 !py-1 !text-xs" title="Ouvrir toutes les bulles">📂 Tout ouvrir</button>
+          </div>
         </div>
 
         <!-- Vue Fil / Dossier d'en bas -->
         <div id="feed-view" class="space-y-4">
-          <!-- Création de publication ou activité -->
-          <form id="post-form" class="glass-panel p-4 space-y-3">
+          <!-- Création de publication ou activité (repliable) -->
+          <div class="glass-panel p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-sm font-bold text-white">Nouvelle publication</span>
+              <span class="text-base font-bold text-white">Nouvelle publication</span>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="post-folder" class="glass-input !w-auto !py-1.5 !text-xs">
                   <option value="main">Fil principal</option>
@@ -367,48 +435,52 @@
                   <option value="note">Discussion</option>
                   <option value="activity">Activité / Rencontre</option>
                 </select>
+                <button type="button" id="toggle-composer-btn" class="btn-soft !px-2.5 !py-1 !text-xs">− Réduire</button>
               </div>
             </div>
 
-            <textarea id="post-content" rows="3" class="glass-input" placeholder="Écris une nouvelle, une activité ou un commentaire pour les voisins..."></textarea>
+            <form id="post-form" class="space-y-3">
+              <textarea id="post-content" rows="3" lang="fr" spellcheck="true" class="glass-input" placeholder="Écris une nouvelle, une activité ou un commentaire pour les voisins..."></textarea>
+              <div id="post-spellcheck-bar" class="hidden glass-card-inner p-2 text-xs"></div>
 
-            <div id="activity-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 glass-card-inner p-3">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-200 mb-1">Titre de l'activité</label>
-                <input type="text" id="activity-title" class="glass-input !py-1.5 !text-xs" placeholder="Ex. 5 à 7 maïs & eau fraîche" />
+              <div id="activity-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 glass-card-inner p-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-200 mb-1">Titre de l'activité</label>
+                  <input type="text" id="activity-title" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. 5 à 7 maïs & eau fraîche" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-200 mb-1">Date / Heure / Lieu</label>
+                  <input type="text" id="activity-when" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Samedi 17h — 12 Rue de l'Écart" />
+                </div>
               </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-200 mb-1">Date / Heure / Lieu</label>
-                <input type="text" id="activity-when" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Samedi 17h — 12 Rue de l'Écart" />
-              </div>
-            </div>
 
-            <!-- Pièces jointes : lien URL (YouTube, etc.), image, audio ou document (PDF, DOC...) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input type="url" id="post-url" class="glass-input !py-1.5 !text-xs" placeholder="Lien URL (YouTube, article, dossier web...)" />
-              <div class="flex items-center gap-2">
-                <label class="btn-soft !py-1.5 !text-xs cursor-pointer shrink-0">
-                  📎 Fichier / PDF / Photo / Audio
-                  <input type="file" id="post-file-input" class="hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.zip" />
-                </label>
-                <span id="post-file-label" class="text-xs text-slate-200/75 truncate">Aucun fichier</span>
+              <!-- Pièces jointes : lien URL (YouTube, etc.), image, audio ou document (PDF, DOC...) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="url" id="post-url" class="glass-input !py-1.5 !text-xs" placeholder="Lien URL (YouTube, article, dossier web...)" />
+                <div class="flex items-center gap-2">
+                  <label class="btn-soft !py-1.5 !text-xs cursor-pointer shrink-0">
+                    📎 Fichier / PDF / Photo / Audio
+                    <input type="file" id="post-file-input" class="hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.zip" />
+                  </label>
+                  <span id="post-file-label" class="text-xs text-slate-200/75 truncate">Aucun fichier</span>
+                </div>
               </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="flex flex-wrap items-center gap-1.5 text-base relative">
-                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="👍">👍</button>
-                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="😂">😂</button>
-                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🔥">🔥</button>
-                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🌽">🌽</button>
-                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="❤️">❤️</button>
-                <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🎉">🎉</button>
-                <button type="button" id="post-more-emojis-btn" class="btn-soft !px-2.5 !py-1 !text-xs font-semibold">+ Émoticônes</button>
-                <div id="post-emoji-picker" class="hidden absolute left-0 bottom-10 z-30 w-72 sm:w-80 glass-panel p-2.5 grid grid-cols-8 gap-1 text-lg shadow-2xl"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-base relative">
+                  <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="👍">👍</button>
+                  <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="😂">😂</button>
+                  <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🔥">🔥</button>
+                  <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🌽">🌽</button>
+                  <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="❤️">❤️</button>
+                  <button type="button" class="emoji-insert-btn btn-soft !px-2 !py-1" data-target="post-content" data-emoji="🎉">🎉</button>
+                  <button type="button" id="post-more-emojis-btn" class="btn-soft !px-2.5 !py-1 !text-xs font-semibold">+ Émoticônes</button>
+                  <div id="post-emoji-picker" class="hidden absolute left-0 bottom-10 z-30 w-72 sm:w-80 glass-panel p-2.5 grid grid-cols-8 gap-1 text-lg shadow-2xl"></div>
+                </div>
+                <button type="submit" class="btn-primary text-xs sm:text-sm">Publier</button>
               </div>
-              <button type="submit" class="btn-primary text-xs sm:text-sm">Publier</button>
-            </div>
-          </form>
+            </form>
+          </div>
 
           <!-- Liste des publications -->
           <div id="posts-container" class="space-y-4"></div>
@@ -420,17 +492,19 @@
             <h2 class="text-base font-bold text-white">Gmail — Messages des voisins</h2>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="mail-folder-inbox" class="tab-pill active">📥 Boîte de réception</button>
-              <button type="button" id="mail-folder-received" class="tab-pill">📩 Messages reçus</button>
-              <button type="button" id="mail-folder-sent" class="tab-pill">📤 Messages envoyés</button>
+              <button type="button" id="mail-folder-received" class="tab-pill">📩 Non lus</button>
+              <button type="button" id="mail-folder-read" class="tab-pill">✅ Lus</button>
+              <button type="button" id="mail-folder-sent" class="tab-pill">📤 Envoyés</button>
             </div>
           </div>
 
           <form id="compose-mail-form" class="glass-card-inner p-3.5 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <select id="mail-recipient-select" class="glass-input !py-1.5 !text-xs"></select>
-              <input type="text" id="mail-subject-input" class="glass-input !py-1.5 !text-xs" placeholder="Objet du message" />
+              <input type="text" id="mail-subject-input" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Objet du message" />
             </div>
-            <textarea id="mail-body-input" rows="2" class="glass-input !text-xs" placeholder="Écris ton message privé au voisin..."></textarea>
+            <textarea id="mail-body-input" rows="2" lang="fr" spellcheck="true" class="glass-input !text-xs" placeholder="Écris ton message privé au voisin..."></textarea>
+            <div id="mail-spellcheck-bar" class="hidden glass-card-inner p-2 text-xs"></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input type="url" id="mail-url-input" class="glass-input !py-1.5 !text-xs" placeholder="Lien URL (YouTube, document en ligne...)" />
               <div class="flex flex-wrap items-center gap-2">
@@ -503,6 +577,15 @@
         <div class="pt-2 border-t border-white/10 space-y-2">
           <label class="block text-xs font-semibold text-sky-200">Changer mon mot de passe (optionnel)</label>
           <input type="password" id="profile-new-password-input" class="glass-input" placeholder="Nouveau mot de passe pour mon compte" autocomplete="new-password" />
+        </div>
+        <div id="profile-admin-privacy-box" class="hidden pt-2 border-t border-white/10">
+          <label class="flex items-start gap-2.5 cursor-pointer glass-card-inner p-3">
+            <input type="checkbox" id="profile-hide-read-receipt-checkbox" class="mt-0.5 accent-sky-400 w-4 h-4 shrink-0" />
+            <span class="text-xs text-slate-200 leading-snug">
+              <strong class="text-sky-200 block">Mode discret Administrateur (accusé de lecture)</strong>
+              Masquer aux autres voisins si j'ai lu leurs messages privés (ils verront uniquement « ✓ Non lu »).
+            </span>
+          </label>
         </div>
         <button type="submit" class="btn-primary w-full text-sm">Enregistrer mon profil</button>
       </form>
@@ -640,6 +723,68 @@
     function verifyAdminAccessKey(inputValue = "") {
       return String(inputValue || "").trim() === ADMIN_KEY_HASH;
     }
+
+    // Génère l'icône dédiée « Coin des Voisins » pour l'écran d'accueil iPhone / Android
+    (function setupHomeScreenAppIcon() {
+      try {
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const bg = ctx.createLinearGradient(0, 0, size, size);
+        bg.addColorStop(0, "#061428");
+        bg.addColorStop(0.52, "#0284c7");
+        bg.addColorStop(1, "#10b981");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(256, 108);
+        ctx.lineTo(392, 218);
+        ctx.lineTo(356, 218);
+        ctx.lineTo(356, 326);
+        ctx.lineTo(156, 326);
+        ctx.lineTo(156, 218);
+        ctx.lineTo(120, 218);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#0ea5e9";
+        ctx.fillRect(224, 224, 64, 64);
+
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 16;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(98, 376);
+        ctx.bezierCurveTo(175, 344, 235, 408, 312, 376);
+        ctx.bezierCurveTo(355, 358, 388, 366, 414, 378);
+        ctx.stroke();
+
+        const iconDataUrl = canvas.toDataURL("image/png");
+        const appleLink = document.getElementById("apple-touch-icon-link");
+        const iconLink = document.getElementById("app-icon-link");
+        const manifestLink = document.getElementById("app-manifest-link");
+        if (appleLink) appleLink.href = iconDataUrl;
+        if (iconLink) iconLink.href = iconDataUrl;
+        if (manifestLink) {
+          manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+            name: "Rivière-Montmorency — Le Coin des Voisins",
+            short_name: "Coin des Voisins",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#07111e",
+            theme_color: "#07111e",
+            icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }]
+          }));
+        }
+      } catch (e) {}
+    })();
+
     const EMOJI_LIBRARY = [
       "😀","😃","😄","😁","😆","😅","🤣","😂","🙂","😉","😊","😇","🥰","😍","🤩","😘",
       "😋","😛","😜","🤪","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄",
@@ -660,12 +805,266 @@
     let selectedMailContactId = null;
     let selectedMailId = null;
     let bgAudioPlayer = null;
+    let musicUserStopped = false;
     let activeCommentEmojiPickerPostId = null;
     let cloudSyncTimer = null;
     let isApplyingRemoteState = false;
     let voiceMediaRecorder = null;
     let voiceAudioChunks = [];
     let isRecordingVoice = false;
+    let collapsedPosts = {};
+    let isNeighborsCollapsed = false;
+    let isComposerCollapsed = false;
+    let lastKnownNotifCount = null;
+
+    // Préférences de notification & sonnerie par utilisateur
+    function getNotifSettings(userId) {
+      try {
+        const raw = localStorage.getItem(`rm_notif_prefs_${userId || "guest"}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            sound: parsed.sound || "chime",
+            vibrate: parsed.vibrate !== false,
+            seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : []
+          };
+        }
+      } catch {}
+      return { sound: "chime", vibrate: true, seenIds: [] };
+    }
+
+    function saveNotifSettings(userId, prefs) {
+      try {
+        localStorage.setItem(`rm_notif_prefs_${userId || "guest"}`, JSON.stringify(prefs));
+      } catch {}
+    }
+
+    function playNotificationTone(soundType = "chime", withVibrate = true) {
+      if (soundType === "silent") return;
+      if ((soundType === "vibrate" || withVibrate) && navigator.vibrate) {
+        try {
+          navigator.vibrate(soundType === "alert" ? [140, 70, 140, 70, 220] : [160, 80, 160]);
+        } catch {}
+      }
+      if (soundType === "vibrate") return;
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playNote = (freq, startOffset, duration, type = "sine", gainPeak = 0.16) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (soundType === "double") {
+          playNote(784, 0, 0.16, "triangle", 0.18);
+          playNote(1046.5, 0.19, 0.24, "triangle", 0.18);
+        } else if (soundType === "cabin") {
+          playNote(523.25, 0, 0.45, "sine", 0.2);
+          playNote(659.25, 0.18, 0.55, "sine", 0.16);
+          playNote(783.99, 0.36, 0.65, "sine", 0.14);
+        } else if (soundType === "alert") {
+          playNote(880, 0, 0.12, "square", 0.1);
+          playNote(1174.66, 0.14, 0.12, "square", 0.1);
+          playNote(880, 0.28, 0.16, "square", 0.1);
+        } else {
+          // chime par défaut
+          playNote(659.25, 0, 0.25, "sine", 0.18);
+          playNote(987.77, 0.14, 0.42, "sine", 0.16);
+        }
+      } catch {}
+    }
+
+    function computeUserNotifications(me) {
+      if (!me) return [];
+      const prefs = getNotifSettings(me.id);
+      const seenSet = new Set(prefs.seenIds || []);
+      const list = [];
+
+      // 1. Messages privés non lus reçus
+      state.messages.forEach(m => {
+        if (m.toId === me.id && !m.read) {
+          const sender = getUserById(m.fromId);
+          list.push({
+            id: `notif-msg-${m.id}`,
+            type: "message",
+            mailId: m.id,
+            contactId: m.fromId,
+            title: `✉️ Nouveau message de ${sender.name}`,
+            subtitle: m.subject || m.body || "Message privé",
+            time: m.createdAt || "Récent",
+            unseen: !seenSet.has(`notif-msg-${m.id}`)
+          });
+        }
+      });
+
+      // 2. Demandes d'inscription en attente (Admin)
+      if (me.role === "admin" || state.isAdminSession) {
+        state.users.forEach(u => {
+          if (u.status === "pending") {
+            list.push({
+              id: `notif-reg-${u.id}`,
+              type: "admin",
+              title: `🆕 Demande d'inscription : ${u.name}`,
+              subtitle: `${u.street} — En attente d'approbation`,
+              time: "En attente",
+              unseen: !seenSet.has(`notif-reg-${u.id}`)
+            });
+          }
+        });
+      }
+
+      // 3. Nouvelles publications et nouveaux commentaires des autres voisins
+      state.posts.forEach(p => {
+        if (p.authorId !== me.id) {
+          const author = getUserById(p.authorId);
+          const nid = `notif-post-${p.id}`;
+          if (!seenSet.has(nid)) {
+            list.push({
+              id: nid,
+              type: "post",
+              postId: p.id,
+              folder: p.folder || "main",
+              title: `📰 ${author.name} a publié dans ${p.folder === "bottom" ? "Le dossier d'en bas" : "le fil"}`,
+              subtitle: (p.activityTitle || p.content || "Nouvelle publication").slice(0, 70),
+              time: p.createdAt || "Récent",
+              unseen: true
+            });
+          }
+        }
+        (p.comments || []).forEach(c => {
+          if (c.authorId !== me.id) {
+            const cAuthor = getUserById(c.authorId);
+            const cid = `notif-comment-${c.id}`;
+            if (!seenSet.has(cid)) {
+              list.push({
+                id: cid,
+                type: "post",
+                postId: p.id,
+                folder: p.folder || "main",
+                title: `💬 ${cAuthor.name} a commenté une publication`,
+                subtitle: (c.text || "Nouveau commentaire").slice(0, 70),
+                time: c.createdAt || "Récent",
+                unseen: true
+              });
+            }
+          }
+        });
+      });
+
+      return list;
+    }
+
+    function renderNotificationsUI(playAlertIfIncreased = false) {
+      const me = getCurrentUser();
+      const badge = document.getElementById("notif-unseen-badge");
+      const popCount = document.getElementById("notif-popover-count");
+      const listEl = document.getElementById("notif-items-list");
+      const soundSel = document.getElementById("notif-sound-select");
+      const vibCb = document.getElementById("notif-vibrate-checkbox");
+      const bellIcon = document.getElementById("notif-bell-icon");
+
+      if (!me) return;
+      const prefs = getNotifSettings(me.id);
+      if (soundSel) soundSel.value = prefs.sound || "chime";
+      if (vibCb) vibCb.checked = prefs.vibrate !== false;
+      if (bellIcon) bellIcon.textContent = prefs.sound === "silent" ? "🔕" : "🔔";
+
+      const items = computeUserNotifications(me);
+      const unseenItems = items.filter(i => i.unseen);
+      const count = unseenItems.length;
+
+      if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle("hidden", count === 0);
+      }
+      if (popCount) {
+        popCount.textContent = String(count);
+      }
+
+      if (playAlertIfIncreased && lastKnownNotifCount !== null && count > lastKnownNotifCount) {
+        playNotificationTone(prefs.sound, prefs.vibrate);
+      }
+      lastKnownNotifCount = count;
+
+      if (!listEl) return;
+      if (!items.length) {
+        listEl.innerHTML = `<div class="text-slate-300 text-center py-3">Aucune nouvelle notification pour l'instant.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => `
+        <button type="button" class="w-full text-left glass-card-inner p-2.5 hover:bg-white/15 transition space-y-0.5 notif-item-btn ${item.unseen ? "!border-sky-400/50 bg-sky-500/15" : "opacity-75"}"
+          data-notif-id="${escapeHTML(item.id)}"
+          data-notif-type="${escapeHTML(item.type)}"
+          data-mail-id="${escapeHTML(item.mailId || "")}"
+          data-contact-id="${escapeHTML(item.contactId || "")}"
+          data-folder="${escapeHTML(item.folder || "main")}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-white truncate">${item.unseen ? "🔵 " : ""}${escapeHTML(item.title)}</span>
+            <span class="text-[10px] text-slate-300 shrink-0">${escapeHTML(item.time)}</span>
+          </div>
+          <div class="text-[11px] text-slate-200/85 truncate">${escapeHTML(item.subtitle)}</div>
+        </button>
+      `).join("");
+    }
+
+    // Stockage haute capacité (IndexedDB) pour conserver les fichiers MP3 complets localement
+    function saveMusicToIndexedDB(musicObj) {
+      return new Promise(resolve => {
+        try {
+          const req = indexedDB.open("rm_coin_voisins_media_db", 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("media")) db.createObjectStore("media");
+          };
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            const tx = db.transaction("media", "readwrite");
+            tx.objectStore("media").put(musicObj || { title: "", src: "", volume: 45 }, "welcome_music");
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          };
+          req.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    function loadMusicFromIndexedDB() {
+      return new Promise(resolve => {
+        try {
+          const req = indexedDB.open("rm_coin_voisins_media_db", 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("media")) db.createObjectStore("media");
+          };
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            const tx = db.transaction("media", "readonly");
+            const getReq = tx.objectStore("media").get("welcome_music");
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
 
     function createDefaultState() {
       return {
@@ -687,6 +1086,12 @@
           supabaseUrl: "https://pdztozavznvbnpiteyda.supabase.co",
           supabaseKey: "sb_publishable_jwuaKKTSClBRUUMCb3eQZg_iXn340Ng"
         },
+        deletedIds: {
+          users: [],
+          posts: [],
+          comments: [],
+          messages: []
+        },
         users: [
           {
             id: "u-fred",
@@ -696,7 +1101,8 @@
             role: "admin",
             status: "approved",
             online: true,
-            avatar: ""
+            avatar: "",
+            hideReadReceipt: false
           },
           {
             id: "u-chloe",
@@ -772,6 +1178,7 @@
             url: "",
             attachment: null,
             read: false,
+            readAt: "",
             createdAt: "Aujourd'hui • 13h10"
           }
         ]
@@ -779,6 +1186,81 @@
     }
 
     let state = createDefaultState();
+
+    function mergeEntitiesById(remoteArr = [], localArr = [], deletedSet = new Set(), itemMerger = null) {
+      const map = new Map();
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
+        if (item && item.id && !deletedSet.has(item.id)) {
+          map.set(item.id, item);
+        }
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (!item || !item.id || deletedSet.has(item.id)) return;
+        if (map.has(item.id) && typeof itemMerger === "function") {
+          map.set(item.id, itemMerger(map.get(item.id), item));
+        } else {
+          map.set(item.id, item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeFullStates(remotePayload, localState) {
+      if (!remotePayload || typeof remotePayload !== "object") return localState;
+      const rDel = remotePayload.deletedIds || {};
+      const lDel = localState.deletedIds || {};
+      const deletedIds = {
+        users: Array.from(new Set([...(rDel.users || []), ...(lDel.users || [])])),
+        posts: Array.from(new Set([...(rDel.posts || []), ...(lDel.posts || [])])),
+        comments: Array.from(new Set([...(rDel.comments || []), ...(lDel.comments || [])])),
+        messages: Array.from(new Set([...(rDel.messages || []), ...(lDel.messages || [])]))
+      };
+      const delUsers = new Set(deletedIds.users);
+      const delPosts = new Set(deletedIds.posts);
+      const delComments = new Set(deletedIds.comments);
+      const delMessages = new Set(deletedIds.messages);
+
+      const mergedUsers = mergeEntitiesById(remotePayload.users, localState.users, delUsers, (rU, lU) => ({
+        ...rU,
+        ...lU,
+        status: (rU.status === "approved" || lU.status === "approved") ? "approved" : (lU.status || rU.status)
+      }));
+
+      const mergedPosts = mergeEntitiesById(remotePayload.posts, localState.posts, delPosts, (rP, lP) => {
+        const mergedReactions = { ...(rP.reactions || {}) };
+        Object.entries(lP.reactions || {}).forEach(([em, list]) => {
+          mergedReactions[em] = Array.from(new Set([...(mergedReactions[em] || []), ...(list || [])]));
+        });
+        return {
+          ...rP,
+          ...lP,
+          reactions: mergedReactions,
+          rsvps: { ...(rP.rsvps || {}), ...(lP.rsvps || {}) },
+          comments: mergeEntitiesById(rP.comments, lP.comments, delComments)
+        };
+      });
+
+      const mergedMessages = mergeEntitiesById(remotePayload.messages, localState.messages, delMessages, (rM, lM) => ({
+        ...rM,
+        ...lM,
+        read: Boolean(rM.read || lM.read),
+        readAt: lM.readAt || rM.readAt || ""
+      }));
+
+      const resolvedMusic = (localState.music && localState.music.src)
+        ? localState.music
+        : ((remotePayload.music && remotePayload.music.src) ? remotePayload.music : (localState.music || remotePayload.music));
+
+      return {
+        ...remotePayload,
+        ...localState,
+        music: resolvedMusic,
+        users: mergedUsers,
+        posts: mergedPosts,
+        messages: mergedMessages,
+        deletedIds
+      };
+    }
 
     function hasSupabaseConfigured() {
       const url = (state.config?.supabaseUrl || "").trim();
@@ -805,9 +1287,24 @@
         "Authorization": `Bearer ${key}`,
         "Prefer": "resolution=merge-duplicates,return=minimal"
       };
+
+      let stateToPush = state;
+      try {
+        const checkRes = await fetch(`${endpoint}&select=payload`, {
+          method: "GET",
+          headers: { "apikey": key, "Authorization": `Bearer ${key}` }
+        });
+        if (checkRes.ok) {
+          const rows = await checkRes.json();
+          if (Array.isArray(rows) && rows[0]?.payload) {
+            stateToPush = mergeFullStates(rows[0].payload, state);
+          }
+        }
+      } catch {}
+
       const payload = [{
         id: "riviere_montmorency_main",
-        payload: state,
+        payload: stateToPush,
         updated_at: new Date().toISOString()
       }];
 
@@ -849,7 +1346,8 @@
           const localCurrentUser = localUserId ? state.users.find(u => u.id === localUserId) : null;
 
           isApplyingRemoteState = true;
-          const mergedUsers = Array.isArray(remote.users) && remote.users.length ? remote.users : state.users;
+          const mergedAll = mergeFullStates(remote, state);
+          const mergedUsers = Array.isArray(mergedAll.users) && mergedAll.users.length ? mergedAll.users : state.users;
           const syncedUsers = mergedUsers.map(u => {
             if (localCurrentUser && u.id === localCurrentUser.id) {
               return { ...u, online: localCurrentUser.online };
@@ -859,7 +1357,7 @@
 
           state = {
             ...createDefaultState(),
-            ...remote,
+            ...mergedAll,
             users: syncedUsers,
             currentUserId: localUserId || null,
             isAdminSession: Boolean(localUserId && localAdmin),
@@ -871,9 +1369,14 @@
               supabaseKey: state.config?.supabaseKey || remote.config?.supabaseKey || ""
             }
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {}
+          if (state.music?.src) {
+            saveMusicToIndexedDB(state.music);
+          }
           isApplyingRemoteState = false;
-          renderAll();
+          renderAll(true);
           if (showNotice) {
             showToast("Données synchronisées avec le serveur en ligne!");
           }
@@ -896,19 +1399,35 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        try {
+          const lightState = {
+            ...state,
+            music: {
+              title: state.music?.title || "",
+              src: (state.music?.src && state.music.src.length < 300000) ? state.music.src : "",
+              volume: Number(state.music?.volume ?? 45)
+            }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lightState));
+        } catch {}
+      }
+      try {
         localStorage.setItem(SHARED_WALLPAPER_KEY, JSON.stringify({
           wallpaperUrl: state.wallpaperUrl || "",
           wallpaperDim: Number(state.wallpaperDim ?? 22)
         }));
-        localStorage.setItem(SHARED_MUSIC_KEY, JSON.stringify({
+      } catch {}
+      try {
+        const musicPayload = {
           title: state.music?.title || "",
           src: state.music?.src || "",
           volume: Number(state.music?.volume ?? 45)
-        }));
-        scheduleCloudSync();
-      } catch (e) {
-        console.warn("Sauvegarde locale limitée:", e);
-      }
+        };
+        saveMusicToIndexedDB(musicPayload);
+        localStorage.setItem(SHARED_MUSIC_KEY, JSON.stringify(musicPayload));
+      } catch {}
+      scheduleCloudSync();
     }
 
     function loadState() {
@@ -937,6 +1456,12 @@
             state = {
               ...defaults,
               ...parsed,
+              deletedIds: {
+                users: Array.isArray(parsed.deletedIds?.users) ? parsed.deletedIds.users : [],
+                posts: Array.isArray(parsed.deletedIds?.posts) ? parsed.deletedIds.posts : [],
+                comments: Array.isArray(parsed.deletedIds?.comments) ? parsed.deletedIds.comments : [],
+                messages: Array.isArray(parsed.deletedIds?.messages) ? parsed.deletedIds.messages : []
+              },
               config: {
                 ...defaults.config,
                 ...(parsed.config && typeof parsed.config === "object" ? parsed.config : {}),
@@ -987,8 +1512,12 @@
       }
     }
 
-    function playConfiguredMusicIfReady() {
+    function playConfiguredMusicIfReady(forceUserPlay = false) {
       if (!bgAudioPlayer || !state.music?.src) return;
+      if (forceUserPlay) {
+        musicUserStopped = false;
+      }
+      if (musicUserStopped) return;
       bgAudioPlayer.volume = Math.max(0, Math.min(100, Number(state.music?.volume ?? 45))) / 100;
       bgAudioPlayer.play().then(() => {
         const btn = document.getElementById("music-play-pause-btn");
@@ -1034,7 +1563,7 @@
       bar?.classList.remove("hidden");
       bar?.classList.add("flex");
 
-      if (bgAudioPlayer.paused && bgAudioPlayer.currentTime === 0) {
+      if (!musicUserStopped && bgAudioPlayer.paused && bgAudioPlayer.currentTime === 0) {
         bgAudioPlayer.play().catch(() => {});
       }
 
@@ -1043,6 +1572,12 @@
       }
     }
 
+    document.addEventListener("pointerdown", () => {
+      if (!musicUserStopped && state.currentUserId && bgAudioPlayer && state.music?.src && bgAudioPlayer.paused && bgAudioPlayer.currentTime === 0) {
+        playConfiguredMusicIfReady(false);
+      }
+    }, { passive: true });
+
     function escapeHTML(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1050,6 +1585,134 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    const FRENCH_SPELL_MAP = {
+      "bonjoure": ["bonjour"],
+      "bonsoir": ["bonsoir"],
+      "mersi": ["merci"],
+      "merçi": ["merci"],
+      "sa": ["ça", "sa"],
+      "cest": ["c'est"],
+      "cetait": ["c'était"],
+      "jai": ["j'ai"],
+      "jaimerais": ["j'aimerais"],
+      "aujourdhui": ["aujourd'hui"],
+      "peutetre": ["peut-être"],
+      "peuxetre": ["peut-être"],
+      "beaucoups": ["beaucoup"],
+      "bcp": ["beaucoup"],
+      "toujour": ["toujours"],
+      "jamai": ["jamais"],
+      "quandmeme": ["quand même"],
+      "biensur": ["bien sûr"],
+      "s'ilvousplait": ["s'il vous plaît"],
+      "svp": ["s'il vous plaît"],
+      "rendezvous": ["rendez-vous"],
+      "rdv": ["rendez-vous"],
+      "voisinage": ["voisinage"],
+      "voissin": ["voisin"],
+      "voissins": ["voisins"],
+      "activiter": ["activité"],
+      "activites": ["activités"],
+      "evenement": ["événement"],
+      "evenements": ["événements"],
+      "message": ["message"],
+      "mesage": ["message"],
+      "publier": ["publier"],
+      "publir": ["publier"],
+      "commentaire": ["commentaire"],
+      "comentaire": ["commentaire"],
+      "demain": ["demain"],
+      "demin": ["demain"],
+      "samdi": ["samedi"],
+      "dimenche": ["dimanche"],
+      "mercredis": ["mercredi"],
+      "vendredis": ["vendredi"],
+      "interesser": ["intéressé", "intéresser"],
+      "interesse": ["intéressé"],
+      "participer": ["participer"],
+      "participé": ["participer", "participé"],
+      "probleme": ["problème"],
+      "problemes": ["problèmes"],
+      "solution": ["solution"],
+      "sollution": ["solution"],
+      "besoin": ["besoin"],
+      "besion": ["besoin"],
+      "maison": ["maison"],
+      "maisson": ["maison"],
+      "riviere": ["rivière"],
+      "quartier": ["quartier"],
+      "cartier": ["quartier"],
+      "administrateur": ["administrateur"],
+      "administateur": ["administrateur"],
+      "telephone": ["téléphone"],
+      "téléfone": ["téléphone"],
+      "ordinateur": ["ordinateur"],
+      "ordinnateur": ["ordinateur"]
+    };
+
+    function detectSpellingIssues(text = "") {
+      const issues = [];
+      const regex = /[A-Za-zÀ-ÿ'-]+/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        const rawWord = match[0];
+        const lower = rawWord.toLowerCase();
+        if (FRENCH_SPELL_MAP[lower] && !FRENCH_SPELL_MAP[lower].includes(lower)) {
+          issues.push({
+            word: rawWord,
+            index: match.index,
+            suggestions: FRENCH_SPELL_MAP[lower]
+          });
+        }
+      }
+      return issues;
+    }
+
+    function attachSpellChecker(inputEl, barEl) {
+      if (!inputEl || !barEl) return;
+      const updateBar = () => {
+        const text = inputEl.value || "";
+        const issues = detectSpellingIssues(text);
+        if (!issues.length) {
+          barEl.classList.add("hidden");
+          barEl.innerHTML = "";
+          return;
+        }
+        barEl.classList.remove("hidden");
+        barEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-semibold text-amber-200">✍️ Orthographe :</span>
+            ${issues.slice(0, 6).map((iss, idx) => `
+              <span class="inline-flex items-center gap-1">
+                <span class="spell-underline">${escapeHTML(iss.word)}</span>
+                <span>→</span>
+                ${iss.suggestions.map(sug => {
+                  const casedSug = iss.word[0] === iss.word[0].toUpperCase()
+                    ? sug[0].toUpperCase() + sug.slice(1)
+                    : sug;
+                  return `<button type="button" class="spell-fix-btn px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold hover:bg-emerald-500/40" data-idx="${idx}" data-replacement="${escapeHTML(casedSug)}">${escapeHTML(casedSug)}</button>`;
+                }).join("")}
+              </span>
+            `).join(" • ")}
+          </div>
+        `;
+      };
+
+      inputEl.addEventListener("input", updateBar);
+      barEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".spell-fix-btn");
+        if (!btn) return;
+        const issues = detectSpellingIssues(inputEl.value || "");
+        const iss = issues[Number(btn.dataset.idx)];
+        const rep = btn.dataset.replacement || "";
+        if (!iss || !rep) return;
+        const val = inputEl.value || "";
+        inputEl.value = val.slice(0, iss.index) + rep + val.slice(iss.index + iss.word.length);
+        inputEl.focus();
+        updateBar();
+      });
     }
 
     function showToast(msg) {
@@ -1071,7 +1734,8 @@
         avatar: "",
         online: false,
         role: "neighbor",
-        status: "approved"
+        status: "approved",
+        hideReadReceipt: false
       };
     }
 
@@ -1192,6 +1856,20 @@
         phoneBtn.classList.toggle("active", !state.desktopMode);
         desktopBtn.classList.toggle("active", Boolean(state.desktopMode));
       }
+
+      const neighborsList = document.getElementById("neighbors-list");
+      const neighborsBtn = document.getElementById("toggle-neighbors-btn");
+      if (neighborsList && neighborsBtn) {
+        neighborsList.classList.toggle("hidden", isNeighborsCollapsed);
+        neighborsBtn.textContent = isNeighborsCollapsed ? "+ Ouvrir" : "− Réduire";
+      }
+
+      const postForm = document.getElementById("post-form");
+      const composerBtn = document.getElementById("toggle-composer-btn");
+      if (postForm && composerBtn) {
+        postForm.classList.toggle("hidden", isComposerCollapsed);
+        composerBtn.textContent = isComposerCollapsed ? "+ Ouvrir" : "− Réduire";
+      }
     }
 
     function renderLoginSelect() {
@@ -1251,6 +1929,10 @@
       container.innerHTML = filtered.map(post => {
         const author = getUserById(post.authorId);
         const canDelete = Boolean(me && (me.id === post.authorId || me.role === "admin" || state.isAdminSession));
+        const isCollapsed = Boolean(collapsedPosts[post.id]);
+        const bigTitle = post.kind === "activity" && post.activityTitle
+          ? post.activityTitle
+          : (post.content ? post.content.slice(0, 68) + (post.content.length > 68 ? "…" : "") : `Publication de ${author.name}`);
 
         let activityBlock = "";
         if (post.kind === "activity") {
@@ -1323,11 +2005,15 @@
 
         const commentsHTML = (post.comments || []).map(c => {
           const cu = getUserById(c.authorId);
+          const canDeleteComment = Boolean(me && (me.id === c.authorId || me.role === "admin" || state.isAdminSession));
           return `
             <div class="glass-card-inner p-2.5 text-xs space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-white">${escapeHTML(cu.name)}</span>
-                <span class="text-[11px] text-slate-300">${escapeHTML(c.createdAt || "")}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-300">${escapeHTML(c.createdAt || "")}</span>
+                  ${canDeleteComment ? `<button type="button" class="text-[11px] text-rose-300 hover:text-rose-200 delete-comment-btn" data-post-id="${escapeHTML(post.id)}" data-comment-id="${escapeHTML(c.id)}">Supprimer</button>` : ""}
+                </div>
               </div>
               <p class="text-slate-100 whitespace-pre-line">${escapeHTML(c.text || "")}</p>
               ${renderAttachmentHTML(c.url, c.attachment)}
@@ -1337,55 +2023,71 @@
 
         return `
           <article class="glass-panel p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer toggle-post-collapse-btn" data-post-id="${escapeHTML(post.id)}">
                 <div class="w-10 h-10 rounded-full overflow-hidden border border-white/25 bg-slate-800 flex items-center justify-center shrink-0">
                   ${renderAvatarHTML(author)}
                 </div>
-                <div class="min-w-0">
-                  <div class="text-sm font-bold text-white truncate">${escapeHTML(author.name)}</div>
-                  <div class="text-[11px] text-slate-300 truncate">${escapeHTML(author.street)} • ${escapeHTML(post.createdAt || "")}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-base sm:text-lg font-extrabold text-white truncate">${escapeHTML(bigTitle)}</div>
+                  <div class="text-[11px] text-slate-300 truncate">${escapeHTML(author.name)} • ${escapeHTML(author.street)} • ${escapeHTML(post.createdAt || "")}</div>
                 </div>
               </div>
-              ${canDelete ? `<button type="button" class="btn-soft !px-2.5 !py-1 !text-xs text-rose-200 delete-post-btn" data-post-id="${escapeHTML(post.id)}">Supprimer</button>` : ""}
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" class="btn-soft !px-2.5 !py-1 !text-xs toggle-post-collapse-btn" data-post-id="${escapeHTML(post.id)}">
+                  ${isCollapsed ? "+ Ouvrir" : "− Réduire"}
+                </button>
+                ${canDelete ? `<button type="button" class="btn-soft !px-2.5 !py-1 !text-xs text-rose-200 delete-post-btn" data-post-id="${escapeHTML(post.id)}">Supprimer</button>` : ""}
+              </div>
             </div>
 
-            <p class="text-sm text-slate-100 whitespace-pre-line leading-relaxed">${escapeHTML(post.content || "")}</p>
-            ${renderAttachmentHTML(post.url, post.attachment)}
-            ${activityBlock}
+            <div class="${isCollapsed ? "hidden" : "space-y-3"}">
+              <p class="text-sm text-slate-100 whitespace-pre-line leading-relaxed">${escapeHTML(post.content || "")}</p>
+              ${renderAttachmentHTML(post.url, post.attachment)}
+              ${activityBlock}
 
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
-              ${reactionButtons}
-            </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
+                ${reactionButtons}
+              </div>
 
-            <!-- Commentaires (incluant sur les activités) -->
-            <div class="space-y-2 pt-2 border-t border-white/10">
-              <div class="space-y-1.5">${commentsHTML}</div>
-              <form class="comment-form space-y-2 pt-1" data-post-id="${escapeHTML(post.id)}">
-                <div class="flex items-center gap-2">
-                  <input type="text" class="comment-text-input glass-input !py-1.5 !text-xs flex-1" placeholder="Écrire un commentaire..." />
-                  <button type="button" class="btn-soft !px-2 !py-1.5 text-xs comment-emoji-btn" data-emoji="😊">😊</button>
-                  <button type="button" class="btn-soft !px-2 !py-1.5 text-xs comment-emoji-btn" data-emoji="👍">👍</button>
-                  <button type="button" class="btn-soft !px-2 !py-1.5 !text-xs font-semibold comment-more-emoji-btn" data-post-id="${escapeHTML(post.id)}">+ Émojis</button>
-                </div>
-                <div class="comment-emoji-picker ${activeCommentEmojiPickerPostId === post.id ? "grid" : "hidden"} w-full glass-card-inner p-2 grid-cols-8 gap-1 text-base" data-post-id="${escapeHTML(post.id)}">
-                  ${EMOJI_LIBRARY.slice(0, 48).map(em => `<button type="button" class="hover:scale-125 transition comment-pick-emoji" data-emoji="${em}">${em}</button>`).join("")}
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input type="url" class="comment-url-input glass-input !py-1 !text-xs" placeholder="Lien URL (YouTube, site...)" />
-                  <div class="flex items-center justify-between gap-2">
-                    <label class="btn-soft !py-1 !px-2 !text-xs cursor-pointer">
-                      📎 PDF / DOC / Photo / Audio
-                      <input type="file" class="comment-file-input hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt" />
-                    </label>
-                    <button type="submit" class="btn-primary !py-1 !px-3 !text-xs">Commenter</button>
+              <!-- Commentaires (incluant sur les activités) -->
+              <div class="space-y-2 pt-2 border-t border-white/10">
+                <div class="space-y-1.5">${commentsHTML}</div>
+                <form class="comment-form space-y-2 pt-1" data-post-id="${escapeHTML(post.id)}">
+                  <div class="flex items-center gap-2">
+                    <input type="text" lang="fr" spellcheck="true" class="comment-text-input glass-input !py-1.5 !text-xs flex-1" placeholder="Écrire un commentaire..." />
+                    <button type="button" class="btn-soft !px-2 !py-1.5 text-xs comment-emoji-btn" data-emoji="😊">😊</button>
+                    <button type="button" class="btn-soft !px-2 !py-1.5 text-xs comment-emoji-btn" data-emoji="👍">👍</button>
+                    <button type="button" class="btn-soft !px-2 !py-1.5 !text-xs font-semibold comment-more-emoji-btn" data-post-id="${escapeHTML(post.id)}">+ Émojis</button>
                   </div>
-                </div>
-              </form>
+                  <div class="comment-emoji-picker ${activeCommentEmojiPickerPostId === post.id ? "grid" : "hidden"} w-full glass-card-inner p-2 grid-cols-8 gap-1 text-base" data-post-id="${escapeHTML(post.id)}">
+                    ${EMOJI_LIBRARY.slice(0, 48).map(em => `<button type="button" class="hover:scale-125 transition comment-pick-emoji" data-emoji="${em}">${em}</button>`).join("")}
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="url" class="comment-url-input glass-input !py-1 !text-xs" placeholder="Lien URL (YouTube, site...)" />
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="btn-soft !py-1 !px-2 !text-xs cursor-pointer">
+                        📎 PDF / DOC / Photo / Audio
+                        <input type="file" class="comment-file-input hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt" />
+                      </label>
+                      <button type="submit" class="btn-primary !py-1 !px-3 !text-xs">Commenter</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
             </div>
           </article>
         `;
       }).join("");
+    }
+
+    function canSenderSeeReadReceipt(msg) {
+      if (!msg || !msg.read) return false;
+      const recipient = getUserById(msg.toId);
+      if (recipient && recipient.role === "admin" && recipient.hideReadReceipt) {
+        return false;
+      }
+      return true;
     }
 
     function renderMailView() {
@@ -1439,8 +2141,15 @@
       }
 
       const items = state.messages.filter(m => {
-        const matchesFolder = activeMailFolder === "sent" ? m.fromId === me.id : m.toId === me.id;
-        if (!matchesFolder) return false;
+        if (activeMailFolder === "sent") {
+          if (m.fromId !== me.id) return false;
+        } else if (activeMailFolder === "received") {
+          if (m.toId !== me.id || m.read) return false;
+        } else if (activeMailFolder === "read") {
+          if (m.toId !== me.id || !m.read) return false;
+        } else {
+          if (m.toId !== me.id) return false;
+        }
         if (!selectedMailContactId) return true;
         const otherPartyId = activeMailFolder === "sent" ? m.toId : m.fromId;
         return otherPartyId === selectedMailContactId;
@@ -1459,6 +2168,8 @@
       const activeMsg = items.find(m => m.id === selectedMailId) || items[0];
       if (activeMsg && activeMsg.toId === me.id && !activeMsg.read) {
         activeMsg.read = true;
+        const now = new Date();
+        activeMsg.readAt = `${String(now.getHours()).padStart(2, "0")}h${String(now.getMinutes()).padStart(2, "0")}`;
         saveState();
       }
 
@@ -1467,13 +2178,23 @@
         const active = m.id === activeMsg.id;
         const prefix = activeMailFolder === "sent" ? "À : " : "De : ";
         const unreadDot = (m.toId === me.id && !m.read) ? `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>` : "";
+        let sentReceiptBadge = "";
+        if (activeMailFolder === "sent") {
+          const isSeen = canSenderSeeReadReceipt(m);
+          sentReceiptBadge = isSeen
+            ? `<span class="text-[10px] font-semibold text-emerald-300">✓✓ Lu${m.readAt ? ` (${escapeHTML(m.readAt)})` : ""}</span>`
+            : `<span class="text-[10px] text-slate-400">✓ Non lu</span>`;
+        }
         return `
           <button type="button" class="w-full text-left glass-card-inner p-2.5 transition ${active ? "!border-sky-400 bg-sky-500/15" : ""}" data-mail-id="${escapeHTML(m.id)}">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-white truncate">${unreadDot}${prefix}${escapeHTML(other.name)}</span>
               <span class="text-[10px] text-slate-300">${escapeHTML(m.createdAt || "")}</span>
             </div>
-            <div class="text-xs font-semibold text-sky-200 truncate mt-0.5">${escapeHTML(m.subject || "Sans objet")}</div>
+            <div class="flex items-center justify-between gap-2 mt-0.5">
+              <div class="text-xs font-semibold text-sky-200 truncate">${escapeHTML(m.subject || "Sans objet")}</div>
+              ${sentReceiptBadge}
+            </div>
             <div class="text-[11px] text-slate-300 truncate mt-0.5">${escapeHTML(m.body || "")}</div>
           </button>
         `;
@@ -1481,6 +2202,13 @@
 
       const sender = getUserById(activeMsg.fromId);
       const receiver = getUserById(activeMsg.toId);
+      let receiptLine = "";
+      if (activeMsg.fromId === me.id) {
+        const isSeen = canSenderSeeReadReceipt(activeMsg);
+        receiptLine = isSeen
+          ? `<div class="text-xs font-semibold text-emerald-300 mt-1">✓✓ Lu par ${escapeHTML(receiver.name)}${activeMsg.readAt ? ` à ${escapeHTML(activeMsg.readAt)}` : ""}</div>`
+          : `<div class="text-xs text-slate-400 mt-1">✓ Envoyé — Pas encore lu par ${escapeHTML(receiver.name)}</div>`;
+      }
       readerPane.innerHTML = `
         <div class="space-y-3">
           <div class="border-b border-white/15 pb-2.5">
@@ -1488,6 +2216,7 @@
             <div class="text-xs text-slate-300 mt-1">
               De : <strong>${escapeHTML(sender.name)}</strong> • À : <strong>${escapeHTML(receiver.name)}</strong> • ${escapeHTML(activeMsg.createdAt || "")}
             </div>
+            ${receiptLine}
           </div>
           <p class="text-sm text-slate-100 whitespace-pre-line">${escapeHTML(activeMsg.body || "")}</p>
           ${renderAttachmentHTML(activeMsg.url, activeMsg.attachment)}
@@ -1584,7 +2313,7 @@
       }
     }
 
-    function renderAll() {
+    function renderAll(isRemoteSync = false) {
       applyVisualSettings();
       syncMusicPlayer();
       renderLoginSelect();
@@ -1594,6 +2323,7 @@
       const me = getCurrentUser();
 
       if (!me) {
+        lastKnownNotifCount = null;
         if (loginGate) loginGate.classList.remove("hidden");
         if (appShell) {
           appShell.classList.add("hidden");
@@ -1646,20 +2376,55 @@
         adminBadge.classList.toggle("hidden", pendingCount === 0);
       }
 
+      renderNotificationsUI(isRemoteSync);
       renderNeighbors();
       renderPosts();
       renderMailView();
       renderAdminModal();
     }
 
-    function readFileAsDataUrl(file) {
+    function compressImageDataUrl(dataUrl, maxDim = 1280, quality = 0.82) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function readFileAsDataUrl(file, maxImageDim = 1280) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve({
-          name: file.name,
-          type: file.type || "application/octet-stream",
-          dataUrl: reader.result
-        });
+        reader.onload = async () => {
+          let dataUrl = reader.result;
+          const type = file.type || "application/octet-stream";
+          if (type.startsWith("image/") && !type.includes("gif")) {
+            dataUrl = await compressImageDataUrl(dataUrl, maxImageDim, 0.82);
+          }
+          resolve({
+            name: file.name,
+            type,
+            dataUrl
+          });
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -1681,6 +2446,110 @@
     document.addEventListener("DOMContentLoaded", () => {
       loadState();
 
+      // Contrôles de la cloche de notifications et préférences de sonnerie
+      const notifBellBtn = document.getElementById("notif-bell-btn");
+      const notifPopover = document.getElementById("notif-popover");
+      notifBellBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        notifPopover?.classList.toggle("hidden");
+        renderNotificationsUI(false);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (notifPopover && !notifPopover.classList.contains("hidden")) {
+          if (!notifPopover.contains(e.target) && !notifBellBtn?.contains(e.target)) {
+            notifPopover.classList.add("hidden");
+          }
+        }
+      });
+
+      document.getElementById("notif-sound-select")?.addEventListener("change", (e) => {
+        const me = getCurrentUser();
+        if (!me) return;
+        const prefs = getNotifSettings(me.id);
+        prefs.sound = e.target.value;
+        saveNotifSettings(me.id, prefs);
+        renderNotificationsUI(false);
+        playNotificationTone(prefs.sound, prefs.vibrate);
+      });
+
+      document.getElementById("notif-vibrate-checkbox")?.addEventListener("change", (e) => {
+        const me = getCurrentUser();
+        if (!me) return;
+        const prefs = getNotifSettings(me.id);
+        prefs.vibrate = Boolean(e.target.checked);
+        saveNotifSettings(me.id, prefs);
+        if (prefs.vibrate && navigator.vibrate) {
+          try { navigator.vibrate(140); } catch {}
+        }
+      });
+
+      document.getElementById("notif-test-sound-btn")?.addEventListener("click", () => {
+        const me = getCurrentUser();
+        const prefs = me ? getNotifSettings(me.id) : { sound: "chime", vibrate: true };
+        playNotificationTone(prefs.sound, prefs.vibrate);
+      });
+
+      document.getElementById("notif-mark-all-seen-btn")?.addEventListener("click", () => {
+        const me = getCurrentUser();
+        if (!me) return;
+        const prefs = getNotifSettings(me.id);
+        const items = computeUserNotifications(me);
+        prefs.seenIds = Array.from(new Set([...(prefs.seenIds || []), ...items.map(i => i.id)]));
+        saveNotifSettings(me.id, prefs);
+        renderNotificationsUI(false);
+        showToast("Toutes les notifications ont été marquées comme vues.");
+      });
+
+      document.getElementById("notif-items-list")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".notif-item-btn");
+        if (!btn) return;
+        const me = getCurrentUser();
+        if (!me) return;
+        const nid = btn.dataset.notifId;
+        const ntype = btn.dataset.notifType;
+        const prefs = getNotifSettings(me.id);
+        prefs.seenIds = Array.from(new Set([...(prefs.seenIds || []), nid]));
+        saveNotifSettings(me.id, prefs);
+        notifPopover?.classList.add("hidden");
+
+        if (ntype === "message") {
+          selectedMailContactId = btn.dataset.contactId || null;
+          selectedMailId = btn.dataset.mailId || null;
+          switchMainTab("mail");
+        } else if (ntype === "admin") {
+          renderAdminModal();
+          document.getElementById("admin-modal")?.classList.remove("hidden");
+          document.getElementById("admin-modal")?.classList.add("flex");
+        } else {
+          switchMainTab(btn.dataset.folder === "bottom" ? "bottom" : "main");
+        }
+        renderNotificationsUI(false);
+      });
+
+      attachSpellChecker(document.getElementById("post-content"), document.getElementById("post-spellcheck-bar"));
+      attachSpellChecker(document.getElementById("mail-body-input"), document.getElementById("mail-spellcheck-bar"));
+
+      document.getElementById("toggle-neighbors-btn")?.addEventListener("click", () => {
+        isNeighborsCollapsed = !isNeighborsCollapsed;
+        applyVisualSettings();
+      });
+
+      document.getElementById("toggle-composer-btn")?.addEventListener("click", () => {
+        isComposerCollapsed = !isComposerCollapsed;
+        applyVisualSettings();
+      });
+
+      document.getElementById("collapse-all-posts-btn")?.addEventListener("click", () => {
+        state.posts.forEach(p => { collapsedPosts[p.id] = true; });
+        renderPosts();
+      });
+
+      document.getElementById("expand-all-posts-btn")?.addEventListener("click", () => {
+        collapsedPosts = {};
+        renderPosts();
+      });
+
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -1689,7 +2558,6 @@
       document.getElementById("install-shortcut-btn")?.addEventListener("click", handleShortcutInstall);
       document.getElementById("header-shortcut-btn")?.addEventListener("click", handleShortcutInstall);
 
-      // Mode Téléphone / Ordinateur sur la page d'entrée
       document.getElementById("view-phone-btn")?.addEventListener("click", () => {
         state.desktopMode = false;
         saveState();
@@ -1701,7 +2569,6 @@
         applyVisualSettings();
       });
 
-      // Changement d'onglets Connexion / Inscription / Admin sur le portail
       const authTabs = {
         login: {
           btn: document.getElementById("auth-tab-login"),
@@ -1729,7 +2596,6 @@
       authTabs.register.btn?.addEventListener("click", () => switchAuthTab("register"));
       authTabs.admin.btn?.addEventListener("click", () => switchAuthTab("admin"));
 
-      // Connexion voisin (nom de profil ou liste + approbation obligatoire + mot de passe obligatoire non vide)
       const loginSelectEl = document.getElementById("login-user-select");
       const loginNameInputEl = document.getElementById("login-name-input");
       loginSelectEl?.addEventListener("change", () => {
@@ -1775,7 +2641,7 @@
         playConfiguredMusicIfReady();
         showToast(`Bienvenue ${user.name}!`);
       });
-      // Messagerie privée style Gmail + enregistrement vocal
+
       let pendingMailFile = null;
       const mailVoiceBtn = document.getElementById("mail-voice-record-btn");
       const mailVoiceClearBtn = document.getElementById("mail-voice-clear-btn");
@@ -1912,6 +2778,7 @@
             url: "",
             attachment: null,
             read: false,
+            readAt: "",
             createdAt: "À l'instant"
           });
         }
@@ -1926,7 +2793,6 @@
         showToast("Inscription envoyée à l'administrateur.");
       });
 
-      // Connexion Administrateur (clé stricte requise)
       document.getElementById("admin-login-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const code = document.getElementById("admin-code-input")?.value || "";
@@ -1952,7 +2818,6 @@
         showToast("Session administrateur ouverte!");
       });
 
-      // Basculer le statut En ligne / Hors ligne de l'utilisateur connecté
       document.getElementById("toggle-online-btn")?.addEventListener("click", () => {
         const me = getCurrentUser();
         if (!me) return;
@@ -1962,7 +2827,6 @@
         showToast(me.online ? "Tu es maintenant en ligne." : "Tu es maintenant hors ligne.");
       });
 
-      // Déconnexion
       document.getElementById("logout-btn")?.addEventListener("click", () => {
         const me = getCurrentUser();
         if (me) me.online = false;
@@ -1972,11 +2836,11 @@
         renderAll();
       });
 
-      // Contrôles de la musique d'accueil (Jouer/Pause, Stop, Volume)
       document.getElementById("music-play-pause-btn")?.addEventListener("click", async () => {
         if (!bgAudioPlayer || !state.music?.src) return;
         const btn = document.getElementById("music-play-pause-btn");
         if (bgAudioPlayer.paused) {
+          musicUserStopped = false;
           try {
             await bgAudioPlayer.play();
             if (btn) btn.textContent = "⏸ Pause";
@@ -1984,12 +2848,14 @@
             showToast("Appuie de nouveau pour lancer la musique.");
           }
         } else {
+          musicUserStopped = true;
           bgAudioPlayer.pause();
           if (btn) btn.textContent = "▶️ Jouer";
         }
       });
 
       document.getElementById("music-stop-btn")?.addEventListener("click", () => {
+        musicUserStopped = true;
         if (!bgAudioPlayer) return;
         bgAudioPlayer.pause();
         bgAudioPlayer.currentTime = 0;
@@ -2007,7 +2873,6 @@
         saveState();
       });
 
-      // Remplir les tiroirs d'émoticônes pour publication et messages
       function buildEmojiPicker(pickerEl, targetInputId) {
         if (!pickerEl) return;
         pickerEl.innerHTML = EMOJI_LIBRARY.map(em =>
@@ -2034,14 +2899,12 @@
         document.getElementById("mail-emoji-picker")?.classList.toggle("hidden");
       });
 
-      // Transparence claire
       document.getElementById("glass-opacity-slider")?.addEventListener("input", (e) => {
         state.glassOpacity = Number(e.target.value || 16);
         saveState();
         applyVisualSettings();
       });
 
-      // Navigation Fil / Dossier d'en bas / Boîte de messages
       function switchMainTab(mode) {
         const feedView = document.getElementById("feed-view");
         const mailView = document.getElementById("mail-view");
@@ -2078,12 +2941,10 @@
       document.getElementById("nav-mail-btn")?.addEventListener("click", () => switchMainTab("mail"));
       document.getElementById("open-inbox-btn")?.addEventListener("click", () => switchMainTab("mail"));
 
-      // Affichage champs Activité
       document.getElementById("post-kind")?.addEventListener("change", (e) => {
         document.getElementById("activity-fields")?.classList.toggle("hidden", e.target.value !== "activity");
       });
 
-      // Fichier publication
       let pendingPostFile = null;
       document.getElementById("post-file-input")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
@@ -2093,7 +2954,6 @@
         if (lbl) lbl.textContent = file.name;
       });
 
-      // Boutons émojis
       document.querySelectorAll(".emoji-insert-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const targetId = btn.dataset.target;
@@ -2106,7 +2966,6 @@
         });
       });
 
-      // Nouvelle publication
       document.getElementById("post-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const me = getCurrentUser();
@@ -2141,6 +3000,8 @@
 
         pendingPostFile = null;
         e.target.reset();
+        const spellBar = document.getElementById("post-spellcheck-bar");
+        if (spellBar) spellBar.classList.add("hidden");
         const lbl = document.getElementById("post-file-label");
         if (lbl) lbl.textContent = "Aucun fichier";
         document.getElementById("activity-fields")?.classList.add("hidden");
@@ -2149,10 +3010,17 @@
         showToast("Publication ajoutée!");
       });
 
-      // Actions sur les publications (réactions, RSVP, invités, commentaires, suppression)
       document.getElementById("posts-container")?.addEventListener("click", (e) => {
         const me = getCurrentUser();
         if (!me) return;
+
+        const togglePostBtn = e.target.closest(".toggle-post-collapse-btn");
+        if (togglePostBtn) {
+          const pid = togglePostBtn.dataset.postId;
+          collapsedPosts[pid] = !collapsedPosts[pid];
+          renderPosts();
+          return;
+        }
 
         const reactBtn = e.target.closest(".react-btn");
         if (reactBtn) {
@@ -2186,10 +3054,29 @@
 
         const delBtn = e.target.closest(".delete-post-btn");
         if (delBtn) {
-          state.posts = state.posts.filter(p => p.id !== delBtn.dataset.postId);
+          const pid = delBtn.dataset.postId;
+          state.deletedIds = state.deletedIds || { users: [], posts: [], comments: [], messages: [] };
+          state.deletedIds.posts = Array.from(new Set([...(state.deletedIds.posts || []), pid]));
+          state.posts = state.posts.filter(p => p.id !== pid);
           saveState();
           renderPosts();
           showToast("Publication supprimée.");
+          return;
+        }
+
+        const delCommentBtn = e.target.closest(".delete-comment-btn");
+        if (delCommentBtn) {
+          const pid = delCommentBtn.dataset.postId;
+          const cid = delCommentBtn.dataset.commentId;
+          const post = state.posts.find(p => p.id === pid);
+          if (post && Array.isArray(post.comments)) {
+            state.deletedIds = state.deletedIds || { users: [], posts: [], comments: [], messages: [] };
+            state.deletedIds.comments = Array.from(new Set([...(state.deletedIds.comments || []), cid]));
+            post.comments = post.comments.filter(c => c.id !== cid);
+            saveState();
+            renderPosts();
+            showToast("Commentaire supprimé.");
+          }
           return;
         }
 
@@ -2278,30 +3165,19 @@
         renderPosts();
       });
 
-      // Messagerie privée style Gmail
-      document.getElementById("mail-folder-inbox")?.addEventListener("click", () => {
-        activeMailFolder = "inbox";
-        document.getElementById("mail-folder-inbox")?.classList.add("active");
-        document.getElementById("mail-folder-received")?.classList.remove("active");
-        document.getElementById("mail-folder-sent")?.classList.remove("active");
+      function switchMailFolder(folderName, btnId) {
+        activeMailFolder = folderName;
+        ["mail-folder-inbox", "mail-folder-received", "mail-folder-read", "mail-folder-sent"].forEach(id => {
+          document.getElementById(id)?.classList.toggle("active", id === btnId);
+        });
+        selectedMailId = null;
         renderMailView();
-      });
+      }
 
-      document.getElementById("mail-folder-received")?.addEventListener("click", () => {
-        activeMailFolder = "received";
-        document.getElementById("mail-folder-received")?.classList.add("active");
-        document.getElementById("mail-folder-inbox")?.classList.remove("active");
-        document.getElementById("mail-folder-sent")?.classList.remove("active");
-        renderMailView();
-      });
-
-      document.getElementById("mail-folder-sent")?.addEventListener("click", () => {
-        activeMailFolder = "sent";
-        document.getElementById("mail-folder-sent")?.classList.add("active");
-        document.getElementById("mail-folder-inbox")?.classList.remove("active");
-        document.getElementById("mail-folder-received")?.classList.remove("active");
-        renderMailView();
-      });
+      document.getElementById("mail-folder-inbox")?.addEventListener("click", () => switchMailFolder("inbox", "mail-folder-inbox"));
+      document.getElementById("mail-folder-received")?.addEventListener("click", () => switchMailFolder("received", "mail-folder-received"));
+      document.getElementById("mail-folder-read")?.addEventListener("click", () => switchMailFolder("read", "mail-folder-read"));
+      document.getElementById("mail-folder-sent")?.addEventListener("click", () => switchMailFolder("sent", "mail-folder-sent"));
 
       document.getElementById("mail-threads-list")?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-mail-id]");
@@ -2347,6 +3223,7 @@
           url,
           attachment: pendingMailFile,
           read: false,
+          readAt: "",
           createdAt: "À l'instant"
         };
         state.messages.unshift(newMsg);
@@ -2354,6 +3231,8 @@
         selectedMailId = newMsg.id;
         pendingMailFile = null;
         e.target.reset();
+        const mailSpellBar = document.getElementById("mail-spellcheck-bar");
+        if (mailSpellBar) mailSpellBar.classList.add("hidden");
         const lbl = document.getElementById("mail-file-label");
         if (lbl) lbl.textContent = "Aucun fichier";
         updateVoiceUi();
@@ -2369,7 +3248,6 @@
         switchMainTab("mail");
       });
 
-      // Profil & Photo de profil (chacun peut modifier son propre mot de passe)
       let pendingAvatar = "";
       document.getElementById("open-profile-btn")?.addEventListener("click", () => {
         const me = getCurrentUser();
@@ -2379,6 +3257,11 @@
         document.getElementById("profile-street-input").value = me.street;
         const newPwdInput = document.getElementById("profile-new-password-input");
         if (newPwdInput) newPwdInput.value = "";
+        const adminPrivacyBox = document.getElementById("profile-admin-privacy-box");
+        const hideReceiptCb = document.getElementById("profile-hide-read-receipt-checkbox");
+        const isAdminUser = Boolean(me.role === "admin" || state.isAdminSession);
+        if (adminPrivacyBox) adminPrivacyBox.classList.toggle("hidden", !isAdminUser);
+        if (hideReceiptCb) hideReceiptCb.checked = Boolean(me.hideReadReceipt);
         document.getElementById("profile-preview-avatar").innerHTML = renderAvatarHTML({ ...me, avatar: pendingAvatar });
         document.getElementById("profile-modal")?.classList.remove("hidden");
         document.getElementById("profile-modal")?.classList.add("flex");
@@ -2392,7 +3275,7 @@
       document.getElementById("profile-photo-input")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const data = await readFileAsDataUrl(file);
+        const data = await readFileAsDataUrl(file, 420);
         pendingAvatar = data.dataUrl;
         const me = getCurrentUser();
         document.getElementById("profile-preview-avatar").innerHTML = renderAvatarHTML({ ...(me || {}), avatar: pendingAvatar });
@@ -2409,6 +3292,10 @@
         if (newPwd.trim().length > 0) {
           me.password = newPwd.trim();
         }
+        if (me.role === "admin" || state.isAdminSession) {
+          const hideReceiptCb = document.getElementById("profile-hide-read-receipt-checkbox");
+          if (hideReceiptCb) me.hideReadReceipt = Boolean(hideReceiptCb.checked);
+        }
         saveState();
         document.getElementById("profile-modal")?.classList.add("hidden");
         document.getElementById("profile-modal")?.classList.remove("flex");
@@ -2416,7 +3303,6 @@
         showToast("Profil mis à jour!");
       });
 
-      // Modale Administrateur
       document.getElementById("open-admin-btn")?.addEventListener("click", () => {
         renderAdminModal();
         document.getElementById("admin-modal")?.classList.remove("hidden");
@@ -2432,7 +3318,7 @@
       document.getElementById("admin-wallpaper-file")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const data = await readFileAsDataUrl(file);
+        const data = await readFileAsDataUrl(file, 1600);
         adminUploadedWallpaper = data.dataUrl;
         const urlInput = document.getElementById("admin-wallpaper-url");
         if (urlInput) {
@@ -2492,30 +3378,32 @@
         }
       });
 
-      document.getElementById("admin-save-music-btn")?.addEventListener("click", () => {
+      document.getElementById("admin-save-music-btn")?.addEventListener("click", async () => {
         const urlInput = document.getElementById("admin-music-url");
         const fileInput = document.getElementById("admin-music-file");
         const typedUrl = (urlInput?.value || "").trim();
         const fileName = fileInput?.files?.[0]?.name || "";
-        const src = adminUploadedMusic || typedUrl;
+        const src = adminUploadedMusic || typedUrl || (state.music?.src || "");
         if (!src) {
           showToast("Choisis un fichier audio ou colle un lien URL.");
           return;
         }
         state.music = {
-          title: fileName || typedUrl || "Musique du site",
+          title: fileName || typedUrl || state.music?.title || "Musique du site",
           src,
           volume: state.music?.volume ?? 45
         };
         adminUploadedMusic = "";
         if (urlInput) delete urlInput.dataset.dirty;
+        await saveMusicToIndexedDB(state.music);
         saveState();
         syncMusicPlayer();
+        playConfiguredMusicIfReady(true);
         renderAdminModal();
-        showToast("Musique d'accueil enregistrée!");
+        showToast("Musique d'accueil enregistrée et sauvegardée!");
       });
 
-      document.getElementById("admin-clear-music-btn")?.addEventListener("click", () => {
+      document.getElementById("admin-clear-music-btn")?.addEventListener("click", async () => {
         adminUploadedMusic = "";
         state.music = {
           title: "",
@@ -2529,6 +3417,7 @@
           delete urlInput.dataset.dirty;
         }
         if (fileInput) fileInput.value = "";
+        await saveMusicToIndexedDB(state.music);
         saveState();
         syncMusicPlayer();
         renderAdminModal();
@@ -2645,7 +3534,10 @@
 
         const remBtn = e.target.closest(".remove-user-btn");
         if (remBtn) {
-          state.users = state.users.filter(item => item.id !== remBtn.dataset.userId);
+          const uid = remBtn.dataset.userId;
+          state.deletedIds = state.deletedIds || { users: [], posts: [], comments: [], messages: [] };
+          state.deletedIds.users = Array.from(new Set([...(state.deletedIds.users || []), uid]));
+          state.users = state.users.filter(item => item.id !== uid);
           saveState();
           renderAll();
           showToast("Compte retiré.");
@@ -2653,6 +3545,17 @@
       });
 
       renderAll();
+      loadMusicFromIndexedDB().then((dbMusic) => {
+        if (dbMusic && dbMusic.src && !state.music?.src) {
+          state.music = {
+            title: dbMusic.title || "Musique du site",
+            src: dbMusic.src,
+            volume: dbMusic.volume !== undefined ? Number(dbMusic.volume) : Number(state.music?.volume ?? 45)
+          };
+          syncMusicPlayer();
+          renderAdminModal();
+        }
+      });
       if (hasSupabaseConfigured()) {
         pullStateFromSupabase(false);
         setInterval(() => {
