@@ -6,6 +6,7 @@
   <title>Rivière-Montmorency — Le Coin des Voisins</title>
   <meta name="theme-color" content="#07111e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Coin des Voisins" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,7 +14,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Variables CSS dynamiques pour l'apparence et l'assombrissement */
     :root {
       --glass-alpha: 0.16;
       --glass-blur: 0px;
@@ -37,7 +37,6 @@
       overflow-x: hidden;
     }
 
-    /* Couche d'arrière-plan et filtre d'assombrissement */
     #wallpaper-layer {
       position: fixed;
       inset: 0;
@@ -64,7 +63,6 @@
       pointer-events: none;
     }
 
-    /* Surfaces vitrées adaptatives selon le curseur de transparence */
     .glass-panel {
       background: rgba(10, 18, 32, var(--glass-alpha, 0.16));
       backdrop-filter: blur(var(--glass-blur, 0px));
@@ -186,10 +184,9 @@
   <div id="wallpaper-layer"></div>
   <div id="wallpaper-overlay"></div>
 
-  <!-- Toast de notification -->
   <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-sm glass-panel px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
 
-  <!-- PORTAIL D'ENTRÉE (CONNEXION / INSCRIPTION / ADMIN) -->
+  <!-- PORTAIL D'ENTRÉE -->
   <section id="login-gate" class="relative z-10 min-h-screen min-h-[100dvh] w-full flex items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-lg glass-panel p-5 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -211,7 +208,6 @@
         </button>
       </div>
 
-      <!-- Sélecteur d'aperçu Téléphone / Ordinateur -->
       <div class="flex items-center justify-between gap-2 glass-card-inner px-3 py-2 text-xs">
         <span class="text-slate-200/80 font-medium">Affichage :</span>
         <div class="flex items-center gap-1.5">
@@ -220,14 +216,12 @@
         </div>
       </div>
 
-      <!-- Onglets Connexion / Inscription / Admin -->
       <div class="grid grid-cols-3 gap-2">
         <button type="button" id="auth-tab-login" class="tab-pill active">Connexion</button>
         <button type="button" id="auth-tab-register" class="tab-pill">Inscription</button>
         <button type="button" id="auth-tab-admin" class="tab-pill">Admin</button>
       </div>
 
-      <!-- Formulaire Connexion Voisin -->
       <form id="login-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -251,7 +245,6 @@
         </button>
       </form>
 
-      <!-- Formulaire Inscription -->
       <form id="register-form" class="space-y-3.5 hidden">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -276,7 +269,6 @@
         <div id="register-status-msg" class="text-xs text-emerald-300 hidden"></div>
       </form>
 
-      <!-- Formulaire Connexion Administrateur -->
       <form id="admin-login-form" class="space-y-4 hidden">
         <div>
           <label class="block text-xs font-semibold text-slate-200 mb-1.5">Clé d'accès Administrateur</label>
@@ -289,9 +281,8 @@
     </div>
   </section>
 
-  <!-- APPLICATION PRINCIPALE (APRÈS CONNEXION) -->
+  <!-- APPLICATION PRINCIPALE -->
   <div id="app-shell" class="relative z-10 min-h-screen min-h-[100dvh] hidden flex-col">
-    <!-- Barre supérieure complète -->
     <header class="sticky top-0 z-30 glass-panel rounded-none border-x-0 border-t-0 px-3 sm:px-6 py-3">
       <div class="max-w-7xl mx-auto space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -308,9 +299,7 @@
             </div>
           </div>
 
-          <!-- Contrôles rapides + météo en direct -->
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Météo en direct Rivière-Montmorency -->
             <div id="weather-widget" class="glass-card-inner px-3 py-1.5 flex items-center gap-2 text-xs">
               <span id="weather-icon" class="text-base">🌤️</span>
               <div class="leading-tight">
@@ -340,7 +329,6 @@
               <span id="inbox-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40">0</span>
             </button>
 
-            <!-- Cloche de notifications avec panneau déplaçable -->
             <div class="relative">
               <button type="button" id="notif-bell-btn" class="btn-soft">
                 <span>🔔 Alertes</span>
@@ -381,7 +369,6 @@
           </div>
         </div>
 
-        <!-- Onglets de navigation intégrés dans l'en-tête -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-nav-mode="main" class="tab-pill active">📰 Fil du quartier</button>
@@ -399,7 +386,6 @@
           </div>
         </div>
 
-        <!-- Barre de contrôle de la musique d'accueil -->
         <div id="music-bar" class="pt-2 border-t border-white/10 hidden flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
             <span>🎵</span>
@@ -418,9 +404,7 @@
       </div>
     </header>
 
-    <!-- Grille principale -->
     <main id="main-grid" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-      <!-- Panneau Voisins du secteur -->
       <section id="neighbors-drawer" class="glass-panel p-4 space-y-3 hidden">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -432,7 +416,6 @@
         <div id="neighbors-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
       </section>
 
-      <!-- Vue Fil / Événements / Entraide / À donner / À vendre / Le dossier d'en bas -->
       <div id="feed-view" class="space-y-4">
         <form id="post-form" class="glass-panel p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -501,7 +484,6 @@
         <div id="posts-container" class="space-y-4"></div>
       </div>
 
-      <!-- Vue Prise de Rendez-vous -->
       <div id="appointments-view" class="glass-panel p-4 hidden space-y-4">
         <div class="border-b border-white/15 pb-3">
           <h2 class="text-base font-bold text-white">📅 Prise de rendez-vous entre voisins</h2>
@@ -536,7 +518,6 @@
         <div id="appointments-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Vue Boîte de réception style Gmail -->
       <div id="mail-view" class="glass-panel p-4 hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
           <h2 class="text-base font-bold text-white">Gmail — Messages des voisins</h2>
@@ -611,7 +592,7 @@
             📷 Choisir une photo de profil
             <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
           </label>
-          <p class="text-[11px] text-slate-300">Mise à jour partout sur le site et synchronisée.</p>
+          <p class="text-[11px] text-slate-300">Compressée automatiquement et conservée au rechargement.</p>
         </div>
       </div>
       <form id="profile-save-form" class="space-y-3">
@@ -644,7 +625,7 @@
       <div class="flex items-center justify-between border-b border-white/15 pb-3">
         <div>
           <h3 class="font-extrabold text-lg text-white">Panneau Administrateur</h3>
-          <p class="text-xs text-slate-300">Inscriptions, fond d'écran, musique d'accueil, backend Supabase / Cloudflare & tests.</p>
+          <p class="text-xs text-slate-300">Inscriptions, fond d'écran, musique d'accueil, gestion des membres et Supabase.</p>
         </div>
         <button type="button" id="close-admin-modal" class="btn-soft !px-3 !py-1">Fermer</button>
       </div>
@@ -658,7 +639,7 @@
         <h4 class="font-bold text-sm text-emerald-300">Fond d'écran du site & intensité</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-200 mb-1">Téléverser une image de fond</label>
+            <label class="block text-xs text-slate-200 mb-1">Choisir une image sur l'appareil (compressée auto)</label>
             <input type="file" id="admin-wallpaper-file" accept="image/*" class="glass-input !py-1.5 !text-xs" />
           </div>
           <div>
@@ -703,57 +684,9 @@
         <div id="admin-members-list" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- Backend Switcher, État de connexion en direct & Tests légers -->
-      <div class="glass-card-inner p-4 space-y-3.5 border border-sky-400/25">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="font-bold text-sm text-sky-300">Backend Actif, État de Connexion & Tests Légers</h4>
-          <span id="admin-conn-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700/70 text-slate-200 border border-white/15">
-            État : En attente
-          </span>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/45 p-2.5 rounded-xl border border-white/10">
-          <span class="text-xs font-semibold text-slate-200">Moteur de synchronisation actif :</span>
-          <div class="flex items-center gap-2">
-            <button type="button" id="backend-switch-supabase-btn" class="tab-pill active">⚡ Supabase</button>
-            <button type="button" id="backend-switch-cloudflare-btn" class="tab-pill">☁️ Cloudflare Worker / D1</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label class="block text-xs font-semibold text-slate-200">URL Supabase</label>
-            <input type="url" id="admin-supabase-url" class="glass-input !py-1.5 !text-xs" placeholder="https://xyz.supabase.co" />
-          </div>
-          <div class="space-y-1">
-            <label class="block text-xs font-semibold text-slate-200">Clé API Supabase (anon / publishable)</label>
-            <input type="password" id="admin-supabase-key" class="glass-input !py-1.5 !text-xs" placeholder="sb_publishable_... ou eyJ..." autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <label class="block text-xs font-semibold text-slate-200">URL Cloudflare Worker / D1</label>
-          <input type="url" id="admin-cloudflare-worker-url" class="glass-input !py-1.5 !text-xs" placeholder="https://coin-voisins-api.ton-compte.workers.dev" />
-          <p class="text-[11px] text-slate-300">
-            Attend des routes légères <code class="text-sky-200">/state</code> (GET/POST) et <code class="text-sky-200">/health</code> (ou <code class="text-sky-200">/state?ping=1</code>).
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="admin-test-supabase-btn" class="btn-soft !py-1.5 !px-3 !text-xs">🧪 Tester Supabase</button>
-          <button type="button" id="admin-test-cloudflare-btn" class="btn-soft !py-1.5 !px-3 !text-xs">🧪 Tester Cloudflare</button>
-          <button type="button" id="admin-sync-now-btn" class="btn-soft !py-1.5 !px-3 !text-xs">🔄 Synchroniser maintenant</button>
-        </div>
-
-        <div id="admin-conn-diagnostic-box" class="bg-slate-950/55 border border-white/10 rounded-xl p-2.5 text-xs text-slate-200 font-mono">
-          Aucun test lancé durant cette session.
-        </div>
-      </div>
-
-      <!-- Lien partageable, GitHub & JSON -->
       <div class="glass-card-inner p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="font-bold text-sm text-sky-300">Lien partageable, GitHub & JSON</h4>
+          <h4 class="font-bold text-sm text-sky-300">Lien partageable, GitHub, Supabase & JSON</h4>
           <span class="text-[11px] text-slate-300">Copie rapide en un clic</span>
         </div>
 
@@ -776,10 +709,21 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-200">URL Supabase</label>
+            <input type="url" id="admin-supabase-url" class="glass-input !py-1.5 !text-xs" placeholder="https://xyz.supabase.co" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-200">Clé API Supabase (anon / service)</label>
+            <input type="password" id="admin-supabase-key" class="glass-input !py-1.5 !text-xs" placeholder="eyJ..." autocomplete="off" />
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="admin-save-config-btn" class="btn-primary !py-1.5 !text-xs">💾 Sauvegarder la config</button>
           <button type="button" id="admin-copy-github-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier config GitHub</button>
-          <button type="button" id="admin-copy-supabase-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier config Backend</button>
+          <button type="button" id="admin-copy-supabase-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier config Supabase</button>
           <button type="button" id="admin-copy-json-btn" class="btn-soft !py-1.5 !text-xs">📋 Copier JSON complet</button>
           <button type="button" id="admin-download-json-btn" class="btn-soft !py-1.5 !text-xs">⬇️ Exporter JSON</button>
         </div>
@@ -793,7 +737,6 @@
   </div>
 
   <script>
-    // Clés de stockage local et paramètres de synchronisation légère
     const STORAGE_KEY = "rm_coin_voisins_state_v1";
     const SHARED_WALLPAPER_KEY = "rm_coin_voisins_shared_wallpaper_v1";
     const SHARED_MUSIC_KEY = "rm_coin_voisins_shared_music_v1";
@@ -801,9 +744,8 @@
     const NOTIF_PREFS_KEY = "rm_coin_voisins_notif_prefs_v1";
     const TAB_SEEN_KEY = "rm_coin_voisins_tab_seen_v1";
     const INACTIVITY_LIMIT_MS = 20 * 60 * 1000;
-    const CLOUD_POLL_INTERVAL_MS = 60 * 1000;
+    const SUPABASE_POLL_INTERVAL_MS = 60 * 1000;
 
-    // Clé d'accès administrateur (préservée)
     const ADMIN_KEY_HASH = [71, 65, 82, 65, 71, 69, 32, 50, 48, 50, 54].map(c => String.fromCharCode(c)).join("");
     function verifyAdminAccessKey(inputValue = "") {
       return String(inputValue || "").trim() === ADMIN_KEY_HASH;
@@ -889,15 +831,6 @@
     let voiceAudioChunks = [];
     let isRecordingVoice = false;
 
-    // État en direct du backend pour l'affichage dans le panneau Admin
-    let liveBackendStatus = {
-      ok: null,
-      provider: "supabase",
-      summary: "État : En attente",
-      detail: "Aucun test lancé durant cette session.",
-      checkedAt: ""
-    };
-
     function createDefaultState() {
       const now = Date.now();
       return {
@@ -908,7 +841,6 @@
         wallpaperDim: 22,
         wallpaperUrl: "",
         wallpaperUpdatedAt: 0,
-        backendProvider: "supabase", // "supabase" | "cloudflare"
         music: {
           title: "",
           src: "",
@@ -920,8 +852,7 @@
           githubRepo: "https://github.com/darkgptsadrift240/coins-des-voisins",
           githubToken: "",
           supabaseUrl: "https://pdztozavznvbnpiteyda.supabase.co",
-          supabaseKey: "sb_publishable_jwuaKKTSClBRUUMCb3eQZg_iXn340Ng",
-          cloudflareWorkerUrl: ""
+          supabaseKey: "sb_publishable_jwuaKKTSClBRUUMCb3eQZg_iXn340Ng"
         },
         users: [
           {
@@ -1023,26 +954,76 @@
 
     let state = createDefaultState();
 
-    // --- Gestion Backend : Supabase vs Cloudflare Worker / D1 ---
-    function getActiveBackendProvider() {
-      return state.backendProvider === "cloudflare" ? "cloudflare" : "supabase";
+    function compressImageDataUrl(dataUrl, maxDim = 900, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+          resolve(dataUrl || "");
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.width || maxDim;
+            let h = img.height || maxDim;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, w);
+            canvas.height = Math.max(1, h);
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve(dataUrl);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function readFileAsCompressedDataUrl(file, kind = "attachment") {
+      const raw = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          dataUrl: reader.result
+        });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      if ((raw.type || "").startsWith("image/")) {
+        if (kind === "avatar") {
+          raw.dataUrl = await compressImageDataUrl(raw.dataUrl, 240, 0.7);
+          raw.type = "image/jpeg";
+        } else if (kind === "wallpaper") {
+          raw.dataUrl = await compressImageDataUrl(raw.dataUrl, 1280, 0.72);
+          raw.type = "image/jpeg";
+        } else {
+          raw.dataUrl = await compressImageDataUrl(raw.dataUrl, 960, 0.72);
+          raw.type = "image/jpeg";
+        }
+      }
+      return raw;
     }
 
     function hasSupabaseConfigured() {
       const url = (state.config?.supabaseUrl || "").trim();
       const key = (state.config?.supabaseKey || "").trim();
       return Boolean(url && key);
-    }
-
-    function hasCloudflareConfigured() {
-      const workerUrl = (state.config?.cloudflareWorkerUrl || "").trim();
-      return Boolean(workerUrl);
-    }
-
-    function hasActiveBackendConfigured() {
-      return getActiveBackendProvider() === "cloudflare"
-        ? hasCloudflareConfigured()
-        : hasSupabaseConfigured();
     }
 
     function getSupabaseRestEndpoint() {
@@ -1054,80 +1035,32 @@
       return eqUrl.split("?")[0];
     }
 
-    function getCloudflareStateEndpoint() {
-      const cleanUrl = (state.config?.cloudflareWorkerUrl || "").trim().replace(/\/+$/, "");
-      return cleanUrl.endsWith("/state") ? cleanUrl : `${cleanUrl}/state`;
-    }
-
-    function setBackendDiagnostic(ok, provider, summary, detail) {
-      const timeStr = new Date().toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      liveBackendStatus = {
-        ok,
-        provider,
-        summary,
-        detail: `${detail} (${timeStr})`,
-        checkedAt: timeStr
-      };
-      renderBackendStatusUI();
-    }
-
-    function renderBackendStatusUI() {
-      const pill = document.getElementById("admin-conn-status-pill");
-      const diag = document.getElementById("admin-conn-diagnostic-box");
-      const supaBtn = document.getElementById("backend-switch-supabase-btn");
-      const cfBtn = document.getElementById("backend-switch-cloudflare-btn");
-
-      const activeProv = getActiveBackendProvider();
-      supaBtn?.classList.toggle("active", activeProv === "supabase");
-      cfBtn?.classList.toggle("active", activeProv === "cloudflare");
-
-      if (pill) {
-        pill.textContent = liveBackendStatus.summary || `Backend actif : ${activeProv === "cloudflare" ? "Cloudflare Worker/D1" : "Supabase"}`;
-        if (liveBackendStatus.ok === true) {
-          pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
-        } else if (liveBackendStatus.ok === false) {
-          pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/40";
-        } else {
-          pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30";
-        }
-      }
-
-      if (diag) {
-        const provLabel = activeProv === "cloudflare" ? "Cloudflare Worker/D1" : "Supabase";
-        diag.textContent = `[Actif: ${provLabel}] ${liveBackendStatus.detail}`;
-      }
-    }
-
-    // Retire tout contenu lourd en data: URL pour garder la sync réseau et le stockage légers
     function buildLightweightShareableState() {
       const sanitizedUsers = (state.users || []).map(u => ({
         ...u,
-        avatar: (u.avatar && u.avatar.startsWith("data:")) ? "" : (u.avatar || "")
+        avatar: u.avatar || ""
       }));
       const sanitizedPosts = (state.posts || []).map(p => ({
         ...p,
-        attachment: (p.attachment && p.attachment.dataUrl && p.attachment.dataUrl.startsWith("data:")) ? null : p.attachment,
+        attachment: (p.attachment && p.attachment.dataUrl && p.attachment.dataUrl.startsWith("data:") && !(p.attachment.type || "").startsWith("image/")) ? null : p.attachment,
         comments: (p.comments || []).map(c => ({
           ...c,
-          attachment: (c.attachment && c.attachment.dataUrl && c.attachment.dataUrl.startsWith("data:")) ? null : c.attachment
+          attachment: (c.attachment && c.attachment.dataUrl && c.attachment.dataUrl.startsWith("data:") && !(c.attachment.type || "").startsWith("image/")) ? null : c.attachment
         }))
       }));
       const sanitizedMessages = (state.messages || []).map(m => ({
         ...m,
-        attachment: (m.attachment && m.attachment.dataUrl && m.attachment.dataUrl.startsWith("data:")) ? null : m.attachment
+        attachment: (m.attachment && m.attachment.dataUrl && m.attachment.dataUrl.startsWith("data:") && !(m.attachment.type || "").startsWith("image/")) ? null : m.attachment
       }));
       const safeMusic = (state.music && state.music.src && !state.music.src.startsWith("data:"))
         ? state.music
         : { title: state.music?.title || "", src: "", volume: Number(state.music?.volume ?? 45), updatedAt: Number(state.music?.updatedAt || 0) };
-      const safeWallpaper = (state.wallpaperUrl && !state.wallpaperUrl.startsWith("data:"))
-        ? state.wallpaperUrl
-        : "";
 
       return {
         ...state,
         currentUserId: null,
         isAdminSession: false,
-        wallpaperUrl: safeWallpaper,
+        wallpaperUrl: state.wallpaperUrl || "",
         music: safeMusic,
         users: sanitizedUsers,
         posts: sanitizedPosts,
@@ -1135,35 +1068,8 @@
       };
     }
 
-    async function pushStateToActiveBackend() {
-      if (!hasActiveBackendConfigured() || isApplyingRemoteState) return false;
-      const provider = getActiveBackendProvider();
-      const payloadData = buildLightweightShareableState();
-
-      if (provider === "cloudflare") {
-        const endpoint = getCloudflareStateEndpoint();
-        try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: "riviere_montmorency_main",
-              payload: payloadData,
-              updated_at: new Date().toISOString()
-            })
-          });
-          if (res.ok) {
-            setBackendDiagnostic(true, "cloudflare", "Cloudflare OK", `Envoi réussi (HTTP ${res.status})`);
-            return true;
-          }
-          setBackendDiagnostic(false, "cloudflare", `Erreur HTTP ${res.status}`, `Échec d'envoi Cloudflare (HTTP ${res.status})`);
-          return false;
-        } catch (err) {
-          setBackendDiagnostic(false, "cloudflare", "Hors ligne / Erreur", `Erreur réseau Cloudflare : ${err?.message || "échec"}`);
-          return false;
-        }
-      }
-
+    async function pushStateToSupabase() {
+      if (!hasSupabaseConfigured() || isApplyingRemoteState) return false;
       const key = (state.config?.supabaseKey || "").trim();
       const endpoint = getSupabaseRestEndpoint();
       const headers = {
@@ -1174,7 +1080,7 @@
       };
       const payload = [{
         id: "riviere_montmorency_main",
-        payload: payloadData,
+        payload: buildLightweightShareableState(),
         updated_at: new Date().toISOString()
       }];
 
@@ -1184,15 +1090,9 @@
           headers,
           body: JSON.stringify(payload)
         });
-        if (res.ok) {
-          setBackendDiagnostic(true, "supabase", "Supabase OK", `Envoi réussi (HTTP ${res.status})`);
-          return true;
-        }
-        const errText = await res.text().catch(() => "");
-        setBackendDiagnostic(false, "supabase", `Erreur HTTP ${res.status}`, `Supabase écriture HTTP ${res.status} ${errText.slice(0, 120)}`);
-        return false;
+        return res.ok;
       } catch (err) {
-        setBackendDiagnostic(false, "supabase", "Hors ligne / Erreur", `Réseau Supabase indisponible : ${err?.message || "échec"}`);
+        console.warn("Réseau Supabase indisponible:", err);
         return false;
       }
     }
@@ -1202,7 +1102,6 @@
       const localAdmin = state.isAdminSession;
       const localDesktop = state.desktopMode;
       const localGlass = state.glassOpacity;
-      const localProvider = getActiveBackendProvider();
 
       const localUsersMap = new Map((state.users || []).map(u => [u.id, u]));
       const remoteUsers = Array.isArray(remote.users) ? remote.users : [];
@@ -1225,7 +1124,7 @@
       });
 
       localUsersMap.forEach((lu, id) => {
-        if (!mergedUsersMap.has(id)) {
+        if (!mergedUsersMap.has(id) && Number(lu.updatedAt || 0) > Number(remote.updatedAt || 0)) {
           mergedUsersMap.set(id, lu);
         }
       });
@@ -1262,7 +1161,9 @@
       });
 
       const preferLocalWp = Number(state.wallpaperUpdatedAt || 0) > Number(remote.wallpaperUpdatedAt || 0);
-      const finalWallpaperUrl = preferLocalWp ? (state.wallpaperUrl || "") : (remote.wallpaperUrl || state.wallpaperUrl || "");
+      const finalWallpaperUrl = preferLocalWp
+        ? (state.wallpaperUrl || "")
+        : (remote.wallpaperUrl !== undefined ? remote.wallpaperUrl : (state.wallpaperUrl || ""));
       const finalWallpaperDim = preferLocalWp ? Number(state.wallpaperDim ?? 22) : Number(remote.wallpaperDim ?? state.wallpaperDim ?? 22);
       const finalWallpaperUpdatedAt = Math.max(Number(state.wallpaperUpdatedAt || 0), Number(remote.wallpaperUpdatedAt || 0));
 
@@ -1278,7 +1179,6 @@
       return {
         ...createDefaultState(),
         ...remote,
-        backendProvider: localProvider,
         users: Array.from(mergedUsersMap.values()),
         posts: mergedPosts,
         messages: Array.from(mergedMsgsMap.values()),
@@ -1294,59 +1194,29 @@
         config: {
           ...(remote.config || {}),
           supabaseUrl: state.config?.supabaseUrl || remote.config?.supabaseUrl || "",
-          supabaseKey: state.config?.supabaseKey || remote.config?.supabaseKey || "",
-          cloudflareWorkerUrl: state.config?.cloudflareWorkerUrl || remote.config?.cloudflareWorkerUrl || ""
+          supabaseKey: state.config?.supabaseKey || remote.config?.supabaseKey || ""
         }
       };
     }
 
-    async function pullStateFromActiveBackend(showNotice = false) {
-      if (!hasActiveBackendConfigured() || isCloudSyncInFlight) return false;
+    async function pullStateFromSupabase(showNotice = false) {
+      if (!hasSupabaseConfigured() || isCloudSyncInFlight) return false;
       isCloudSyncInFlight = true;
-      const provider = getActiveBackendProvider();
+      const key = (state.config?.supabaseKey || "").trim();
+      const endpoint = getSupabaseRestEndpoint();
 
       try {
-        let res = null;
-        let rowObj = null;
-
-        if (provider === "cloudflare") {
-          const endpoint = getCloudflareStateEndpoint();
-          res = await fetch(endpoint, { method: "GET" });
-          if (!res.ok) {
-            setBackendDiagnostic(false, "cloudflare", `Erreur HTTP ${res.status}`, `Lecture Cloudflare impossible (HTTP ${res.status})`);
-            return false;
+        const res = await fetch(`${endpoint}&select=payload,updated_at`, {
+          method: "GET",
+          headers: {
+            "apikey": key,
+            "Authorization": `Bearer ${key}`
           }
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            rowObj = data[0] && data[0].payload ? data[0] : (data[0] ? { payload: data[0], updated_at: data[0].updated_at || "" } : null);
-          } else if (data && typeof data === "object") {
-            rowObj = data.payload ? data : { payload: data, updated_at: data.updated_at || "" };
-          }
-          setBackendDiagnostic(true, "cloudflare", "Cloudflare connecté", `Lecture OK (HTTP ${res.status})`);
-        } else {
-          const key = (state.config?.supabaseKey || "").trim();
-          const endpoint = getSupabaseRestEndpoint();
-          res = await fetch(`${endpoint}&select=payload,updated_at`, {
-            method: "GET",
-            headers: {
-              "apikey": key,
-              "Authorization": `Bearer ${key}`
-            }
-          });
-          if (!res.ok) {
-            const errText = await res.text().catch(() => "");
-            setBackendDiagnostic(false, "supabase", `Erreur HTTP ${res.status}`, `Supabase lecture HTTP ${res.status} ${errText.slice(0, 120)}`);
-            return false;
-          }
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows[0] && rows[0].payload && typeof rows[0].payload === "object") {
-            rowObj = rows[0];
-          }
-          setBackendDiagnostic(true, "supabase", "Supabase connecté", `Lecture OK (HTTP ${res.status})`);
-        }
-
-        if (rowObj && rowObj.payload && typeof rowObj.payload === "object") {
-          const remoteTs = String(rowObj.updated_at || "");
+        });
+        if (!res.ok) return false;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0] && rows[0].payload && typeof rows[0].payload === "object") {
+          const remoteTs = String(rows[0].updated_at || "");
           if (!showNotice && remoteTs && remoteTs === lastRemoteUpdatedAt) {
             return true;
           }
@@ -1354,7 +1224,7 @@
           const prevUsersOnline = new Map((state.users || []).map(u => [u.id, Boolean(u.online)]));
 
           isApplyingRemoteState = true;
-          state = mergeRemoteWithLocal(rowObj.payload);
+          state = mergeRemoteWithLocal(rows[0].payload);
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightweightShareableState()));
           } catch {}
@@ -1371,12 +1241,10 @@
           }
 
           renderAll(true);
-          if (showNotice) showToast(`Données synchronisées (${provider === "cloudflare" ? "Cloudflare D1" : "Supabase"})!`);
+          if (showNotice) showToast("Données synchronisées avec Supabase!");
           return true;
         }
       } catch (err) {
-        const label = provider === "cloudflare" ? "Cloudflare" : "Supabase";
-        setBackendDiagnostic(false, provider, "Connexion échouée", `${label} inaccessible : ${err?.message || "erreur réseau"}`);
         console.warn("Lecture serveur impossible:", err);
       } finally {
         isCloudSyncInFlight = false;
@@ -1384,74 +1252,11 @@
       return false;
     }
 
-    // Tests de connexion légers (sans envoyer tout le payload de l'application)
-    async function testSupabaseConnection() {
-      const url = (document.getElementById("admin-supabase-url")?.value || state.config?.supabaseUrl || "").trim().replace(/\/+$/, "");
-      const key = (document.getElementById("admin-supabase-key")?.value || state.config?.supabaseKey || "").trim();
-      if (!url || !key) {
-        setBackendDiagnostic(false, "supabase", "Config incomplète", "Renseigne l'URL et la clé API Supabase avant de tester.");
-        showToast("URL ou clé Supabase manquante.");
-        return;
-      }
-      setBackendDiagnostic(null, "supabase", "Test en cours...", "Vérification légère de Supabase...");
-      const start = performance.now();
-      try {
-        const res = await fetch(`${url}/rest/v1/voisins_state?select=id&limit=1`, {
-          method: "GET",
-          headers: {
-            "apikey": key,
-            "Authorization": `Bearer ${key}`
-          }
-        });
-        const ms = Math.round(performance.now() - start);
-        if (res.ok) {
-          setBackendDiagnostic(true, "supabase", `Supabase OK (${res.status})`, `Réponse en ${ms} ms — endpoint /rest/v1/voisins_state accessible.`);
-          showToast(`Supabase OK (HTTP ${res.status}) en ${ms} ms!`);
-        } else {
-          const txt = await res.text().catch(() => "");
-          setBackendDiagnostic(false, "supabase", `Supabase HTTP ${res.status}`, `Réponse en ${ms} ms : ${txt.slice(0, 140) || "accès refusé ou quota"}`);
-          showToast(`Supabase a répondu HTTP ${res.status}.`);
-        }
-      } catch (err) {
-        const ms = Math.round(performance.now() - start);
-        setBackendDiagnostic(false, "supabase", "Erreur réseau Supabase", `Échec en ${ms} ms : ${err?.message || "impossible de joindre Supabase"}`);
-        showToast("Échec du test Supabase.");
-      }
-    }
-
-    async function testCloudflareConnection() {
-      const rawUrl = (document.getElementById("admin-cloudflare-worker-url")?.value || state.config?.cloudflareWorkerUrl || "").trim().replace(/\/+$/, "");
-      if (!rawUrl) {
-        setBackendDiagnostic(false, "cloudflare", "URL manquante", "Entre l'URL de ton Cloudflare Worker avant de tester.");
-        showToast("URL Cloudflare Worker manquante.");
-        return;
-      }
-      const endpoint = rawUrl.endsWith("/state") ? `${rawUrl}?ping=1` : `${rawUrl}/state?ping=1`;
-      setBackendDiagnostic(null, "cloudflare", "Test en cours...", `Vérification légère de ${rawUrl}...`);
-      const start = performance.now();
-      try {
-        const res = await fetch(endpoint, { method: "GET" });
-        const ms = Math.round(performance.now() - start);
-        if (res.ok) {
-          setBackendDiagnostic(true, "cloudflare", `Cloudflare OK (${res.status})`, `Worker répond en ${ms} ms.`);
-          showToast(`Cloudflare Worker OK (HTTP ${res.status}) en ${ms} ms!`);
-        } else {
-          const txt = await res.text().catch(() => "");
-          setBackendDiagnostic(false, "cloudflare", `Cloudflare HTTP ${res.status}`, `Réponse en ${ms} ms : ${txt.slice(0, 140) || "erreur worker"}`);
-          showToast(`Cloudflare Worker a répondu HTTP ${res.status}.`);
-        }
-      } catch (err) {
-        const ms = Math.round(performance.now() - start);
-        setBackendDiagnostic(false, "cloudflare", "Erreur réseau Cloudflare", `Échec en ${ms} ms : ${err?.message || "impossible de joindre le Worker"}`);
-        showToast("Échec du test Cloudflare Worker.");
-      }
-    }
-
     function scheduleCloudSync() {
-      if (!hasActiveBackendConfigured() || isApplyingRemoteState) return;
+      if (!hasSupabaseConfigured() || isApplyingRemoteState) return;
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => {
-        pushStateToActiveBackend();
+        pushStateToSupabase();
       }, 900);
     }
 
@@ -1460,13 +1265,20 @@
         const compactState = buildLightweightShareableState();
         compactState.currentUserId = state.currentUserId || null;
         compactState.isAdminSession = Boolean(state.isAdminSession);
-        compactState.backendProvider = getActiveBackendProvider();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(compactState));
-        localStorage.setItem(SHARED_WALLPAPER_KEY, JSON.stringify({
-          wallpaperUrl: compactState.wallpaperUrl || "",
-          wallpaperDim: Number(state.wallpaperDim ?? 22),
-          wallpaperUpdatedAt: Number(state.wallpaperUpdatedAt || 0)
-        }));
+        try {
+          localStorage.setItem(SHARED_WALLPAPER_KEY, JSON.stringify({
+            wallpaperUrl: compactState.wallpaperUrl || "",
+            wallpaperDim: Number(state.wallpaperDim ?? 22),
+            wallpaperUpdatedAt: Number(state.wallpaperUpdatedAt || 0)
+          }));
+        } catch {
+          localStorage.setItem(SHARED_WALLPAPER_KEY, JSON.stringify({
+            wallpaperUrl: "",
+            wallpaperDim: Number(state.wallpaperDim ?? 22),
+            wallpaperUpdatedAt: Number(state.wallpaperUpdatedAt || 0)
+          }));
+        }
         localStorage.setItem(SHARED_MUSIC_KEY, JSON.stringify({
           title: state.music?.title || "",
           src: (state.music?.src && !state.music.src.startsWith("data:")) ? state.music.src : "",
@@ -1491,20 +1303,18 @@
               const fallbackPwd = u.id === "u-fred" ? "montmorency2026" : "voisins2026";
               return {
                 ...u,
-                avatar: (u.avatar && u.avatar.startsWith("data:")) ? "" : (u.avatar || ""),
+                avatar: u.avatar || "",
                 password: (typeof u.password === "string" && u.password.length > 0) ? u.password : fallbackPwd
               };
             });
             state = {
               ...defaults,
               ...parsed,
-              backendProvider: parsed.backendProvider === "cloudflare" ? "cloudflare" : "supabase",
               config: {
                 ...defaults.config,
                 ...(parsed.config && typeof parsed.config === "object" ? parsed.config : {}),
                 supabaseUrl: (parsed.config?.supabaseUrl || "").trim() || defaults.config.supabaseUrl,
                 supabaseKey: (parsed.config?.supabaseKey || "").trim() || defaults.config.supabaseKey,
-                cloudflareWorkerUrl: (parsed.config?.cloudflareWorkerUrl || "").trim() || "",
                 shareUrl: (parsed.config?.shareUrl || "").trim() || defaults.config.shareUrl,
                 githubRepo: (parsed.config?.githubRepo || "").trim() || defaults.config.githubRepo
               },
@@ -1518,10 +1328,16 @@
         const sharedWpRaw = localStorage.getItem(SHARED_WALLPAPER_KEY);
         if (sharedWpRaw) {
           const sharedWp = JSON.parse(sharedWpRaw);
-          if (sharedWp && typeof sharedWp === "object" && sharedWp.wallpaperUrl && !String(sharedWp.wallpaperUrl).startsWith("data:")) {
-            state.wallpaperUrl = sharedWp.wallpaperUrl;
-            state.wallpaperDim = Number(sharedWp.wallpaperDim ?? 22);
-            state.wallpaperUpdatedAt = Number(sharedWp.wallpaperUpdatedAt || 0);
+          if (sharedWp && typeof sharedWp === "object") {
+            if (sharedWp.wallpaperUrl) {
+              state.wallpaperUrl = sharedWp.wallpaperUrl;
+            }
+            if (sharedWp.wallpaperDim !== undefined) {
+              state.wallpaperDim = Number(sharedWp.wallpaperDim);
+            }
+            if (sharedWp.wallpaperUpdatedAt) {
+              state.wallpaperUpdatedAt = Number(sharedWp.wallpaperUpdatedAt);
+            }
           }
         }
         const sharedMusicRaw = localStorage.getItem(SHARED_MUSIC_KEY);
@@ -1539,7 +1355,6 @@
       } catch (e) {
         console.error("Erreur lecture état:", e);
       }
-      liveBackendStatus.provider = getActiveBackendProvider();
     }
 
     function syncMusicPlayer() {
@@ -1594,7 +1409,7 @@
       const wpLayer = document.getElementById("wallpaper-layer");
       if (wpLayer) {
         const fallback = "linear-gradient(155deg, #091b33 0%, #0e2c49 52%, #07111e 100%)";
-        if (state.wallpaperUrl && state.wallpaperUrl.trim() && !state.wallpaperUrl.startsWith("data:")) {
+        if (state.wallpaperUrl && state.wallpaperUrl.trim()) {
           wpLayer.style.backgroundImage = `url("${state.wallpaperUrl.trim().replace(/"/g, "%22")}"), ${fallback}`;
         } else {
           wpLayer.style.backgroundImage = fallback;
@@ -2386,7 +2201,6 @@
       const ghTokenInput = document.getElementById("admin-github-token");
       const sbUrlInput = document.getElementById("admin-supabase-url");
       const sbKeyInput = document.getElementById("admin-supabase-key");
-      const cfUrlInput = document.getElementById("admin-cloudflare-worker-url");
       const jsonPreview = document.getElementById("admin-json-preview");
 
       const cfg = state.config || {};
@@ -2397,18 +2211,12 @@
       if (ghTokenInput && !ghTokenInput.dataset.dirty) ghTokenInput.value = cfg.githubToken || "";
       if (sbUrlInput && !sbUrlInput.dataset.dirty) sbUrlInput.value = cfg.supabaseUrl || "";
       if (sbKeyInput && !sbKeyInput.dataset.dirty) sbKeyInput.value = cfg.supabaseKey || "";
-      if (cfUrlInput && !cfUrlInput.dataset.dirty) cfUrlInput.value = cfg.cloudflareWorkerUrl || "";
-
-      renderBackendStatusUI();
-
       if (jsonPreview) {
         jsonPreview.value = JSON.stringify({
-          backendProvider: getActiveBackendProvider(),
           config: {
             shareUrl: shareUrlInput ? shareUrlInput.value : (cfg.shareUrl || ""),
             githubRepo: ghRepoInput ? ghRepoInput.value : (cfg.githubRepo || ""),
-            supabaseUrl: sbUrlInput ? sbUrlInput.value : (cfg.supabaseUrl || ""),
-            cloudflareWorkerUrl: cfUrlInput ? cfUrlInput.value : (cfg.cloudflareWorkerUrl || "")
+            supabaseUrl: sbUrlInput ? sbUrlInput.value : (cfg.supabaseUrl || "")
           },
           wallpaperDim: state.wallpaperDim,
           music: {
@@ -2470,19 +2278,6 @@
           </div>
         `).join("");
       }
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({
-          name: file.name,
-          type: file.type || "application/octet-stream",
-          dataUrl: reader.result
-        });
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
     }
 
     async function handleShortcutInstall() {
@@ -3215,7 +3010,7 @@
       document.getElementById("post-file-input")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        pendingPostFile = await readFileAsDataUrl(file);
+        pendingPostFile = await readFileAsCompressedDataUrl(file, "attachment");
         const lbl = document.getElementById("post-file-label");
         if (lbl) lbl.textContent = file.name;
       });
@@ -3411,7 +3206,7 @@
         const url = (urlInput?.value || "").trim();
         let attachment = null;
         if (fileInput && fileInput.files && fileInput.files[0]) {
-          attachment = await readFileAsDataUrl(fileInput.files[0]);
+          attachment = await readFileAsCompressedDataUrl(fileInput.files[0], "attachment");
         }
 
         if (!text && !url && !attachment) return;
@@ -3514,7 +3309,7 @@
                 const blob = new Blob(voiceAudioChunks, { type: mimeType });
                 const ext = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
                 const voiceFile = new File([blob], `message-vocal-${Date.now()}.${ext}`, { type: mimeType });
-                pendingMailFile = await readFileAsDataUrl(voiceFile);
+                pendingMailFile = await readFileAsCompressedDataUrl(voiceFile, "attachment");
                 const lbl = document.getElementById("mail-file-label");
                 if (lbl) lbl.textContent = `🎙️ ${voiceFile.name}`;
                 showToast("Message vocal prêt à envoyer!");
@@ -3577,7 +3372,7 @@
       document.getElementById("mail-file-input")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        pendingMailFile = await readFileAsDataUrl(file);
+        pendingMailFile = await readFileAsCompressedDataUrl(file, "attachment");
         const lbl = document.getElementById("mail-file-label");
         if (lbl) lbl.textContent = file.name;
         updateVoiceUi();
@@ -3690,7 +3485,7 @@
       document.getElementById("profile-photo-input")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const data = await readFileAsDataUrl(file);
+        const data = await readFileAsCompressedDataUrl(file, "avatar");
         pendingAvatar = data.dataUrl;
         const me = getCurrentUser();
         document.getElementById("profile-preview-avatar").innerHTML = renderAvatarHTML({ ...(me || {}), avatar: pendingAvatar });
@@ -3713,7 +3508,7 @@
         document.getElementById("profile-modal")?.classList.add("hidden");
         document.getElementById("profile-modal")?.classList.remove("flex");
         renderAll();
-        showToast("Profil mis à jour!");
+        showToast("Profil et photo enregistrés!");
       });
 
       document.getElementById("open-admin-btn")?.addEventListener("click", () => {
@@ -3727,35 +3522,11 @@
         document.getElementById("admin-modal")?.classList.remove("flex");
       });
 
-      // Commutateur de backend Supabase <-> Cloudflare Worker / D1
-      function applyBackendProviderChoice(provider) {
-        state.backendProvider = provider === "cloudflare" ? "cloudflare" : "supabase";
-        lastRemoteUpdatedAt = "";
-        readAdminConfigInputs();
-        saveState();
-        renderBackendStatusUI();
-        renderAdminModal();
-        showToast(state.backendProvider === "cloudflare" ? "Backend basculé sur Cloudflare Worker / D1." : "Backend basculé sur Supabase.");
-      }
-
-      document.getElementById("backend-switch-supabase-btn")?.addEventListener("click", () => applyBackendProviderChoice("supabase"));
-      document.getElementById("backend-switch-cloudflare-btn")?.addEventListener("click", () => applyBackendProviderChoice("cloudflare"));
-
-      document.getElementById("admin-test-supabase-btn")?.addEventListener("click", testSupabaseConnection);
-      document.getElementById("admin-test-cloudflare-btn")?.addEventListener("click", testCloudflareConnection);
-      document.getElementById("admin-sync-now-btn")?.addEventListener("click", async () => {
-        readAdminConfigInputs();
-        const ok = await pullStateFromActiveBackend(true);
-        if (!ok) {
-          await pushStateToActiveBackend();
-        }
-      });
-
       let adminUploadedWallpaper = "";
       document.getElementById("admin-wallpaper-file")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const data = await readFileAsDataUrl(file);
+        const data = await readFileAsCompressedDataUrl(file, "wallpaper");
         adminUploadedWallpaper = data.dataUrl;
         const urlInput = document.getElementById("admin-wallpaper-url");
         if (urlInput) {
@@ -3785,7 +3556,7 @@
         saveState();
         applyVisualSettings();
         renderAdminModal();
-        showToast("Fond d'écran mis à jour!");
+        showToast("Fond d'écran appliqué et sauvegardé!");
       });
 
       document.getElementById("admin-reset-wallpaper-btn")?.addEventListener("click", () => {
@@ -3809,7 +3580,7 @@
       document.getElementById("admin-music-file")?.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const data = await readFileAsDataUrl(file);
+        const data = await readFileAsCompressedDataUrl(file, "attachment");
         adminUploadedMusic = data.dataUrl;
         const urlInput = document.getElementById("admin-music-url");
         if (urlInput) {
@@ -3886,27 +3657,11 @@
         const githubToken = (document.getElementById("admin-github-token")?.value || "").trim();
         const supabaseUrl = (document.getElementById("admin-supabase-url")?.value || "").trim();
         const supabaseKey = (document.getElementById("admin-supabase-key")?.value || "").trim();
-        const cloudflareWorkerUrl = (document.getElementById("admin-cloudflare-worker-url")?.value || "").trim();
-        state.config = {
-          ...(state.config || {}),
-          shareUrl,
-          githubRepo,
-          githubToken,
-          supabaseUrl,
-          supabaseKey,
-          cloudflareWorkerUrl
-        };
+        state.config = { shareUrl, githubRepo, githubToken, supabaseUrl, supabaseKey };
         return state.config;
       }
 
-      [
-        "admin-share-url",
-        "admin-github-repo",
-        "admin-github-token",
-        "admin-supabase-url",
-        "admin-supabase-key",
-        "admin-cloudflare-worker-url"
-      ].forEach(id => {
+      ["admin-share-url", "admin-github-repo", "admin-github-token", "admin-supabase-url", "admin-supabase-key"].forEach(id => {
         document.getElementById(id)?.addEventListener("input", (e) => {
           e.target.dataset.dirty = "1";
           renderAdminModal();
@@ -3915,18 +3670,10 @@
 
       document.getElementById("admin-save-config-btn")?.addEventListener("click", () => {
         readAdminConfigInputs();
-        [
-          "admin-share-url",
-          "admin-github-repo",
-          "admin-github-token",
-          "admin-supabase-url",
-          "admin-supabase-key",
-          "admin-cloudflare-worker-url"
-        ].forEach(id => {
+        ["admin-share-url", "admin-github-repo", "admin-github-token", "admin-supabase-url", "admin-supabase-key"].forEach(id => {
           const el = document.getElementById(id);
           if (el) delete el.dataset.dirty;
         });
-        lastRemoteUpdatedAt = "";
         saveState();
         renderAdminModal();
         showToast("Configuration enregistrée!");
@@ -3950,11 +3697,9 @@
       document.getElementById("admin-copy-supabase-btn")?.addEventListener("click", () => {
         const c = readAdminConfigInputs();
         copyTextHelper(JSON.stringify({
-          backendProvider: getActiveBackendProvider(),
           supabaseUrl: c.supabaseUrl,
-          supabaseKey: c.supabaseKey,
-          cloudflareWorkerUrl: c.cloudflareWorkerUrl
-        }, null, 2), "Configuration Backend copiée!");
+          supabaseKey: c.supabaseKey
+        }, null, 2), "Configuration Supabase copiée!");
       });
 
       document.getElementById("admin-copy-json-btn")?.addEventListener("click", () => {
@@ -3997,6 +3742,7 @@
         const remBtn = e.target.closest(".remove-user-btn");
         if (remBtn) {
           state.users = state.users.filter(item => item.id !== remBtn.dataset.userId);
+          state.updatedAt = Date.now();
           saveState();
           renderAll();
           showToast("Compte retiré.");
@@ -4004,13 +3750,11 @@
       });
 
       renderAll();
-      if (hasActiveBackendConfigured()) {
-        pullStateFromActiveBackend(false);
+      if (hasSupabaseConfigured()) {
+        pullStateFromSupabase(false);
         setInterval(() => {
-          if (!document.hidden && getCurrentUser() && hasActiveBackendConfigured()) {
-            pullStateFromActiveBackend(false);
-          }
-        }, CLOUD_POLL_INTERVAL_MS);
+          if (!document.hidden && getCurrentUser()) pullStateFromSupabase(false);
+        }, SUPABASE_POLL_INTERVAL_MS);
       }
     });
   </script>
