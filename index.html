@@ -12426,7 +12426,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  const LS="rm_gd_v1";
  const lget=()=>{try{return JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){return{}}};
  const lset=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
- const MUS="musique-guide.mp3",CLIPS=["clip-leger.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],CLIP=CLIPS[0];
+ const MUS="musique-guide.mp3",MUSN=["musique-guide.mp3","musique-guiGITUB OUVERTUREde.mp3"],CLIPS=["clip-leger.mp4","clip-leger_3.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],CLIP=CLIPS[0];
  // ---------- radio en pause pendant l'explication + bouton « Reprendre la radio » ----------
  let pill=null,pillT=0;
  function hideBack(){clearInterval(pillT);pillT=0;if(pill){pill.remove();pill=null}}
@@ -12480,7 +12480,12 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  function musEl(){
   if(mus)return mus;
   const a=new Audio();a.loop=true;a.preload="none";a.volume=volOK?vol0():1;
-  a.addEventListener("error",()=>{const b=$("gd-musbar");if(b){b.dataset.bad="1";b.hidden=true}});
+  let mi=0;
+  // pas le bon nom sur le site ? on essaie le nom de secours avant de cacher la barre de musique
+  a.addEventListener("error",()=>{
+   if(mi<MUSN.length-1){mi++;try{a.src=MUSN[mi];a.load();if(a.__want){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}return}
+   const b=$("gd-musbar");if(b){b.dataset.bad="1";b.hidden=true}
+  });
   a.addEventListener("play",()=>{why="";watch(true);ui()});
   a.addEventListener("pause",()=>{watch(false);ui()});
   a.src=MUS;mus=a;return a;
@@ -12506,7 +12511,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
    if(r<0||recording()){why="rec";ui();return}
   }else if(radioPlaying()){why="radio";ui();return}
   const o=lget();if(user){o.mus=1;lset(o)}
-  const a=musEl();why="";
+  const a=musEl();why="";a.__want=1;
   try{a.volume=volOK?0:1}catch(e){}
   try{const p=a.play();if(p&&p.catch)p.catch(()=>{why="blocked";ui()})}catch(e){why="blocked"}
   musTo(vol0());
@@ -12516,7 +12521,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   if(user){const o=lget();o.mus=0;lset(o)}
   why=reason||"";
   if(!mus){ui();return}
-  const a=mus;
+  const a=mus;a.__want=0;
   if(now){clearInterval(fade);fade=0;try{a.pause()}catch(e){}ui();return}
   musTo(0,()=>{try{if(mus===a)a.pause()}catch(e){}ui()});
   ui();
@@ -12633,7 +12638,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  const ra=window.renderAll;
  if(typeof ra==="function")window.renderAll=function(){const r=ra.apply(this,arguments);try{wire();adm()}catch(e){}return r};
  try{wire();adm()}catch(e){}
- window.rmGuide={files:()=>({mus:MUS,clips:CLIPS.slice()}),hold:()=>{if(clipV)clipClose(false);if(playing())musPause("clip",false,true)},music:()=>mus,musPlay:()=>musPlay(true),musPause:()=>musPause("",true),clipOpen,clipClose:()=>clipClose(true),state:()=>({playing:playing(),why,entered,vol:mus?mus.volume:null,clip:!!clipV}),back:()=>pill,volOK};
+ window.rmGuide={files:()=>({mus:MUS,musAlt:MUSN.slice(1),clips:CLIPS.slice()}),hold:()=>{if(clipV)clipClose(false);if(playing())musPause("clip",false,true)},music:()=>mus,musPlay:()=>musPlay(true),musPause:()=>musPause("",true),clipOpen,clipClose:()=>clipClose(true),state:()=>({playing:playing(),why,entered,vol:mus?mus.volume:null,clip:!!clipV}),back:()=>pill,volOK};
 })();
 
 </script>
@@ -12642,8 +12647,8 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
 (function(){
  "use strict";
  const V=1,LS="rm_cg_v1";
- // le fichier attendu, puis deux noms de secours (téléchargement renommé « (1) », ou l'ancien fichier de 46 Mo)
- const CLIPS=["clip-leger.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],CLIP=CLIPS[0];
+ // le fichier attendu, puis des noms de secours (téléchargement doublé « _3 » ou « (1) », ou l'ancien fichier de 46 Mo)
+ const CLIPS=["clip-leger.mp4","clip-leger_3.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],CLIP=CLIPS[0];
  let ci=0,ecode=0,picked=false;
  const $=id=>document.getElementById(id);
  const toast=t=>{try{showToast(t)}catch(e){}};
@@ -17484,11 +17489,11 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
 
  // ---------- fichiers attendus à côté de index.html ----------
  function wanted(){
-  let clips=["clip-leger.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],mus="musique-guide.mp3",fonds=["fond-aurore-iss.webp","fond-vent-solaire.webp","fond-aurore-fjord.webp","fond-terre-reseau.webp","fond-solar-orbiter.webp"];
+  let clips=["clip-leger.mp4","clip-leger_3.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],mus="musique-guide.mp3",musAlt=[],fonds=["fond-aurore-iss.webp","fond-vent-solaire.webp","fond-aurore-fjord.webp","fond-terre-reseau.webp","fond-solar-orbiter.webp"];
   try{if(window.rmBienvenue&&window.rmBienvenue.clips)clips=window.rmBienvenue.clips}catch(e){}
-  try{if(window.rmGuide&&window.rmGuide.files){const f=window.rmGuide.files();if(f&&f.mus)mus=f.mus}}catch(e){}
+  try{if(window.rmGuide&&window.rmGuide.files){const f=window.rmGuide.files();if(f&&f.mus)mus=f.mus;if(f&&f.musAlt)musAlt=f.musAlt.slice()}}catch(e){}
   try{if(window.__fonds&&window.__fonds.list&&window.__fonds.list.length)fonds=window.__fonds.list.map(x=>x.f)}catch(e){}
-  return {clips,mus,fonds};
+  return {clips,mus,musAlt,fonds};
  }
  const mo=n=>n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" Mo":(n>0?Math.max(1,Math.round(n/1024))+" Ko":"");
  async function probe(name){
@@ -17516,7 +17521,9 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
    if(j>0)L.push({k:"warn",t:"Clip de bienvenue : « "+w.clips[0]+" » est introuvable, mais « "+w.clips[j]+" » est là et joue quand même. Renomme-le « "+w.clips[0]+" » quand tu peux."});
    else{bad++;L.push({k:"bad",t:"Clip de bienvenue : « "+w.clips[0]+" » est introuvable. Sur GitHub, il doit s’appeler exactement comme ça et être à côté de index.html. Sans lui, les voisins voient « Réessayer »."})}
   }
+  const ma=mr.ok?[]:await Promise.all((w.musAlt||[]).map(probe)),mj=ma.findIndex(x=>x.ok);
   if(mr.ok)L.push({k:"ok",t:"Musique du guide : « "+w.mus+" » est là"+(mr.len?" ("+mo(mr.len)+")":"")+"."});
+  else if(mj>=0)L.push({k:"warn",t:"Musique du guide : « "+w.mus+" » est introuvable, mais « "+w.musAlt[mj]+" » est là et joue quand même. Renomme-la « "+w.mus+" » quand tu peux."});
   else{bad++;L.push({k:"bad",t:"Musique du guide : « "+w.mus+" » est introuvable (même endroit que index.html, même nom exact). Sans elle, la musique du guide ne joue pas."})}
   const miss=w.fonds.filter((f,i)=>!fr[i].ok);
   if(!miss.length)L.push({k:"ok",t:"Fonds d’écran : les "+w.fonds.length+" fichiers sont là."});
