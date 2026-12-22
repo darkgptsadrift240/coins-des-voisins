@@ -1,0 +1,49 @@
+/* « Ma rue » : le vrai coin (la rue, les maisons, le relief), cuit d'avance dans q/. Chargé seulement quand on y va. */
+import * as THREE from 'three';
+
+/* posé loin de la cour pis du village */
+export const OX=-600;
+export const DEPART={x:OX-13.9,z:6,cap:0};
+/* dans ton entrée, face à la maison aux garages de toile */
+export const CHEZ={x:OX+.8,z:1.2,cap:Math.PI};
+const hauteur=(x,z)=>-Math.min(Math.max(0,-17-z),31)*.17+Math.min(Math.max(0,z-13),20)*.08+Math.min(Math.max(0,z-55),10)*.17+Math.min(Math.max(0,z-132),64)*.12;
+export const surMaRue=x=>x<OX+200;
+
+/* la neige sort cuite à facettes : on fond les arêtes douces, les vrais coins restent francs */
+function adoucir(P,No,n){const tas=new Map(),src=No.slice();for(let i=0;i<n;i++){const k=P[i*3]+','+P[i*3+1]+','+P[i*3+2];const t=tas.get(k);t?t.push(i):tas.set(k,[i])}
+ for(const t of tas.values()){if(t.length<2)continue;for(const i of t){const ax=src[i*3],ay=src[i*3+1],az=src[i*3+2];let x=0,y=0,z=0;for(const j of t){const bx=src[j*3],by=src[j*3+1],bz=src[j*3+2];if(ax*bx+ay*by+az*bz>.8*127*127){x+=bx;y+=by;z+=bz}}
+   const L=Math.hypot(x,y,z)||1;No[i*3]=x/L*127;No[i*3+1]=y/L*127;No[i*3+2]=z/L*127}}}
+
+export function quartier(k){
+ const {scene,epinettes,dire}=k;
+ const groupe=new THREE.Group();groupe.position.x=OX;groupe.visible=false;scene.add(groupe);
+ let G=null,bits=null,pret=null,dy=0;
+
+ async function lire(){
+  const [infos,liste,bin,obst]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),fetch('q/scene.bin').then(r=>r.arrayBuffer()),fetch('q/obst.bin').then(r=>r.arrayBuffer())]);
+  const L=new THREE.TextureLoader(),texs={};
+  await Promise.all(liste.map(async t=>{const x=await L.loadAsync('q/'+t.id);x.colorSpace=THREE.SRGBColorSpace;x.flipY=t.flipY;x.wrapS=t.wrapS;x.wrapT=t.wrapT;x.repeat.fromArray(t.repeat);x.offset.fromArray(t.offset);x.anisotropy=4;texs[t.id]=x}));
+  const grain=await L.loadAsync('q/grain.jpg');grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(60,60);
+  const lin=new Float32Array(256);{const c=new THREE.Color();for(let i=0;i<256;i++)lin[i]=c.setRGB(i/255,0,0,THREE.SRGBColorSpace).r}
+  const mats=new Map();
+  for(const g of infos.groupes){const n=g.n,P=new Uint16Array(bin,g.p,n*3),No=new Int8Array(bin,g.no,n*3),Co=new Uint8Array(bin,g.c,n*3),pos=new Float32Array(n*3),col=new Float32Array(n*3);
+   for(let i=0;i<n*3;i++){pos[i]=g.mn[i%3]+P[i]*g.sc[i%3];col[i]=lin[Co[i]]}
+   if(!g.tex&&!g.glass)adoucir(P,No,n);
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(No.slice(),3,true));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+   if(g.u>=0){const U=new Uint16Array(bin,g.u,n*2),uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=g.um[i%2]+U[i]*g.us[i%2];geo.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
+   geo.setIndex(new THREE.BufferAttribute(g.big?new Uint32Array(bin,g.i,g.ni).slice():new Uint16Array(bin,g.i,g.ni).slice(),1));
+   const cle=[g.tex,g.alpha,g.opacity,g.side,g.em,g.glass,g.sol].join('|');
+   let m=mats.get(cle);if(!m){m=new THREE.MeshStandardMaterial({vertexColors:true,map:g.tex?texs[g.tex]:null,roughness:g.glass?.12:g.sol?.95:.82,metalness:g.glass?.8:0,alphaTest:g.alpha||0,transparent:!!g.opacity,opacity:g.opacity||1,side:g.side===2?THREE.DoubleSide:THREE.FrontSide,emissive:g.em||0});if(g.sol){m.normalMap=grain;m.normalScale.set(.7,.7)}mats.set(cle,m)}
+   const o=new THREE.Mesh(geo,m);o.castShadow=g.cast;o.receiveShadow=true;o.matrixAutoUpdate=false;groupe.add(o)}
+  epinettes(groupe,infos.arbres.map(([x,z,h,r])=>[x,z,h,r,hauteur(x,z)]),false,true);
+  G=infos.grille;bits=new Uint8Array(obst)}
+
+ const libre=(x,z)=>{const i=Math.floor((x-G.x0)/G.c),j=Math.floor((z-G.z0)/G.c);if(i<0||j<0||i>=G.w||j>=G.h)return false;const n=j*G.w+i;return !(bits[n>>3]&1<<(n&7))};
+ return{
+  charger(){return pret||(pret=lire().catch(e=>{pret=null;console.warn('quartier',e);dire('Ta rue n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
+  pret:()=>!!bits,
+  /* peut-on être là ? */
+  permis(x,z){if(!bits)return false;const lx=x-OX;return lx>-68&&lx<70&&z>-52&&z<205&&libre(lx,z)&&libre(lx+.3,z)&&libre(lx-.3,z)&&libre(lx,z+.3)&&libre(lx,z-.3)},
+  /* le terrain monte pis descend : c’est lui qui bouge sous nos pieds */
+  maj(joueur,dt){const la=surMaRue(joueur.x);groupe.visible=la;if(!la)return;const cible=hauteur(joueur.x-OX,joueur.z);dy+=(cible-dy)*Math.min(1,dt*10);if(Math.abs(cible-dy)>3)dy=cible;groupe.position.y=-dy},
+  hauteur:(x,z)=>hauteur(x-OX,z),sol:()=>dy}}

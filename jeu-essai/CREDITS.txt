@@ -1,0 +1,23 @@
+Crédits des modèles 3D et textures de « Chez moi »
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), fichiers allégés pour le web :
+- Divan en cuir « Sheen Wood Leather Sofa » : Eric Chadwick / Darmstadt Graphics Group (modèle d'origine : Fran Calvente, domaine public)
+- Divan en velours « GlamVelvetSofa » : Eric Chadwick / Wayfair
+- « ChairDamaskPurplegold » : Eric Chadwick / Wayfair
+- « SpecularSilkPouf », « IridescenceLamp », « AnisotropyBarnLamp » : Eric Chadwick / Wayfair
+- « DiffuseTransmissionPlant » : Eric Chadwick / Darmstadt Graphics Group (modèle d'origine : Rico Cilliers, domaine public)
+- Véhicules (autos, pick-up) : Comrade1280 (Sketchfab)
+- 4 roues : julio.mnn (Sketchfab)
+
+- Chiens : « Barry — PetFlow team, the University of Hong Kong » (https://github.com/jackysywk/barry).
+  Modifié : pelages repeints (berger allemand, malamute, husky et autres), malamute étoffé, animations et textures allégées.
+
+Domaine public (CC0) : « BarramundiFish » (poissons, recolorés), « Lantern » (lampadaire), « DiffuseTransmissionTeacup » (tasse), « SheenChair », « GlassVaseFlowers », « BoomBox » (Khronos glTF Sample Assets).
+Plancher, brique : textures des exemples three.js (https://github.com/mrdoob/three.js).
+Éclairage de pièce : BabylonJS Assets (https://github.com/BabylonJS/Assets), CC BY 4.0.
+Personnages : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt).
+
+Poules, coqs et aquarium : faits sur mesure pour « Chez moi ».
+- Lièvre, lapin, renard, raton laveur : fabriqués pour « Chez moi »
+
+Carte des rues et empreintes des maisons : © les contributeurs d’OpenStreetMap (licence ODbL), https://www.openstreetmap.org/copyright
