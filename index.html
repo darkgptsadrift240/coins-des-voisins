@@ -19343,7 +19343,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 #plus-panel{display:none;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
 #plus-panel.ouvert{display:flex}
 /* bouclier des alertes au repos : en bas à gauche pour ne plus cacher les onglets (en alerte, il reste en haut) */
-#al-tab.al-ok{top:auto;bottom:112px}html.rd-dock #al-tab.al-ok{bottom:226px}html.rd-simple #al-tab.al-ok{bottom:calc(var(--sph,250px) + 116px)}
+#al-tab.al-ok{top:auto;bottom:112px}body:has(#amb-btn[aria-expanded=true]) #al-tab.al-ok{display:none}html.rd-dock #al-tab.al-ok{bottom:226px}html.rd-simple #al-tab.al-ok{bottom:calc(var(--sph,250px) + 116px)}
 #plus-btn .n{margin-left:6px;padding:0 7px;border-radius:999px;background:rgba(244,63,94,.45);font-size:11px}
 /* boutons flottants : « Fonds et ambiance » reste une petite palette quand l’écran n’est pas très large */
 @media (max-width:1499px){#amb-btn{font-size:0!important;width:44px;padding:0!important}#amb-btn>*{display:none!important}#amb-btn::before{content:"🎨";font-size:20px}}
