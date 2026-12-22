@@ -19513,6 +19513,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 .rm-pause .rp-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;border-radius:12px;background:#422006;border:1px solid #f59e0b;color:#fde68a;font:800 14px system-ui,sans-serif;cursor:pointer}
 .rm-pause i{font-style:normal}
 .rm-pause .rp-p{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:46vh;overflow:auto;overscroll-behavior:contain;padding:4px 14px 12px;border-radius:12px;background:#422006;border:1px solid #f59e0b;box-shadow:0 18px 40px rgba(0,0,0,.6);text-align:left}
+.rm-pause.avis .rp-b{background:#3f3a06;border-color:#eab308;color:#fef08a}
 .rm-pause.ok .rp-b{background:#052e16;border-color:#22c55e;color:#bbf7d0;cursor:default}
 .rm-pause .rp-don,.rm-pause .rp-x{min-height:42px;margin:10px 8px 0 0;padding:6px 14px;border-radius:10px;border:1px solid #f59e0b;background:#78350f;color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer}
 .rm-pause .rp-x{background:transparent}
@@ -19545,7 +19546,8 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  const pourquoi=quota=>"<p><b>Pourquoi ?</b> Pour toi, le Coin ne coûte rien. Derrière, il a coûté du temps et de l’argent à monter, et il tient sur des forfaits gratuits qui ont des limites. "+(quota
   ?"La base qui garde les comptes et les messages a une limite par mois, et on l’a dépassée. Le site n’est pas brisé, et rien n’est effacé."
   :"La base qui garde les comptes et les messages ne répond pas pour le moment.")+"</p>";
- const PAIX="<p><b>💝 Si ça rebloque :</b> un seul mois payant (environ 36 $ canadiens) peut faire repartir le partage tout de suite. Des voisins veulent aider ? C’est volontaire, et le Coin reste pareil pour tout le monde. Parlez-en à l’administrateur.</p>";
+ const PAIX="<p><b>💝 Pour repartir plus vite :</b></p><ul><li><b>Un seul mois</b> (environ 36 $ canadiens) : le partage peut repartir tout de suite.</li><li><b>Toute l’année</b> (environ 430 $) : pour avoir la paix.</li></ul><p>Sinon, ça revient tout seul au prochain mois, sans rien payer. Des voisins veulent aider ? C’est volontaire, et le Coin reste pareil pour tout le monde. Parlez-en à l’administrateur.</p>";
+ const BIENTOT="<p><b>Pourquoi ?</b> Le Coin tient sur des forfaits gratuits qui ont des limites, et on approche de celle du mois pour les comptes et les messages. Tout marche encore.</p>";
  function ouvrir(b,oui){const v=b.querySelector(".rp-p");v.hidden=!oui;b.querySelector(".rp-b").setAttribute("aria-expanded",String(oui));b.querySelector("i").textContent=oui?"▴":"▾"}
  function montrer(cls,texte,textePorte,quota){
   clearTimeout(cache);
@@ -19558,19 +19560,51 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
     b.querySelector(".rp-x").onclick=()=>ouvrir(b,false);
     b.querySelector(".rp-don").onclick=()=>{ouvrir(b,false);document.querySelector('[data-nav-mode="support"]')?.click()};
    }
-   const ok=cls==="ok",corps=b.querySelector(".rp-c"),h=pourquoi(quota)+(quota?EXEMPLE:"")+PAUSE+TRUCS+(quota?PAIX:"");
-   b.className="rm-pause"+(ok?" ok":"");
+   const ok=cls==="ok",avis=cls==="avis",corps=b.querySelector(".rp-c"),h=avis?BIENTOT+PAUSE.replace("Quand c’est en pause","Si ça se met en pause")+TRUCS:pourquoi(quota)+(quota?EXEMPLE:"")+PAUSE+TRUCS+(quota?PAIX:"");
+   b.className="rm-pause"+(cls?" "+cls:"");
    b.querySelector("span").textContent=ok?texte:texte.split(".")[0]+" · pourquoi ?";
    b.querySelector(".rp-m").textContent=porte?textePorte:texte;
    if(corps.innerHTML!==h)corps.innerHTML=h;
    // le bouton de don n’apparaît qu’une fois entré, et seulement si un moyen de payer est réglé
    const s=document.getElementById("sp-soon");
-   b.querySelector(".rp-don").hidden=porte||!quota||!s||!s.hidden;
+   b.querySelector(".rp-don").hidden=porte||avis||!quota||!s||!s.hidden;
    b.querySelector("i").hidden=ok;if(ok)ouvrir(b,false);
    b.hidden=false;
   });
   if(cls==="ok")cache=setTimeout(()=>boites().forEach(([b])=>{if(b)b.hidden=true}),6000);
  }
+ // ---- « bientôt en pause » : le site ne peut pas lire le compteur de Supabase, c’est l’administrateur qui l’allume ----
+ const DUREE=14*864e5; // s’éteint tout seul après 14 jours
+ const actif=()=>{try{const a=state.avisPause;return !!(a&&a.on&&Date.now()-a.t<DUREE)}catch(e){return false}};
+ const am0=window.rmAfterMerge;
+ window.rmAfterMerge=function(m){
+  m=am0?am0(m):m;
+  try{const c=[m.avisPause,state.avisPause].filter(x=>x&&+x.t>0).sort((x,y)=>y.t-x.t)[0];if(c)m.avisPause=c}catch(e){}
+  return m;
+ };
+ function boutonAdmin(){
+  let z=document.getElementById("rm-avis-adm");
+  if(!z){
+   const log=document.getElementById("admin-backend-log"),carte=log&&log.parentElement;if(!carte)return;
+   z=document.createElement("div");z.id="rm-avis-adm";z.className="glass-card-inner";z.style.cssText="padding:12px;margin-top:10px;font-size:13px;line-height:1.45";
+   z.innerHTML='<button type="button" class="btn-soft"></button><p style="margin:6px 0 0">Allume-le quand Supabase montre environ 4 Go sur 5 (Organization → Usage). Il s’éteint tout seul après 14 jours.</p>';
+   carte.insertAdjacentElement("afterend",z);
+   z.querySelector("button").onclick=()=>{try{state.avisPause={on:!actif(),t:Date.now()};saveState()}catch(e){}majAvis()};
+  }
+  const t=actif()?"⚠️ Avis « bientôt en pause » : ALLUMÉ (toucher pour éteindre)":"⚠️ Avertir les voisins : bientôt en pause",k=z.querySelector("button");
+  if(k.textContent!==t)k.textContent=t;
+ }
+ function majAvis(){
+  boutonAdmin();
+  if(panne)return;
+  const b=document.getElementById("rm-pause");
+  if(b&&!b.hidden&&b.classList.contains("ok"))return; // « c’est revenu » reste affiché quelques secondes
+  if(actif())montrer("avis","⚠️ Partage bientôt en pause. On approche de la limite du mois.","⚠️ Partage bientôt en pause. On approche de la limite du mois.",false);
+  else boites().forEach(([x])=>{if(x&&x.classList.contains("avis")){x.hidden=true;x.className="rm-pause"}});
+ }
+ setInterval(majAvis,3000);
+ document.addEventListener("DOMContentLoaded",()=>setTimeout(majAvis,800));
+
  window.rmPartage=function(ok,statut,ecriture){
   if(ok){
    rates=0;
