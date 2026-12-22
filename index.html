@@ -3982,6 +3982,24 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       };
     }
 
+    // photos de profil trop lourdes (jamais réduites) : une seule de 3 Mo se retéléchargeait à chaque changement
+    let avatarsEnCours = null;
+    function allegerAvatars() {
+      if (avatarsEnCours) return avatarsEnCours;
+      avatarsEnCours = (async () => {
+        let change = false;
+        for (const u of (state.users || []).slice()) {
+          const a = u.avatar || "";
+          if (!a.startsWith("data:image/") || a.length < 80000) continue;
+          const petit = await compressImageDataUrl(a, 240, 0.7);
+          const cur = (state.users || []).find(x => x.id === u.id);
+          if (cur && cur.avatar === a && petit && petit.length < a.length / 2) { cur.avatar = petit; cur.updatedAt = Date.now(); change = true; }
+        }
+        if (change) { saveState(); renderAll(true); }
+      })().catch(e => console.warn("Photos de profil :", e)).finally(() => { avatarsEnCours = null; });
+      return avatarsEnCours;
+    }
+
     async function pushStateToSupabase() {
       if (!hasSupabaseConfigured() || isApplyingRemoteState) return false;
       const key = (state.config?.supabaseKey || "").trim();
@@ -3998,6 +4016,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         await pullStateFromSupabase(false);
         if (Date.now() - lastCloudReadAt > 10 * 60 * 1000) return false;
       }
+      await allegerAvatars();
 
       const payload = [{
         id: "riviere_montmorency_main",
@@ -4210,6 +4229,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           }
 
           renderAll(true);
+          allegerAvatars();
           if (showNotice) showToast("Données synchronisées avec Supabase!");
           return true;
         }
