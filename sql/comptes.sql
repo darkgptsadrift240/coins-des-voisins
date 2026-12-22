@@ -47,7 +47,7 @@ create policy retirer on public.membres for delete to authenticated using (est_a
 drop policy if exists voisins_state_all_access on public.voisins_state;
 revoke all on public.voisins_state from anon, authenticated;
 grant select, insert, update on public.voisins_state to authenticated;
-create policy lire on public.voisins_state for select to authenticated using (du_coin());
+create policy lire on public.voisins_state for select to authenticated using (du_coin() and (id not like 'bogue\_%' or est_admin()));
 create policy ajouter on public.voisins_state for insert to authenticated with check (
   du_coin() and (id in ('riviere_montmorency_main','jeu_maison_'||mon_code(),'vu_'||mon_code()) or id like 'conso\_%'));
 create policy changer on public.voisins_state for update to authenticated using (
@@ -58,6 +58,17 @@ create policy changer on public.voisins_state for update to authenticated using 
 create policy lire_amis on public.voisins_state for select to authenticated using (id = 'amis_partage' and mon_code() is not null);
 create policy ajouter_amis on public.voisins_state for insert to authenticated with check (id = 'amis_partage' and est_admin());
 create policy changer_amis on public.voisins_state for update to authenticated using (id = 'amis_partage' and est_admin()) with check (id = 'amis_partage' and est_admin());
+
+-- « Signaler un problème » : n'importe qui peut en ajouter un (même pas connecté), seul l'administrateur les lit
+create function public.place_bogue() returns boolean language sql stable security definer set search_path = public as
+$$ select count(*) < 300 from voisins_state where id like 'bogue\_%' and payload->>'regle' is null $$;
+revoke all on function public.place_bogue() from public;
+grant execute on function public.place_bogue() to anon, authenticated;
+grant insert on public.voisins_state to anon;
+create policy signaler on public.voisins_state for insert to anon, authenticated
+  with check (id like 'bogue\_%' and octet_length(payload::text) < 8000 and place_bogue());
+create policy traiter_bogues on public.voisins_state for update to authenticated
+  using (id like 'bogue\_%' and est_admin()) with check (id like 'bogue\_%' and est_admin());
 
 -- messages privés : seulement la personne qui écrit et celle qui reçoit
 create table public.messages_prives(
