@@ -19545,7 +19545,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  const pourquoi=quota=>"<p><b>Pourquoi ?</b> Pour toi, le Coin ne coûte rien. Derrière, il a coûté du temps et de l’argent à monter, et il tient sur des forfaits gratuits qui ont des limites. "+(quota
   ?"La base qui garde les comptes et les messages a une limite par mois, et on l’a dépassée. Le site n’est pas brisé, et rien n’est effacé."
   :"La base qui garde les comptes et les messages ne répond pas pour le moment.")+"</p>";
- const PAIX="<p><b>💝 Pour avoir la paix :</b> un forfait payant coûte environ 300 $ US par année. Si des voisins veulent aider à le payer, c’est volontaire, et le Coin reste pareil pour tout le monde. Ça t’intéresse ? Parles-en à Fred.</p>";
+ const PAIX="<p><b>💝 Pour avoir la paix :</b> un forfait payant coûte environ 300 $ US par année. Si des voisins veulent aider à le payer, c’est volontaire, et le Coin reste pareil pour tout le monde. Ça t’intéresse ? Parles-en à l’administrateur.</p>";
  function ouvrir(b,oui){const v=b.querySelector(".rp-p");v.hidden=!oui;b.querySelector(".rp-b").setAttribute("aria-expanded",String(oui));b.querySelector("i").textContent=oui?"▴":"▾"}
  function montrer(cls,texte,textePorte,quota){
   clearTimeout(cache);
