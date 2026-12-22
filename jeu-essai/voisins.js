@@ -64,7 +64,7 @@ function plusTard(){if(!actif)return;clearTimeout(reessai);reessai=setTimeout(re
 function couper(){actif=false;clearTimeout(reessai);clearInterval(battement);joint=false;if(ws){envoyer('phx_leave',{});const w=ws;ws=null;try{w.close(1000,'fin')}catch(e){}}for(const id of [...gens.keys()])retirer(id);rendre()}
 /* un voisin approuvé après ta dernière visite du site : on relit la liste des membres à la source, sans rien garder d'autre */
 let frais=null,tMembres=0,attendus=new Map();
-async function rafraichir(){if(!moi||Date.now()-tMembres<60000)return;tMembres=Date.now();try{const r=await fetch(api()+'?id=eq.riviere_montmorency_main&select=payload',{headers:ent()});if(!r.ok)return;const l=(await r.json())[0]?.payload?.users;if(!Array.isArray(l))return;
+async function rafraichir(){if(!moi||Date.now()-tMembres<60000)return;tMembres=Date.now();try{await jetonFrais();const r=await fetch(api()+'?id=eq.riviere_montmorency_main&select=payload',{headers:ent()});if(!r.ok)return;const l=(await r.json())[0]?.payload?.users;if(!Array.isArray(l))return;
     frais=new Map(l.filter(u=>u&&u.status==='approved'&&u.realm!=='amis').map(u=>[u.id,texte(u.name,24)||'Voisin']));
     if(!frais.has(moi.id)){actif=false;couper();dire('Ton accès au jeu en ligne n’est plus actif',6000);return}
     for(const [id,n] of frais)moi.membres.set(id,n);for(const [id,m] of attendus)if(frais.has(id))entre(id,m);attendus.clear()}catch(e){tMembres=0}}
@@ -230,12 +230,19 @@ function porte(){let g=null;const p=k.pos();if(k.marche()&&p.x<-400&&k.mode()===
   bcogner.hidden=!g||attend===g?.id;if(g&&!bcogner.hidden){bcogner.textContent='✊ Cogner chez '+g.nom;bcogner.onclick=()=>cogner(g)}}
 
 /* ---------- la cour partagée (une rangée à part par personne, jamais la fiche du site) ---------- */
-const api=()=>moi.url+'/rest/v1/voisins_state',ent=()=>({apikey:moi.cle,Authorization:'Bearer '+moi.cle});
+// quand le site utilise de vrais comptes, le jeu passe avec la même session (et la renouvelle au besoin)
+const sesSite=()=>{try{return JSON.parse(localStorage.getItem('rm_session_v1'))}catch(e){return null}};
+let renouv=null;
+async function jetonFrais(){const s=sesSite();if(!s||s.exp-Date.now()>90000)return;
+  renouv=renouv||(async()=>{try{const r=await fetch(moi.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:moi.cle,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})});
+    if(r.ok){const j=await r.json();localStorage.setItem('rm_session_v1',JSON.stringify({...s,a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000}))}}catch(e){}})().finally(()=>{renouv=null});
+  return renouv}
+const api=()=>moi.url+'/rest/v1/voisins_state',ent=()=>({apikey:moi.cle,Authorization:'Bearer '+(sesSite()?.a||moi.cle)});
 let tPartage=0,enAttente=0;
 function partager(vite){if(!moi||enVisite)return;clearTimeout(enAttente);enAttente=setTimeout(envoyerCour,vite?300:8000)}
 async function envoyerCour(){if(!moi||enVisite)return;const m=monPref().montrer,d=m?k.maMaison(false):null,corps=JSON.stringify([{id:'jeu_maison_'+moi.id,payload:m?{v:1,dehors:d.dehors,veh:d.veh,neige:k.neige?.(),kayak:k.kayak?.()}:{v:1,cache:true},updated_at:new Date().toISOString()}]);
-  if(corps.length>60000)return;try{const r=await fetch(api(),{method:'POST',headers:{...ent(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:corps});if(!r.ok)console.warn('cour non partagée',r.status)}catch(e){console.warn(e)}}
-async function lireRangees(){if(!moi||Date.now()-tPartage<20000)return;tPartage=Date.now();try{const r=await fetch(api()+'?id=like.jeu_maison_*&select=id,payload',{headers:ent()});if(!r.ok)return;rangees.clear();
+  if(corps.length>60000)return;try{await jetonFrais();const r=await fetch(api(),{method:'POST',headers:{...ent(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:corps});if(!r.ok)console.warn('cour non partagée',r.status)}catch(e){console.warn(e)}}
+async function lireRangees(){if(!moi||Date.now()-tPartage<20000)return;tPartage=Date.now();try{await jetonFrais();const r=await fetch(api()+'?id=like.jeu_maison_*&select=id,payload',{headers:ent()});if(!r.ok)return;rangees.clear();
     for(const x of await r.json()){const id=String(x.id).slice(11),p=x.payload;if(p&&!p.cache&&Array.isArray(p.dehors)&&moi.membres.has(id))rangees.set(id,{dehors:propre(p.dehors),veh:p.veh,neige:{record:borne(p.neige?.record,0,999999),niveau:borne(p.neige?.niveau,1,99)},kayak:borne(p.kayak,0,3600)})}}catch(e){tPartage=0}}
 
 function commencer(){if(!moi||!monPref().montrer)return;actif=true;relier();rafraichir();marquer();lireRangees();partager()}
