@@ -3711,6 +3711,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
     let isApplyingRemoteState = false;
     let isCloudSyncInFlight = false;
     let lastRemoteUpdatedAt = "";
+    let lastCloudReadAt = 0; // dernière lecture réussie de la base sur cet appareil
     let lastUserActivityTs = Date.now();
     let voiceMediaRecorder = null;
     let voiceAudioChunks = [];
@@ -3986,6 +3987,13 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         "Authorization": `Bearer ${key}`,
         "Prefer": "resolution=merge-duplicates,return=minimal"
       };
+      // protection : ne jamais écrire dans la base sans l'avoir relue récemment (vieille copie = données écrasées)
+      if (Date.now() - lastCloudReadAt > 10 * 60 * 1000) {
+        if (isCloudSyncInFlight) { scheduleCloudSync(); return false; }
+        await pullStateFromSupabase(false);
+        if (Date.now() - lastCloudReadAt > 10 * 60 * 1000) return false;
+      }
+
       const payload = [{
         id: "riviere_montmorency_main",
         payload: stripSecrets(buildLightweightShareableState()),
@@ -4155,7 +4163,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
             const chk = await fetch(`${endpoint}&select=updated_at`, { method: "GET", headers: { "apikey": key, "Authorization": `Bearer ${key}` } });
             if (chk.ok) {
               const cr = await chk.json();
-              if (Array.isArray(cr) && cr[0] && cr[0].updated_at && String(cr[0].updated_at) === lastRemoteUpdatedAt) return true;
+              if (Array.isArray(cr) && cr[0] && cr[0].updated_at && String(cr[0].updated_at) === lastRemoteUpdatedAt) { lastCloudReadAt = Date.now(); return true; }
             }
           } catch (e) {}
         }
@@ -4168,6 +4176,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         });
         if (!res.ok) return false;
         const rows = await res.json();
+        if (Array.isArray(rows)) lastCloudReadAt = Date.now();
         if (Array.isArray(rows) && rows[0] && rows[0].payload && typeof rows[0].payload === "object") {
           const remoteTs = String(rows[0].updated_at || "");
           if (!showNotice && remoteTs && remoteTs === lastRemoteUpdatedAt) {
