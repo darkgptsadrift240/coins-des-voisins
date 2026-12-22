@@ -4188,7 +4188,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           isApplyingRemoteState = true;
           state = mergeRemoteWithLocal(rows[0].payload);
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...buildLightweightShareableState(), currentUserId: state.currentUserId || null }));
+            rmStore(STORAGE_KEY, JSON.stringify({ ...buildLightweightShareableState(), currentUserId: state.currentUserId || null }));
           } catch {}
           isApplyingRemoteState = false;
           migrateLegacyPasswords();
@@ -4235,7 +4235,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           isApplyingRemoteState = true;
           state = mergeRemoteWithLocal(remotePayload);
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...buildLightweightShareableState(), currentUserId: state.currentUserId || null }));
+            rmStore(STORAGE_KEY, JSON.stringify({ ...buildLightweightShareableState(), currentUserId: state.currentUserId || null }));
           } catch {}
           isApplyingRemoteState = false;
           migrateLegacyPasswords();
@@ -4399,12 +4399,22 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       }, 900);
     }
 
+    // mémoire pleine : on jette seulement les listes de postes de radio (elles se retéléchargent) et on réessaie
+    function rmStore(k, v) {
+      try { localStorage.setItem(k, v); }
+      catch (e) {
+        Object.keys(localStorage).filter(x => x === "rm_dial_cache_v3" || x.startsWith("rm_genre_v1_")).forEach(x => localStorage.removeItem(x));
+        localStorage.setItem(k, v);
+      }
+    }
+
     function saveState() {
       try {
         const compactState = buildLightweightShareableState();
         compactState.currentUserId = state.currentUserId || null;
         compactState.isAdminSession = Boolean(state.isAdminSession);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(compactState));
+        try { rmStore(STORAGE_KEY, JSON.stringify(compactState)); }
+        catch (e) { showToast("Mémoire de cet appareil pleine : fais une copie avec Admin → Exporter JSON."); throw e; }
         try {
           localStorage.setItem(SHARED_WALLPAPER_KEY, JSON.stringify({
             wallpaperUrl: compactState.wallpaperUrl || "",
@@ -12649,6 +12659,8 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   h+='<h5>Cet appareil</h5>';
   if(m.ls>=0){const q=m.ls/LS_MAX,c=q>.8?"bad":q>.6?"mid":"";h+='<p>Mémoire du navigateur utilisée par le site : <b>'+esc(fmt(m.ls))+'</b> sur environ 5 Mo ('+esc(pct(m.ls,LS_MAX))+')'+(c==="bad"?' — 🔴 presque pleine : l’enregistrement pourrait échouer.':c==="mid"?' — 🟠 à surveiller.':' — 🟢 correct.')+'</p>'}
   else h+='<p class="jg-h">Impossible de lire la mémoire du navigateur ici.</p>';
+  try{const gros=Object.keys(localStorage).map(k=>[k,k.length+(localStorage.getItem(k)||"").length]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+   h+='<table><thead><tr><th>Ce qui prend la place ici</th><th>Poids</th></tr></thead><tbody>'+gros.map(g=>'<tr><td>'+esc(g[0].slice(0,48))+'</td><td>'+esc(fmt(g[1]))+'</td></tr>').join("")+'</tbody></table>'}catch(e){}
   h+='<p class="jg-h">'+(m.cfg?(sup?'Supabase est branché.':'Cloudflare est branché.'):'La base en ligne n’est pas encore branchée sur cet appareil : la taille est calculée quand même.')+(m.remote?' Dernière mise à jour en ligne vue ici : '+esc((function(){try{return new Date(m.remote).toLocaleString("fr-CA",{dateStyle:"medium",timeStyle:"short"})}catch(e){return m.remote}})())+'.':'')+'</p>';
   h+='<button type="button" class="jg-btn" id="db-again">↻ Recalculer</button>';
   body.innerHTML=h;
