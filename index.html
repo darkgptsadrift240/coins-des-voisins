@@ -19191,19 +19191,19 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 #jour-view .j-etat.ok{background:rgba(16,185,129,.25);color:#a7f3d0}
 #jour-view .j-etat.att{background:rgba(245,158,11,.3);color:#fde68a}
 #jour-view .j-etat.dg{background:rgba(244,63,94,.35);color:#fecdd3}
-#jour-view .j-alerte{border:1px solid rgba(245,158,11,.7);background:rgba(245,158,11,.16);border-radius:12px;padding:12px;font-weight:700;color:#fde68a}
-#jour-view .j-sect{display:flex;gap:8px;flex-wrap:wrap}
+#jour-view .j-rangee{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+#jour-view .j-rangee .j-item{flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-height:86px}
+@media (min-width:700px){#jour-view .j-rangee{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));overflow:visible}#jour-view .j-rangee .j-item:nth-child(n+7){display:none}}
+#jour-view .j-tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+#jour-view .j-tuiles .j-btn{font-size:12px;min-height:58px;padding:6px 4px}
+#jour-view .j-pastille{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;background:rgba(244,63,94,.55)}
 </style>
 <script>
-// ===== « Aujourd'hui » : accueil (météo, rivière, poubelles, nouvelles) =====
+// ===== « Aujourd'hui » : accueil (météo, rivière, nouvelles) =====
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
  const esc=s=>escapeHTML(String(s==null?"":s));
- // Dates officielles des collectes (calendrier de la Ville), à remplir : {d:"2027-01-04",t:"ordures"}
- const COLLECTES={sud:[],nord:[]};
- const NOMS={ordures:"🗑️ Ordures",recyclage:"♻️ Recyclage",mauves:"🟣 Sacs mauves",encombrants:"🛋️ Encombrants",verts:"🌿 Résidus verts",feuilles:"🍂 Feuilles mortes"};
- const URL_COLL="https://sbdl.net/calendrier-collectes/";
  const URL_METEO="https://api.open-meteo.com/v1/forecast?latitude=47.0&longitude=-71.2&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=America%2FToronto";
  const URL_EAU="https://geoegl.msp.gouv.qc.ca/apis/mapserver-vigilance/ws/vigilance.fcgi?service=wfs&version=1.1.0&request=getfeature&typename=stations_igo2_public&outputformat=geojson&srsName=epsg%3A4326";
  const STATIONS=[["051005","En amont (forêt Montmorency)"],["051001","En aval (Marches-Naturelles)"]];
@@ -19217,37 +19217,20 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  const iconeMeteo=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":c<=86?"🌨️":"⛈️";
  const cle=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  const jourLong=s=>new Date(s+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});
- const secteur=()=>{try{const s=localStorage.getItem("rm_secteur");return s==="nord"||s==="sud"?s:""}catch(e){return""}};
- function prochaines(s){
-  const auj=cle(new Date()),par={};
-  (COLLECTES[s]||[]).filter(c=>c.d>=auj).sort((a,b)=>a.d<b.d?-1:1).forEach(c=>{(par[c.d]=par[c.d]||[]).push(NOMS[c.t]||c.t)});
-  return Object.keys(par).slice(0,4).map(d=>({d,quoi:par[d]}));
- }
- function rappel(s){
-  const p=prochaines(s)[0];if(!p)return"";
-  const dm=new Date();dm.setDate(dm.getDate()+1);
-  if(p.d===cle(new Date()))return"Aujourd’hui : "+p.quoi.join(" et ")+". Pense à rentrer ton bac.";
-  if(p.d===cle(dm))return"Demain : "+p.quoi.join(" et ")+". Sors ton bac ce soir (après 19 h).";
-  return"";
- }
- function poubelles(){
-  const s=secteur(),r=s?rappel(s):"",l=s?prochaines(s):[];
-  let h='<h2>🗑️ Poubelles et recyclage</h2>';
-  h+='<div class="j-sect"><button type="button" class="tab-pill'+(s==="sud"?" active":"")+'" data-j-sect="sud">Secteur sud</button><button type="button" class="tab-pill'+(s==="nord"?" active":"")+'" data-j-sect="nord">Secteur nord</button></div>';
-  if(!s)h+='<div class="j-petit">Choisis ton secteur. Sud : de Beauport jusqu’au 411, avenue Sainte-Brigitte. Nord : après le 411.</div>';
-  if(r)h+='<div class="j-alerte">🔔 '+esc(r)+'</div>';
-  h+=l.map(x=>'<div class="j-ligne"><span>'+esc(x.quoi.join(" · "))+'</span><span class="j-petit">'+esc(jourLong(x.d))+'</span></div>').join("");
-  h+='<div class="j-petit"><a href="'+URL_COLL+'" target="_blank" rel="noopener noreferrer">Calendrier officiel de la Ville</a></div>';
-  return h;
- }
  function titre(p){const t=p.activityTitle||p.listingItem||p.content||"Publication";return t.length>70?t.slice(0,70)+"…":t}
  function nouvelles(){
   const icones={main:"📰",events:"🎉",help:"🤝",give:"🎁",sell:"🏷️"};
   const tri=(state.posts||[]).filter(p=>icones[p.folder||"main"]).sort((a,b)=>(+b.createdTs||0)-(+a.createdTs||0));
-  const item=p=>'<button type="button" class="j-item" data-j-va="'+esc(p.folder||"main")+'">'+icones[p.folder||"main"]+' '+esc(titre(p))+(p.activityWhen?'<span class="j-petit"> · '+esc(p.activityWhen)+'</span>':'')+'</button>';
-  const ev=tri.filter(p=>p.folder==="events").slice(0,2),autres=tri.filter(p=>p.folder!=="events").slice(0,3);
-  return '<section class="glass-panel j-card"><h2>🎉 Événements</h2>'+(ev.length?ev.map(item).join(""):'<div class="j-petit">Rien d’annoncé pour le moment.</div>')+'</section>'
-   +'<section class="glass-panel j-card"><h2>📰 Dernières nouvelles</h2>'+(autres.length?autres.map(item).join(""):'<div class="j-petit">Aucune publication pour le moment.</div>')+'</section>';
+  const qui=p=>{const u=(state.users||[]).find(x=>x.id===p.authorId);return u?u.name:""};
+  const item=p=>'<button type="button" class="j-item" data-j-va="'+esc(p.folder||"main")+'"><span>'+icones[p.folder||"main"]+' '+esc(titre(p))+'</span><span class="j-petit">'+esc(p.activityWhen||qui(p))+'</span></button>';
+  const bloc=(nom,liste,vide,va,bouton)=>'<section class="glass-panel j-card"><h2>'+nom+'</h2>'+(liste.length?'<div class="j-rangee">'+liste.map(item).join("")+'</div>':'<div class="j-petit">'+vide+'</div>')+'<button type="button" class="j-btn" data-j-va="'+va+'">'+bouton+'</button></section>';
+  return bloc("📰 Dernières nouvelles",tri.filter(p=>p.folder!=="events").slice(0,12),"Aucune publication pour le moment.","main","Voir tout le fil →")
+   +bloc("🎉 Événements",tri.filter(p=>p.folder==="events").slice(0,6),"Rien d’annoncé pour le moment.","events","Voir les événements →");
+ }
+ // le bouton reprend la pastille (messages non lus, nouveautés) de l'onglet du haut
+ function bouton(va,nom){
+  const n=document.querySelector('[data-nav-mode="'+va+'"] span'),c=n?n.textContent.trim():"";
+  return '<button type="button" class="j-btn" data-j-va="'+va+'">'+nom+(/^\d+$/.test(c)?'<span class="j-pastille">'+c+'</span>':'')+'</button>';
  }
  async function meteo(){
   const el=$("j-meteo");if(!el)return;
@@ -19279,14 +19262,17 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const v=$("jour-view");if(!v||v.classList.contains("hidden"))return;
   const me=getCurrentUser();if(!me)return;
   const h=new Date().getHours();
+  const haut=[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]];
+  const reste=[["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier d’en bas"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
   v.innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
-   +'<div class="j-btns">'+[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]].map(b=>'<button type="button" class="j-btn" data-j-va="'+b[0]+'">'+b[1]+'</button>').join("")+'</div></section>'
-   +'<div class="j-grid"><section class="glass-panel j-card" id="j-poub">'+poubelles()+'</section><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section>'+nouvelles()+'</div>';
+   +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+'</div></section>'
+   +nouvelles()
+   +'<div class="j-grid"><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section></div>'
+   +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
   meteo();eau();
  }
  document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("#jour-view [data-j-va],#jour-view [data-j-sect]");if(!t)return;
-  if(t.dataset.jSect){try{localStorage.setItem("rm_secteur",t.dataset.jSect)}catch(x){}const c=$("j-poub");if(c)c.innerHTML=poubelles();return}
+  const t=e.target.closest&&e.target.closest("#jour-view [data-j-va]");if(!t)return;
   const b=document.querySelector('[data-nav-mode="'+t.dataset.jVa+'"]');if(b){b.click();window.scrollTo(0,0)}
  });
  window.openJourTab=dessiner;
