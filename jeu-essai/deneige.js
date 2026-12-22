@@ -67,7 +67,7 @@ const bouton=(txt,id,f,p)=>{const b=document.createElement('button');b.id=id;b.t
 const ligne=(t,p,gros)=>{const d=document.createElement('div');d.textContent=t;if(gros)d.style.cssText='font-size:20px;font-weight:700;margin-bottom:6px';p.append(d)};
 
 function accueil(){const m=memoire();fin.innerHTML='';ligne('❄️ Déneigement',fin,true);ligne('Il a neigé ! Choisis ton outil. Chacun a sa mission, faisable en 3 minutes.',fin);ligne(`Niveau ${niveau(m.total)} : ${titre(niveau(m.total))} · record ${m.record} pts`,fin);
-  bouton('🧍 Pelle : 3 entrées','npelle',()=>commencer(null),fin);bouton('🌨️ Souffleuse : 6 entrées','nsouffleuse',()=>commencer('souffleuse'),fin);bouton('🚜 Gratte : la rue','ngratte',()=>commencer('gratte'),fin);bouton('🛻 Mon véhicule','nauto',()=>commencer('garder'),fin).hidden=!k.auto();bouton('Fermer','nnon',()=>fin.hidden=true,fin);fin.hidden=false}
+  bouton('🧍 Pelle : 3 entrées','npelle',()=>commencer(null),fin);bouton('🌨️ Souffleuse : 6 entrées','nsouffleuse',()=>commencer('souffleuse'),fin);bouton('🚜 Gratte : la rue','ngratte',()=>commencer('gratte'),fin);bouton('🚚 Mon véhicule','nauto',()=>commencer('garder'),fin).hidden=!k.auto();bouton('Fermer','nnon',()=>fin.hidden=true,fin);fin.hidden=false}
 let prepare=false;
 async function commencer(avec){if(prepare)return;prepare=true;fin.hidden=true;dire('Je fais tomber la neige…',4000);
   try{await rue.charger();await k.partir(avec,avec==='gratte'?-31:avec==='garder'?null:-15.6,avec===null||avec==='souffleuse'?Math.PI/2:0)}catch(e){console.warn(e);prepare=false;return}

@@ -32,7 +32,7 @@ const CHIENS=[['chien','Berger allemand','berger',null,1.3],['malamute','Malamut
 function inscrire(mode,cat,suffixe){for(const [cle,nom,corps,pelage,e] of CHIENS){const c=cle+suffixe,fab=(p,t)=>chien(p,t,corps,pelage,e);
   if(defs[c]){defs[c].fab=fab;defs[c].nom=nom}else A(mode,cat,c,'🐕',nom,fab);
   const L=cats[mode][cat];L.splice(L.indexOf(c),1);L.splice(CHIENS.findIndex(x=>x[0]===cle),0,c)}}
-inscrire('dehors','🐔 Animaux','');inscrire('dedans','🪴 Vie','i');
+inscrire('dehors','🐔 Animaux','');inscrire('dedans','🌿 Vie','i');
 
 /* ---------- poules et coqs ---------- */
 function plumes(base,fonce,clair,barre=false){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);

@@ -7,7 +7,7 @@ export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert'
 /* clé, caisse dans le fichier, emoji, nom, longueur */
 const LISTE=[['auto','sport','🏎️','Auto sport',3.9],['berline','sedan','🚗','Berline',4],['compacte','compact','🚙','Compacte',3.5],['hayon','hatchback','🚗','Hatchback',3.6],
  ['coupe','coupe','🚘','Coupé',3.9],['familiale','wagon','🚙','Familiale',4.1],['vus','suv','🚙','VUS',4.1],['toutterrain','offroad','🛞','Tout-terrain',3.8],
- ['fourgonnette','minivan','🚐','Fourgonnette',4.2],['camion','pickup','🛻','Pick-up',4.6],['gratte','pickup','🚜','Pick-up à gratte',4.6],['remorqueuse','pickup','🪝','Remorqueuse',4.6]];
+ ['fourgonnette','minivan','🚐','Fourgonnette',4.2],['camion','pickup','🚚','Pick-up',4.6],['gratte','pickup','🚜','Pick-up à gratte',4.6],['remorqueuse','pickup','🚛','Remorqueuse',4.6]];
 export const VEHICULES=new Set([...LISTE.map(x=>x[0]),'quad','motoneige']);
 
 const GL=new GLTFLoader();let chars;
@@ -115,7 +115,7 @@ export function declarer({A,defs,cats}){
  /* le 4 roues pis la motoneige : juste les néons pour l’apparence */
  for(const cle of['quad','motoneige']){const d=defs[cle];if(!d)continue;const f=d.fab;d.fab=(p,t)=>{f(p,t);p.userData.habiller=()=>neon(p,1.1,1.8,reglages[cle]?.n||0);p.userData.habiller()}}
  for(const [cle,caisse,emo,nom,long] of LISTE){const fab=p=>construire(p,cle,caisse,long);
-  if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🛻 Garage',cle,emo,nom,fab)}}
+  if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🚚 Garage',cle,emo,nom,fab)}}
 
 /* ---------- conduire ---------- */
 export function conduite(k){
