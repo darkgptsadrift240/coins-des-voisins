@@ -19697,5 +19697,285 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  const pied=document.getElementById("rm-droits");if(pied){pied.insertAdjacentElement("beforebegin",faire());pied.remove()}
 })();
 </script>
+<script>
+// ===== Vrais comptes (nom + mot de passe). S'active seulement quand la base a la table « membres ». =====
+(function(){
+ "use strict";
+ const SES="rm_session_v1", MODE="rm_comptes_v1", PROPRE="rm_comptes_propre_v1", DOMAINE="darkgptsadrift240.github.io";
+ const lire=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const ecrire=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+ const actif=()=>lire(MODE)==="1";
+ const ses=()=>{try{return JSON.parse(lire(SES))}catch(e){return null}};
+ const garder=s=>ecrire(SES,s?JSON.stringify(s):null);
+ const cfg=()=>{const c=(state&&state.config)||{};return {u:String(c.supabaseUrl||"").trim().replace(/\/+$/,""),k:String(c.supabaseKey||"").trim()}};
+ const brut=window.fetch;
+ const dire=t=>{try{showToast(t)}catch(e){}};
+ const $=id=>document.getElementById(id);
+ const slug=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+ const courriel=(nom,porte)=>slug(nom)+"."+porte+"@"+DOMAINE; // jamais utilisé pour écrire : sert juste d’identifiant
+
+ function appel(chemin,o){
+  const {u,k}=cfg(),h=Object.assign({apikey:k,"Content-Type":"application/json"},o&&o.jeton?{Authorization:"Bearer "+o.jeton}:{},o&&o.entetes);
+  return brut.call(window,u+chemin,{method:(o&&o.methode)||"GET",headers:h,body:o&&o.corps?JSON.stringify(o.corps):undefined});
+ }
+ const auth=(chemin,corps,methode,jeton)=>appel("/auth/v1/"+chemin,{methode:methode||"POST",corps,jeton});
+
+ // ---------- la session : on la renouvelle avant qu'elle finisse ----------
+ let renouvellement=null;
+ async function jeton(){
+  const s=ses();if(!s)return null;
+  if(s.exp-Date.now()>90000)return s;
+  renouvellement=renouvellement||(async()=>{
+   try{
+    const r=await auth("token?grant_type=refresh_token",{refresh_token:s.r});
+    if(r.ok){const j=await r.json(),n=Object.assign({},s,{a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000});garder(n);return n}
+    if(r.status===400||r.status===401){const d=ses();if(d&&d.r!==s.r)return d;garder(null);sortir("Ta session est finie : reconnecte-toi.");return null}
+   }catch(e){}
+   return s;
+  })().finally(()=>{renouvellement=null});
+  return renouvellement;
+ }
+
+ // ---------- toutes les demandes à la base passent avec la session ----------
+ const vide=m=>new Response(m==="GET"?"[]":null,{status:m==="GET"?200:201,headers:{"content-type":"application/json"}});
+ window.fetch=function(entree,init){
+  const url=String((entree&&entree.url)||entree),u=cfg().u;
+  if(!actif()||!u||url.indexOf(u+"/rest/v1/voisins_state")!==0)return brut.apply(window,arguments);
+  const methode=String((init&&init.method)||"GET").toUpperCase();
+  return jeton().then(s=>{
+   if(!s||s.porte==="amis")return vide(methode); // pas connecté (ou ami) : rien ne part, rien n'arrive
+   const h=new Headers((init&&init.headers)||{});h.set("apikey",cfg().k);h.set("Authorization","Bearer "+s.a);
+   return brut.call(window,entree,Object.assign({},init,{headers:h}));
+  });
+ };
+
+ // ---------- la fiche du membre ----------
+ async function fiches(filtre,jet){
+  const r=await appel("/rest/v1/membres?select=id,code,nom,statut,role,porte,rue,cree"+(filtre||"&order=cree.desc"),{jeton:jet});
+  return r.ok?r.json():null;
+ }
+ function poser(m){
+  let u=(state.users||[]).find(x=>x.id===m.code);
+  if(!u){u={id:m.code,name:m.nom,street:m.rue||"",avatar:""};state.users.push(u)}
+  u.role=m.porte==="amis"?"friend":(m.role==="admin"?"admin":"neighbor");
+  if(m.porte==="amis")u.realm="amis";
+  u.status="approved";delete u.blockedAt;delete u.pwHash;delete u.pwSalt;delete u.password;
+  return u;
+ }
+
+ // ---------- inscription ----------
+ async function inscrire(porte,nom,rue,mdp){
+  const pb=window.rmPwProblem?rmPwProblem(mdp,nom):"";if(pb){dire(pb);return false}
+  if(slug(nom).length<2){dire("Écris un nom avec au moins 2 lettres.");return false}
+  let r;try{r=await auth("signup",{email:courriel(nom,porte),password:mdp,data:{nom,porte,rue}})}catch(e){dire("📶 Pas de connexion pour l’instant.");return false}
+  if(r.ok)return true;
+  const t=await r.text().catch(()=>"");
+  dire(r.status===429?"⏳ Trop de demandes. Réessaie un peu plus tard."
+   :r.status===402?"⏸️ Les inscriptions sont en pause pour le moment."
+   :/already|registered|exists|database error/i.test(t)?"Ce nom est déjà pris. Ajoute ta lettre de famille ou un chiffre."
+   :"L’inscription n’a pas passé. Parles-en à l’administrateur.");
+  return false;
+ }
+
+ // ---------- connexion ----------
+ let occupe=false;
+ async function connecter(porte,nom,mdp){
+  if(occupe)return false;
+  if(!nom||!mdp){dire("Écris ton nom et ton mot de passe.");return false}
+  occupe=true;
+  try{
+   const r=await auth("token?grant_type=password",{email:courriel(nom,porte),password:mdp});
+   if(!r.ok){
+    if(r.status===400){try{rmStat("m")}catch(e){}}
+    dire(r.status===400?"Nom ou mot de passe incorrect.":r.status===429?"⏳ Trop d’essais. Attends un peu.":"⏸️ La connexion est en pause pour le moment.");
+    return false;
+   }
+   const j=await r.json(),l=await fiches("&id=eq."+j.user.id,j.access_token),m=l&&l[0];
+   if(!m){dire("Compte introuvable. Parles-en à l’administrateur.");return false}
+   if(m.statut!=="approuve"){dire(m.statut==="bloque"?"Ton accès est suspendu. Contacte l’administrateur.":"Ce compte est en attente d’approbation par l’administrateur.");return false}
+   garder({a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,code:m.code,nom:m.nom,porte:m.porte,role:m.role});
+   try{await pullStateFromActiveBackend(false)}catch(e){}
+   const u=poser(m);
+   u.online=true;u.pst="";u.updatedAt=u.lastLoginTs=Date.now();
+   try{gateStamp(u)}catch(e){}
+   try{rmStat("l",u.id,true)}catch(e){}
+   state.currentUserId=u.id;state.isAdminSession=u.role==="admin";
+   try{lastUserActivityTs=Date.now()}catch(e){}
+   saveState();switchMainTab(porte==="amis"?"radio":"main");renderAll();
+   dire("Bienvenue "+u.name+" !");
+   messages();
+   if(state.isAdminSession){try{adminLoginChecks()}catch(e){}}
+   return true;
+  }catch(e){dire("📶 Pas de connexion pour l’instant.");return false}
+  finally{occupe=false}
+ }
+ function sortir(pourquoi){
+  if(!state.currentUserId)return;
+  state.currentUserId=null;state.isAdminSession=false;
+  try{saveState();renderAll()}catch(e){}
+  if(pourquoi)dire(pourquoi);
+ }
+
+ // ---------- on prend la place des anciens formulaires ----------
+ const FORMES={
+  "login-form":f=>connecter("coin",($("login-name-input").value||"").trim(),$("login-password").value).then(ok=>{if(ok){$("login-password").value="";$("login-name-input").value=""}}),
+  "am-login-form":f=>connecter("amis",($("am-login-name").value||"").trim(),$("am-login-password").value).then(ok=>{if(ok){$("am-login-password").value="";$("am-login-name").value=""}}),
+  "register-form":async f=>{
+   const n=($("reg-name").value||"").trim(),r=($("reg-street").value||"").trim(),p=$("reg-password").value;
+   if(!n||!r||!p){dire("Remplis ton nom, ta rue et un mot de passe.");return}
+   if(await inscrire("coin",n,r,p)){f.reset();const m=$("register-status-msg");if(m){m.textContent="Demande envoyée ! L’administrateur doit approuver ton compte avant ta première connexion.";m.classList.remove("hidden")}dire("Inscription envoyée à l’administrateur.")}
+  },
+  "am-register-form":async f=>{
+   const n=($("am-reg-name").value||"").trim(),r=($("am-reg-note").value||"").trim(),p=$("am-reg-password").value;
+   if(!n||!p){dire("Remplis ton nom et un mot de passe.");return}
+   if(await inscrire("amis",n,r,p)){f.reset();const m=$("am-register-msg");if(m){m.textContent="Demande envoyée ! L’administrateur doit approuver ton compte avant ta première connexion.";m.classList.remove("hidden")}dire("Inscription envoyée à l’administrateur.")}
+  }
+ };
+ document.addEventListener("submit",e=>{
+  if(!actif())return;
+  const f=e.target,id=f&&f.id;
+  if(FORMES[id]){e.preventDefault();e.stopImmediatePropagation();FORMES[id](f);return}
+  if((id==="admin-login-form"||id==="am-admin-form")&&!ses()){e.preventDefault();e.stopImmediatePropagation();dire("Connecte-toi d’abord avec ton nom et ton mot de passe, puis ouvre l’accès Admin.")}
+ },true);
+ document.addEventListener("click",e=>{
+  if(!actif()||!e.target.closest)return;
+  if(e.target.closest(".fp-link")){e.preventDefault();e.stopImmediatePropagation();dire("Mot de passe oublié : parles-en à l’administrateur, il va t’en donner un temporaire.");return}
+  if(e.target.closest("#logout-btn"))setTimeout(()=>garder(null),3000);
+  const rm=e.target.closest(".remove-user-btn");if(rm)statut(rm.dataset.userId,"bloque");
+ },true);
+
+ // ---------- mots de passe : c’est la base qui les garde maintenant ----------
+ const verif0=window.checkUserPassword,pose0=window.setUserPassword,audit0=window.auditWeakPasswords,secrets0=window.stripSecrets,defaut0=window.createDefaultState;
+ window.checkUserPassword=async function(u,clair){
+  if(!actif())return verif0.apply(this,arguments);
+  const s=ses();if(!s||!u||u.id!==s.code||!clair)return false;
+  try{return (await auth("token?grant_type=password",{email:courriel(s.nom,s.porte),password:clair})).ok}catch(e){return false}
+ };
+ window.setUserPassword=async function(u,clair){
+  if(!actif())return pose0.apply(this,arguments);
+  const s=await jeton();if(!s||!u)throw new Error("session");
+  const moi=u.id===s.code;
+  const r=moi?await auth("user",{password:clair},"PUT",s.a)
+   :await appel("/rest/v1/rpc/mot_de_passe_temporaire",{methode:"POST",jeton:s.a,corps:{qui:u.id,nouveau:clair}});
+  if(!r.ok){if(moi){dire("⚠️ Ton mot de passe n’a pas été changé. Réessaie.");return}dire("⚠️ Mot de passe temporaire refusé.");throw new Error("refus")}
+  delete u.password;delete u.pwHash;delete u.pwSalt;delete u.pwIter;delete u.tmpPw;
+ };
+ window.auditWeakPasswords=async function(){return actif()?[]:audit0.apply(this,arguments)};
+ window.createDefaultState=function(){
+  const d=defaut0.apply(this,arguments);
+  if(actif()){d.users=d.users.filter(x=>x.id==="u-fred");d.posts=[];d.messages=[];d.appointments=[]}
+  return d;
+ };
+
+ // ---------- messages privés : dans leur table à eux, plus dans le paquet partagé ----------
+ window.stripSecrets=function(p){const o=secrets0.apply(this,arguments);if(actif())o.messages=[];return o};
+ let enSync=false,encore=false;
+ async function messages(){
+  if(!actif())return;
+  if(enSync){encore=true;return}
+  const s=await jeton();if(!s)return;
+  enSync=true;
+  try{
+   const r=await appel("/rest/v1/messages_prives?select=id,de,a,contenu,lu&order=cree.desc&limit=1000",{jeton:s.a});if(!r.ok)return;
+   const rangees=await r.json(),serveur=new Map(rangees.map(x=>[x.id,x])),effaces=state.del||{};
+   let change=false;
+   state.messages=state.messages||[];
+   const ici=new Map(state.messages.map(m=>[m.id,m]));
+   for(const x of rangees){
+    if(effaces[x.id]){await appel("/rest/v1/messages_prives?id=eq."+encodeURIComponent(x.id),{methode:"DELETE",jeton:s.a});continue}
+    const m=ici.get(x.id);
+    if(!m){state.messages.unshift(Object.assign({},x.contenu,{id:x.id,fromId:x.de,toId:x.a,read:x.lu||!!x.contenu.read,_srv:1}));change=true;continue}
+    m._srv=1;
+    if(x.lu&&!m.read){m.read=true;change=true}
+    else if(m.read&&!x.lu&&x.a===s.code)await appel("/rest/v1/messages_prives?id=eq."+encodeURIComponent(x.id),{methode:"PATCH",jeton:s.a,corps:{lu:true}});
+   }
+   for(const m of state.messages){
+    if(m._srv||serveur.has(m.id)||effaces[m.id]||m.fromId!==s.code||!m.toId)continue;
+    const contenu=Object.assign({},m);delete contenu._srv;
+    if(JSON.stringify(contenu).length>280000){contenu.attachment=null;dire("⚠️ Pièce jointe trop grosse : le message est parti sans elle.")}
+    const e=await appel("/rest/v1/messages_prives",{methode:"POST",jeton:s.a,corps:{id:m.id,de:s.code,a:m.toId,contenu},entetes:{Prefer:"return=minimal"}});
+    if(e.ok||e.status===409){m._srv=1;change=true}
+   }
+   if(change){garderEtat();renderAll(true)}
+  }catch(e){}
+  finally{enSync=false;if(encore){encore=false;setTimeout(messages,500)}}
+ }
+ const sauver0=window.saveState;
+ let attente=0;
+ const garderEtat=()=>sauver0.call(window);
+ window.saveState=function(){const x=sauver0.apply(this,arguments);if(actif()&&ses()){clearTimeout(attente);attente=setTimeout(messages,1200)}return x};
+ setInterval(()=>{if(!document.hidden&&actif()&&state.currentUserId)messages()},60000);
+
+ // ---------- panneau Admin : les demandes de comptes ----------
+ async function statut(code,v){
+  const s=await jeton();if(!s)return false;
+  const r=await appel("/rest/v1/membres?code=eq."+encodeURIComponent(code),{methode:"PATCH",jeton:s.a,corps:{statut:v},entetes:{Prefer:"return=minimal"}});
+  return r.ok;
+ }
+ let dessine="";
+ async function panneau(){
+  const modale=$("admin-modal");if(!actif()||!modale||modale.classList.contains("hidden"))return;
+  const s=await jeton();if(!s||s.role!=="admin")return;
+  let z=$("rm-comptes");
+  if(!z){
+   z=document.createElement("div");z.id="rm-comptes";z.className="glass-card-inner p-4 space-y-2";
+   modale.firstElementChild.firstElementChild.insertAdjacentElement("afterend",z);
+   z.addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-code]");if(!b)return;b.disabled=true;
+    const code=b.dataset.code,v=b.dataset.v;
+    if(await statut(code,v)){
+     const u=(state.users||[]).find(x=>x.id===code);
+     if(v==="approuve"){const m=(await fiches("&code=eq."+encodeURIComponent(code),(await jeton()).a)||[])[0];if(m){poser(m).updatedAt=Date.now()}}
+     else if(u){u.status="blocked";u.blockedAt=u.updatedAt=Date.now();u.online=false}
+     saveState();renderAll(true);dire(v==="approuve"?"Compte approuvé.":"Compte bloqué.");
+    }else dire("⚠️ Pas changé. Réessaie.");
+    dessine="";panneau();
+   });
+  }
+  const l=await fiches("",s.a);if(!l)return;
+  // un blocage fait ailleurs dans l'admin suit aussi dans la base
+  for(const m of l){const u=(state.users||[]).find(x=>x.id===m.code);if(u&&u.status==="blocked"&&m.statut==="approuve"){await statut(m.code,"bloque");m.statut="bloque"}}
+  const rang={attente:0,approuve:1,bloque:2},mots={attente:"en attente",approuve:"approuvé",bloque:"bloqué"};
+  l.sort((a,b)=>rang[a.statut]-rang[b.statut]||a.nom.localeCompare(b.nom));
+  const sig=JSON.stringify(l);if(sig===dessine&&z.firstChild)return;dessine=sig;
+  const esc=t=>escapeHTML(String(t==null?"":t));
+  z.innerHTML='<h4 class="font-bold text-sm text-emerald-300">👥 Comptes ('+l.filter(m=>m.statut==="attente").length+' en attente)</h4>'+l.map(m=>
+   '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;border-top:1px solid rgba(255,255,255,.12);padding-top:6px"><span><b>'+esc(m.nom)+'</b> '+(m.porte==="amis"?"(ami) ":"")+esc(m.rue||"")+' · '+mots[m.statut]+'</span><span>'
+   +(m.role==="admin"?"administrateur":(m.statut!=="approuve"?'<button type="button" class="btn-soft" data-code="'+esc(m.code)+'" data-v="approuve">✅ Approuver</button> ':"")+(m.statut!=="bloque"?'<button type="button" class="btn-soft" data-code="'+esc(m.code)+'" data-v="bloque">⛔ Bloquer</button>':""))
+   +'</span></div>').join("");
+ }
+ setInterval(panneau,2000);
+
+ // ---------- démarrage ----------
+ function habiller(){
+  if(!actif())return;
+  const sel=$("login-user-select");if(sel&&sel.parentElement)sel.parentElement.style.display="none";
+  const champ=$("reg-password");
+  if(champ&&!$("rm-brouille")){const p=document.createElement("p");p.id="rm-brouille";p.className="mt-1 text-[11px] text-emerald-200/90";p.textContent="🔒 Ton mot de passe est gardé brouillé.";champ.parentElement.appendChild(p)}
+ }
+ function demarrer(){
+  if(!actif())return;
+  // on repart à neuf : la vieille copie de démonstration de cet appareil s’efface une fois
+  if(!lire(PROPRE)){
+   state.users=state.users.filter(x=>x.id==="u-fred");state.posts=[];state.messages=[];state.appointments=[];state.currentUserId=null;state.isAdminSession=false;
+   ecrire(PROPRE,"1");try{garderEtat();renderAll()}catch(e){}
+  }
+  habiller();
+  const s=ses();
+  if(!s||s.code!==state.currentUserId)sortir("");
+  if(s){jeton().then(()=>messages())}
+ }
+ async function detecter(){
+  if(actif())return;
+  try{
+   const r=await appel("/rest/v1/membres?select=id&limit=1");
+   let oui=r.status===200;
+   if(r.status===401||r.status===403){const j=await r.json().catch(()=>({}));oui=j.code==="42501"}
+   if(oui){ecrire(MODE,"1");demarrer()}
+  }catch(e){}
+ }
+ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{actif()?demarrer():detecter()},600));
+})();
+</script>
 </body>
 </html>
