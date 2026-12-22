@@ -19745,14 +19745,34 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  const vide=m=>new Response(m==="GET"?"[]":null,{status:m==="GET"?200:201,headers:{"content-type":"application/json"}});
  window.fetch=function(entree,init){
   const url=String((entree&&entree.url)||entree),u=cfg().u;
-  if(!actif()||!u||url.indexOf(u+"/rest/v1/voisins_state")!==0)return brut.apply(window,arguments);
-  const methode=String((init&&init.method)||"GET").toUpperCase();
+  if(!u||url.indexOf(u+"/rest/v1/voisins_state")!==0)return brut.apply(window,arguments);
+  const methode=String((init&&init.method)||"GET").toUpperCase(),args=arguments;
+  if(!actif())return savoir().then(()=>actif()?window.fetch.apply(window,args):brut.apply(window,args));
   return jeton().then(s=>{
-   if(!s||s.porte==="amis")return vide(methode); // pas connecté (ou ami) : rien ne part, rien n'arrive
+   if(!s)return vide(methode); // pas connecté : rien ne part, rien n'arrive
+   let cible=entree;
+   if(s.porte==="amis"){ // un ami : seulement la musique et le fond d'écran
+    if(methode!=="GET"||url.indexOf("id=eq."+PAQUET)<0)return vide(methode);
+    cible=url.replace("id=eq."+PAQUET,"id=eq."+AMIS);
+   }
    const h=new Headers((init&&init.headers)||{});h.set("apikey",cfg().k);h.set("Authorization","Bearer "+s.a);
-   return brut.call(window,entree,Object.assign({},init,{headers:h}));
+   const r=brut.call(window,cible,Object.assign({},init,{headers:h}));
+   if(s.role==="admin"&&methode==="POST")r.then(x=>{if(x.ok)pourAmis(init&&init.body,s)}).catch(()=>{});
+   return r;
   });
  };
+ // ce que les amis ont le droit de recevoir : recopié à part quand l'administrateur le change
+ const PAQUET="riviere_montmorency_main",AMIS="amis_partage";
+ function empreinte(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+":"+h}
+ function pourAmis(corps,s){
+  try{
+   const c=JSON.parse(corps),x=(Array.isArray(c)?c:[c]).find(r=>r&&r.id===PAQUET);if(!x||!x.payload)return;
+   const p=x.payload,part={users:[],posts:[],messages:[],music:p.music,wallpaperUrl:p.wallpaperUrl||"",wallpaperDim:p.wallpaperDim,wallpaperUpdatedAt:p.wallpaperUpdatedAt};
+   const sig=empreinte(JSON.stringify(part));if(sig===lire("rm_amis_sig"))return;
+   appel("/rest/v1/voisins_state",{methode:"POST",jeton:s.a,entetes:{Prefer:"resolution=merge-duplicates,return=minimal"},corps:{id:AMIS,payload:part,updated_at:new Date().toISOString()}})
+    .then(r=>{if(r.ok)ecrire("rm_amis_sig",sig)}).catch(()=>{});
+  }catch(e){}
+ }
 
  // ---------- la fiche du membre ----------
  async function fiches(filtre,jet){
@@ -19800,7 +19820,9 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
    if(m.statut!=="approuve"){dire(m.statut==="bloque"?"Ton accès est suspendu. Contacte l’administrateur.":"Ce compte est en attente d’approbation par l’administrateur.");return false}
    garder({a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,code:m.code,nom:m.nom,porte:m.porte,role:m.role});
    try{await pullStateFromActiveBackend(false)}catch(e){}
+   if(m.porte==="amis")for(const a of (await fiches("&statut=eq.approuve",j.access_token))||[])if(a.code!==m.code&&(a.porte==="amis"||a.role==="admin"))poser(a);
    const u=poser(m);
+   ecrire("rm_side_v1",porte); // côté Coin ou Amis, comme avant
    u.online=true;u.pst="";u.updatedAt=u.lastLoginTs=Date.now();
    try{gateStamp(u)}catch(e){}
    try{rmStat("l",u.id,true)}catch(e){}
@@ -19809,7 +19831,11 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
    saveState();switchMainTab(porte==="amis"?"radio":"main");renderAll();
    dire("Bienvenue "+u.name+" !");
    messages();
-   if(state.isAdminSession){try{adminLoginChecks()}catch(e){}}
+   if(state.isAdminSession){
+    try{adminLoginChecks()}catch(e){}
+    const att=(await fiches("&statut=eq.attente",j.access_token))||[];
+    if(att.length)setTimeout(()=>dire("👥 "+att.length+" demande"+(att.length>1?"s":"")+" de compte à approuver (ouvre Admin)."),2500);
+   }
    return true;
   }catch(e){dire("📶 Pas de connexion pour l’instant.");return false}
   finally{occupe=false}
@@ -19840,7 +19866,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   if(!actif())return;
   const f=e.target,id=f&&f.id;
   if(FORMES[id]){e.preventDefault();e.stopImmediatePropagation();FORMES[id](f);return}
-  if((id==="admin-login-form"||id==="am-admin-form")&&!ses()){e.preventDefault();e.stopImmediatePropagation();dire("Connecte-toi d’abord avec ton nom et ton mot de passe, puis ouvre l’accès Admin.")}
+  if((id==="admin-login-form"||id==="am-admin-form")&&(ses()||{}).role!=="admin"){e.preventDefault();e.stopImmediatePropagation();dire("Connecte-toi d’abord avec ton compte administrateur (ton nom et ton mot de passe).")}
  },true);
  document.addEventListener("click",e=>{
   if(!actif()||!e.target.closest)return;
@@ -19854,7 +19880,11 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  window.checkUserPassword=async function(u,clair){
   if(!actif())return verif0.apply(this,arguments);
   const s=ses();if(!s||!u||u.id!==s.code||!clair)return false;
-  try{return (await auth("token?grant_type=password",{email:courriel(s.nom,s.porte),password:clair})).ok}catch(e){return false}
+  try{
+   const r=await auth("token?grant_type=password",{email:courriel(s.nom,s.porte),password:clair});if(!r.ok)return false;
+   const j=await r.json();garder(Object.assign({},s,{a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000})); // connexion toute fraîche
+   return true;
+  }catch(e){return false}
  };
  window.setUserPassword=async function(u,clair){
   if(!actif())return pose0.apply(this,arguments);
@@ -19951,6 +19981,23 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  }
  setInterval(panneau,2000);
 
+ // ---------- bloqué par l'administrateur : on sort proprement ----------
+ async function verifier(){
+  if(!actif())return;
+  const s=await jeton();
+  try{
+   const r=await appel("/rest/v1/membres?select=statut&"+(s?"id=eq."+s.uid:"limit=1"),s?{jeton:s.a}:{});
+   if(r.status===404){ecrire(MODE,null);garder(null);return} // la base est revenue à l'ancienne façon
+   if(!s||!r.ok)return;
+   const l=await r.json();
+   if(!l[0]||l[0].statut!=="approuve"){garder(null);sortir("Ton accès est suspendu. Contacte l’administrateur.")}
+  }catch(e){}
+ }
+ setInterval(()=>{if(!document.hidden&&ses())verifier()},60000);
+ // déconnecté tout seul (inactivité, etc.) : la session s'efface aussi
+ let oublis=0;
+ setInterval(()=>{if(actif()&&ses()&&!state.currentUserId&&!occupe){if(++oublis>2){garder(null);oublis=0}}else oublis=0},5000);
+
  // ---------- démarrage ----------
  function habiller(){
   if(!actif())return;
@@ -19968,6 +20015,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   habiller();
   const s=ses();
   if(!s||s.code!==state.currentUserId)sortir("");
+  verifier();
   if(s){jeton().then(()=>messages())}
  }
  async function detecter(){
@@ -19976,10 +20024,14 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
    const r=await appel("/rest/v1/membres?select=id&limit=1");
    let oui=r.status===200;
    if(r.status===401||r.status===403){const j=await r.json().catch(()=>({}));oui=j.code==="42501"}
-   if(oui){ecrire(MODE,"1");demarrer()}
+   if(oui){ecrire(MODE,"1");document.readyState==="loading"?document.addEventListener("DOMContentLoaded",demarrer):setTimeout(demarrer,0)}
   }catch(e){}
  }
- document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{actif()?demarrer():detecter()},600));
+ // on le sait avant la première demande à la base (4 secondes au plus)
+ let sonde=null;
+ function savoir(){return sonde=sonde||Promise.race([detecter(),new Promise(f=>setTimeout(f,4000))])}
+ const lancer=()=>setTimeout(()=>{actif()?demarrer():savoir()},600);
+ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",lancer):lancer();
 })();
 </script>
 </body>
