@@ -1,0 +1,246 @@
+/* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
+   Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
+import * as THREE from 'three';
+import {OX} from './quartier.js';
+
+const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
+/* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
+   La maison en bois rond au toit rouge n'y est pas, pis n'y sera jamais. */
+export const MAISONS=[
+ ['beige','La maison aux garages de toile',-3.1,-15.6,-7.9],['coin','Maison blanche du coin',-3.6,19,-8.1],['rouge','Maison rouge',13,20,10],['grise','Grande maison grise',21,21,17.6],
+ ['garage','Maison beige près du gros garage',28,-14.6,22.8],['cadres','Petit bungalow aux cadres rouges',-25.4,-1,-22.4],['bleue','Petite maison bleue',4,48,.3],['pierre','Maison moderne en pierre',8,69,3],
+ ['brune','Maison brune à galerie blanche',5,88,.8],['verte','Maison au toit vert',9,115,5.5],['orange','Maison orange au grand terrain',-37,110,-33.5],['blanche','Maison blanche d’en haut',-27,128,-23.8]];
+
+/* ce qu'on garde d'une maison reçue d'un autre : des objets connus, des nombres, pas de photos ni de 3D importés */
+export function propre(l){if(!Array.isArray(l))return[];const n=Number.isFinite,r=[];for(const o of l){if(!Array.isArray(o)||typeof o[0]!=='string'||o[0].length>30||o[0]==='photo'||o[0].startsWith('perso_')||![1,2,3,4,5].every(i=>n(o[i])))continue;
+  r.push([o[0],borne(o[1],-12,12),borne(o[2],-12,12),borne(o[3],0,3),o[4],borne(o[5],.2,3),!!o[6],0,0,typeof o[9]==='string'&&/^#[0-9a-f]{6}$/i.test(o[9])?o[9]:undefined]);if(r.length>=400)break}return r}
+const borne=(v,a,b)=>Math.max(a,Math.min(b,+v||0));
+const texte=(t,n)=>String(t??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
+
+/* qui est connecté sur le site dans ce navigateur ? */
+export function identite(){try{const e=JSON.parse(localStorage.getItem(CLE_SITE)),moi=e.users.find(u=>u.id===e.currentUserId),url=String(e.config?.supabaseUrl||'').trim().replace(/\/+$/,''),cle=String(e.config?.supabaseKey||'').trim();
+  if(!moi||moi.status!=='approved'||moi.realm==='amis'||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!cle)return null;
+  const membres=new Map(e.users.filter(u=>u&&u.status==='approved'&&u.realm!=='amis').map(u=>[u.id,texte(u.name,24)||'Voisin']));
+  return{id:String(moi.id),nom:membres.get(moi.id),url,cle,membres}}catch(x){return null}}
+
+export function voisins(k){
+const {$,dire,scene,rue}=k;
+let moi=identite(),ws=null,num=0,joint=false,battement=0,reessai=0,delai=2000,tPos=0,dernier='',actif=false,hote=null;
+const gens=new Map(),rangees=new Map();
+const prefs=(()=>{try{return JSON.parse(localStorage.getItem(CLE_JEU))||{}}catch(e){return{}}})();
+const garder=()=>{try{localStorage.setItem(CLE_JEU,JSON.stringify(prefs))}catch(e){}};
+const monPref=()=>moi&&prefs[moi.id]||{};
+/* la maison de chacun ; celle de Fred est déjà connue */
+const maMaison=()=>monPref().maison??(moi?.id==='u-fred'?'beige':'');
+/* où on sort et où on rentre : devant SA maison. La porte exacte est connue pour la maison aux garages de toile ;
+   pour les autres, c’est le devant de la façade, côté rue. Sans le site (aperçu privé), c’est chez Fred. */
+function chez(){if(enVisite)return null;const cle=moi?maMaison():'beige',m=MAISONS.find(x=>x[0]===cle);if(!m)return null;
+  if(cle==='beige')return{x:OX-4.9,z:-11.35,cap:-.5,yaw:2.64,porte:[OX-4.3,-11.8],boite:[[OX-6.6,-18.9],[OX+.4,-12.3]]};
+  const[,,,z,fx]=m,s=fx>-13.9?-1:1,cap=s*Math.PI/2,
+   /* devant ces trois-là, des obstacles bouchent le passage : on arrive au bord du chemin, en face */
+   x=['garage','bleue','brune'].includes(cle)?OX-13.9-s*2:OX+fx+s*1.4;return{x,z,cap,yaw:cap+Math.PI,porte:[x,z]}}
+const poser=(o)=>{if(!moi)return;prefs[moi.id]={...monPref(),...o};garder()};
+
+/* ---------- le fil avec Supabase (protocole Realtime 1.0.0) ---------- */
+const SALON='realtime:chezmoi-voisins';
+const envoyer=(event,payload,topic=SALON)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++num),join_ref:topic===SALON?'1':null}))};
+const diffuser=o=>{if(joint)envoyer('broadcast',{type:'broadcast',event:'m',payload:{...o,de:moi.id}})};
+const fiche=()=>({g:k.genre(),lk:k.look(),maison:maMaison()||'',libre:monPref().libre!==false,chez:hote||moi.id});
+const annoncer=()=>{if(joint)envoyer('presence',{type:'presence',event:'track',payload:fiche()})};
+function relier(){if(!actif||!moi||ws&&ws.readyState<2)return;clearTimeout(reessai);
+  try{ws=new WebSocket(moi.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(moi.cle)+'&vsn=1.0.0')}catch(e){return plusTard()}
+  const moiWs=ws;
+  ws.onopen=()=>{ws.send(JSON.stringify({topic:SALON,event:'phx_join',ref:'1',join_ref:'1',payload:{config:{broadcast:{ack:false,self:false},presence:{enabled:true,key:moi.id},postgres_changes:[],private:false}}}));
+    clearInterval(battement);battement=setInterval(()=>envoyer('heartbeat',{},'phoenix'),20000)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic!==SALON)return;const p=m.payload||{};
+    if(m.event==='phx_reply'&&m.ref==='1'){if(p.status==='ok'){joint=true;delai=2000;dernier='';annoncer();dire('Tu es en direct avec les voisins');rendre()}else{console.warn('salon refusé',p.response);ws.close(1000,'fin')}}
+    else if(m.event==='presence_state'){for(const [id,v] of Object.entries(p))entre(id,v.metas,true)}
+    else if(m.event==='presence_diff'){for(const [id,v] of Object.entries(p.joins||{}))entre(id,v.metas);for(const [id,v] of Object.entries(p.leaves||{}))sort(id,v.metas)}
+    else if(m.event==='broadcast'&&p.event==='m')recu(p.payload||{});
+    else if(m.event==='phx_error'||m.event==='phx_close')ws.close(1000,'fin')};
+  ws.onclose=()=>{if(moiWs!==ws)return;clearInterval(battement);joint=false;for(const id of [...gens.keys()])retirer(id);rendre();plusTard()};
+  ws.onerror=()=>{}}
+function plusTard(){if(!actif)return;clearTimeout(reessai);reessai=setTimeout(relier,delai);delai=Math.min(30000,delai*2)}
+function couper(){actif=false;clearTimeout(reessai);clearInterval(battement);joint=false;if(ws){envoyer('phx_leave',{});const w=ws;ws=null;try{w.close(1000,'fin')}catch(e){}}for(const id of [...gens.keys()])retirer(id);rendre()}
+/* un voisin approuvé après ta dernière visite du site : on relit la liste des membres à la source, sans rien garder d'autre */
+let frais=null,tMembres=0,attendus=new Map();
+async function rafraichir(){if(!moi||Date.now()-tMembres<60000)return;tMembres=Date.now();try{const r=await fetch(api()+'?id=eq.riviere_montmorency_main&select=payload',{headers:ent()});if(!r.ok)return;const l=(await r.json())[0]?.payload?.users;if(!Array.isArray(l))return;
+    frais=new Map(l.filter(u=>u&&u.status==='approved'&&u.realm!=='amis').map(u=>[u.id,texte(u.name,24)||'Voisin']));
+    if(!frais.has(moi.id)){actif=false;couper();dire('Ton accès au jeu en ligne n’est plus actif',6000);return}
+    for(const [id,n] of frais)moi.membres.set(id,n);for(const [id,m] of attendus)if(frais.has(id))entre(id,m);attendus.clear()}catch(e){tMembres=0}}
+function membre(id){if(!moi.membres.has(id)){const n=identite();if(n&&n.id===moi.id){moi=n;if(frais)for(const [i,v] of frais)moi.membres.set(i,v)}}return moi.membres.get(id)}
+function entre(id,metas,tout){if(id===moi.id||!metas?.length)return;const nom=membre(id);if(!nom){attendus.set(id,metas);tMembres=Math.min(tMembres,Date.now()-50000);setTimeout(rafraichir,11000);return}const f=metas[metas.length-1];
+  let g=gens.get(id);const neuf=!g;if(neuf){g={id,nom,refs:new Set(),pos:null,au:new THREE.Vector3(),perso:null,auto:null};gens.set(id,g)}
+  for(const x of metas)g.refs.add(x.phx_ref);
+  const lk={};for(const c in f.lk||{})if(Number.isInteger(f.lk[c])&&f.lk[c]>=0)lk[c]=f.lk[c];
+  const avant=JSON.stringify(g.f?.lk)+g.f?.g;g.f={g:f.g===1?1:0,lk,maison:MAISONS.some(m=>m[0]===f.maison)?f.maison:'',libre:f.libre!==false,chez:typeof f.chez==='string'?f.chez:id};
+  if(g.perso&&avant!==JSON.stringify(g.f.lk)+g.f.g){g.perso.ote();g.perso=null}
+  if(neuf){if(!tout)dire(nom+' vient d’arriver');dernier=''}/* le nouveau a besoin de savoir où on est */
+  marquer();rendre()}
+function sort(id,metas){const g=gens.get(id);if(!g)return;for(const x of metas||[])g.refs.delete(x.phx_ref);if(!g.refs.size){retirer(id);marquer();rendre()}}
+function retirer(id){const g=gens.get(id);if(!g)return;g.perso?.ote();g.auto?.ote();g.nomS?.removeFromParent();gens.delete(id);
+  if(jase?.id===id)finJase('est parti');if(cogne?.id===id)fermerCogne();if(hote===id){dire(g.nom+' est parti : tu retournes chez toi',5000);quitterVisite()}marquer()}
+
+function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
+  if(m.t==='k'){k.rame()?.voisin(g.id,g.nom,m);return}
+  if(m.t==='course'){if(!k.rame()?.actif())dire('🛶 '+g.nom+' part une course de kayak : ☰ Plus pour embarquer',7000);return}
+  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,t:performance.now()};if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
+  if(!pourMoi)return;
+  if(m.t==='cogne'){if(monPref().libre===false||jase||cogne)return diffuser({t:'non',a:g.id,r:monPref().libre===false?'ne veut pas être dérangé':'est déjà occupé'});ouvrirCogne(g)}
+  else if(m.t==='non'){if(attend===g.id){attend=null;dire(g.nom+' '+texte(m.r||'n’a pas ouvert',40),5000);rendre()}}
+  else if(m.t==='oui'){if(attend===g.id){attend=null;ouvrirJase(g,false);dire(g.nom+' t’a ouvert')}}
+  else if(jase?.id!==g.id)return;
+  else if(m.t==='mot')ligne(g.nom,texte(m.m,200));
+  else if(m.t==='fin')finJase('a fermé la porte');
+  else if(m.t==='invite'){const d=m.maison||{};jase.invite={dehors:propre(d.dehors),dedans:propre(d.dedans),veh:d.veh};ligne('',g.nom+' t’invite à entrer.');majJase()}
+  else if(m.t&&m.t.startsWith('v-'))voix(m)}
+
+/* ---------- ma position, envoyée juste quand elle change ---------- */
+function position(){if(!joint||!gens.size||!k.marche())return;const n=gens.size+1,attente=Math.max(.25,n*n/50)*1000,maintenant=performance.now();if(maintenant-tPos<attente)return;
+  const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id},s=JSON.stringify(o);
+  if(s===dernier&&maintenant-tPos<8000)return;tPos=maintenant;dernier=s;diffuser(o)}
+const timer=setInterval(position,100);
+
+/* ---------- ce qu'on voit dans le jeu ---------- */
+function etiquette(txt,{h=.34,fond='#0f1726e6',coul='#fff'}={}){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 40px system-ui,sans-serif';const w=Math.ceil(x.measureText(txt).width)+44;c.width=w;c.height=64;
+  x.font='bold 40px system-ui,sans-serif';x.fillStyle=fond;x.beginPath();x.roundRect(0,0,w,64,28);x.fill();x.fillStyle=coul;x.textBaseline='middle';x.fillText(txt,22,34);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(h*w/64,h,1);return s}
+const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,226,150,1)');g.addColorStop(.35,'rgba(255,186,80,.75)');g.addColorStop(1,'rgba(255,160,40,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const lumieres=new THREE.Group();scene.add(lumieres);
+/* les maisons des voisins en ligne s'allument, avec leur prénom */
+function marquer(){for(const s of lumieres.children){if(s.material.map!==halo)s.material.map.dispose();s.material.dispose()}lumieres.clear();if(!moi||!actif)return;
+  const occupees=new Map();const mm=monPref().maison;if(mm)occupees.set(mm,['Chez toi']);
+  for(const g of gens.values())if(g.f.maison){const l=occupees.get(g.f.maison)||[];l.push(g.nom);occupees.set(g.f.maison,l)}
+  for(const [cle,noms] of occupees){const m=MAISONS.find(x=>x[0]===cle);if(!m)continue;const [,,x,z,fx]=m,X=OX+fx,Z=z;
+    for(const dz of[-1.5,1.5]){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.setScalar(1.15);s.position.set(X,0,Z+dz);s.userData={z:Z,x:OX+x,dy:1.6};lumieres.add(s)}
+    const e=etiquette('🟢 '+noms.join(', '),{h:1.15});e.position.set(OX+x,0,z);e.userData={z,x:OX+x,dy:7};lumieres.add(e)}}
+
+const zonePartagee=x=>x>40||x<-40;
+const visible=g=>{if(!g.pos||performance.now()-g.pos.t>30000)return false;const x=g.pos.x,maChez=hote||moi.id;
+  if(Math.abs(x)<=40)return g.pos.chez===maChez&&g.pos.d===(k.mode()==='dedans');
+  return k.mode()==='dehors'};
+function maj(dt,s){if(!moi)return;
+  for(const o of lumieres.children)o.position.y=rue.pret()?rue.hauteur(o.userData.x,o.userData.z)-rue.sol()+o.userData.dy:o.userData.dy;
+  for(const g of gens.values()){const vu=visible(g);
+    if(vu&&!g.perso&&!g.charge){g.charge=true;k.creerPerso(g.f.g,g.f.lk).then(p=>{g.charge=false;if(!p)return;if(!gens.has(g.id))return p.ote();g.perso=p;if(!g.nomS){g.nomS=etiquette(g.nom)}}).catch(e=>{g.charge=false;console.warn(e)})}
+    const v=vu?g.pos.v:null;if(g.auto&&g.auto.cle!==v){g.auto.ote();g.auto=null}if(v&&!g.auto)g.auto=k.creerVehicule(v,g.pos.vc);
+    if(!vu){if(g.perso)g.perso.obj.visible=false;if(g.nomS)g.nomS.visible=false;continue}
+    const dx=g.pos.x-g.au.x,dz=g.pos.z-g.au.z,d=Math.hypot(dx,dz),f=Math.min(1,dt*6);g.au.x+=dx*f;g.au.z+=dz*f;
+    let dc=g.pos.c-(g.cap??g.pos.c);dc=Math.atan2(Math.sin(dc),Math.cos(dc));g.cap=(g.cap??g.pos.c)+dc*f;
+    const y=g.au.x<-400&&rue.pret()?rue.hauteur(g.au.x,g.au.z)-rue.sol():0,sc=g.pos.d?k.sceneDedans:scene;
+    if(g.auto){if(g.auto.obj.parent!==sc)sc.add(g.auto.obj);g.auto.obj.position.set(g.au.x,y,g.au.z);g.auto.obj.rotation.y=g.cap}
+    if(g.perso){const o=g.perso.obj;if(o.parent!==sc)sc.add(o);o.visible=!g.auto;o.position.set(g.au.x,y,g.au.z);o.rotation.y=g.cap;if(o.visible)g.perso.anime(s,d>.08)}
+    if(g.nomS){if(g.nomS.parent!==sc)sc.add(g.nomS);g.nomS.visible=true;g.nomS.position.set(g.au.x,y+(g.auto?2.5:2.15),g.au.z)}}
+  porte()}
+
+/* ---------- cogner, jaser, inviter ---------- */
+let attend=null,cogne=null,jase=null;
+const boite=(id,css)=>{const d=document.createElement('div');d.id=id;d.hidden=true;d.style.cssText=css;document.body.append(d);return d};
+const style=document.createElement('style');style.textContent=`#voisins[hidden],#cogne[hidden],#jase[hidden],#bcogner[hidden],#bretour[hidden]{display:none!important}
+#voisins{position:fixed;inset:0;z-index:7;background:#0b1220f7;overflow:auto;padding:14px;color:#eef3ff}
+#voisins .col{max-width:520px;margin:0 auto}#voisins .vg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ffffff26;border-radius:12px;padding:9px;margin:8px 0}#voisins .vg b{flex:1 1 140px}#voisins small{display:block;opacity:.7;font-weight:400}
+#voisins select{width:100%;padding:8px;border-radius:9px;background:#152238;color:#fff;border:1px solid #ffffff40}
+#cogne,#jase{position:fixed;left:8px;right:8px;max-width:460px;margin:0 auto;bottom:max(8px,env(safe-area-inset-bottom));z-index:8;background:#0f1726fa;border:1px solid #ffffff40;border-radius:14px;padding:10px;color:#eef3ff;box-shadow:0 8px 30px #0008}
+#jase.mini>:not(:first-child){display:none!important}#jlog{height:110px;overflow:auto;margin:6px 0;font-size:14px}#jase input{flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #ffffff40;background:#152238;color:#fff}
+#jase .r,#cogne .r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#bcogner,#bretour{position:fixed;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}#bcogner{bottom:252px}#bretour{bottom:200px}
+body.visite #bmarche,body.visite #bsauve,body.visite #bmongarage,body.visite #bville,body.visite #bmaison,body.visite #bmarue,body.visite #broute,body.visite #bdodo,body.visite #brue,body.visite #bas,body.visite #sel{display:none!important}`;document.head.append(style);
+
+const pan=boite('voisins','');
+const bouton=(txt,f,parent)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=f;parent?.append(b);return b};
+const el=(tag,txt,parent)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;parent?.append(e);return e};
+const bv=document.createElement('button');bv.id='bvoisins';bv.textContent='👥 Voisins';bv.onclick=ouvrir;const haut=$('haut');haut.insertBefore(bv,$('bplus')||$('compte'));
+function ouvrir(){moi=identite()||moi;if(moi&&!identite())moi=null;pan.hidden=false;rendre(true);if(moi){tPartage=0;lireRangees().then(()=>rendre())}}
+const ou=g=>{if(!g.pos||performance.now()-g.pos.t>30000)return'en ligne';const x=g.pos.x;return Math.abs(x)<=40?(g.pos.chez===g.id?'chez lui ou elle':'en visite'):x<-400?'sur la rue':x>3000?'sur la route':'au village'};
+function rendre(force){bv.textContent='👥 Voisins'+(gens.size?' ('+gens.size+')':'');if(pan.hidden||!force&&pan.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
+  pan.innerHTML='';const col=el('div','',pan);col.className='col';const tete=el('div','',col);tete.style.cssText='display:flex;justify-content:space-between;align-items:center';el('h3','👥 Les voisins',tete);bouton('Fermer',()=>pan.hidden=true,tete).id='vxfermer';
+  if(!moi){el('p','Pour voir les voisins, connecte-toi sur le site du Coin des Voisins avec ce même navigateur, puis reviens ici.',col);const a=el('a','🏘️ Ouvrir le site',col);a.href='../';a.style.color='#9fd0ff';return}
+  if(!monPref().montrer){el('p','Si tu te montres, les voisins en ligne voient ton prénom, ton bonhomme, où tu es dans le jeu, pis ta cour. Ton dedans, seulement ceux que tu invites. Tes photos restent sur ton appareil.',col);
+    bouton('✅ Me montrer aux voisins',()=>{poser({montrer:true});commencer();partager(true);rendre(true)},col).id='vmontrer';el('p','Sinon tu joues tranquille : rien n’est envoyé.',col);return}
+  el('p',joint?'🟢 Tu es en direct, '+moi.nom+'.':'🟡 Connexion en cours…',col);
+  el('p','Ta maison sur la rue (elle s’allume quand tu es là) :',col);const sel=el('select','',col);sel.id='vmaison';sel.add(new Option('— Aucune —',''));
+  const prises=new Set([...gens.values()].map(g=>g.f.maison));for(const [c,n] of MAISONS)sel.add(new Option(n+(prises.has(c)?' (prise)':''),c));sel.value=maMaison()||'';
+  sel.onchange=()=>{poser({maison:sel.value});annoncer();marquer();partager(true)};
+  const r=el('div','',col);r.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px';
+  bouton(monPref().libre===false?'🔕 Pas dérangé (toucher pour ouvrir)':'🔔 Ouvert aux visites',()=>{poser({libre:monPref().libre===false});annoncer();rendre(true)},r).id='vlibre';
+  bouton('🙈 Ne plus me montrer',()=>{poser({montrer:false});partager(true);couper();marquer();rendre(true)},r).id='vcacher';
+  el('h4','En ligne',col);if(!gens.size)el('p','Personne d’autre pour l’instant.',col);
+  for(const g of gens.values()){const d=el('div','',col);d.className='vg';const b=el('b',g.nom,d);el('small',ou(g)+(g.f.libre?'':' · pas dérangé'),b);
+    bouton(attend===g.id?'Ça cogne…':'👋 Cogner',()=>cogner(g),d).disabled=!g.f.libre||attend===g.id||!!jase;
+    bouton('👀 Voir sa cour',()=>voirCour(g.id,g.nom),d).disabled=!rangees.get(g.id);
+    if(g.pos&&zonePartagee(g.pos.x))bouton('📍 Aller voir',()=>{pan.hidden=true;k.rejoindre(g.pos.x,g.pos.z,g.pos.c)},d)}
+  const rec=[...rangees].filter(([id,r])=>id!==moi.id&&r.neige.record&&moi.membres.has(id)).map(([id,r])=>[moi.membres.get(id),r.neige.record]);const a_=k.neige?.();if(a_?.record)rec.push([moi.nom+' (toi)',a_.record]);
+  if(rec.length){el('h4','🏆 Déneigement',col);const ol=el('ol','',col);for(const [n,p] of rec.sort((a,b)=>b[1]-a[1]).slice(0,10))el('li',n+' : '+p+' pts',ol)}
+  const kr=[...rangees].filter(([id,r])=>id!==moi.id&&r.kayak&&moi.membres.has(id)).map(([id,r])=>[moi.membres.get(id),r.kayak]);const km=k.kayak?.();if(km)kr.push([moi.nom+' (toi)',km]);
+  if(kr.length){el('h4','🛶 Kayak (meilleurs temps)',col);const ol=el('ol','',col);for(const [n,t] of kr.sort((a,b)=>a[1]-b[1]).slice(0,10))el('li',n+' : '+t.toFixed(1)+' s',ol)}
+  const absents=[...rangees.keys()].filter(id=>!gens.has(id)&&id!==moi.id&&rangees.get(id)&&moi.membres.has(id));
+  if(absents.length){el('h4','Pas là, mais leur cour se visite',col);for(const id of absents){const d=el('div','',col);d.className='vg';el('b',moi.membres.get(id),d);bouton('👀 Voir sa cour',()=>voirCour(id,moi.membres.get(id)),d)}}}
+function cogner(g){if(jase||attend)return;attend=g.id;diffuser({t:'cogne',a:g.id});k.toc();dire('Toc toc chez '+g.nom+'…',4000);rendre(true);setTimeout(()=>{if(attend===g.id){attend=null;dire(g.nom+' n’a pas répondu',4000);rendre()}},30000)}
+const carteCogne=boite('cogne','');
+function ouvrirCogne(g){cogne={id:g.id};carteCogne.innerHTML='';el('b','🚪 '+g.nom+' cogne chez toi',carteCogne);const r=el('div','',carteCogne);r.className='r';
+  bouton('Ouvrir',()=>{fermerCogne();diffuser({t:'oui',a:g.id});ouvrirJase(g,true)},r).id='couvrir';bouton('Pas maintenant',()=>{fermerCogne();diffuser({t:'non',a:g.id,r:'ne peut pas maintenant'})},r).id='cnon';
+  carteCogne.hidden=false;k.toc();cogne.t=setTimeout(()=>{fermerCogne()},28000)}
+function fermerCogne(){clearTimeout(cogne?.t);cogne=null;carteCogne.hidden=true}
+const carteJase=boite('jase','');let log=null;
+function ouvrirJase(g,chezMoi){jase={id:g.id,nom:g.nom,chezMoi,invite:null,v:'non'};pan.hidden=true;carteJase.innerHTML='';
+  const t=el('div','',carteJase);t.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:6px';el('b','💬 Avec '+g.nom,t);const r0=el('span','',t);bouton('—',()=>carteJase.classList.toggle('mini'),r0).id='jmini';bouton('✖ Fermer',()=>{diffuser({t:'fin',a:jase.id});finJase()},r0).id='jfin';
+  log=el('div','',carteJase);log.id='jlog';log.setAttribute('aria-live','polite');
+  const f=el('form','',carteJase);f.style.cssText='display:flex;gap:6px';const i=el('input','',f);i.id='jmot';i.maxLength=200;i.placeholder='Écris ici…';i.autocomplete='off';bouton('Envoyer',null,f).type='submit';
+  f.onsubmit=e=>{e.preventDefault();const m=i.value.trim();if(!m||!jase)return;i.value='';diffuser({t:'mot',a:jase.id,m});ligne('Toi',m)};
+  const r=el('div','',carteJase);r.className='r';r.id='jboutons';carteJase.hidden=false;majJase()}
+function ligne(qui,m){if(!log)return;const p=el('div','',log);if(qui){el('b',qui+' : ',p);p.append(m)}else{p.textContent=m;p.style.opacity=.7}log.scrollTop=log.scrollHeight;
+  if(carteJase.classList.contains('mini'))dire((qui?qui+' : ':'')+m,4000)}
+function majJase(){const r=$('jboutons');if(!r||!jase)return;r.innerHTML='';const v=jase.v;
+  if(v==='non')bouton('🎤 Parler',demanderVoix,r).id='jparler';
+  else if(v==='demande')bouton('🎤 En attente… (annuler)',()=>finVoix(true),r).id='jannuler';
+  else if(v==='offre'){bouton('🎤 Accepter de parler',accepterVoix,r).id='jaccepter';bouton('Non merci',()=>finVoix(true),r)}
+  else{bouton(jase.muet?'🔇 Ton micro est coupé':'🎙️ Couper ton micro',()=>{jase.muet=!jase.muet;flux?.getAudioTracks().forEach(t=>t.enabled=!jase.muet);majJase()},r);bouton('📴 Arrêter la voix',()=>finVoix(true),r).id='jstop'}
+  if(jase.chezMoi)bouton('🏠 Inviter chez moi',()=>{diffuser({t:'invite',a:jase.id,maison:k.maMaison(true)});ligne('','Invitation envoyée.')},r).id='jinviter';
+  if(jase.invite&&!hote)bouton('🚪 Entrer chez '+jase.nom,()=>{visiter(jase.invite,jase.id,jase.nom);$('jmini').click()},r).id='jentrer'}
+function finJase(pourquoi){if(!jase)return;const n=jase.nom;finVoix(false);if(hote===jase.id)quitterVisite();jase=null;log=null;carteJase.hidden=true;carteJase.classList.remove('mini');if(pourquoi)dire(n+' '+pourquoi,4000);rendre()}
+
+/* ---------- la voix : directement d'un appareil à l'autre (WebRTC), seulement si les deux disent oui ---------- */
+let pc=null,flux=null,glaces=[];const son=new Audio();son.autoplay=true;
+const micro=async()=>{try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){dire('Le micro n’est pas permis sur cet appareil',5000);return null}};
+function lien(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});flux.getTracks().forEach(t=>pc.addTrack(t,flux));const a=jase.id;
+  pc.onicecandidate=e=>{if(e.candidate)diffuser({t:'v-glace',a,c:e.candidate.toJSON()})};pc.ontrack=e=>{son.srcObject=e.streams[0];son.play().catch(()=>ligne('','Touche l’écran pour entendre.'))};
+  pc.onconnectionstatechange=()=>{if(!pc||!jase)return;if(pc.connectionState==='connected')ligne('','La voix est branchée.');if(pc.connectionState==='failed'){ligne('','La voix ne passe pas entre vos deux connexions. Écrivez-vous.');finVoix(true)}};glaces=[]}
+async function demanderVoix(){if(!jase||jase.v!=='non')return;flux=await micro();if(!flux)return;if(!jase){flux.getTracks().forEach(t=>t.stop());return}jase.v='demande';diffuser({t:'v-demande',a:jase.id});majJase()}
+async function accepterVoix(){if(!jase||jase.v!=='offre')return;flux=await micro();if(!flux)return finVoix(true);if(!jase)return;jase.v='oui';lien();diffuser({t:'v-ok',a:jase.id});majJase()}
+function finVoix(dire_){if(jase&&jase.v!=='non'&&dire_)diffuser({t:'v-fin',a:jase.id});pc?.close();pc=null;flux?.getTracks().forEach(t=>t.stop());flux=null;son.srcObject=null;glaces=[];if(jase){jase.v='non';jase.muet=false;majJase()}}
+async function voix(m){try{
+  if(m.t==='v-demande'){if(jase.v==='non'){jase.v='offre';ligne('',jase.nom+' veut te parler de vive voix.');if(carteJase.classList.contains('mini'))$('jmini').click();majJase()}else if(jase.v==='demande'&&moi.id<jase.id){jase.v='oui';lien();diffuser({t:'v-ok',a:jase.id});majJase()}}
+  else if(m.t==='v-ok'&&jase.v==='demande'){jase.v='oui';lien();await pc.setLocalDescription(await pc.createOffer());diffuser({t:'v-sdp',a:jase.id,s:pc.localDescription.toJSON()});majJase()}
+  else if(m.t==='v-sdp'&&pc){await pc.setRemoteDescription(m.s);for(const c of glaces.splice(0))await pc.addIceCandidate(c);if(m.s.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());diffuser({t:'v-sdp',a:jase.id,s:pc.localDescription.toJSON()})}}
+  else if(m.t==='v-glace'&&pc){if(pc.remoteDescription)await pc.addIceCandidate(m.c);else glaces.push(m.c)}
+  else if(m.t==='v-fin'){ligne('','La voix est coupée.');finVoix(false)}}catch(e){console.warn('voix',e)}}
+
+/* ---------- aller chez quelqu'un ---------- */
+const bretour=boite('bretour','');bretour.remove();const br=document.createElement('button');br.id='bretour';br.textContent='🏠 Retourner chez moi';br.hidden=true;br.onclick=()=>quitterVisite();document.body.append(br);
+let enVisite=false;
+async function visiter(d,id,nom){if(enVisite)return;enVisite=true;hote=id;pan.hidden=true;document.body.classList.add('visite');br.hidden=false;
+  try{await k.visiter(d)}catch(e){console.warn(e)}annoncer();majJase();dernier='';dire('Te v’là chez '+nom,4000)}
+async function quitterVisite(){if(!enVisite)return;enVisite=false;hote=null;br.hidden=true;document.body.classList.remove('visite');await k.revenir();annoncer();majJase();dernier=''}
+function voirCour(id,nom){const d=rangees.get(id);if(!d)return dire('Sa cour n’est pas partagée',3000);if(enVisite)return;visiter({dehors:d.dehors,dedans:null,veh:d.veh},id,nom)}
+
+/* cogner à une porte de la rue, à pied ou en 4 roues */
+const bcogner=document.createElement('button');bcogner.id='bcogner';bcogner.hidden=true;document.body.append(bcogner);
+function porte(){let g=null;const p=k.pos();if(k.marche()&&p.x<-400&&k.mode()==='dehors'&&!jase&&!enVisite){const lx=p.x-OX;
+    for(const v of gens.values()){const m=v.f.maison&&MAISONS.find(x=>x[0]===v.f.maison);if(m&&Math.hypot(lx-m[4],p.z-m[3])<9&&v.f.libre){g=v;break}}}
+  bcogner.hidden=!g||attend===g?.id;if(g&&!bcogner.hidden){bcogner.textContent='✊ Cogner chez '+g.nom;bcogner.onclick=()=>cogner(g)}}
+
+/* ---------- la cour partagée (une rangée à part par personne, jamais la fiche du site) ---------- */
+const api=()=>moi.url+'/rest/v1/voisins_state',ent=()=>({apikey:moi.cle,Authorization:'Bearer '+moi.cle});
+let tPartage=0,enAttente=0;
+function partager(vite){if(!moi||enVisite)return;clearTimeout(enAttente);enAttente=setTimeout(envoyerCour,vite?300:8000)}
+async function envoyerCour(){if(!moi||enVisite)return;const m=monPref().montrer,d=m?k.maMaison(false):null,corps=JSON.stringify([{id:'jeu_maison_'+moi.id,payload:m?{v:1,dehors:d.dehors,veh:d.veh,neige:k.neige?.(),kayak:k.kayak?.()}:{v:1,cache:true},updated_at:new Date().toISOString()}]);
+  if(corps.length>60000)return;try{const r=await fetch(api(),{method:'POST',headers:{...ent(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:corps});if(!r.ok)console.warn('cour non partagée',r.status)}catch(e){console.warn(e)}}
+async function lireRangees(){if(!moi||Date.now()-tPartage<20000)return;tPartage=Date.now();try{const r=await fetch(api()+'?id=like.jeu_maison_*&select=id,payload',{headers:ent()});if(!r.ok)return;rangees.clear();
+    for(const x of await r.json()){const id=String(x.id).slice(11),p=x.payload;if(p&&!p.cache&&Array.isArray(p.dehors)&&moi.membres.has(id))rangees.set(id,{dehors:propre(p.dehors),veh:p.veh,neige:{record:borne(p.neige?.record,0,999999),niveau:borne(p.neige?.niveau,1,99)},kayak:borne(p.kayak,0,3600)})}}catch(e){tPartage=0}}
+
+function commencer(){if(!moi||!monPref().montrer)return;actif=true;relier();rafraichir();marquer();lireRangees();partager()}
+addEventListener('online',()=>{delai=2000;relier()});
+commencer();
+return{chez,maj,ouvrir,partager,annoncer,kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},
+  etat:()=>({joint,moi:moi&&{id:moi.id,nom:moi.nom},gens:[...gens.values()].map(g=>({id:g.id,nom:g.nom,maison:g.f.maison,pos:g.pos&&[g.pos.x,g.pos.z],perso:!!g.perso,auto:g.auto?.cle||null,vu:!!g.perso?.obj.visible})),hote,lumieres:lumieres.children.length,voix:pc?.connectionState||null,rangees:[...rangees.keys()]})};
+}

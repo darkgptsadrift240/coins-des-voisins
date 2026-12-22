@@ -1,0 +1,71 @@
+/* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Tout est gratuit pis gardé. */
+import * as THREE from 'three';
+import {reglages,MAXI,NOMS_C,VEHICULES} from './autos.js';
+
+export const PLACES_MAX=3;
+const PLACES=[[3.9,5.3],[6.1,5.3],[8.2,5.3],[1.6,5.3],[-1.2,5.6]];
+const VITRINE={x:-6.7,z:5.5,r:.95};
+/* la porte du garage, pis le carré qu’on ne traverse pas */
+const PORTE=[-7.4,3.6];
+export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
+
+const OPTIONS=[['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🪟 Vitres',['Claires','Teintées','Très teintées'],1],
+ ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['b','🔦 Barre de lumières',['Non','Oui'],1],
+ ['s','🎿 Skis sur le toit',['Non','Oui'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
+
+function batir(scene){const g=new THREE.Group(),m=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}),boite=(a,b,c,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const clin=m('#f1f0ec'),brun=m('#8c2f2a',{roughness:.6}),noir=m('#2b2d33'),neige=m('#f7faff',{roughness:.95}),W=3.7,D=3.5,H=2.35;
+ boite(W,H,D,clin,0,H/2,0);for(let y=.22;y<H;y+=.22){boite(W+.02,.018,D+.02,m('#d9d8d3'),0,y,0)}
+ /* la porte, en panneaux */
+ boite(2.6,1.85,.06,brun,0,.93,D/2+.02);for(let y=.4;y<1.8;y+=.45)boite(2.6,.025,.02,m('#6c201c'),0,y,D/2+.06);for(const x of[-.9,-.3,.3,.9])boite(.34,.2,.02,m('#ffe7ae',{emissive:'#ffcf6e',emissiveIntensity:.9}),x,1.55,D/2+.07);boite(.3,.05,.05,noir,0,.55,D/2+.09);
+ for(const x of[-1.36,1.36])boite(.1,1.95,.08,m('#ffffff'),x,.98,D/2+.03);boite(2.82,.1,.08,m('#ffffff'),0,1.92,D/2+.03);
+ /* le toit à deux pentes, couvert de neige */
+ const pente=.62,L=(W/2+.25)/Math.cos(pente);for(const s of[-1,1]){const t=boite(L,.08,D+.5,noir,s*(W/4+.11),H+Math.tan(pente)*(W/4+.02),0);t.rotation.z=-s*pente;const n=boite(L-.12,.11,D+.42,neige,s*(W/4+.11),t.position.y+.09,0);n.rotation.z=-s*pente}
+ const f=new THREE.Shape();f.moveTo(-W/2,0);f.lineTo(W/2,0);f.lineTo(0,Math.tan(pente)*W/2);const pg=new THREE.ExtrudeGeometry(f,{depth:D,bevelEnabled:false});pg.translate(0,H,-D/2);const pignon=new THREE.Mesh(pg,clin);pignon.castShadow=true;g.add(pignon);
+ const c=document.createElement('canvas');c.width=384;c.height=96;const x=c.getContext('2d');x.fillStyle='#23324a';x.fillRect(0,0,384,96);x.strokeStyle='#f4ead2';x.lineWidth=6;x.strokeRect(8,8,368,80);x.fillStyle='#f4ead2';x.font='bold 46px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MON GARAGE',192,50);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const e=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.375),new THREE.MeshStandardMaterial({map:t,roughness:.7}));e.position.set(0,H+.36,D/2+.04);g.add(e);
+ g.position.set(-7.4,0,1.1);scene.add(g);return g}
+
+export function monGarage(k){
+ const {$,scene,defs,items,creer,dire,sauver,vue,mode,aller,marche,marcher,choisir,choisi}=k;
+ batir(scene);
+ const st=document.createElement('style');st.textContent=`#garage{position:fixed;left:6px;right:6px;bottom:6px;margin:0 auto;max-width:560px;max-height:52vh;display:flex;flex-direction:column;gap:7px;z-index:6;background:#0f1726f2;border:1px solid #ffffff2b;border-radius:14px;padding:9px}
+#garage[hidden]{display:none}#garage .tete{display:flex;justify-content:space-between;align-items:center;gap:8px}#garage .choix{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;flex:none}#garage .choix button{white-space:nowrap;font-size:13px;padding:7px 10px}
+#garage .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow-y:auto;min-height:0}#garage .opts button{text-align:left;font-size:13px;padding:6px 9px;line-height:1.25}#garage .opts small{display:block;opacity:.7}#garage button.on{background:#c2541b;border-color:#f08a4b}#gsortir{font-size:16px;padding:10px;flex:none}
+body.garage #bas,body.garage #sel{display:none!important}
+@media (min-aspect-ratio:11/10){#garage{left:auto;top:96px;width:350px;max-height:none}#garage .opts{flex:1;align-content:start}}`;document.head.append(st);
+ const p=document.createElement('div');p.id='garage';p.hidden=true;p.innerHTML='<div class="tete"><b>🚗 Mon garage</b><span id="gcompte"></span><button id="gfermer">Fermer</button></div><div class="choix"></div><div class="opts"></div><button id="gsortir"></button>';document.body.append(p);
+ const rangee=p.querySelector('.choix'),opts=p.querySelector('.opts');
+ const liste=()=>[...VEHICULES].filter(c=>defs[c]);
+ const dehors=()=>items.dehors.filter(g=>VEHICULES.has(g.userData.cle));
+ let ouvert=false,cle='camion',modele=null,avant=null;
+
+ const habiller=int=>int.userData.habiller?.();
+ const partout=()=>{if(modele)habiller(modele.userData.int);for(const g of dehors())if(g.userData.cle===cle)habiller(g.userData.int)};
+
+ function vitrine(){if(modele){scene.remove(modele);modele=null}const g=new THREE.Group(),int=new THREE.Group();g.add(int);defs[cle].fab(int,[]);g.userData.int=int;g.position.set(VITRINE.x,0,VITRINE.z);g.rotation.y=VITRINE.r;scene.add(g);modele=g;habiller(int)}
+
+ function peindreListe(){rangee.innerHTML='';for(const c of liste()){const b=document.createElement('button'),n=dehors().filter(g=>g.userData.cle===c).length;b.textContent=defs[c].emo+' '+defs[c].nom+(n?' ✓':'');b.className=c===cle?'on':'';b.onclick=()=>montrer(c);rangee.append(b)}
+  $('gcompte').textContent=dehors().length+' / '+PLACES_MAX+' dans la cour';const la=dehors().some(g=>g.userData.cle===cle);$('gsortir').textContent=la?'⬆️ Le rentrer au garage':'⬇️ Le sortir dans ma cour'}
+ function peindreOptions(){const haut=opts.scrollTop;opts.innerHTML='';const c=reglages[cle]||{},complet=!['quad','motoneige'].includes(cle);
+  for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(autoSeul&&!complet)continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.className=v?'on':'';
+   b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];partout();peindreOptions();sauver()};opts.append(b)}opts.scrollTop=haut}
+ function montrer(c){cle=c;vitrine();peindreListe();peindreOptions();rangee.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
+
+ function cadrer(){const v=vue.dehors,large=innerWidth>innerHeight*1.1;v.a=.12;v.e=.3;v.d=large?9.5:8.8;v.c.set(VITRINE.x+(large?1.8:0),large?.3:-1.05,VITRINE.z+.2)}
+ function ouvrir(c){if(mode()!=='dehors')aller('dehors');if(marche())marcher();choisir(null);
+  if(!ouvert){const v=vue.dehors;avant={a:v.a,e:v.e,d:v.d,c:v.c.clone()};ouvert=true;p.hidden=false;document.body.classList.add('garage')}
+  cadrer();montrer(c&&defs[c]?c:cle)}
+ function fermer(){if(!ouvert)return;ouvert=false;p.hidden=true;document.body.classList.remove('garage');if(modele){scene.remove(modele);modele=null}const v=vue.dehors;v.a=avant.a;v.e=avant.e;v.d=avant.d;v.c.copy(avant.c)}
+
+ $('gfermer').onclick=fermer;
+ $('gsortir').onclick=()=>{const la=dehors().filter(g=>g.userData.cle===cle);
+  if(la.length){for(const g of la){scene.remove(g);items.dehors.splice(items.dehors.indexOf(g),1)}dire('Il est rentré au garage')}
+  else{if(dehors().length>=PLACES_MAX){dire('Maximum '+PLACES_MAX+' dans la cour. Rentres-en un avant.');return}
+   const libre=PLACES.find(([x,z])=>!items.dehors.some(g=>VEHICULES.has(g.userData.cle)&&Math.hypot(g.position.x-x,g.position.z-z)<1.9))||PLACES[0];
+   creer(cle,libre[0],libre[1],{mode:'dehors',r:0,s:1});dire('Il est dans ta cour. C’est sauvegardé.')}
+  sauver();peindreListe()};
+ /* les autres boutons du haut ferment le garage */
+ $('haut').addEventListener('click',e=>{if(!['bplus','bradio','bson'].includes(e.target.id))fermer()},true);
+ const porte=document.createElement('button');porte.id='bgarage';porte.textContent='🚗 Mon garage';porte.hidden=true;porte.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:200px;z-index:3';porte.onclick=()=>ouvrir();document.body.append(porte);
+ return{ouvrir,fermer,ouvert:()=>ouvert,maj(joueur,auto){porte.hidden=!(marche()&&mode()==='dehors'&&!auto&&Math.hypot(joueur.x-PORTE[0],joueur.z-PORTE[1])<2.4)}}}

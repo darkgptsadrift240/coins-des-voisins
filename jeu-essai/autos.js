@@ -1,0 +1,156 @@
+/* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
+export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
+/* clé, caisse dans le fichier, emoji, nom, longueur */
+const LISTE=[['auto','sport','🏎️','Auto sport',3.9],['berline','sedan','🚗','Berline',4],['compacte','compact','🚙','Compacte',3.5],['hayon','hatchback','🚗','Hatchback',3.6],
+ ['coupe','coupe','🚘','Coupé',3.9],['familiale','wagon','🚙','Familiale',4.1],['vus','suv','🚙','VUS',4.1],['toutterrain','offroad','🛞','Tout-terrain',3.8],
+ ['fourgonnette','minivan','🚐','Fourgonnette',4.2],['camion','pickup','🛻','Pick-up',4.6],['gratte','pickup','🚜','Pick-up à gratte',4.6],['remorqueuse','pickup','🪝','Remorqueuse',4.6]];
+export const VEHICULES=new Set([...LISTE.map(x=>x[0]),'quad','motoneige']);
+
+const GL=new GLTFLoader();let chars;
+function lesChars(){return chars||(chars=GL.loadAsync('m/autos.glb').then(g=>{const sc=g.scene;sc.updateMatrixWorld(true);const parts=[];
+ sc.traverse(m=>{if(m.isMesh&&!/^Cylinder001/.test(m.material.name)&&!/^Cylinder001/.test(m.name)){const gm=m.geometry.clone().applyMatrix4(m.matrixWorld);gm.computeBoundingBox();parts.push({g:gm,m,c:gm.boundingBox.getCenter(new THREE.Vector3())})}});
+ const caisses={};for(const p of parts){const n=(p.m.name.match(/^(.*?)_?Body/i)||[])[1];if(n&&p.m.material.name.startsWith('Body')&&!/^Wheel/i.test(p.m.name))caisses[n.replace(/_+$/,'').toLowerCase()]=p}
+ /* chaque pièce va avec la caisse la plus proche */
+ for(const p of parts){let d=1e9;for(const c in caisses){const e=p.c.distanceTo(caisses[c].c);if(e<d){d=e;p.auto=c}}}
+ return{parts,caisses}}))}
+
+/* la peinture : on garde les ombres de la texture, on change juste la couleur de la carrosserie */
+const peintures={};
+function peinture(map,cle,hexa){const k=cle+hexa;if(peintures[k])return peintures[k];
+ const im=map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ const teinte=(r,g,b)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),e=M-m;let h=0;if(e){h=M===r?((g-b)/e)%6:M===g?(b-r)/e+2:(r-g)/e+4;h=(h*60+360)%360}return[h,M?e/M:0,M]};
+ const vifs={},tous={};let nv=0,nt=0;
+ for(let i=0;i<p.length;i+=16){const [h,s,v]=teinte(p[i],p[i+1],p[i+2]);if(v<14)continue;nt++;const q=(p[i]>>4)+','+(p[i+1]>>4)+','+(p[i+2]>>4);tous[q]=(tous[q]||0)+1;if(s>.45&&v>35){nv++;vifs[q]=(vifs[q]||0)+1}}
+ const coloree=nv>nt*.12,h_=coloree?vifs:tous,[q]=Object.entries(h_).sort((a,b)=>b[1]-a[1])[0]||['8,8,8'];
+ const [hd,,vd]=teinte(...q.split(',').map(v=>v*16+8)),n=parseInt(hexa.slice(1),16),but=[n>>16,n>>8&255,n&255];
+ for(let i=0;i<p.length;i+=4){const [h,s,v]=teinte(p[i],p[i+1],p[i+2]);
+  const oui=coloree?s>.4&&v>12&&Math.min(Math.abs(h-hd),360-Math.abs(h-hd))<22:s<.2&&v>vd*.4&&v<vd*2.2;
+  if(oui){const f=Math.pow(v/vd,coloree?.8:.6);for(let j=0;j<3;j++)p[i+j]=Math.min(255,but[j]*f)}}
+ x.putImageData(d,0,0);const t=map.clone();t.source=new THREE.Source(c);t.needsUpdate=true;return peintures[k]=t}
+
+/* ---------- ce que chacun a choisi pour ses véhicules ---------- */
+export const reglages={};
+export const MAXI={c:10,r:4,v:2,n:5,h:2,p:1,b:1,s:1,a:1,d:4,o:1,m:2,x:2};
+export function nettoyer(o){const r={};if(o&&typeof o==='object')for(const cle of Object.keys(o)){if(!VEHICULES.has(cle)||!o[cle])continue;const c={};for(const k in MAXI){const v=o[cle][k];if(Number.isInteger(v)&&v>0&&v<=MAXI[k])c[k]=v}r[cle]=c}return r}
+export function poserReglages(o){for(const k in reglages)delete reglages[k];Object.assign(reglages,nettoyer(o))}
+
+const mat_=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.2,...o});
+const mettre=(w,g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;w.add(o);return o};
+const bloc=(w,a,b,c,m,x,y,z)=>mettre(w,new THREE.BoxGeometry(a,b,c),m,x,y,z);
+
+/* la lueur sous l’auto ; elle ne compte pas dans la grosseur du véhicule */
+const NEONS=[null,'#1e90ff','#b23bff','#2bff6a','#ff2b3b','#ff9a10'],lueurs={};
+export function neon(p,larg,long,i){const vieux=p.getObjectByName('neon');if(vieux)p.remove(vieux);if(!NEONS[i])return;
+ if(!lueurs[i]){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,8,64,64,64);g.addColorStop(0,NEONS[i]+'ee');g.addColorStop(.5,NEONS[i]+'99');g.addColorStop(1,NEONS[i]+'00');x.fillStyle=g;x.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;lueurs[i]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false})}
+ const g=new THREE.PlaneGeometry(larg*1.9,long*1.35);g.rotateX(-Math.PI/2);g.boundingBox=new THREE.Box3();const o=new THREE.Mesh(g,lueurs[i]);o.name='neon';o.position.y=.045;p.add(o)}
+
+/* les affaires de série : gyrophare, gratte, remorqueuse */
+function ajouts(w,genre,L,H_,larg){const jaune=mat_('#f0b400',{roughness:.35,metalness:.4,side:THREE.DoubleSide}),noir=mat_('#15161a',{roughness:.6,metalness:.5});
+ bloc(w,larg*.5,.07,.16,mat_('#ff9a10',{emissive:'#ff7a00',emissiveIntensity:1.4}),0,H_+.05,0);
+ if(genre==='gratte'){/* la grande pelle courbée en avant */
+  const r=.5,g=new THREE.CylinderGeometry(r,r,larg*1.22,24,1,true,-Math.PI*.33,Math.PI*.66);g.rotateZ(Math.PI/2);
+  const pelle=mettre(w,g,jaune,0,.46,L/2+.32+r);pelle.scale.z=-1;
+  bloc(w,larg*1.22,.08,.08,noir,0,.06,L/2+.45);for(const i of[-1,1])bloc(w,.14,.14,.55,noir,i*larg*.28,.45,L/2+.08)}
+ if(genre==='remorqueuse'){const bras=bloc(w,.14,.14,1.7,noir,0,H_*.95,-L*.33);bras.rotation.x=.45;bloc(w,.16,.85,.16,noir,0,H_*.62,-L*.22);
+  mettre(w,new THREE.CylinderGeometry(.012,.012,.75,6),noir,0,H_*.86,-L*.33-.76);const cro=mettre(w,new THREE.TorusGeometry(.08,.022,8,20,Math.PI*1.5),jaune,0,H_*.86-.43,-L*.33-.76);cro.rotation.z=Math.PI/2}}
+
+/* les accessoires qu’on ajoute soi-même, posés sur la vraie forme du véhicule */
+const BANDES=[null,'#f4f4f2','#17171a','#c4141c','#f2bd00'];
+function accessoires(a,c,I){const {L,H_,larg,toitY,toitZ,profil,nez,genre}=I,noir=mat_('#15161a',{metalness:.5});
+ const toit=genre==='gratte'||genre==='remorqueuse'?toitY+.08:toitY;
+ if(c.d){const m=mat_(BANDES[c.d],{roughness:.3,metalness:.35,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+  for(const {x,pts} of profil){const pos=[],idx=[];let prec=null;pts.forEach(pt=>{if(!pt){prec=null;return}const n=pos.length/3;pos.push(x-.07,pt[1]+.012,pt[0],x+.07,pt[1]+.012,pt[0]);if(prec!==null&&Math.abs(prec.y-pt[1])<.2)idx.push(prec.n,n,prec.n+1,prec.n+1,n,n+1);prec={n,y:pt[1]}});
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();mettre(a,g,m,0,0,0)}}
+ if(c.b){bloc(a,larg*.62,.06,.12,noir,0,toit+.09,toitZ+L*.07);const feu=mat_('#ffffff',{emissive:'#fff6d8',emissiveIntensity:2});for(let i=0;i<5;i++)bloc(a,larg*.09,.07,.05,feu,(i-2)*larg*.12,toit+.13,toitZ+L*.07+.05)}
+ if(c.s){for(const z of[-.22,.02])bloc(a,larg*.66,.05,.07,noir,0,toit+.05,toitZ+z);[['#c4141c',-.22],['#c4141c',-.1],['#1457c8',.1],['#1457c8',.22]].forEach(([col,x])=>{const m=mat_(col,{roughness:.3});bloc(a,.085,.025,1.55,m,x,toit+.1,toitZ-.1);const bout=bloc(a,.085,.025,.2,m,x,toit+.135,toitZ+.75);bout.rotation.x=-.5})}
+ if(c.a){const vert=mat_('#1f5c33',{roughness:.95}),y=toit+(c.s?.36:.22);for(const [r,h,z] of[[.3,.55,.32],[.25,.5,0],[.18,.45,-.3]]){const o=mettre(a,new THREE.ConeGeometry(r,h,11),vert,0,y,toitZ-.1-z);o.rotation.x=-Math.PI/2}
+  const tronc=mettre(a,new THREE.CylinderGeometry(.05,.05,.3,8),mat_('#5a3d26'),0,y,toitZ-.1-.72);tronc.rotation.x=Math.PI/2;bloc(a,larg*.8,.015,.03,mat_('#d8b26a'),0,y+.17,toitZ-.1)}
+ if(c.o){const bois=mat_('#6b4526',{roughness:.9});for(const i of[-1,1]){const base=new THREE.Vector3(i*larg*.5,toitY*.86,toitZ+L*.1),bout=(p,q,r)=>{const d=q.clone().sub(p),o=mettre(a,new THREE.CylinderGeometry(r*.6,r,d.length(),7),bois,0,0,0);o.position.copy(p).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
+   const h=base.clone().add(new THREE.Vector3(i*.22,.45,-.05));bout(base,h,.04);bout(h,h.clone().add(new THREE.Vector3(i*.2,.22,.02)),.028);bout(h,h.clone().add(new THREE.Vector3(-i*.02,.3,0)),.028);bout(base.clone().lerp(h,.55),base.clone().lerp(h,.55).add(new THREE.Vector3(i*.05,.14,.2)),.022)}
+  mettre(a,new THREE.SphereGeometry(.14,18,14),mat_('#e01b1b',{emissive:'#b00000',emissiveIntensity:.8,roughness:.3}),0,nez[0],nez[1]+.06)}}
+
+/* on mesure le véhicule : le toit, le nez, le dessus au complet */
+function mesurer(w,cibles,L,H_,larg,genre){w.updateMatrixWorld(true);const r=new THREE.Raycaster(),bas=new THREE.Vector3(0,-1,0),dessus=(x,z)=>{r.set(new THREE.Vector3(x,9,z),bas);const h=r.intersectObjects(cibles,false)[0];return h?h.point.y:null};
+ const profil=[-.17,.17].map(x=>({x,pts:Array.from({length:Math.floor(L/.07)},(_,i)=>{const z=-L/2+.05+i*.07,y=dessus(x,z);return y===null?null:[z,y]})}));
+ let toitY=0;const hauts=[];for(let z=-L*.32;z<=L*.32;z+=.08){const y=dessus(0,z);if(y===null)continue;hauts.push([z,y]);toitY=Math.max(toitY,y)}
+ const pres=hauts.filter(h=>h[1]>toitY-.07),toitZ=pres.reduce((t,h)=>t+h[0],0)/(pres.length||1);
+ r.set(new THREE.Vector3(0,H_*.42,L),new THREE.Vector3(0,0,-1));const f=r.intersectObjects(cibles,false)[0];
+ return{L,H_,larg,toitY:toitY||H_,toitZ,profil,nez:[H_*.42,f?f.point.z:L/2],genre}}
+
+const MAGS=[null,['#ffffff',.85,.18],['#3a3b40',.6,.35],['#ffc23d',.75,.25],['#ff4b3b',.4,.35]],VITRES=[null,'#5d6b7c','#161a20'];
+function construire(p,cle,caisse,long){const reserve=new THREE.Mesh(new THREE.BoxGeometry(long*.45,1.2,long),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.6;reserve.name='reserve';p.add(reserve);
+ let pret=null;
+ const habiller=()=>{if(!pret)return;const c=reglages[cle]||{},{corps,vitres,roues,haut,acc,I,e}=pret;
+  for(const o of corps){const {map0}=o.userData;if(!map0)continue;o.material.map=COULEURS[c.c||0]?peinture(map0,caisse,COULEURS[c.c]):map0;o.material.needsUpdate=true}
+  for(const o of vitres){const m=o.material,{c0}=o.userData;m.color.set(VITRES[c.v||0]||c0)}
+  const gros=c.p?1.3:1,monte=[0,.17,-.07][c.h||0];let rayon=0;
+  for(const {o,y0,r,m0} of roues){o.scale.setScalar(gros);o.position.y=y0+r*(gros-1);rayon=Math.max(rayon,r*e);const m=o.material,g=MAGS[c.r||0];m.color.set(g?g[0]:m0.color);m.metalness=g?g[1]:m0.metalness;m.roughness=g?g[2]:m0.roughness}
+  const dy=monte+rayon*(gros-1);haut.position.y=dy/e;acc.position.y=dy;
+  for(const o of[...acc.children]){acc.remove(o);o.geometry.dispose()}
+  accessoires(acc,c,I);neon(p,I.larg,I.L,c.n||0)};
+ p.userData.habiller=habiller;
+ lesChars().then(({parts,caisses})=>{const moi=caisses[caisse]||Object.values(caisses)[0],miens=parts.filter(x=>caisses[x.auto]===moi);
+  /* l’axe de l’auto : d’après le centre des roues */
+  const centres=miens.filter(x=>/^Wheel/i.test(x.m.name)).map(x=>x.c);let mx=0,mz=0;for(const r of centres){mx+=r.x/centres.length;mz+=r.z/centres.length}
+  let xx=0,zz=0,xz=0;for(const r of centres){xx+=(r.x-mx)**2;zz+=(r.z-mz)**2;xz+=(r.x-mx)*(r.z-mz)}
+  const ang=.5*Math.atan2(2*xz,xx-zz),dedans_=new THREE.Group(),haut=new THREE.Group(),tourne=new THREE.Group(),w=new THREE.Group();dedans_.rotation.y=ang;
+  const bb=new THREE.Box3();miens.forEach(x=>bb.union(x.g.boundingBox));const c=bb.getCenter(new THREE.Vector3());
+  const corps=[],vitres=[],roues=[],cibles=[];dedans_.add(haut);
+  for(const x of miens){const estCaisse=x===moi,roue=/^Wheel/i.test(x.m.name),vitre=/^Glass/i.test(x.m.material.name),mat=estCaisse||roue||vitre?x.m.material.clone():x.m.material,g=x.g.clone().translate(-c.x,-bb.min.y,-c.z),o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;
+   if(estCaisse){o.userData.map0=mat.map;corps.push(o)}if(vitre){o.userData.c0=mat.color.getHex();vitres.push(o)}
+   if(roue){g.computeBoundingBox();const m=g.boundingBox.getCenter(new THREE.Vector3()),r=(g.boundingBox.max.y-g.boundingBox.min.y)/2;g.translate(-m.x,-m.y,-m.z);o.position.copy(m);dedans_.add(o);roues.push({o,y0:m.y,r,m0:{color:mat.color.getHex(),metalness:mat.metalness,roughness:mat.roughness}})}
+   else{haut.add(o);cibles.push(o)}}
+  tourne.add(dedans_);tourne.rotation.y=-Math.PI/2+(['sport','wagon','suv','offroad'].includes(caisse)?Math.PI:0);w.add(tourne);w.updateMatrixWorld(true);
+  const s=new THREE.Box3().setFromObject(w,true).getSize(new THREE.Vector3()),e=long/s.z;w.scale.setScalar(e);
+  const I=mesurer(w,cibles,long,s.y*e,s.x*e,cle),acc=new THREE.Group();p.add(w,acc);p.remove(reserve);
+  if(cle==='gratte'||cle==='remorqueuse'){const serie=new THREE.Group();p.add(serie);ajouts(serie,cle,long,s.y*e,s.x*e)}
+  pret={corps,vitres,roues,haut,acc,I,e};habiller()}).catch(e=>console.warn('autos',e))}
+
+export function declarer({A,defs,cats}){
+ /* le 4 roues pis la motoneige : juste les néons pour l’apparence */
+ for(const cle of['quad','motoneige']){const d=defs[cle];if(!d)continue;const f=d.fab;d.fab=(p,t)=>{f(p,t);p.userData.habiller=()=>neon(p,1.1,1.8,reglages[cle]?.n||0);p.userData.habiller()}}
+ for(const [cle,caisse,emo,nom,long] of LISTE){const fab=p=>construire(p,cle,caisse,long);
+  if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🛻 Garage',cle,emo,nom,fab)}}
+
+/* ---------- conduire ---------- */
+export function conduite(k){
+ const {$,items,persos,dire,choisi,sauver,marche,mode}=k;
+ let auto=null,v=0,boites=[],dim=[1,2],zmAvant=1;
+ const barre=document.createElement('div');barre.style.cssText='position:fixed;left:0;right:0;bottom:250px;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:3';document.body.append(barre);
+ const bouton=id=>{const b=document.createElement('button');b.id=id;b.style.pointerEvents='auto';b.hidden=true;barre.append(b);return b};
+ const bAuto=bouton('bauto'),bCoul=bouton('bcouleur');bCoul.style.marginBottom='0';
+ const taille=g=>{const r=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const s=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());g.rotation.y=r;return[s.x/2,s.z/2]};
+ const dansTerrain=k.permis;
+ function cogne(x,z,cap){const [we,l]=dim,w=x<-400?Math.min(we,.75):we,s=Math.sin(cap),c=Math.cos(cap);/* sur ma rue, la lame passe par-dessus les poteaux du bord */
+  for(const [a,b] of[[-1,1],[0,1],[1,1],[-1,0],[1,0],[-1,-1],[0,-1],[1,-1]]){const px=x+a*w*.9*c+b*l*.94*s,pz=z-a*w*.9*s+b*l*.94*c;
+   if(!dansTerrain(px,pz)||k.bloqueVillage(px,pz))return true;if(Math.abs(px+2.2)<2.35&&Math.abs(pz+6.2)<1.35)return true;
+   for(const bx of boites)if(px>bx.min.x&&px<bx.max.x&&pz>bx.min.z&&pz<bx.max.z)return true}
+  return false}
+ const proche=p=>items.dehors.filter(g=>k.vehicule(g.userData.cle)).map(g=>[g,Math.hypot(g.position.x-p.x,g.position.z-p.z)]).filter(([g,d])=>d<taille(g)[1]+1.1).sort((a,b)=>a[1]-b[1])[0]?.[0]||null;
+ function embarquer(g){auto=g;v=0;dim=taille(g);boites=[];for(const o of items.dehors){if(o===g||o.userData.int?.userData.chien||o.userData.int?.userData.poule)continue;const b=new THREE.Box3().setFromObject(o);if(b.max.y>.3&&b.min.y<1.2)boites.push(b)}
+  const P=persos.dehors;P.g.position.set(g.position.x,0,g.position.z);P.cap=g.rotation.y;zmAvant=k.zoom();k.zoom(1.9);k.vueAuto();k.touches.a=k.touches.r=k.touches.g=k.touches.d=0;dire('▲ gaz · ▼ frein et recul · ◀ ▶ volant')}
+ function debarquer(){if(!auto)return;const g=auto,P=persos.dehors,[w,l]=dim,c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y);
+  let place=null;for(const [a,b] of[[w+.55,0],[-w-.55,0],[0,-l-.6],[0,l+.6]]){const x=g.position.x+a*c+b*s,z=g.position.z-a*s+b*c;
+   if(dansTerrain(x,z)&&!(Math.abs(x+2.2)<2.6&&Math.abs(z+6.2)<1.6)&&!boites.some(q=>x>q.min.x&&x<q.max.x&&z>q.min.z&&z<q.max.z)){place=[x,z];break}}
+  if(place)P.g.position.set(place[0],0,place[1]);auto=null;v=0;P.g.visible=true;k.zoom(zmAvant);sauver();if(marche()&&mode()==='dehors')k.refaireObstacles()}
+ bAuto.onclick=()=>{if(auto)debarquer();else{const g=proche(persos.dehors.g.position);if(g)embarquer(g)}};
+ bCoul.onclick=()=>{const g=choisi();if(g)k.ouvrirGarage(g.userData.cle)};
+ return{prendre:g=>{if(auto&&auto!==g)debarquer();if(auto!==g)embarquer(g)},actif:()=>!!auto,quel:()=>auto?auto.userData.cle:null,pot:()=>auto&&reglages[auto.userData.cle]?.x||0,vitesse:()=>v,debarquer,placer(x,z,cap){if(!auto)return;v=0;auto.position.set(x,0,z);auto.rotation.y=cap;persos.dehors.g.position.set(x,0,z)},
+  /* avance le véhicule ; vrai s’il roule */
+  conduire(dt){if(!auto)return false;const t=k.touches,P=persos.dehors,force=[1,1.25,1.55][reglages[auto.userData.cle]?.m||0],max=(k.court()?12:7)*force*(k.vite?k.vite(auto.position.x):1);
+   if(t.a)v=Math.min(max,v+(v<0?11:4.5*force*force)*dt);else if(t.r)v=Math.max(-3,v-(v>0?11:3)*dt);else v-=Math.sign(v)*Math.min(Math.abs(v),2.5*dt);
+   if(v>max)v=Math.max(max,v-6*dt);
+   const tour=((t.g?1:0)-(t.d?1:0))*dt*1.9*Math.max(-1,Math.min(1,v/2.5)),cap=auto.rotation.y+tour,x=auto.position.x+Math.sin(cap)*v*dt,z=auto.position.z+Math.cos(cap)*v*dt;
+   /* s’il est déjà collé sur quelque chose, on le laisse s’en sortir */
+   if(!cogne(x,z,cap)||cogne(auto.position.x,auto.position.z,auto.rotation.y)&&dansTerrain(x,z)){auto.position.x=x;auto.position.z=z;auto.rotation.y=cap}else{/* sur ma rue, on glisse à côté d’un poteau au lieu de rester pogné */const gx=auto.position.x+Math.sign(-613.75-auto.position.x)*Math.max(.04,Math.abs(v)*dt*.6);if(x<-400&&!cogne(gx,z,cap)){auto.position.x=gx;auto.position.z=z;auto.rotation.y=cap}else v=-v*.15}
+   P.g.position.set(auto.position.x,0,auto.position.z);P.cap=auto.rotation.y;return Math.abs(v)>.05},
+  maj(){if(auto&&(!marche()||mode()!=='dehors'||!items.dehors.includes(auto)))debarquer();
+   if(auto){persos.dehors.g.visible=false;bAuto.hidden=false;bAuto.textContent='🚪 Débarquer'}
+   else{const g=marche()&&mode()==='dehors'?proche(persos.dehors.g.position):null;bAuto.hidden=!g;if(g)bAuto.textContent='🚗 Embarquer'}
+   const s=choisi();bCoul.hidden=!(s&&!marche()&&k.vehicule(s.userData.cle)&&!k.garageOuvert());if(!bCoul.hidden)bCoul.textContent='🔧 Modifier'}};
+}

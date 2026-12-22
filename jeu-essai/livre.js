@@ -1,0 +1,42 @@
+/* « Mon livre » : comment ajouter ses propres choses, les liens au bon endroit, et les crédits */
+export function livre({allerAToi}){
+const $=id=>document.getElementById(id),boite=$('liens');
+const sk=q=>'https://sketchfab.com/search?features=downloadable&type=models&q='+q;
+const PAGES=[
+ ['📸','Une photo',`<h2>Transformer une photo en objet</h2>
+  <p>Le plus simple, pis gratuit. Ta photo reste sur ton appareil.</p>
+  <ol><li>Va dans « À toi », touche « Objet en photo ».</li><li>Touche le fond pour l’effacer.</li><li>Ton objet apparaît, tu le places où tu veux.</li></ol>
+  <p>Tu peux aussi toucher un objet déjà placé, puis « Ma photo », pour mettre ta vraie chose à la place.</p>
+  <button data-toi>Aller à « À toi »</button>`],
+ ['📱','Scanner',`<h2>Scanner un vrai objet en 3D</h2>
+  <p>Tu tournes autour de l’objet avec ton cell pis l’application fabrique le modèle.</p>
+  <ol><li>Ouvre Scaniverse, choisis le mode « mesh » (pas « splat »).</li><li>Exporte en GLB.</li><li>Ici : « À toi » puis « Ajouter un 3D ».</li></ol>`,
+  [['https://scaniverse.com','Scaniverse','Application gratuite, iPhone et Android.']]],
+ ['✨','Photo → 3D',`<h2>Faire un modèle 3D à partir d’une photo, avec une IA</h2>
+  <p>Le résultat est souvent bon, pas toujours. Ta photo est envoyée à leur site.</p>`,
+  [['https://www.meshy.ai','Meshy','Gratuit limité : le téléchargement peut demander un forfait payant. Faut nommer Meshy.'],['https://www.tripo3d.ai','Tripo','Le forfait gratuit interdit l’usage commercial.']]],
+ ['🐕','Modèles gratuits',`<h2>Des modèles tout faits</h2>
+  <p>Prends le format GLB, pis regarde la licence avant.</p>`,
+  [[sk('german+shepherd'),'Chiens','Sketchfab, compte gratuit.'],[sk('realistic+cat'),'Chats','Sketchfab, compte gratuit.'],[sk('hen+chicken'),'Poules','Sketchfab, compte gratuit.'],[sk('tropical+fish'),'Poissons','Sketchfab, compte gratuit.'],[sk('furniture'),'Meubles','Sketchfab, compte gratuit.'],
+   ['https://mint.gg/free-3d-models/collection/pets-and-companion-animals','Mint : chiens et chats','Annoncés libres de droits (CC0).'],['https://vinish.dev/free-3d-models/farm-animals','Animaux de ferme','Gratuits en nommant le créateur (CC BY).'],['https://poly.pizza','Poly Pizza','Très simple, mais style jeu vidéo.']]],
+ ['💲','Payant',`<h2>Payer pour mieux</h2>
+  <p>Si tu veux du plus beau, tu paies directement au vendeur. Rien ne passe par ici.</p>`,
+  [['https://www.cgtrader.com/3d-models','CGTrader','Filtre « Low poly » ou « Game ready » : ça roule mieux sur un cell.'],['https://www.fab.com','Fab','Modèles et ensembles.'],['https://www.turbosquid.com','TurboSquid','Grand catalogue.']]],
+ ['🤝','Partager',`<h2>Partager avec les autres</h2>
+  <p>Envoie ta photo ou ton fichier .glb à un ami : il l’ajoute de la même façon. Vérifie que la licence te permet de le redonner (souvent non pour les modèles payants).</p>
+  <p>Ce que tu ajoutes ici reste sur ton appareil. Pas de logos ni de personnages connus.</p>`],
+ ['❓','Les boutons',`<h2>Ce que chaque bouton fait</h2><p><b>❄️ Dehors / 🛋️ Dedans</b><br>Ta cour, ou l’intérieur de ta maison.</p><p><b>🚶 Me promener</b><br>Tu marches avec ton bonhomme. ▲▼ avancent et reculent, ◀▶ tournent. Au même bouton, « Aménager » te ramène.</p><p><b>✊ Cogner / 🚪 Sortir</b><br>Proche de ta porte, pour entrer ou sortir.</p><p><b>🚗 Embarquer / Débarquer</b><br>Proche d’un véhicule. ▲ gaz, ▼ frein et recul, ◀▶ volant.</p><p><b>🚗 Mon garage</b><br>Dans ☰ Plus, l’onglet Garage, ton téléphone, ou à pied devant le petit garage. Tu choisis, tu modifies, tu le sors dans ta cour (3 maximum). Tout est gardé.</p><p><b>🔧 Modifier</b><br>Touche un véhicule en mode aménager.</p><p><b>🐕 Le chien me suit</b><br>Il te suit quand tu te promènes. Repèse pour qu’il reste là.</p><p><b>🗣️ Parler / 👋 Coucou / 📱 Appeler</b><br>Ton bonhomme parle, salue ou sort son téléphone (appel d’essai).</p><p><b>📻 Radio</b><br>Dedans seulement. Les bruits du jeu se font petits quand elle joue.</p><p><b>🌙 Me coucher</b><br>Il rentre, se couche, et la partie se sauvegarde.</p><p><b>📖 Mon livre</b><br>Les liens pour ajouter tes propres affaires.</p><p><b>☰ Plus</b><br>Contrôles (manette et clavier), Sauvegarde (ta copie), Bruits, le village, retour chez toi, et le site.</p>`],
+ ['©️','Crédits',`<h2>Qui a fait quoi</h2><p id="credits">…</p>`]];
+boite.innerHTML='<div class="tete"><b>📖 Mon livre</b><button id="fermer">Fermer</button></div><div class="onglets"></div><div class="page"></div>';
+const on=boite.querySelector('.onglets'),page=boite.querySelector('.page');
+function ouvrir(i){[...on.children].forEach((b,j)=>b.className=i===j?'on':'');const [,,html,liens=[]]=PAGES[i];page.innerHTML=html;
+ for(const [u,n,d] of liens){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.append(n+' ↗');const s=document.createElement('small');s.textContent=d;const v=document.createElement('small');v.textContent=u.replace('https://','').split('?')[0];v.style.opacity=.45;a.append(s,v);page.append(a)}
+ const t=page.querySelector('[data-toi]');if(t)t.onclick=()=>{fermer();allerAToi()};
+ const c=page.querySelector('#credits');if(c)fetch('CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(x=>{c.style.whiteSpace='pre-wrap';c.textContent=x}).catch(()=>c.textContent='La liste complète est dans le fichier CREDITS.txt.');
+ boite.scrollTop=0}
+PAGES.forEach(([emo,nom],i)=>{const b=document.createElement('button');b.textContent=emo+' '+nom;b.onclick=()=>ouvrir(i);on.append(b)});
+const fermer=()=>boite.style.display='none';
+boite.querySelector('#fermer').onclick=fermer;
+const b=document.createElement('button');b.id='blivre';b.textContent='📖 Mon livre';b.onclick=()=>{ouvrir(0);boite.style.display='block'};
+$('haut').insertBefore(b,$('compte'));
+}
