@@ -3944,6 +3944,11 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       return raw.includes("/state") ? raw : `${raw}/state`;
     }
 
+    // le fond d'écran du garage est maintenant un fichier du site : on n'envoie plus l'image dans la base à chaque changement
+    function fondLeger(w) {
+      return (w && w.length === 146007 && w.endsWith("yHnJm+QB4y0Br/supZhpblc61AaSRJ1JdAhjsVgbJNyuAAAA")) ? "fond-du-site.webp" : (w || "");
+    }
+
     function buildLightweightShareableState() {
       const sanitizedUsers = (state.users || []).map(u => ({
         ...u,
@@ -3969,7 +3974,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         ...state,
         currentUserId: null,
         isAdminSession: false,
-        wallpaperUrl: state.wallpaperUrl || "",
+        wallpaperUrl: fondLeger(state.wallpaperUrl),
         music: safeMusic,
         users: sanitizedUsers,
         posts: sanitizedPosts,
