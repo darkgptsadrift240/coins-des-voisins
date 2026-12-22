@@ -19683,18 +19683,23 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 })();
 </script>
 <style>
-.rm-plaque{max-width:30rem;margin:18px auto 0;padding:14px 18px;text-align:center;border-radius:14px;border:2px solid #b8934a;box-shadow:inset 0 0 0 4px #1c1708,inset 0 0 0 5px rgba(184,147,74,.6),0 10px 26px rgba(0,0,0,.45);background:#1c1708;color:#f3e6c4;font:500 13.5px/1.5 system-ui,sans-serif;grid-column:1/-1}
-.rm-plaque b{display:block;font:800 17px Georgia,serif;color:#ffe9ad;margin-bottom:4px}
-.rm-plaque p{margin:0}
-.rm-plaque .rp-l{width:60px;height:1px;margin:8px auto;background:#b8934a}
+/* la plaque : un pied de page discret, comme sur un vrai site */
+.rm-pied{width:100%;box-sizing:border-box;margin:auto 0 0;padding:14px 16px calc(72px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.6 system-ui,sans-serif;color:#d5deee;text-shadow:0 1px 3px #000,0 0 8px #000}
+.rm-pied p{margin:0}
+.rm-pied summary{display:inline-block;padding:8px 10px;cursor:pointer;text-decoration:underline;list-style:none}
+.rm-pied summary::-webkit-details-marker{display:none}
+.rm-pied .rm-pied-plus{max-width:28rem;margin:4px auto 0;padding:10px 14px;border-radius:12px;background:rgba(7,12,24,.88);text-shadow:none}
 </style>
 <script>
-// ===== Plaque du Coin : seulement des choses vraies =====
+// ===== Plaque du Coin (pied de page) : seulement des choses vraies =====
 (function(){
- const h='<b>🏡 Le Coin des Voisins</b><p>© 2026 · Tous droits réservés<br>Fait à Sainte-Brigitte-de-Laval</p><div class="rp-l"></div><p>Aucune publicité. Tes renseignements ne sont pas vendus.<br>Une question ? Parlez-en à l’administrateur.</p>';
- const faire=()=>{const d=document.createElement("div");d.className="rm-plaque";d.innerHTML=h;return d};
- document.getElementById("portal-grid")?.insertAdjacentElement("beforeend",faire());
- const pied=document.getElementById("rm-droits");if(pied){pied.insertAdjacentElement("beforebegin",faire());pied.remove()}
+ const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
+ const faire=()=>{const f=document.createElement("footer");f.className="rm-pied";f.innerHTML=h;return f};
+ document.getElementById("login-gate")?.insertAdjacentElement("beforeend",faire());
+ const ancien=document.getElementById("rm-droits");if(ancien){ancien.insertAdjacentElement("beforebegin",faire());ancien.remove()}
+ // le lien des règlements va dans le pied de page, pas sous les boutons flottants
+ const porte=document.getElementById("login-gate");
+ if(porte){const ranger=()=>{const l=document.getElementById("gt-portal-foot"),f=porte.querySelector(".rm-pied");if(l&&f&&l.parentNode!==f)f.insertBefore(l,f.firstChild)};new MutationObserver(ranger).observe(porte,{childList:true});ranger()}
 })();
 </script>
 </body>
