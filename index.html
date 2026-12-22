@@ -2032,6 +2032,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-nav-mode="jour" class="tab-pill">☀️ Aujourd'hui</button>
             <button type="button" data-nav-mode="main" class="tab-pill active">📰 Fil du quartier</button>
             <button type="button" data-nav-mode="events" class="tab-pill">🎉 Événements</button>
             <button type="button" data-nav-mode="help" class="tab-pill">🤝 Entraide</button>
@@ -2083,6 +2084,8 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
         </div>
         <div id="neighbors-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
       </section>
+
+      <div id="jour-view" class="hidden"></div>
 
       <div id="feed-view" class="space-y-4">
         <form id="post-form" class="glass-panel p-4 space-y-3">
@@ -5646,8 +5649,12 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       liveView?.classList.add("hidden");
       villeView?.classList.add("hidden");
       jeuxView?.classList.add("hidden");
+      document.getElementById("jour-view")?.classList.add("hidden");
 
-      if (mode === "mail") {
+      if (mode === "jour") {
+        document.getElementById("jour-view")?.classList.remove("hidden");
+        window.openJourTab && window.openJourTab();
+      } else if (mode === "mail") {
         mailView?.classList.remove("hidden");
         renderMailView();
       } else if (mode === "appointments") {
@@ -10758,7 +10765,7 @@ void main(){
    b.onclick=()=>{
     const me=getCurrentUser();if(!adminLike(me))return;
     const to=sideOf(me)==="amis"?"coin":"amis";
-    setSide(to);renderAll();switchMainTab(to==="amis"?"radio":"main");
+    setSide(to);renderAll();switchMainTab(to==="amis"?"radio":"jour");
    };
    ref.parentNode.insertBefore(b,ref);
   }
@@ -10786,7 +10793,7 @@ void main(){
    const was=lastKey;lastKey=key;
    if(me&&!was){try{window.scrollTo(0,0)}catch(e){}}
    if(amis)switchMainTab("radio");
-   else if(me&&/:amis$/.test(was))switchMainTab("main");
+   else if(me)switchMainTab("jour");
   }
  }
  // la page demande parfois un autre onglet (ancien lien, rechargement) : côté Amis, on reste à la radio
@@ -19163,6 +19170,128 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  window.rmAdminPlus={VER,checkFiles,report,blocked,unblock};
 })();
 
+</script>
+<style>
+#jour-view{display:flex;flex-direction:column;gap:14px}
+#jour-view.hidden{display:none}
+html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!important}
+#jour-view .j-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+#jour-view .j-card{padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#jour-view h2{margin:0;font-size:15px;font-weight:800;color:#fff}
+#jour-view .j-salut{margin:0;font-size:22px;font-weight:800;color:#fff}
+#jour-view .j-date,#jour-view .j-petit{font-size:12px;color:#cbd5e1}
+#jour-view .j-ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#f1f5f9}
+#jour-view .j-gros{font-size:30px;font-weight:800;color:#fff;line-height:1.1}
+#jour-view .j-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#jour-view .j-btn{min-height:54px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.55);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#jour-view .j-item{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(15,23,42,.45);border-radius:12px;padding:10px 12px;color:#f1f5f9;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+#jour-view .j-btn:hover,#jour-view .j-item:hover{border-color:rgba(125,211,252,.7)}
+#jour-view a{color:#7dd3fc;text-decoration:underline}
+#jour-view .j-etat{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(148,163,184,.25);color:#e2e8f0;white-space:nowrap}
+#jour-view .j-etat.ok{background:rgba(16,185,129,.25);color:#a7f3d0}
+#jour-view .j-etat.att{background:rgba(245,158,11,.3);color:#fde68a}
+#jour-view .j-etat.dg{background:rgba(244,63,94,.35);color:#fecdd3}
+#jour-view .j-alerte{border:1px solid rgba(245,158,11,.7);background:rgba(245,158,11,.16);border-radius:12px;padding:12px;font-weight:700;color:#fde68a}
+#jour-view .j-sect{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<script>
+// ===== « Aujourd'hui » : accueil (météo, rivière, poubelles, nouvelles) =====
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=s=>escapeHTML(String(s==null?"":s));
+ // Dates officielles des collectes (calendrier de la Ville), à remplir : {d:"2027-01-04",t:"ordures"}
+ const COLLECTES={sud:[],nord:[]};
+ const NOMS={ordures:"🗑️ Ordures",recyclage:"♻️ Recyclage",mauves:"🟣 Sacs mauves",encombrants:"🛋️ Encombrants",verts:"🌿 Résidus verts",feuilles:"🍂 Feuilles mortes"};
+ const URL_COLL="https://sbdl.net/calendrier-collectes/";
+ const URL_METEO="https://api.open-meteo.com/v1/forecast?latitude=47.0&longitude=-71.2&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=America%2FToronto";
+ const URL_EAU="https://geoegl.msp.gouv.qc.ca/apis/mapserver-vigilance/ws/vigilance.fcgi?service=wfs&version=1.1.0&request=getfeature&typename=stations_igo2_public&outputformat=geojson&srsName=epsg%3A4326";
+ const STATIONS=[["051005","En amont (forêt Montmorency)"],["051001","En aval (Marches-Naturelles)"]];
+ const cache={meteo:null,eau:null};
+ async function lire(nom,url,trier){
+  const c=cache[nom];if(c&&Date.now()-c.t<18e5)return c.v;
+  const ac=new AbortController(),m=setTimeout(()=>ac.abort(),15000);
+  try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw 0;const v=trier(await r.json());cache[nom]={t:Date.now(),v};return v}
+  finally{clearTimeout(m)}
+ }
+ const iconeMeteo=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":c<=86?"🌨️":"⛈️";
+ const cle=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const jourLong=s=>new Date(s+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});
+ const secteur=()=>{try{const s=localStorage.getItem("rm_secteur");return s==="nord"||s==="sud"?s:""}catch(e){return""}};
+ function prochaines(s){
+  const auj=cle(new Date()),par={};
+  (COLLECTES[s]||[]).filter(c=>c.d>=auj).sort((a,b)=>a.d<b.d?-1:1).forEach(c=>{(par[c.d]=par[c.d]||[]).push(NOMS[c.t]||c.t)});
+  return Object.keys(par).slice(0,4).map(d=>({d,quoi:par[d]}));
+ }
+ function rappel(s){
+  const p=prochaines(s)[0];if(!p)return"";
+  const dm=new Date();dm.setDate(dm.getDate()+1);
+  if(p.d===cle(new Date()))return"Aujourd’hui : "+p.quoi.join(" et ")+". Pense à rentrer ton bac.";
+  if(p.d===cle(dm))return"Demain : "+p.quoi.join(" et ")+". Sors ton bac ce soir (après 19 h).";
+  return"";
+ }
+ function poubelles(){
+  const s=secteur(),r=s?rappel(s):"",l=s?prochaines(s):[];
+  let h='<h2>🗑️ Poubelles et recyclage</h2>';
+  h+='<div class="j-sect"><button type="button" class="tab-pill'+(s==="sud"?" active":"")+'" data-j-sect="sud">Secteur sud</button><button type="button" class="tab-pill'+(s==="nord"?" active":"")+'" data-j-sect="nord">Secteur nord</button></div>';
+  if(!s)h+='<div class="j-petit">Choisis ton secteur. Sud : de Beauport jusqu’au 411, avenue Sainte-Brigitte. Nord : après le 411.</div>';
+  if(r)h+='<div class="j-alerte">🔔 '+esc(r)+'</div>';
+  h+=l.map(x=>'<div class="j-ligne"><span>'+esc(x.quoi.join(" · "))+'</span><span class="j-petit">'+esc(jourLong(x.d))+'</span></div>').join("");
+  h+='<div class="j-petit"><a href="'+URL_COLL+'" target="_blank" rel="noopener noreferrer">Calendrier officiel de la Ville</a></div>';
+  return h;
+ }
+ function titre(p){const t=p.activityTitle||p.listingItem||p.content||"Publication";return t.length>70?t.slice(0,70)+"…":t}
+ function nouvelles(){
+  const icones={main:"📰",events:"🎉",help:"🤝",give:"🎁",sell:"🏷️"};
+  const tri=(state.posts||[]).filter(p=>icones[p.folder||"main"]).sort((a,b)=>(+b.createdTs||0)-(+a.createdTs||0));
+  const item=p=>'<button type="button" class="j-item" data-j-va="'+esc(p.folder||"main")+'">'+icones[p.folder||"main"]+' '+esc(titre(p))+(p.activityWhen?'<span class="j-petit"> · '+esc(p.activityWhen)+'</span>':'')+'</button>';
+  const ev=tri.filter(p=>p.folder==="events").slice(0,2),autres=tri.filter(p=>p.folder!=="events").slice(0,3);
+  return '<section class="glass-panel j-card"><h2>🎉 Événements</h2>'+(ev.length?ev.map(item).join(""):'<div class="j-petit">Rien d’annoncé pour le moment.</div>')+'</section>'
+   +'<section class="glass-panel j-card"><h2>📰 Dernières nouvelles</h2>'+(autres.length?autres.map(item).join(""):'<div class="j-petit">Aucune publication pour le moment.</div>')+'</section>';
+ }
+ async function meteo(){
+  const el=$("j-meteo");if(!el)return;
+  try{
+   const v=await lire("meteo",URL_METEO,j=>j);
+   const d=v.daily;
+   el.innerHTML='<h2>🌡️ Météo</h2><div class="j-gros">'+iconeMeteo(v.current.weather_code)+' '+Math.round(v.current.temperature_2m)+'°C</div>'
+    +d.time.map((t,i)=>'<div class="j-ligne"><span>'+(i===0?"Aujourd’hui":i===1?"Demain":esc(jourLong(t)))+'</span><span>'+iconeMeteo(d.weather_code[i])+' '+Math.round(d.temperature_2m_min[i])+'° / '+Math.round(d.temperature_2m_max[i])+'° · 💧'+(d.precipitation_probability_max[i]||0)+' %</span></div>').join("");
+  }catch(e){el.innerHTML='<h2>🌡️ Météo</h2><div class="j-petit">Météo indisponible pour le moment.</div>'}
+ }
+ const nombre=n=>Number(n).toLocaleString("fr-CA",{maximumFractionDigits:1});
+ async function eau(){
+  const el=$("j-eau");if(!el)return;
+  const lien='<div class="j-petit"><a href="https://vigilance.geo.msp.gouv.qc.ca/" target="_blank" rel="noopener noreferrer">Carte Vigilance du gouvernement du Québec</a></div>';
+  try{
+   const v=await lire("eau",URL_EAU,j=>{const o={};j.features.forEach(f=>{const p=f.properties;if(STATIONS.some(s=>s[0]===p.station))o[p.station]=p});return o});
+   el.innerHTML='<h2>🌊 Rivière Montmorency</h2>'+STATIONS.map(([n,nom])=>{
+    const p=v[n];if(!p)return"";
+    const e=String(p.etat||"État inconnu"),c=/inondation/i.test(e)?"dg":/surveillance/i.test(e)?"att":/normal/i.test(e)?"ok":"";
+    const t=new Date(String(p.dern_date_prise_valeur_utc).replace(/\//g,"-").replace(" ","T")+"Z");
+    const q=p.dern_valeur_deb;
+    return '<div class="j-ligne"><span>'+esc(nom)+'</span><span class="j-etat '+c+'">'+esc(e)+'</span></div>'
+     +'<div class="j-ligne"><span class="j-petit">Débit : <b>'+(q==null||q===""?"—":esc(nombre(q))+" m³/s")+'</b>'+(isNaN(t)?"":" · mesuré "+esc(t.toLocaleString("fr-CA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})))+'</span>'
+     +(/^https:\/\//.test(p.url_vigilance||"")?'<a class="j-petit" href="'+esc(p.url_vigilance)+'" target="_blank" rel="noopener noreferrer">graphique</a>':'')+'</div>';
+   }).join("")+'<div class="j-petit">Stations les plus proches : aucune n’est à notre hauteur. En cas d’urgence, faites le 911.</div>'+lien;
+  }catch(e){el.innerHTML='<h2>🌊 Rivière Montmorency</h2><div class="j-petit">Les données de la rivière sont indisponibles pour le moment.</div>'+lien}
+ }
+ function dessiner(){
+  const v=$("jour-view");if(!v||v.classList.contains("hidden"))return;
+  const me=getCurrentUser();if(!me)return;
+  const h=new Date().getHours();
+  v.innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
+   +'<div class="j-btns">'+[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]].map(b=>'<button type="button" class="j-btn" data-j-va="'+b[0]+'">'+b[1]+'</button>').join("")+'</div></section>'
+   +'<div class="j-grid"><section class="glass-panel j-card" id="j-poub">'+poubelles()+'</section><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section>'+nouvelles()+'</div>';
+  meteo();eau();
+ }
+ document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("#jour-view [data-j-va],#jour-view [data-j-sect]");if(!t)return;
+  if(t.dataset.jSect){try{localStorage.setItem("rm_secteur",t.dataset.jSect)}catch(x){}const c=$("j-poub");if(c)c.innerHTML=poubelles();return}
+  const b=document.querySelector('[data-nav-mode="'+t.dataset.jVa+'"]');if(b){b.click();window.scrollTo(0,0)}
+ });
+ window.openJourTab=dessiner;
+ dessiner();
+})();
 </script>
 </body>
 </html>
