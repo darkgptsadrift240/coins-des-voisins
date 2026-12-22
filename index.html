@@ -2725,6 +2725,8 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
  <details>
   <summary>💚 Aider le site à rester gratuit</summary>
   <p>Le Coin des Voisins est gratuit et tourne sur des services gratuits. La base qui garde les comptes et les messages a une limite par mois. Si on la dépasse, le partage se met en pause un bout de temps.</p>
+  <p><b>Un exemple :</b> la limite gratuite est d’environ 5 Go par mois. Si le paquet partagé (messages et photos) pèse 1 Mo, ça fait environ 5 000 rechargements. À 10 voisins, c’est à peu près 16 chacun par jour. S’il pèse 2 Mo, c’est la moitié.</p>
+  <p><b>Quand c’est en pause :</b></p><ul><li>❌ Les nouveaux messages et publications ne se rendent pas aux voisins.</li><li>❌ S’inscrire, ou se connecter sur un nouvel appareil, peut bloquer.</li><li>✅ La page s’ouvre, la radio et la météo marchent.</li><li>✅ Ce qui est déjà sur ton appareil reste lisible.</li></ul>
   <p>Pour aider :</p><ul><li>Mets une photo seulement quand ça vaut la peine : ça pèse bien plus lourd que du texte.</li><li>Quand c’est réglé (vendu, donné, passé), touche « Supprimer » sur ta publication avec photo.</li></ul><p>La radio, elle, ne compte pas dans cette limite.</p>
  </details>
 </div>
@@ -19535,6 +19537,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   return [[faire("rm-pause",document.querySelector("header"),false),false],[faire("rm-pause-porte",document.getElementById("portal-grid"),true),true]];
  }
  const TRUCS='<p>Pour aider :</p><ul><li>Mets une photo seulement quand ça vaut la peine : ça pèse bien plus lourd que du texte.</li><li>Quand c’est réglé (vendu, donné, passé), touche « Supprimer » sur ta publication avec photo.</li></ul><p>La radio, elle, ne compte pas dans cette limite.</p>';
+ const EXEMPLE='<p><b>Un exemple :</b> la limite gratuite est d’environ 5 Go par mois. Si le paquet partagé (messages et photos) pèse 1 Mo, ça fait environ 5 000 rechargements. À 10 voisins, c’est à peu près 16 chacun par jour. S’il pèse 2 Mo, c’est la moitié.</p>',PAUSE='<p><b>Quand c’est en pause :</b></p><ul><li>❌ Les nouveaux messages et publications ne se rendent pas aux voisins.</li><li>❌ S’inscrire, ou se connecter sur un nouvel appareil, peut bloquer.</li><li>✅ La page s’ouvre, la radio et la météo marchent.</li><li>✅ Ce qui est déjà sur ton appareil reste lisible.</li></ul>';
  const pourquoi=quota=>"<p><b>Pourquoi ?</b> Le Coin des Voisins est gratuit et tourne sur des services gratuits. "+(quota
   ?"La base qui garde les comptes et les messages a une limite par mois, et on l’a dépassée. Le site n’est pas brisé, et rien n’est effacé."
   :"La base qui garde les comptes et les messages ne répond pas pour le moment.")+"</p>";
@@ -19544,7 +19547,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
    if(!b)return;
    // on garde la même boîte : si la personne a ouvert l’explication, elle reste ouverte
    if(!b.firstChild)b.innerHTML='<span></span><details><summary>Pourquoi ? Comment aider ?</summary><div></div></details>';
-   const d=b.querySelector("details"),corps=d.querySelector("div"),h=pourquoi(quota)+TRUCS;
+   const d=b.querySelector("details"),corps=d.querySelector("div"),h=pourquoi(quota)+(quota?EXEMPLE:"")+PAUSE+TRUCS;
    b.className="rm-pause"+(cls?" "+cls:"");b.querySelector("span").textContent=porte?textePorte:texte;
    d.hidden=cls==="ok";if(corps.innerHTML!==h)corps.innerHTML=h;
    b.hidden=false;
