@@ -19512,9 +19512,11 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 .rm-pause{position:relative;grid-column:1/-1;width:100%;max-width:64rem;margin:8px auto 0;font:500 14px/1.4 system-ui,sans-serif;color:#fef3c7}
 .rm-pause .rp-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;border-radius:12px;background:#422006;border:1px solid #f59e0b;color:#fde68a;font:800 14px system-ui,sans-serif;cursor:pointer}
 .rm-pause i{font-style:normal}
-.rm-pause .rp-p{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:46vh;overflow:auto;overscroll-behavior:contain;padding:4px 14px 12px;border-radius:12px;background:#422006;border:1px solid #f59e0b;box-shadow:0 18px 40px rgba(0,0,0,.6);text-align:left}
+.rm-pause .rp-p{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:60vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 14px 0;border-radius:12px;background:#422006;border:1px solid #f59e0b;box-shadow:0 18px 40px rgba(0,0,0,.6);text-align:left}
 .rm-pause.avis .rp-b{background:#3f3a06;border-color:#eab308;color:#fef08a}
 .rm-pause.ok .rp-b{background:#052e16;border-color:#22c55e;color:#bbf7d0;cursor:default}
+.rm-pause .rp-f{position:sticky;bottom:0;margin:8px -14px 0;padding:0 14px 10px;background:#422006;border-top:1px solid rgba(245,158,11,.45);text-align:center}
+.rm-pause .rp-f .rp-s{margin:6px 0 0;font-weight:800;color:#fde68a;font-size:13px}
 .rm-pause .rp-don,.rm-pause .rp-x{min-height:42px;margin:10px 8px 0 0;padding:6px 14px;border-radius:10px;border:1px solid #f59e0b;background:#78350f;color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer}
 .rm-pause .rp-x{background:transparent}
 .rm-pause[hidden],.rm-pause [hidden]{display:none!important}
@@ -19548,14 +19550,18 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   :"La base qui garde les comptes et les messages ne répond pas pour le moment.")+"</p>";
  const PAIX="<p><b>💝 Pour repartir plus vite :</b></p><ul><li><b>Un seul mois</b> (environ 36 $ canadiens) : le partage peut repartir tout de suite.</li><li><b>Toute l’année</b> (environ 430 $) : pour avoir la paix.</li></ul><p>Sinon, ça revient tout seul au prochain mois, sans rien payer. Des voisins veulent aider ? C’est volontaire, et le Coin reste pareil pour tout le monde. Parlez-en à l’administrateur.</p>";
  const BIENTOT="<p><b>Pourquoi ?</b> Le Coin tient sur des forfaits gratuits qui ont des limites, et on approche de celle du mois pour les comptes et les messages. Tout marche encore.</p>";
- function ouvrir(b,oui){const v=b.querySelector(".rp-p");v.hidden=!oui;b.querySelector(".rp-b").setAttribute("aria-expanded",String(oui));b.querySelector("i").textContent=oui?"▴":"▾"}
+ // la flèche « Fais défiler » reste tant qu’il y a du texte plus bas
+ function suite(v){const x=v.querySelector(".rp-s");if(x){const reste=v.scrollHeight-v.clientHeight-v.scrollTop>12;x.style.visibility=reste?"visible":"hidden"}}
+ function tailler(v){if(v.hidden)return;const h=innerHeight-Math.max(0,v.getBoundingClientRect().top)-112;v.style.maxHeight=Math.max(240,h)+"px";suite(v)}
+ addEventListener("resize",()=>document.querySelectorAll(".rm-pause .rp-p").forEach(tailler));
+ function ouvrir(b,oui){const v=b.querySelector(".rp-p");v.hidden=!oui;if(oui){v.scrollTop=0;v.onscroll=()=>suite(v);tailler(v)}b.querySelector(".rp-b").setAttribute("aria-expanded",String(oui));b.querySelector("i").textContent=oui?"▴":"▾"}
  function montrer(cls,texte,textePorte,quota){
   clearTimeout(cache);
   boites().forEach(([b,porte])=>{
    if(!b)return;
    // on garde la même boîte : si la personne a ouvert l’explication, elle reste ouverte
    if(!b.firstChild){
-    b.innerHTML='<button type="button" class="rp-b" aria-expanded="false"><span></span><i aria-hidden="true">▾</i></button><div class="rp-p" hidden><p class="rp-m"></p><div class="rp-c"></div><button type="button" class="rp-don">💝 Aider à payer</button><button type="button" class="rp-x">Fermer ▴</button></div>';
+    b.innerHTML='<button type="button" class="rp-b" aria-expanded="false"><span></span><i aria-hidden="true">▾</i></button><div class="rp-p" hidden><p class="rp-m"></p><div class="rp-c"></div><div class="rp-f"><p class="rp-s">▼ Fais défiler pour lire la suite</p><button type="button" class="rp-don">💝 Aider à payer</button><button type="button" class="rp-x">Fermer ▴</button></div></div>';
     b.querySelector(".rp-b").onclick=()=>{if(!b.classList.contains("ok"))ouvrir(b,b.querySelector(".rp-p").hidden)};
     b.querySelector(".rp-x").onclick=()=>ouvrir(b,false);
     b.querySelector(".rp-don").onclick=()=>{ouvrir(b,false);document.querySelector('[data-nav-mode="support"]')?.click()};
@@ -19573,9 +19579,57 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   });
   if(cls==="ok")cache=setTimeout(()=>boites().forEach(([b])=>{if(b)b.hidden=true}),6000);
  }
- // ---- « bientôt en pause » : le site ne peut pas lire le compteur de Supabase, c’est l’administrateur qui l’allume ----
- const DUREE=14*864e5; // s’éteint tout seul après 14 jours
- const actif=()=>{try{const a=state.avisPause;return !!(a&&a.on&&Date.now()-a.t<DUREE)}catch(e){return false}};
+ // ---- « bientôt en pause » : le site additionne ce que chaque appareil télécharge de la base ----
+ // C’est une estimation : Supabase ne laisse pas le site lire son vrai compteur.
+ const CYCLE=27,SEUIL=+window.RM_SEUIL||4e9; // jour où le mois recommence ; avertir à 4 Go sur 5
+ const mois=()=>{const d=new Date(),x=new Date(d.getFullYear(),d.getMonth()-(d.getDate()<CYCLE?1:0),1);return x.getFullYear()+"-"+(x.getMonth()+1)};
+ let moi=null,total=0,envoiT=0,lectureT=0;
+ function mien(){
+  if(!moi){try{moi=JSON.parse(localStorage.getItem("rm_conso"))}catch(e){}}
+  if(!moi||!moi.id)moi={id:"conso_"+Math.random().toString(36).slice(2,10),m:mois(),o:0,e:0};
+  if(moi.m!==mois()){moi.m=mois();moi.o=0;moi.e=0}
+  return moi;
+ }
+ const garder=()=>{try{localStorage.setItem("rm_conso",JSON.stringify(moi))}catch(e){}};
+ const ajouter=n=>{mien().o+=n+800;garder()}; // 800 : à peu près les en-têtes
+ const f0=window.fetch;
+ window.fetch=function(u){
+  const p=f0.apply(window,arguments);
+  try{
+   if(String(u&&u.url||u).includes("/rest/v1/voisins_state"))p.then(r=>{
+    const n=+r.headers.get("content-length");
+    if(n>0)ajouter(n);else r.clone().arrayBuffer().then(a=>ajouter(a.byteLength),()=>{});
+   }).catch(()=>{});
+  }catch(e){}
+  return p;
+ };
+ function base(){
+  try{const c=state.config||{},u=String(c.supabaseUrl||"").trim().replace(/\/+$/,""),k=String(c.supabaseKey||"").trim();
+   return u&&k&&state.backendProvider!=="cloudflare"?{u:u+"/rest/v1/voisins_state",h:{apikey:k,Authorization:"Bearer "+k}}:null}catch(e){return null}
+ }
+ async function compter(){
+  const b=base();if(!b||panne||document.hidden)return;
+  const t=Date.now(),x=mien();
+  try{
+   // chaque appareil note son total dans une toute petite rangée conso_…
+   if(x.o-x.e>=(+window.RM_PAS||1e6)&&t-envoiT>=(window.RM_PAS?0:5*60000)){
+    envoiT=t;const o=x.o;
+    const r=await fetch(b.u,{method:"POST",headers:Object.assign({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},b.h),body:JSON.stringify([{id:x.id,payload:{m:x.m,o},updated_at:new Date().toISOString()}])});
+    if(r.ok){x.e=o;garder()}
+   }
+   if(!lectureT||t-lectureT>=30*60000){
+    lectureT=t;
+    const r=await fetch(b.u+"?id=like.conso_*&select=id,payload",{headers:b.h});if(!r.ok)return;
+    let s=0;(await r.json()).forEach(y=>{if(String(y.id).startsWith("conso_")&&y.id!==x.id&&y.payload&&y.payload.m===mois())s+=+y.payload.o||0});
+    total=s;
+   }
+  }catch(e){}
+ }
+ const compte=()=>total+mien().o;
+ setTimeout(compter,4000);setInterval(compter,60000);
+ const DUREE=14*864e5; // l’avis allumé à la main s’éteint après 14 jours
+ const main=()=>{try{const a=state.avisPause;return !!(a&&a.on&&Date.now()-a.t<DUREE)}catch(e){return false}};
+ const actif=()=>main()||compte()>=SEUIL;
  const am0=window.rmAfterMerge;
  window.rmAfterMerge=function(m){
   m=am0?am0(m):m;
@@ -19587,11 +19641,13 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   if(!z){
    const log=document.getElementById("admin-backend-log"),carte=log&&log.parentElement;if(!carte)return;
    z=document.createElement("div");z.id="rm-avis-adm";z.className="glass-card-inner";z.style.cssText="padding:12px;margin-top:10px;font-size:13px;line-height:1.45";
-   z.innerHTML='<button type="button" class="btn-soft"></button><p style="margin:6px 0 0">Allume-le quand Supabase montre environ 4 Go sur 5 (Organization → Usage). Il s’éteint tout seul après 14 jours.</p>';
+   z.innerHTML='<p class="rm-cpt" style="margin:0 0 8px"></p><button type="button" class="btn-soft"></button><p style="margin:6px 0 0">L’avis s’allume tout seul quand le site compte environ 4 Go. Le bouton sert juste de secours, si Supabase (Organization → Usage) montre plus que le site.</p>';
    carte.insertAdjacentElement("afterend",z);
-   z.querySelector("button").onclick=()=>{try{state.avisPause={on:!actif(),t:Date.now()};saveState()}catch(e){}majAvis()};
+   z.querySelector("button").onclick=()=>{try{state.avisPause={on:!main(),t:Date.now()};saveState()}catch(e){}majAvis()};
   }
-  const t=actif()?"⚠️ Avis « bientôt en pause » : ALLUMÉ (toucher pour éteindre)":"⚠️ Avertir les voisins : bientôt en pause",k=z.querySelector("button");
+  const g=compte()/1e9,c="Compté par le site ce mois-ci : "+(g<0.1?"moins de 0,1":"environ "+g.toFixed(1).replace(".",","))+" Go sur 5"+(compte()>=SEUIL?" · avis allumé tout seul":"")+".",q=z.querySelector(".rm-cpt");
+  if(q.textContent!==c)q.textContent=c;
+  const t=main()?"⚠️ Avis allumé à la main (toucher pour éteindre)":"⚠️ Allumer l’avis à la main",k=z.querySelector("button");
   if(k.textContent!==t)k.textContent=t;
  }
  function majAvis(){
