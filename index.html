@@ -12588,6 +12588,17 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  const bytes=s=>{try{return new TextEncoder().encode(s).length}catch(e){return s.length}};
  const dl=x=>(x&&typeof x==="object"&&typeof x.dataUrl==="string"&&x.dataUrl.indexOf("data:")===0)?x.dataUrl.length:0;
  let cache=null,cacheT=0;
+ // copies laissées par d'anciennes versions du site : plus jamais lues. On les sauvegarde dans un fichier avant de les enlever.
+ const OLD=["coin_des_voisins_montmorency_v23","cdv_montmorency_v4_state","coin_des_voisins_rm_v2"];
+ let oldSaved=false;
+ const oldHere=()=>{try{return OLD.filter(k=>localStorage.getItem(k)!==null)}catch(e){return []}};
+ function oldDownload(){
+  const o={};oldHere().forEach(k=>{o[k]=localStorage.getItem(k)});
+  const url=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="coin-vieilles-copies.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);oldSaved=true;
+ }
+ function oldRemove(){if(!oldSaved)return;oldHere().forEach(k=>localStorage.removeItem(k));oldSaved=false;try{showToast("Vieilles copies enlevées.")}catch(e){}}
  function who(id){try{const u=(state.users||[]).find(x=>x&&x.id===id);return u?u.name:"quelqu’un"}catch(e){return "quelqu’un"}}
  function measure(force){
   if(!force&&cache&&Date.now()-cacheT<2500)return cache;
@@ -12619,7 +12630,8 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   d.innerHTML='<summary><span>🗄️ Où en est la base en ligne</span><span id="db-badge" class="jg-badge"></span></summary><div class="jg-b" id="db-body"></div>';
   card.insertAdjacentElement("afterend",d);
   d.addEventListener("toggle",()=>{if(d.open)render(true)});
-  d.addEventListener("click",ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest("#db-again");if(b){ev.preventDefault();render(true)}});
+  d.addEventListener("click",ev=>{const o=ev.target&&ev.target.closest&&ev.target.closest("#db-old-save,#db-old-del");if(o){ev.preventDefault();try{o.id==="db-old-save"?oldDownload():oldRemove()}catch(e){try{showToast("Ça n’a pas marché : rien n’a été enlevé.")}catch(x){}}render(true);return}
+   const b=ev.target&&ev.target.closest&&ev.target.closest("#db-again");if(b){ev.preventDefault();render(true)}});
  }
  function render(force){
   const box=$("db-box"),body=$("db-body"),bd=$("db-badge");if(!box||!isAdm())return;
@@ -12661,6 +12673,11 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   else h+='<p class="jg-h">Impossible de lire la mémoire du navigateur ici.</p>';
   try{const gros=Object.keys(localStorage).map(k=>[k,k.length+(localStorage.getItem(k)||"").length]).sort((a,b)=>b[1]-a[1]).slice(0,6);
    h+='<table><thead><tr><th>Ce qui prend la place ici</th><th>Poids</th></tr></thead><tbody>'+gros.map(g=>'<tr><td>'+esc(g[0].slice(0,48))+'</td><td>'+esc(fmt(g[1]))+'</td></tr>').join("")+'</tbody></table>'}catch(e){}
+  if(oldHere().length){
+   h+='<p>Des copies laissées par d’anciennes versions du site prennent de la place. Le site ne s’en sert plus. <b>1.</b> Sauvegarde-les dans un fichier. <b>2.</b> Vérifie qu’il est dans tes Téléchargements. <b>3.</b> Enlève-les. Garde ce fichier pour toi.</p>';
+   h+='<button type="button" class="jg-btn" id="db-old-save">💾 1. Sauvegarder les vieilles copies</button> ';
+   if(oldSaved)h+='<button type="button" class="jg-btn" id="db-old-del">🧹 3. Les enlever de cet appareil</button> ';
+  }
   h+='<p class="jg-h">'+(m.cfg?(sup?'Supabase est branché.':'Cloudflare est branché.'):'La base en ligne n’est pas encore branchée sur cet appareil : la taille est calculée quand même.')+(m.remote?' Dernière mise à jour en ligne vue ici : '+esc((function(){try{return new Date(m.remote).toLocaleString("fr-CA",{dateStyle:"medium",timeStyle:"short"})}catch(e){return m.remote}})())+'.':'')+'</p>';
   h+='<button type="button" class="jg-btn" id="db-again">↻ Recalculer</button>';
   body.innerHTML=h;
