@@ -3236,6 +3236,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
         </div>
         <div class="pt-2 border-t border-white/10 space-y-2">
           <label class="block text-xs font-semibold text-sky-200">Changer mon mot de passe (optionnel)</label>
+          <input type="password" id="profile-current-password-input" class="glass-input" placeholder="Mot de passe actuel (ou temporaire)" autocomplete="current-password" />
           <input type="password" id="profile-new-password-input" class="glass-input" placeholder="Nouveau mot de passe (8 caractères minimum)" autocomplete="new-password" />
         </div>
         <button type="submit" class="btn-primary w-full text-sm">Enregistrer mon profil</button>
@@ -6725,6 +6726,8 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         document.getElementById("profile-street-input").value = me.street;
         const newPwdInput = document.getElementById("profile-new-password-input");
         if (newPwdInput) newPwdInput.value = "";
+        const curPwdInput = document.getElementById("profile-current-password-input");
+        if (curPwdInput) curPwdInput.value = "";
         const adminReceiptBox = document.getElementById("admin-read-receipt-box");
         const hideReadCb = document.getElementById("profile-hide-read-checkbox");
         const isAdmin = Boolean(me.role === "admin" || state.isAdminSession);
@@ -6758,6 +6761,25 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           const _np = (document.getElementById("profile-new-password-input")?.value || "").trim();
           const _pp = _np.length > 0 && window.rmPwProblem ? rmPwProblem(_np, me.name) : "";
           if (_pp) { showToast(_pp); return; }
+          // changer de mot de passe demande l'actuel ; après 3 erreurs, on attend de plus en plus
+          if (_np.length > 0 && (me.pwHash || me.password)) {
+            const cle = "rm_pwchg_v1";
+            let t = {};
+            try { t = JSON.parse(localStorage.getItem(cle) || "{}") || {}; } catch {}
+            if (t.id !== me.id || Date.now() - (t.last || 0) > 864e5) t = { id: me.id, n: 0, until: 0 };
+            if (t.until > Date.now()) { showToast("⏳ Trop d’essais ratés. Réessaie dans " + Math.ceil((t.until - Date.now()) / 1000) + " secondes."); return; }
+            const actuel = document.getElementById("profile-current-password-input")?.value || "";
+            if (!actuel) { showToast("Écris ton mot de passe actuel pour le changer."); return; }
+            if (!(await checkUserPassword(me, actuel) || await checkUserPassword(me, actuel.trim()))) {
+              t.n += 1; t.last = Date.now();
+              const attente = t.n < 3 ? 0 : t.n === 3 ? 30 : t.n === 4 ? 60 : 300;
+              t.until = attente ? Date.now() + attente * 1000 : 0;
+              try { localStorage.setItem(cle, JSON.stringify(t)); } catch {}
+              showToast("Mot de passe actuel incorrect." + (attente ? " Attends " + attente + " secondes avant de réessayer." : ""));
+              return;
+            }
+            try { localStorage.removeItem(cle); } catch {}
+          }
         }
         me.name = (document.getElementById("profile-name-input")?.value || me.name).trim();
         me.street = (document.getElementById("profile-street-input")?.value || me.street).trim();
