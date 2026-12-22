@@ -4280,6 +4280,12 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       return false;
     }
 
+    // avant de vérifier une connexion : relire la base (compte approuvé ou mot de passe temporaire donné depuis l'ouverture de la page)
+    window.rmFrais = () => Promise.race([
+      (async () => { try { if (hasActiveCloudConfigured()) await pullStateFromActiveBackend(false); } catch (e) {} })(),
+      new Promise(r => setTimeout(r, 6000))
+    ]);
+
     async function pullStateFromActiveBackend(showNotice = false) {
       if (getBackendProvider() === "cloudflare") {
         return await pullStateFromCloudflare(showNotice);
@@ -4963,13 +4969,13 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       if (!list) return;
 
       const approved = state.users.filter(u => u.status === "approved" && !rmIsFriend(u));
-      const onlineCount = approved.filter(u => u.online).length;
+      const onlineCount = approved.filter(u => window.rmOn ? rmOn(u) : u.online).length;
       if (badge) badge.textContent = `${onlineCount} en ligne`;
       if (headerPill) headerPill.textContent = String(onlineCount);
 
       list.innerHTML = approved.map(u => {
-        const dotClass = !u.online ? "bg-slate-500" : (u.pst === "dnd" ? "bg-red-400" : u.pst === "busy" ? "bg-amber-400" : "bg-emerald-400");
-        const statusText = !u.online ? "Hors ligne" : (u.pst === "dnd" ? "Ne pas déranger" : u.pst === "busy" ? "Occupé" : "En ligne");
+        const dotClass = !(window.rmOn?rmOn(u):u.online) ? "bg-slate-500" : (u.pst === "dnd" ? "bg-red-400" : u.pst === "busy" ? "bg-amber-400" : "bg-emerald-400");
+        const statusText = !(window.rmOn?rmOn(u):u.online) ? "Hors ligne" : (u.pst === "dnd" ? "Ne pas déranger" : u.pst === "busy" ? "Occupé" : "En ligne");
         return `
           <div class="glass-card-inner p-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -5277,8 +5283,8 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           const sentWithUser = state.messages.filter(m => m.fromId === me.id && m.toId === u.id);
           const unreadWithUser = receivedWithUser.filter(m => !m.read).length;
           const isSelected = selectedMailContactId === u.id;
-          const dotClass = !u.online ? "bg-slate-500" : (u.pst === "dnd" ? "bg-red-400" : u.pst === "busy" ? "bg-amber-400" : "bg-emerald-400");
-          const statusLabel = !u.online ? "Hors ligne" : (u.pst === "dnd" ? "Ne pas déranger" : u.pst === "busy" ? "Occupé" : "En ligne");
+          const dotClass = !(window.rmOn?rmOn(u):u.online) ? "bg-slate-500" : (u.pst === "dnd" ? "bg-red-400" : u.pst === "busy" ? "bg-amber-400" : "bg-emerald-400");
+          const statusLabel = !(window.rmOn?rmOn(u):u.online) ? "Hors ligne" : (u.pst === "dnd" ? "Ne pas déranger" : u.pst === "busy" ? "Occupé" : "En ligne");
 
           return `
             <button type="button" class="w-full text-left glass-card-inner p-2.5 transition space-y-1 ${isSelected ? "!border-sky-400 bg-sky-500/20" : "hover:bg-white/10"}" data-contact-id="${escapeHTML(u.id)}">
@@ -5965,6 +5971,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         const typedName = (loginNameInputEl?.value || "").trim().toLowerCase();
         const selectedId = loginSelectEl?.value || "";
         const pwd = document.getElementById("login-password")?.value || "";
+        await window.rmFrais?.();
 
         let user = null;
         if (typedName) {
@@ -10703,6 +10710,7 @@ void main(){
  if(lf)lf.addEventListener("submit",async e=>{
   e.preventDefault();
   const name=($("am-login-name").value||"").trim().toLowerCase(),pwd=$("am-login-password").value||"";
+  await window.rmFrais?.();
   const u=name?state.users.find(x=>isF(x)&&(x.name||"").trim().toLowerCase()===name):null;
   if(!u){try{rmStat("m")}catch(x){}toast("Aucun profil ami trouvé avec ce nom. Vérifie l'orthographe ou inscris-toi.");return}
   if(u.status!=="approved"){toast((u.status==="blocked"||u.status==="banned")?"Ton accès est suspendu. Contacte l'administrateur.":"Ce compte est en attente d'approbation par l'administrateur.");return}
@@ -11826,7 +11834,7 @@ void main(){
    const u=(state.users||[]).find(x=>x&&x.id===uid);if(!u||u.status!=="approved")return "";
    const now=Date.now(),parts=[];
    const mins=t=>Math.max(1,Math.round((now-t)/60000));
-   if(e.s&&now-e.t<90*60000&&u.online)parts.push('🎧 écoute <b>'+esc(e.s)+'</b>'+(now-e.t>5*60000?' <span class="np-t">(depuis '+mins(e.t)+' min)</span>':''));
+   if(e.s&&now-e.t<90*60000&&(window.rmOn?rmOn(u):u.online))parts.push('🎧 écoute <b>'+esc(e.s)+'</b>'+(now-e.t>5*60000?' <span class="np-t">(depuis '+mins(e.t)+' min)</span>':''));
    else if(e.ls&&e.lt&&now-e.lt<2*3600000)parts.push('🎧 écoutait <b>'+esc(e.ls)+'</b> <span class="np-t">(il y a '+mins(e.lt)+' min)</span>');
    if(e.m&&now-e.t<24*3600000)parts.push('<span class="np-mood">'+esc(e.m)+'</span>');
    return parts.length?'<div class="np-line">'+parts.join(' · ')+'</div>':"";
@@ -17863,7 +17871,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  const LBC={imp:"i",later:"l",spam:"s"};
  const FN={in:"Réception",imp:"Important",later:"À regarder plus tard",sent:"Envoyés",spam:"Pourriel",trash:"Corbeille"};
  // statut de présence : on=En ligne, busy=Occupé, dnd=Ne pas déranger, off=Hors ligne
- const stOf=u=>!u||!u.online?"off":(u.pst==="dnd"?"dnd":u.pst==="busy"?"busy":"on");
+ const stOf=u=>!u||!(window.rmOn?rmOn(u):u.online)?"off":(u.pst==="dnd"?"dnd":u.pst==="busy"?"busy":"on");
  const STL={on:"En ligne",busy:"Occupé",dnd:"Ne pas déranger",off:"Hors ligne"};
  const STE={on:"🟢",busy:"🟠",dnd:"🔴",off:"⚪"};
  function stNote(u){
@@ -18509,9 +18517,9 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  function goContact(id,u){goPeer(id,u,true)}
  // liste « En ligne maintenant » (colonne de gauche)
  function peersHTML(u){
-  const P=peers(u).slice().sort((a,b)=>(!!b.online-!!a.online)||String(a.name||"").localeCompare(String(b.name||""),"fr"));
+  const P=peers(u).slice().sort((a,b)=>(!!(window.rmOn?rmOn(b):b.online)-!!(window.rmOn?rmOn(a):a.online))||String(a.name||"").localeCompare(String(b.name||""),"fr"));
   if(!P.length)return"";
-  const on=P.filter(x=>x.online),off=P.filter(x=>!x.online);
+  const on=P.filter(x=>window.rmOn?rmOn(x):x.online),off=P.filter(x=>!(window.rmOn?rmOn(x):x.online));
   const chip=x=>'<button type="button" class="mb-pe" data-act="peer" data-id="'+esc(x.id)+'" title="Écrire à '+esc(x.name)+'"><i class="mb-pd '+stOf(x)+'"></i><span>'+esc(x.name)+'</span><em>'+STL[stOf(x)].toLowerCase()+'</em></button>';
   return'<div class="mb-ph2"><b>En ligne maintenant</b><span>'+on.length+'</span></div>'
    +(on.length?on.map(chip).join(""):'<p class="mb-pn">Personne pour l’instant.</p>')
@@ -19195,6 +19203,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 #jour-view .j-rangee{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px}
 #jour-view .j-rangee .j-item{flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-height:86px}
 @media (min-width:700px){#jour-view .j-rangee{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));overflow:visible}#jour-view .j-rangee .j-item:nth-child(n+7){display:none}}
+#jour-view .j-photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}#jour-view .j-photo{flex:none;width:132px;height:100px;padding:0;border:0;border-radius:12px;overflow:hidden;background:rgba(15,23,42,.6);cursor:pointer;scroll-snap-align:start}#jour-view .j-photo img{width:100%;height:100%;object-fit:cover;display:block}
 #jour-view .j-tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 #jour-view .j-tuiles .j-btn{font-size:12px;min-height:58px;padding:6px 4px}
 #jour-view .j-pastille{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;background:rgba(244,63,94,.55)}
@@ -19229,6 +19238,14 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const bloc=(nom,liste,vide,va,bouton)=>'<section class="glass-panel j-card"><h2>'+nom+'</h2>'+(liste.length?'<div class="j-rangee">'+liste.map(item).join("")+'</div>':'<div class="j-petit">'+vide+'</div>')+'<button type="button" class="j-btn" data-j-va="'+va+'">'+bouton+'</button></section>';
   return bloc("📰 Dernières nouvelles",tri.filter(p=>p.folder!=="events").slice(0,12),"Aucune publication pour le moment.","main","Voir tout le fil →")
    +bloc("🎉 Événements",tri.filter(p=>p.folder==="events").slice(0,6),"Rien d’annoncé pour le moment.","events","Voir les événements →");
+ }
+ function photos(){
+  const me=getCurrentUser(),R=me&&me.role!=="admin"&&!state.isAdminSession&&state.rs&&state.rs[me.id];
+  const fermee=f=>!!(R&&!R.off&&R.s&&(!R.u||R.u>Date.now())&&+R.s[f]>=2);
+  const L=(state.posts||[]).filter(p=>p.attachment&&/^image\//.test(p.attachment.type||"")&&/^(data:image\/|https:\/\/)/.test(p.attachment.dataUrl||"")&&!fermee(p.folder||"main"))
+   .sort((a,b)=>(+b.createdTs||0)-(+a.createdTs||0)).slice(0,8);
+  return '<section class="glass-panel j-card"><h2>📷 Photos du coin</h2>'+(L.length?'<div class="j-photos">'+L.map(p=>'<button type="button" class="j-photo" data-j-va="'+esc(p.folder||"main")+'"><img loading="lazy" src="'+esc(p.attachment.dataUrl)+'" alt="'+esc(titre(p))+'"></button>').join("")+'</div>':'<div class="j-petit">Pas encore de photos. Mets la première!</div>')
+   +'<button type="button" class="j-btn" id="j-photo-ajout">📷 Ajouter une photo</button></section>';
  }
  // le bouton reprend la pastille (messages non lus, nouveautés) de l'onglet du haut
  function bouton(va,nom){
@@ -19269,17 +19286,93 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const reste=[["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier d’en bas"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
   $("jour-tete").innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
    +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
-  $("jour-corps").innerHTML=nouvelles()
+  $("jour-corps").innerHTML=nouvelles()+photos()
    +'<div class="j-grid"><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section></div>'
    +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
   meteo();eau();
  }
  document.addEventListener("click",e=>{
+  if(e.target.closest&&e.target.closest("#j-photo-ajout")){const f=document.querySelector('[data-nav-mode="main"]');if(f){f.click();const i=$("post-file-input");if(i){i.click();const z=$("post-form");if(z)z.scrollIntoView({block:"center"})}}return}
   const t=e.target.closest&&e.target.closest("#jour-view [data-j-va]");if(!t)return;
   const b=document.querySelector('[data-nav-mode="'+t.dataset.jVa+'"]');if(b){b.click();window.scrollTo(0,0)}
  });
  window.openJourTab=dessiner;
  dessiner();
+})();
+</script>
+<script>
+// ===== Présence : « En ligne » veut dire que le site est vraiment ouvert =====
+// Chaque voisin connecté écrit une toute petite rangée vu_<id> aux 3 minutes ; aucun signe depuis 10 minutes = hors ligne.
+(function(){
+ "use strict";
+ const BATTRE=3*60000,LIRE=2*60000,FRAIS=10*60000;
+ let vus=null,dernierBat=0,dernierLu=0,qui="",connus="";
+ function base(){
+  const c=state.config||{},u=String(c.supabaseUrl||"").trim().replace(/\/+$/,""),k=String(c.supabaseKey||"").trim();
+  return u&&k&&state.backendProvider!=="cloudflare"?{u:u+"/rest/v1/voisins_state",h:{apikey:k,Authorization:"Bearer "+k}}:null;
+ }
+ window.rmOn=u=>!!(u&&u.online)&&(!vus||u.id===state.currentUserId||Date.now()-(vus[u.id]||0)<FRAIS);
+ const etat=()=>(state.users||[]).filter(u=>window.rmOn(u)).map(u=>u.id).join();
+ async function battre(id){
+  const b=base();if(!b)return;dernierBat=Date.now();
+  try{await fetch(b.u,{method:"POST",headers:Object.assign({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},b.h),body:JSON.stringify([{id:"vu_"+id,payload:{},updated_at:new Date().toISOString()}])})}catch(e){}
+ }
+ async function lire(){
+  const b=base();if(!b)return;dernierLu=Date.now();
+  try{
+   const r=await fetch(b.u+"?id=like.vu_*&select=id,updated_at",{headers:b.h});if(!r.ok)return;
+   const o={};let n=0;
+   (await r.json()).forEach(x=>{if(String(x.id).startsWith("vu_")){o[x.id.slice(3)]=Date.parse(x.updated_at)||0;n++}});
+   if(!n)return;
+   const avant=etat();vus=o;if(etat()!==avant)renderAll(true);
+  }catch(e){}
+ }
+ function tic(){
+  const me=getCurrentUser();if(!me){qui="";return}
+  const t=Date.now();
+  if(me.online&&(me.id!==qui||t-dernierBat>=BATTRE)){qui=me.id;battre(me.id)}
+  if(document.hidden)return;
+  const s=(state.users||[]).filter(u=>u.online).map(u=>u.id).join();
+  if(t-dernierLu>=LIRE||(s!==connus&&t-dernierLu>15000)){connus=s;lire()}
+ }
+ setInterval(tic,10000);setTimeout(tic,2500);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tic()});
+})();
+</script>
+<style>
+#plus-panel{display:none;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+#plus-panel.ouvert{display:flex}
+/* bouclier des alertes au repos : en bas à gauche pour ne plus cacher les onglets (en alerte, il reste en haut) */
+#al-tab.al-ok{top:auto;bottom:112px}html.rd-dock #al-tab.al-ok{bottom:226px}html.rd-simple #al-tab.al-ok{bottom:calc(var(--sph,250px) + 116px)}
+#plus-btn .n{margin-left:6px;padding:0 7px;border-radius:999px;background:rgba(244,63,94,.45);font-size:11px}
+/* boutons flottants : « Fonds et ambiance » reste une petite palette quand l’écran n’est pas très large */
+@media (max-width:1499px){#amb-btn{font-size:0!important;width:44px;padding:0!important}#amb-btn>*{display:none!important}#amb-btn::before{content:"🎨";font-size:20px}}
+</style>
+<script>
+// ===== « ⋯ Plus » : les boutons moins fréquents sont rangés ici (rien n’est retiré) =====
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const fil=document.querySelector('button[data-nav-mode="main"]');if(!fil)return;
+ const rangee=fil.parentElement,ligne=rangee.parentElement;
+ const p=document.createElement("div");p.id="plus-panel";
+ const b=document.createElement("button");b.type="button";b.id="plus-btn";b.className="tab-pill";b.textContent="⋯ Plus";
+ b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","plus-panel");
+ ["give","sell","appointments","bottom","mail","support","tv","live","ville","guide"].forEach(m=>{const e=rangee.querySelector('[data-nav-mode="'+m+'"]');if(e)p.appendChild(e)});
+ const tr=$("glass-opacity-slider");
+ [$("collapse-all-posts-btn"),$("expand-all-posts-btn"),tr&&tr.parentElement,$("header-shortcut-btn"),$("logout-btn")].forEach(e=>{if(e)p.appendChild(e)});
+ rangee.appendChild(b);
+ ligne.parentElement.insertBefore(p,ligne.nextSibling);
+ const ouvrir=o=>{p.classList.toggle("ouvert",o);b.setAttribute("aria-expanded",o?"true":"false")};
+ b.addEventListener("click",()=>ouvrir(!p.classList.contains("ouvert")));
+ p.addEventListener("click",e=>{if(e.target.closest("[data-nav-mode]"))ouvrir(false)});
+ function maj(){
+  let n=0;p.querySelectorAll("[data-nav-mode] span").forEach(s=>{const v=s.textContent.trim();if(/^\d+$/.test(v)&&!s.classList.contains("hidden"))n+=+v});
+  const h="⋯ Plus"+(n?'<span class="n">'+n+'</span>':'');if(b.innerHTML!==h)b.innerHTML=h;
+  b.classList.toggle("active",!!p.querySelector("[data-nav-mode].active"));
+ }
+ new MutationObserver(maj).observe(p,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class"]});
+ maj();
 })();
 </script>
 </body>
