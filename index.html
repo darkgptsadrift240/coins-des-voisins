@@ -19368,12 +19368,12 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const me=getCurrentUser();if(!me)return;
   const h=new Date().getHours();
   const haut=[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]];
-  const reste=[["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier d’en bas"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
+  const reste=[["contacts","📇 Bons contacts"],["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier d’en bas"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
   $("jour-tete").innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
    +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
   $("jour-corps").innerHTML=nouvelles()+photos()
    +'<div class="j-grid"><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section></div>'
-   +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
+   +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'<button type="button" class="j-btn" data-signaler>🐞 Signaler un problème</button></div></section>';
   meteo();eau();
  }
  document.addEventListener("click",e=>{
@@ -19683,6 +19683,305 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 })();
 </script>
 <style>
+#al-zone{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:8px}
+.al-tete{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#fecaca}
+#al-liste{display:flex;flex-direction:column;gap:6px}
+#al-liste:empty{display:none}
+.al-carte{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:10px;border:1px solid rgba(248,113,113,.65);background:rgba(127,29,29,.6);color:#fff;font-size:13px;line-height:1.35}
+.al-corps{flex:1;min-width:0;overflow-wrap:anywhere}
+.al-texte{font-weight:600;white-space:pre-wrap}
+.al-meta{font-size:11px;color:#fecaca}
+.al-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.al-carte .al-actions{flex:none;flex-wrap:nowrap;gap:4px;margin:0}
+.al-carte .al-actions button{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.28);color:#fff;cursor:pointer}
+.al-lancer{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid #f87171;background:rgba(127,29,29,.75);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.al-form{display:flex;flex-direction:column;gap:6px}
+.al-form.hidden{display:none}
+.al-form input,.al-form select{width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#030a18;color:#fff}
+.al-envoi{display:flex;gap:6px}
+.al-envoyer{min-height:38px;padding:6px 14px;border-radius:10px;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer}
+.al-b{min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.28);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+#notif-popover{max-height:calc(100vh - 96px);overflow-y:auto}
+html body #notif-bell-btn.al-actif{background:#b91c1c;border-color:#fecaca;color:#fff}
+#al-badge{margin-left:4px;font-size:11px;font-weight:800}
+#al-badge:empty{display:none}
+.ct-form{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:rgba(10,18,32,.95);border:1px solid rgba(125,211,252,.55);color:#fff}
+.ct-form.hidden{display:none}
+.ct-filtres button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.7);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.ct-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1}
+.ct-form input:not([type=checkbox]),.ct-form textarea,.ct-form select{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(2,6,23,.75);color:#fff}
+.ct-form .ct-ok{flex-direction:row;align-items:flex-start;gap:8px;font-size:13px}
+.ct-ok input{width:20px;height:20px;flex:none}
+.ct-envoyer{min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:#0369a1;color:#fff;font-weight:800;cursor:pointer}
+.ct-carte{padding:16px;display:flex;flex-direction:column;gap:12px}
+.ct-carte h2{margin:0;font-weight:800;font-size:18px;color:#fff}
+.ct-petit{margin:0;font-size:13px;color:#cbd5e1}
+.ct-filtres{display:flex;flex-wrap:wrap;gap:6px}
+.ct-filtres:empty{display:none}
+.ct-filtres button[aria-pressed="true"]{background:#0369a1;border-color:#bae6fd}
+.ct-ajouter{align-self:flex-start;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(125,211,252,.6);background:rgba(3,105,161,.55);color:#fff;font-weight:800;cursor:pointer}
+.ct-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ct-item{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(2,6,23,.6);color:#fff;min-width:0;overflow-wrap:anywhere}
+.ct-nom{font-weight:800;font-size:16px}
+.ct-metier{font-size:12px;color:#7dd3fc;font-weight:700}
+.ct-liens{display:flex;flex-wrap:wrap;gap:8px}
+.ct-liens a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.ct-note{font-size:13px;color:#e2e8f0;white-space:pre-wrap}
+.ct-compte{font-size:12px;color:#86efac;font-weight:700}
+.ct-item .al-b[aria-pressed="true"]{background:#166534;border-color:#86efac}
+html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,html.mode-amis [data-nav-mode="contacts"]{display:none!important}
+</style>
+<script>
+// ===== Alertes au quartier et bons contacts du coin =====
+// Rangés avec le reste du quartier (state.alertes, state.contacts). Les textes sont toujours échappés.
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=s=>escapeHTML(String(s==null?"":s));
+ const toast=t=>{try{showToast(t)}catch(e){}};
+ const moi=()=>{try{return getCurrentUser()}catch(e){return null}};
+ const isF=u=>window.rmIsFriend?window.rmIsFriend(u):(!!u&&u.realm==="amis");
+ const coin=()=>{const m=moi();return m&&!isF(m)?m:null};
+ const isAdm=()=>{const m=coin();return !!(m&&(m.role==="admin"||state.isAdminSession||m.id==="u-fred"))};
+ const H=36e5,J=864e5;
+ // [icône, nom, durée par défaut en heures]
+ const TYPES={animal:["🐕","Animal perdu ou trouvé",72],courant:["⚡","Panne de courant",12],eau:["🚰","Eau",48],route:["🚧","Route bloquée",24],meteo:["❄️","Météo",24],autre:["⚠️","Autre urgence",24]};
+ const METIERS={neige:["🌨️","Déneigement"],plomb:["🚿","Plomberie"],elec:["💡","Électricité"],reno:["🔨","Menuiserie et rénos"],toit:["🏠","Toiture"],terrain:["🌳","Terrain et arbres"],excav:["🚜","Excavation"],meca:["🔧","Mécanique"],bois:["🔥","Bois de chauffage"],menage:["🧹","Ménage"],garde:["🐾","Gardiennage"],autre:["📦","Autre"]};
+ const sv=()=>{try{saveState()}catch(e){}};
+ const nouvelId=p=>p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);
+ const banni=(s,uid)=>{const u=((s&&s.users)||[]).find(x=>x&&x.id===uid);return !!u&&u.status==="banned"};
+ const nomDe=(uid,sinon)=>{const u=(state.users||[]).find(x=>x&&x.id===uid);return (u&&u.name)||sinon||"un voisin"};
+ const efface=id=>!!(state.del&&state.del[id]);
+ const lire=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
+ const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v.slice(-200)))}catch(e){}};
+ // section fermée pour ce membre (restrictions de l'administrateur)
+ function ferme(section){
+  const m=moi(),R=window.rmRestrict;if(!m||isAdm()||!R)return false;
+  const a=R.active(m.id);if(!a||R.lv(a,section)<=0)return false;
+  toast("🔒 Cette action est fermée pour toi."+(a.w?" Raison : "+a.w:"")+" Tu peux écrire à l’administrateur.");
+  return true;
+ }
+
+ // ---------- fusion entre appareils : la version la plus récente gagne, les « je recommande » s'additionnent ----------
+ function union(a,b){
+  const o=new Map();
+  [a,b].forEach(l=>{if(Array.isArray(l))l.forEach(x=>{
+   if(!x||!x.id)return;
+   const c=o.get(x.id);if(!c){o.set(x.id,x);return}
+   const g=(+x.t||0)>(+c.t||0)?x:c,p=g===x?c:x;
+   if(!g.r&&!p.r){o.set(x.id,g);return}
+   const r=Object.assign({},p.r||{});
+   Object.keys(g.r||{}).forEach(k=>{const v=g.r[k];if(!r[k]||(+v.t||0)>=(+r[k].t||0))r[k]=v});
+   o.set(x.id,Object.assign({},g,{r}));
+  })});
+  return [...o.values()];
+ }
+ const am=window.rmAfterMerge;
+ let renvoi=0;
+ window.rmAfterMerge=function(m){
+  m=am?am(m):m;
+  try{
+   // à ce moment-ci, m.alertes et m.contacts sont ce que la base avait
+   const base=new Map([].concat(m.alertes||[],m.contacts||[]).filter(Boolean).map(x=>[x.id,x]));
+   const del=m.del||{},vieux=Date.now()-7*J;
+   const al=union(m.alertes,state.alertes).filter(a=>!del[a.id]&&!banni(m,a.par)&&(+a.fin||0)>vieux).sort((a,b)=>(+b.c||0)-(+a.c||0)).slice(0,60);
+   const ct=union(m.contacts,state.contacts).filter(c=>!del[c.id]&&!banni(m,c.par)).sort((a,b)=>(+a.c||0)-(+b.c||0)).slice(-300);
+   if(al.length||m.alertes)m.alertes=al;
+   if(ct.length||m.contacts)m.contacts=ct;
+   // si la base a manqué quelque chose (envoi écrasé ou fait hors ligne), on le renvoie
+   const manque=al.concat(ct).some(x=>{const d=base.get(x.id);if(!d)return true;if((+x.t||0)>(+d.t||0))return true;
+    return Object.keys(x.r||{}).some(k=>!(d.r&&d.r[k])||(+x.r[k].t||0)>(+d.r[k].t||0))});
+   if(manque&&coin()){clearTimeout(renvoi);renvoi=setTimeout(sv,2500)}
+  }catch(e){}
+  return m;
+ };
+
+ // ---------- alertes ----------
+ const vivantes=()=>{const n=Date.now();return (state.alertes||[]).filter(a=>a&&a.id&&!a.ok&&(+a.fin||0)>n&&!efface(a.id)&&!banni(state,a.par)).sort((a,b)=>(+b.c||0)-(+a.c||0))};
+ const ilya=t=>{const s=Math.max(0,Date.now()-t);if(s<6e4)return "à l’instant";if(s<H)return "il y a "+Math.floor(s/6e4)+" min";if(s<J)return "il y a "+Math.floor(s/H)+" h";const j=Math.floor(s/J);return "il y a "+j+" jour"+(j>1?"s":"")};
+ const main=$("main-grid"),fenetre=$("notif-popover"),cloche=$("notif-bell-btn");if(!main||!fenetre||!cloche)return;
+ const zone=document.createElement("div");zone.id="al-zone";
+ zone.innerHTML='<div class="al-tete"><span>🚨 Alertes au quartier</span><button type="button" class="al-lancer" data-al="ouvrir">+ Alerte</button></div>'
+  +'<form id="al-form" class="al-form hidden" autocomplete="off" novalidate>'
+  +'<select id="al-sorte" aria-label="Sorte d’alerte">'+Object.keys(TYPES).map(k=>'<option value="'+k+'">'+TYPES[k][0]+' '+TYPES[k][1]+'</option>').join("")+'</select>'
+  +'<input id="al-texte" maxlength="240" placeholder="Qu’est-ce qui se passe ?" aria-label="Qu’est-ce qui se passe ?">'
+  +'<input id="al-ou" maxlength="80" placeholder="Où ? (facultatif)" aria-label="Où ? (facultatif)">'
+  +'<div class="al-envoi"><button type="submit" class="al-envoyer">Envoyer</button><button type="button" class="al-b" data-al="annuler">Annuler</button></div>'
+  +'</form><div id="al-liste" aria-live="polite"></div>';
+ const poignee=$("notif-drag-handle");
+ if(poignee)poignee.insertAdjacentElement("afterend",zone);else fenetre.prepend(zone);
+ const pastille=document.createElement("span");pastille.id="al-badge";cloche.appendChild(pastille);
+
+ const dernier={};
+ const mettre=(el,cle,h)=>{if(dernier[cle]!==h){dernier[cle]=h;el.innerHTML=h}};
+ function paintAl(){
+  const m=coin();
+  if(!m){fermerForm();mettre($("al-liste"),"liste","");cloche.classList.remove("al-actif");pastille.textContent="";return}
+  const L=vivantes();
+  cloche.classList.toggle("al-actif",L.length>0);
+  const nb=L.length?"🚨"+L.length:"";if(pastille.textContent!==nb)pastille.textContent=nb;
+  mettre($("al-liste"),"liste",L.map(a=>{
+   const T=TYPES[a.k]||TYPES.autre,mien=a.par===m.id;
+   return '<article class="al-carte" data-al-id="'+esc(a.id)+'"><span aria-hidden="true">'+T[0]+'</span><div class="al-corps">'
+    +'<div class="al-texte">'+esc(a.txt)+'</div>'
+    +'<div class="al-meta">'+T[1]+(a.ou?" · 📍 "+esc(a.ou):"")+" · "+esc(nomDe(a.par,a.nom))+" · "+ilya(+a.c||0)+'</div></div><div class="al-actions">'
+    +(mien||isAdm()?'<button type="button" data-al="regle" title="C’est réglé" aria-label="C’est réglé">✅</button>':'')
+    +(isAdm()&&!mien?'<button type="button" data-al="retirer" title="Retirer" aria-label="Retirer">🗑️</button>':'')
+    +'</div></article>';
+  }).join(""));
+  // prévenir une fois sur cet appareil quand une alerte d'un voisin arrive
+  const deja=lire("rm_al_vues"),neuves=L.filter(a=>a.par!==m.id&&!deja.includes(a.id));
+  if(neuves.length){
+   ecrire("rm_al_vues",deja.concat(neuves.map(a=>a.id)));
+   toast(neuves.length>1?"🚨 "+neuves.length+" alertes au quartier : touche la cloche":"🚨 Alerte au quartier : "+neuves[0].txt.slice(0,60));
+  }
+ }
+ function fermerForm(){const f=$("al-form");if(f&&!f.classList.contains("hidden")){f.classList.add("hidden");f.reset()}}
+ zone.addEventListener("click",e=>{
+  const b=e.target.closest("[data-al]");if(!b)return;
+  const act=b.dataset.al,m=coin();if(!m)return;
+  const carte=b.closest("[data-al-id]"),a=carte&&(state.alertes||[]).find(x=>x.id===carte.dataset.alId);
+  if(act==="ouvrir"){if(ferme("main"))return;$("al-form").classList.remove("hidden");$("al-texte").focus()}
+  else if(act==="annuler")fermerForm();
+  else if(act==="regle"&&a&&(a.par===m.id||isAdm())){a.ok=a.t=Date.now();sv();paintAl();toast("✅ Alerte enlevée.")}
+  else if(act==="retirer"&&a&&isAdm()){window.rmDel&&window.rmDel(a.id);state.alertes=state.alertes.filter(x=>x.id!==a.id);sv();paintAl();toast("Alerte retirée.")}
+ });
+ $("al-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const m=coin();if(!m||ferme("main"))return;
+  const type=$("al-sorte").value,txt=$("al-texte").value.trim(),ou=$("al-ou").value.trim();
+  if(!TYPES[type])return;
+  if(txt.length<4){toast("Écris en quelques mots ce qui se passe.");$("al-texte").focus();return}
+  const L=vivantes();
+  if(!isAdm()&&L.filter(a=>a.par===m.id).length>=3){toast("Tu as déjà 3 alertes actives.");return}
+  if(L.some(a=>a.par===m.id&&a.txt===txt)){toast("Cette alerte est déjà là.");return}
+  const n=Date.now(),a={id:nouvelId("al"),k:type,txt:txt.slice(0,240),ou:ou.slice(0,80),par:m.id,nom:m.name||"",c:n,t:n,fin:n+TYPES[type][2]*H,ok:0};
+  state.alertes=[a].concat(state.alertes||[]);
+  sv();fermerForm();paintAl();toast("🚨 Alerte envoyée au quartier.");
+  window.rmAlerteLancee&&window.rmAlerteLancee(a);
+ });
+
+ // ---------- bons contacts ----------
+ const vue=document.createElement("div");vue.id="contacts-view";vue.className="hidden space-y-4";
+ vue.innerHTML='<section class="glass-panel ct-carte">'
+  +'<h2>📇 Bons contacts du coin</h2>'
+  +'<p class="ct-petit">Les bonnes adresses recommandées par les voisins.</p>'
+  +'<div class="ct-filtres" id="ct-filtres" role="group" aria-label="Métier"></div>'
+  +'<button type="button" class="ct-ajouter" data-ct="ouvrir">➕ Ajouter un contact</button>'
+  +'<form id="ct-form" class="ct-form hidden" autocomplete="off" novalidate>'
+  +'<strong id="ct-titre-form">Nouveau contact</strong>'
+  +'<label>Métier<select id="ct-metier">'+'<option value="">Choisis…</option>'+Object.keys(METIERS).map(k=>'<option value="'+k+'">'+METIERS[k][0]+' '+METIERS[k][1]+'</option>').join("")+'</select></label>'
+  +'<label>Nom de la personne ou du commerce<input id="ct-nom" maxlength="60"></label>'
+  +'<label>Téléphone<input id="ct-tel" type="tel" inputmode="tel" maxlength="25" placeholder="418-000-0000"></label>'
+  +'<label>Site web ou page (facultatif)<input id="ct-web" type="url" inputmode="url" maxlength="200" placeholder="https://"></label>'
+  +'<label>Pourquoi tu le recommandes ?<textarea id="ct-note" rows="2" maxlength="240"></textarea></label>'
+  +'<label class="ct-ok"><input type="checkbox" id="ct-accord"> Cette personne offre ses services au public, ou m’a dit oui.</label>'
+  +'<div class="al-actions"><button type="submit" class="ct-envoyer">Enregistrer</button><button type="button" class="al-b" data-ct="annuler">Annuler</button></div>'
+  +'</form><div class="ct-liste" id="ct-liste"></div></section>';
+ const jour=$("jour-view");if(jour)jour.insertAdjacentElement("afterend",vue);else main.appendChild(vue);
+
+ let filtre="",edite="";
+ const chiffres=s=>String(s||"").replace(/\D/g,"");
+ const contacts=()=>(state.contacts||[]).filter(c=>c&&c.id&&!efface(c.id)&&!banni(state,c.par));
+ const appuis=c=>Object.keys(c.r||{}).filter(u=>c.r[u]&&c.r[u].v&&u!==c.par&&!banni(state,u));
+ const webOk=u=>/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/.test(u);
+ function paintCt(){
+  if(vue.classList.contains("hidden"))return;
+  const m=coin();if(!m)return;
+  const tous=contacts(),par={};tous.forEach(c=>{const k=METIERS[c.m]?c.m:"autre";par[k]=(par[k]||0)+1});
+  if(filtre&&!par[filtre])filtre="";
+  mettre($("ct-filtres"),"filtres",tous.length?'<button type="button" data-ct-f="" aria-pressed="'+(!filtre)+'">Tous ('+tous.length+')</button>'
+   +Object.keys(METIERS).filter(k=>par[k]).map(k=>'<button type="button" data-ct-f="'+k+'" aria-pressed="'+(filtre===k)+'">'+METIERS[k][0]+' '+METIERS[k][1]+' ('+par[k]+')</button>').join(""):"");
+  const L=tous.filter(c=>!filtre||(METIERS[c.m]?c.m:"autre")===filtre).sort((a,b)=>appuis(b).length-appuis(a).length||String(a.nom).localeCompare(String(b.nom),"fr"));
+  mettre($("ct-liste"),"ct",L.length?L.map(c=>{
+   const T=METIERS[c.m]||METIERS.autre,mien=c.par===m.id,moiAussi=!!(c.r&&c.r[m.id]&&c.r[m.id].v),n=appuis(c).length+1;
+   return '<article class="ct-item" data-ct-id="'+esc(c.id)+'"><div class="ct-metier">'+T[0]+' '+T[1]+'</div><div class="ct-nom">'+esc(c.nom)+'</div>'
+    +'<div class="ct-liens">'+(chiffres(c.tel)?'<a href="tel:'+chiffres(c.tel)+'">📞 '+esc(c.tel)+'</a>':'')
+    +(webOk(c.web||"")?'<a href="'+esc(c.web)+'" target="_blank" rel="noopener noreferrer nofollow">🌐 Voir la page</a>':'')+'</div>'
+    +(c.note?'<div class="ct-note">« '+esc(c.note)+' »</div>':'')
+    +'<div class="ct-compte">👍 Recommandé par '+(n>1?n+" voisins":esc(mien?"toi":nomDe(c.par,c.parNom)))+'</div>'
+    +'<div class="al-actions">'
+    +(mien?'':'<button type="button" class="al-b" data-ct="appui" aria-pressed="'+moiAussi+'">'+(moiAussi?"✓ Je le recommande":"👍 Je le recommande aussi")+'</button>')
+    +(mien||isAdm()?'<button type="button" class="al-b" data-ct="modifier">✏️ Modifier</button><button type="button" class="al-b" data-ct="retirer">🗑️ Retirer</button>':'')
+    +'</div></article>';
+  }).join(""):'<p class="ct-petit">Aucun contact pour le moment. Ajoute le premier : ton déneigeur, par exemple.</p>');
+ }
+ function fermerCt(){const f=$("ct-form");f.classList.add("hidden");f.reset();edite="";$("ct-titre-form").textContent="Nouveau contact"}
+ let aRetirer="";
+ vue.addEventListener("click",e=>{
+  const f=e.target.closest("[data-ct-f]");if(f){filtre=f.dataset.ctF;paintCt();return}
+  const b=e.target.closest("[data-ct]");if(!b)return;
+  const act=b.dataset.ct,m=coin();if(!m)return;
+  const it=b.closest("[data-ct-id]"),c=it&&(state.contacts||[]).find(x=>x.id===it.dataset.ctId);
+  if(act==="ouvrir"){if(ferme("help"))return;fermerCt();$("ct-form").classList.remove("hidden");$("ct-form").scrollIntoView({block:"nearest"})}
+  else if(act==="annuler")fermerCt();
+  else if(act==="appui"&&c&&c.par!==m.id){
+   if(ferme("help"))return;
+   const avant=c.r&&c.r[m.id]&&c.r[m.id].v;c.r=Object.assign({},c.r,{[m.id]:{v:avant?0:1,t:Date.now()}});sv();paintCt();
+  }
+  else if(act==="modifier"&&c&&(c.par===m.id||isAdm())){
+   fermerCt();edite=c.id;$("ct-titre-form").textContent="Modifier le contact";
+   $("ct-metier").value=METIERS[c.m]?c.m:"autre";$("ct-nom").value=c.nom||"";$("ct-tel").value=c.tel||"";$("ct-web").value=c.web||"";$("ct-note").value=c.note||"";$("ct-accord").checked=true;
+   $("ct-form").classList.remove("hidden");$("ct-form").scrollIntoView({block:"nearest"});
+  }
+  else if(act==="retirer"&&c&&(c.par===m.id||isAdm())){
+   // deux touches pour éviter de retirer par accident
+   if(aRetirer!==c.id){aRetirer=c.id;b.textContent="Toucher encore pour retirer";setTimeout(()=>{if(aRetirer===c.id){aRetirer="";dernier.ct=null;paintCt()}},4000);return}
+   aRetirer="";window.rmDel&&window.rmDel(c.id);state.contacts=state.contacts.filter(x=>x.id!==c.id);if(edite===c.id)fermerCt();sv();paintCt();toast("Contact retiré.");
+  }
+ });
+ $("ct-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const m=coin();if(!m||ferme("help"))return;
+  const met=$("ct-metier").value,nom=$("ct-nom").value.trim(),tel=$("ct-tel").value.trim(),note=$("ct-note").value.trim();
+  let web=$("ct-web").value.trim();
+  if(web&&!/^[a-z]+:/i.test(web))web="https://"+web;
+  if(web)web=web.replace(/^http:\/\//i,"https://");
+  if(!met){toast("Choisis le métier.");return}
+  if(nom.length<2){toast("Écris le nom de la personne ou du commerce.");return}
+  if(tel&&(chiffres(tel).length<7||chiffres(tel).length>15||/[^0-9 ()+.\-]/.test(tel))){toast("Le numéro de téléphone a l’air incomplet.");return}
+  if(web&&!webOk(web)){toast("L’adresse web n’a pas l’air correcte.");return}
+  if(!tel&&!web){toast("Mets un téléphone ou un site web pour qu’on puisse le joindre.");return}
+  if(!$("ct-accord").checked){toast("Coche la case avant d’enregistrer.");return}
+  const n=Date.now();
+  const double=contacts().find(c=>c.id!==edite&&((tel&&chiffres(c.tel)===chiffres(tel))||String(c.nom).toLowerCase()===nom.toLowerCase()&&c.m===met));
+  if(double){toast("« "+double.nom+" » est déjà dans la liste. Touche « Je le recommande aussi ».");return}
+  if(edite){
+   const c=(state.contacts||[]).find(x=>x.id===edite);
+   if(c&&(c.par===m.id||isAdm()))Object.assign(c,{m:met,nom,tel,web,note,t:n});
+  }else{
+   if(!isAdm()&&contacts().filter(c=>c.par===m.id).length>=25){toast("Tu as déjà ajouté 25 contacts.");return}
+   state.contacts=(state.contacts||[]).concat({id:nouvelId("ct"),m:met,nom,tel,web,note,par:m.id,parNom:m.name||"",c:n,t:n,r:{}});
+  }
+  sv();fermerCt();filtre="";paintCt();toast("📇 Contact enregistré.");
+ });
+
+ // ---------- navigation ----------
+ const aide=document.querySelector('button.tab-pill[data-nav-mode="help"]');
+ if(aide){
+  const p=document.createElement("button");p.type="button";p.className="tab-pill";p.dataset.navMode="contacts";p.textContent="📇 Bons contacts";
+  p.addEventListener("click",()=>window.switchMainTab("contacts"));
+  aide.insertAdjacentElement("afterend",p);
+ }
+ function peindre(){try{paintAl();paintCt()}catch(e){console.warn("alertes",e)}}
+ const sm=window.switchMainTab;
+ window.switchMainTab=function(mode){
+  if(mode==="contacts"&&coin()){
+   sm.call(this,"jour");
+   $("jour-view")?.classList.add("hidden");
+   document.querySelectorAll("[data-nav-mode]").forEach(b=>b.classList.toggle("active",b.dataset.navMode==="contacts"));
+   vue.classList.remove("hidden");peindre();return;
+  }
+  vue.classList.add("hidden");fermerCt();
+  const r=sm.apply(this,arguments);peindre();return r;
+ };
+ const ra=window.renderAll;
+ window.renderAll=function(){const r=ra.apply(this,arguments);if(!coin())vue.classList.add("hidden");peindre();return r};
+ setInterval(()=>{if(!document.hidden)peindre()},30000);
+ peindre();
+})();
+</script>
+<style>
 /* la plaque : un pied de page discret, comme sur un vrai site */
 .rm-pied{width:100%;box-sizing:border-box;margin:auto 0 0;padding:14px 16px calc(72px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.6 system-ui,sans-serif;color:#d5deee;text-shadow:0 1px 3px #000,0 0 8px #000}
 .rm-pied p{margin:0}
@@ -19693,7 +19992,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 <script>
 // ===== Plaque du Coin (pied de page) : seulement des choses vraies =====
 (function(){
- const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
+ const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><p><button type="button" data-signaler>🐞 Signaler un problème</button></p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
  const faire=()=>{const f=document.createElement("footer");f.className="rm-pied";f.innerHTML=h;return f};
  document.getElementById("login-gate")?.insertAdjacentElement("beforeend",faire());
  const ancien=document.getElementById("rm-droits");if(ancien){ancien.insertAdjacentElement("beforebegin",faire());ancien.remove()}
@@ -19702,5 +20001,6 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  if(porte){const ranger=()=>{const l=document.getElementById("gt-portal-foot"),f=porte.querySelector(".rm-pied");if(l&&f&&l.parentNode!==f)f.insertBefore(l,f.firstChild)};new MutationObserver(ranger).observe(porte,{childList:true});ranger()}
 })();
 </script>
+<script src="signaler.js" defer></script>
 </body>
 </html>
