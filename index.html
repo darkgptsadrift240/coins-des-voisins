@@ -2721,6 +2721,14 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
  <div id="gd-clip-stage" class="gdv-stage" hidden></div>
 </div>
 
+<div class="card coin-only">
+ <details>
+  <summary>💚 Aider le site à rester gratuit</summary>
+  <p>Le Coin des Voisins est gratuit et tourne sur des services gratuits. La base qui garde les comptes et les messages a une limite par mois. Si on la dépasse, le partage se met en pause un bout de temps.</p>
+  <p>Pour aider :</p><ul><li>Mets une photo seulement quand ça vaut la peine : ça pèse bien plus lourd que du texte.</li><li>Quand c’est réglé (vendu, donné, passé), touche « Supprimer » sur ta publication avec photo.</li></ul><p>La radio, elle, ne compte pas dans cette limite.</p>
+ </details>
+</div>
+
 <div class="card coin-only" id="gd-brief">
  <h3>📌 L’essentiel, en 6 gestes</h3>
  <ol>
@@ -4019,7 +4027,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       if (Date.now() - lastCloudReadAt > 10 * 60 * 1000) {
         if (isCloudSyncInFlight) { scheduleCloudSync(); return false; }
         await pullStateFromSupabase(false);
-        if (Date.now() - lastCloudReadAt > 10 * 60 * 1000) return false;
+        if (Date.now() - lastCloudReadAt > 10 * 60 * 1000) { window.rmPartage?.(false, null, true); return false; }
       }
       await allegerAvatars();
 
@@ -4035,8 +4043,10 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           headers,
           body: JSON.stringify(payload)
         });
+        window.rmPartage?.(res.ok, res.status, true);
         return res.ok;
       } catch (err) {
+        window.rmPartage?.(false, 0, true);
         console.warn("Réseau Supabase indisponible:", err);
         return false;
       }
@@ -4182,6 +4192,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
     async function pullStateFromSupabase(showNotice = false) {
       if (!hasSupabaseConfigured() || isCloudSyncInFlight) return false;
       isCloudSyncInFlight = true;
+      let recu = false;
       const key = (state.config?.supabaseKey || "").trim();
       const endpoint = getSupabaseRestEndpoint();
 
@@ -4192,7 +4203,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
             const chk = await fetch(`${endpoint}&select=updated_at`, { method: "GET", headers: { "apikey": key, "Authorization": `Bearer ${key}` } });
             if (chk.ok) {
               const cr = await chk.json();
-              if (Array.isArray(cr) && cr[0] && cr[0].updated_at && String(cr[0].updated_at) === lastRemoteUpdatedAt) { lastCloudReadAt = Date.now(); return true; }
+              if (Array.isArray(cr) && cr[0] && cr[0].updated_at && String(cr[0].updated_at) === lastRemoteUpdatedAt) { lastCloudReadAt = Date.now(); window.rmPartage?.(true); return true; }
             }
           } catch (e) {}
         }
@@ -4203,8 +4214,10 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
             "Authorization": `Bearer ${key}`
           }
         });
-        if (!res.ok) return false;
+        if (!res.ok) { window.rmPartage?.(false, res.status); return false; }
         const rows = await res.json();
+        recu = true;
+        window.rmPartage?.(true);
         if (Array.isArray(rows)) lastCloudReadAt = Date.now();
         if (Array.isArray(rows) && rows[0] && rows[0].payload && typeof rows[0].payload === "object") {
           const remoteTs = String(rows[0].updated_at || "");
@@ -4239,6 +4252,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           return true;
         }
       } catch (err) {
+        if (!recu) window.rmPartage?.(false, 0);
         console.warn("Lecture serveur impossible:", err);
       } finally {
         isCloudSyncInFlight = false;
@@ -19490,6 +19504,72 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  P.forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.className="ptab";b.dataset.p=k;b.setAttribute("role","tab");b.textContent=t;b.onclick=()=>voir(k,true);bar.appendChild(b)});
  window.rmPane=el=>{const e=el&&el.closest&&el.closest("[data-pane]");if(e)voir(e.getAttribute("data-pane"),false)};
  let k="postes";try{k=localStorage.getItem("rm_pane_v1")||"postes"}catch(e){}voir(k,false);
+})();
+</script>
+<style>
+.rm-pause{width:100%;margin:8px auto 0;max-width:64rem;padding:8px 12px;border-radius:12px;background:#422006;border:1px solid #f59e0b;color:#fde68a;font:700 14px/1.35 system-ui,sans-serif;text-align:center}
+.rm-pause.ok{background:#052e16;border-color:#22c55e;color:#bbf7d0}
+.rm-pause[hidden],.rm-pause details[hidden]{display:none!important}
+.rm-pause summary{cursor:pointer;text-decoration:underline;padding:6px 0 2px;min-height:30px}
+.rm-pause details>div{text-align:left;font-weight:500;color:#fef3c7;max-height:38vh;overflow:auto;overscroll-behavior:contain}
+.rm-pause p{margin:8px 0 0}
+.rm-pause ul{margin:4px 0 0;padding-left:20px;list-style:disc}
+</style>
+<script>
+// ===== Message « Partage en pause » quand la base en ligne ne répond pas. Ne touche pas à la base. =====
+(function(){
+ "use strict";
+ const K="rm_partage_attente"; // « quelque chose attend de partir »
+ let panne=false,ecritKo=false,rates=0,verif=0,retour=0,cache=0,rappel=0,quota=false;
+ const attente=()=>{try{return localStorage.getItem(K)==="1"}catch(e){return false}};
+ const noter=v=>{try{v?localStorage.setItem(K,"1"):localStorage.removeItem(K)}catch(e){}};
+ const relire=()=>{try{pullStateFromActiveBackend(false)}catch(e){}};
+ // deux places : l'écran de connexion et l'en-tête une fois entré
+ function boites(){
+  const faire=(id,parent,avant)=>{
+   let b=document.getElementById(id);if(b)return b;
+   if(!parent)return null;
+   b=document.createElement("div");b.id=id;b.className="rm-pause";b.setAttribute("role","status");b.hidden=true;
+   parent.insertBefore(b,avant?parent.firstChild:null);return b;
+  };
+  return [[faire("rm-pause",document.querySelector("header"),false),false],[faire("rm-pause-porte",document.getElementById("portal-grid"),true),true]];
+ }
+ const TRUCS='<p>Pour aider :</p><ul><li>Mets une photo seulement quand ça vaut la peine : ça pèse bien plus lourd que du texte.</li><li>Quand c’est réglé (vendu, donné, passé), touche « Supprimer » sur ta publication avec photo.</li></ul><p>La radio, elle, ne compte pas dans cette limite.</p>';
+ const pourquoi=quota=>"<p><b>Pourquoi ?</b> Le Coin des Voisins est gratuit et tourne sur des services gratuits. "+(quota
+  ?"La base qui garde les comptes et les messages a une limite par mois, et on l’a dépassée. Le site n’est pas brisé, et rien n’est effacé."
+  :"La base qui garde les comptes et les messages ne répond pas pour le moment.")+"</p>";
+ function montrer(cls,texte,textePorte,quota){
+  clearTimeout(cache);
+  boites().forEach(([b,porte])=>{
+   if(!b)return;
+   // on garde la même boîte : si la personne a ouvert l’explication, elle reste ouverte
+   if(!b.firstChild)b.innerHTML='<span></span><details><summary>Pourquoi ? Comment aider ?</summary><div></div></details>';
+   const d=b.querySelector("details"),corps=d.querySelector("div"),h=pourquoi(quota)+TRUCS;
+   b.className="rm-pause"+(cls?" "+cls:"");b.querySelector("span").textContent=porte?textePorte:texte;
+   d.hidden=cls==="ok";if(corps.innerHTML!==h)corps.innerHTML=h;
+   b.hidden=false;
+  });
+  if(cls==="ok")cache=setTimeout(()=>boites().forEach(([b])=>{if(b)b.hidden=true}),6000);
+ }
+ window.rmPartage=function(ok,statut,ecriture){
+  if(ok){
+   rates=0;
+   if(ecriture){noter(false);ecritKo=false}
+   else if(attente()){clearTimeout(retour);retour=setTimeout(()=>{try{scheduleCloudSync()}catch(e){}},1500)}
+   if(panne&&!ecritKo){panne=false;quota=false;clearInterval(verif);montrer("ok","✅ Le partage est revenu.","✅ Le partage est revenu.")}
+   return;
+  }
+  if(ecriture){noter(true);ecritKo=true}
+  rates++;
+  // un seul petit raté du réseau : on revérifie avant d'inquiéter le monde
+  if(statut===0&&rates<2){setTimeout(relire,4000);return}
+  const debut=navigator.onLine===false?"📶 Pas d’internet.":"⏸️ Partage en pause.";
+  if(statut===402)quota=true;
+  montrer("",debut+" Ce que tu écris reste sur ton appareil et devrait partir au retour.",debut+" Te connecter ou t’inscrire pourrait ne pas marcher pour l’instant.",quota);
+  // au moment où la personne écrit, elle peut être plus bas dans la page : petit rappel
+  if(ecriture&&Date.now()-rappel>180000){rappel=Date.now();setTimeout(()=>{try{showToast("⏸️ Pas encore partagé : c’est gardé sur ton appareil.")}catch(e){}},1500)}
+  if(!panne){panne=true;clearInterval(verif);verif=setInterval(()=>{if(!document.hidden)relire()},90000)}
+ };
 })();
 </script>
 </body>
