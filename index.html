@@ -2882,6 +2882,13 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
   </div>
  </details>
  <details>
+  <summary>🔔 Être averti sur mon téléphone</summary>
+  <div class="dd">
+   <p>Touche la cloche en haut, puis <b>Activer</b>. Tu reçois les alertes du quartier et tes messages même quand le site est fermé.</p>
+   <p><b>iPhone et iPad :</b> mets d’abord le site sur ton écran d’accueil (Partager → Sur l’écran d’accueil). Ouvre-le ensuite avec son icône, connecte-toi et touche <b>Activer</b>.</p>
+  </div>
+ </details>
+ <details>
   <summary>📺 Mettre le site sur ma télé</summary>
   <div class="dd">
    <p>Touche l’onglet <b>📺 Télé</b> en haut. Choisis ton appareil (je le reconnais souvent tout seul), puis touche <b>🔎 Chercher ma télé</b>. La télé doit être allumée et sur le même Wi-Fi.</p>
@@ -19992,7 +19999,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
 <script>
 // ===== Plaque du Coin (pied de page) : seulement des choses vraies =====
 (function(){
- const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><p><button type="button" data-signaler>🐞 Signaler un problème</button></p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
+ const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><p><button type="button" data-signaler>🐞 Signaler un problème</button></p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Si tu actives les notifications, l’adresse technique de ton appareil est gardée seulement pour te les envoyer. « Arrêter » l’efface.</p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
  const faire=()=>{const f=document.createElement("footer");f.className="rm-pied";f.innerHTML=h;return f};
  document.getElementById("login-gate")?.insertAdjacentElement("beforeend",faire());
  const ancien=document.getElementById("rm-droits");if(ancien){ancien.insertAdjacentElement("beforebegin",faire());ancien.remove()}
@@ -20094,7 +20101,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   const pb=window.rmPwProblem?rmPwProblem(mdp,nom):"";if(pb){dire(pb);return false}
   if(slug(nom).length<2){dire("Écris un nom avec au moins 2 lettres.");return false}
   let r;try{r=await auth("signup",{email:courriel(nom,porte),password:mdp,data:{nom,porte,rue}})}catch(e){dire("📶 Pas de connexion pour l’instant.");return false}
-  if(r.ok)return true;
+  if(r.ok){try{const j=await r.json();if(j.access_token&&window.rmNotifs)window.rmNotifs.compte(j.access_token)}catch(e){}return true} // l’administrateur est averti
   const t=await r.text().catch(()=>"");
   dire(r.status===429?"⏳ Trop de demandes. Réessaie un peu plus tard."
    :r.status===402?"⏸️ Les inscriptions sont en pause pour le moment."
@@ -20231,6 +20238,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
     if(JSON.stringify(contenu).length>280000){contenu.attachment=null;dire("⚠️ Pièce jointe trop grosse : le message est parti sans elle.")}
     const e=await appel("/rest/v1/messages_prives",{methode:"POST",jeton:s.a,corps:{id:m.id,de:s.code,a:m.toId,contenu},entetes:{Prefer:"return=minimal"}});
     if(e.ok||e.status===409){m._srv=1;change=true}
+    if(e.ok&&window.rmNotifs)window.rmNotifs.prevenir("message",m.id,true);
    }
    if(change){garderEtat();renderAll(true)}
   }catch(e){}
@@ -20299,6 +20307,8 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  let oublis=0;
  setInterval(()=>{if(actif()&&ses()&&!state.currentUserId&&!occupe){if(++oublis>2){garder(null);oublis=0}}else oublis=0},5000);
 
+ window.rmComptes={actif,jeton,appel,ses,messages}; // pour les notifications (notifs.js)
+
  // ---------- démarrage ----------
  function habiller(){
   if(!actif())return;
@@ -20336,5 +20346,6 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
 })();
 </script>
 <script src="signaler.js" defer></script>
+<script src="notifs.js" defer></script>
 </body>
 </html>

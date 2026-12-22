@@ -45,6 +45,14 @@
   const res=await fetch(b.url+"/rest/v1/voisins_state",{method:"POST",headers:{"Content-Type":"application/json",apikey:b.cle,Authorization:"Bearer "+b.cle,Prefer:"return=minimal"},body:JSON.stringify([r])});
   return res.ok||res.status===409; // 409 : déjà arrivé
  }
+ // avec les vrais comptes, l'administrateur reçoit une notification sur son téléphone
+ function avertir(ref){
+  try{
+   if(localStorage.getItem("rm_comptes_v1")!=="1")return;
+   const b=reglages();
+   fetch(b.url+"/functions/v1/notifier",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:b.cle},body:JSON.stringify({sorte:"bogue",ref})}).catch(()=>{});
+  }catch(e){}
+ }
  let enCours=false;
  async function vider(){
   if(enCours)return;enCours=true;
@@ -52,6 +60,7 @@
    for(;;){
     const file=lire(ATTENTE,[]);if(!file.length)break;
     if(!await envoyerUn(file[0]))break;
+    avertir(file[0].id);
     ecrire(ATTENTE,lire(ATTENTE,[]).filter(x=>x.id!==file[0].id));
    }
   }catch(e){}
