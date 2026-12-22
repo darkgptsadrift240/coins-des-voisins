@@ -9,7 +9,7 @@ const VITRINE={x:-6.7,z:5.5,r:.95};
 const PORTE=[-7.4,3.6];
 export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
 
-const OPTIONS=[['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🪟 Vitres',['Claires','Teintées','Très teintées'],1],
+const OPTIONS=[['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
  ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['b','🔦 Barre de lumières',['Non','Oui'],1],
  ['s','🎿 Skis sur le toit',['Non','Oui'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
 
