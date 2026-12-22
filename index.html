@@ -4683,7 +4683,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 
     function renderAvatarHTML(user) {
       if (user && user.avatar) {
-        return `<img src="${user.avatar}" alt="${escapeHTML(user.name)}" class="w-full h-full object-cover" />`;
+        return `<img src="${escapeHTML(user.avatar)}" alt="${escapeHTML(user.name)}" class="w-full h-full object-cover" />`;
       }
       const initial = escapeHTML((user && user.name ? user.name[0] : "V").toUpperCase());
       return `<span class="font-bold text-sm text-sky-200">${initial}</span>`;
