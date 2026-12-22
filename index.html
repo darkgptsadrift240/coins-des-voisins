@@ -2085,7 +2085,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
         <div id="neighbors-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
       </section>
 
-      <div id="jour-view" class="hidden"></div>
+      <div id="jour-view" class="hidden"><div id="jour-tete"></div><div id="jour-extra" class="space-y-4"></div><div id="jour-corps"></div></div>
 
       <div id="feed-view" class="space-y-4">
         <form id="post-form" class="glass-panel p-4 space-y-3">
@@ -11706,7 +11706,7 @@ void main(){
  // carte de vote pour les voisins (en haut du fil)
  let pollSig="";
  function syncPollCard(){
-  const me=getCurrentUser(),feed=$("feed-view");
+  const me=getCurrentUser(),feed=$("jour-extra")||$("feed-view");
   let c=$("po-card");
   const mine=(me&&feed&&me.status==="approved"&&me.realm!=="amis"&&me.role!=="admin"&&!state.isAdminSession&&me.id!=="u-fred")?(state.polls||[]).filter(p=>p&&p.st==="open"&&!p.gone&&p.sid!==me.id):[];
   if(!mine.length){if(c)c.remove();pollSig="";return}
@@ -11929,7 +11929,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   return h;
  }
  function ensureBar(){
-  const fv=$("feed-view");if(!fv)return null;
+  const fv=$("jour-extra")||$("feed-view");if(!fv)return null;
   let bar=$("ou-bar");
   if(!bar){
    bar=document.createElement("section");bar.id="ou-bar";
@@ -19172,7 +19172,8 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
 
 </script>
 <style>
-#jour-view{display:flex;flex-direction:column;gap:14px}
+#jour-view,#jour-corps{display:flex;flex-direction:column;gap:14px}
+#jour-extra:empty{display:none}
 #jour-view.hidden{display:none}
 html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!important}
 #jour-view .j-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
@@ -19220,7 +19221,9 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  function titre(p){const t=p.activityTitle||p.listingItem||p.content||"Publication";return t.length>70?t.slice(0,70)+"…":t}
  function nouvelles(){
   const icones={main:"📰",events:"🎉",help:"🤝",give:"🎁",sell:"🏷️"};
-  const tri=(state.posts||[]).filter(p=>icones[p.folder||"main"]).sort((a,b)=>(+b.createdTs||0)-(+a.createdTs||0));
+  const me=getCurrentUser(),R=me&&me.role!=="admin"&&!state.isAdminSession&&state.rs&&state.rs[me.id];
+  const fermee=f=>!!(R&&!R.off&&R.s&&(!R.u||R.u>Date.now())&&+R.s[f]>=2);
+  const tri=(state.posts||[]).filter(p=>icones[p.folder||"main"]&&!fermee(p.folder||"main")).sort((a,b)=>(+b.createdTs||0)-(+a.createdTs||0));
   const qui=p=>{const u=(state.users||[]).find(x=>x.id===p.authorId);return u?u.name:""};
   const item=p=>'<button type="button" class="j-item" data-j-va="'+esc(p.folder||"main")+'"><span>'+icones[p.folder||"main"]+' '+esc(titre(p))+'</span><span class="j-petit">'+esc(p.activityWhen||qui(p))+'</span></button>';
   const bloc=(nom,liste,vide,va,bouton)=>'<section class="glass-panel j-card"><h2>'+nom+'</h2>'+(liste.length?'<div class="j-rangee">'+liste.map(item).join("")+'</div>':'<div class="j-petit">'+vide+'</div>')+'<button type="button" class="j-btn" data-j-va="'+va+'">'+bouton+'</button></section>';
@@ -19264,9 +19267,9 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const h=new Date().getHours();
   const haut=[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]];
   const reste=[["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier d’en bas"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
-  v.innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
-   +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+'</div></section>'
-   +nouvelles()
+  $("jour-tete").innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
+   +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
+  $("jour-corps").innerHTML=nouvelles()
    +'<div class="j-grid"><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section></div>'
    +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
   meteo();eau();
