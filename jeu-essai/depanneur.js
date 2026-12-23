@@ -1,9 +1,9 @@
 /* Le dépanneur du Gaz du Nord : on rentre pour vrai, on se promène entre les tablettes, on ramasse des affaires pis on va payer Nancy au comptoir.
    Tout est inventé, les marques aussi. Ça se paye avec les points du jeu, jamais avec du vrai argent. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612231754';
-import {personne,plusDeGestes} from './foule.js?v=2612231754';
-import {bulle} from './village.js?v=2612231754';
+import {soudeur} from './souder.js?v=2612231820';
+import {personne,plusDeGestes} from './foule.js?v=2612231820';
+import {bulle} from './village.js?v=2612231820';
 const PI=Math.PI,pige=L=>L[Math.floor(Math.random()*L.length)];
 /* posé loin de la carte : personne y arrive à pied */
 export const DX=-1700;const W=4.8,D=3.8,HT=2.9;

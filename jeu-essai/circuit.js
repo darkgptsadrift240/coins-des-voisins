@@ -1,13 +1,13 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {regimeSimple} from './boite.js?v=2612231754';
-import {TRACES,AUTOUR} from './traces.js?v=2612231754';
-import {ambiance} from './ambiance.js?v=2612231754';
-import {matSol,plantes} from './nature.js?v=2612231754';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612231754';
-import {stand} from './stand.js?v=2612231754';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612231754';
+import {regimeSimple} from './boite.js?v=2612231820';
+import {TRACES,AUTOUR} from './traces.js?v=2612231820';
+import {ambiance} from './ambiance.js?v=2612231820';
+import {matSol,plantes} from './nature.js?v=2612231820';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612231820';
+import {stand} from './stand.js?v=2612231820';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612231820';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -18,7 +18,7 @@ function preparer(cle,large){const c=new THREE.CatmullRomCurve3(TRACES[cle].map(
  const d=p.map((a,i)=>p[(i+1)%n].clone().sub(p[(i+n-1)%n]).normalize()),pas=L/n,kr=p.map((a,i)=>{const u=d[(i+n-2)%n],v=d[(i+2)%n];return Math.asin(Math.max(-1,Math.min(1,u.z*v.x-u.x*v.z)))/(4*pas)}),ks=kr.map((_,i)=>{let s=0;for(let j=-4;j<=4;j++)s+=kr[(i+j+n)%n];return s/9});
  /* la ligne de course : on coupe les virages, en restant sur la piste */const m=large/2-1.5;let o=new Float64Array(n);for(let k=0;k<260;k++){const q=new Float64Array(n);for(let i=0;i<n;i++){const a=(i+n-7)%n,b=(i+7)%n,ax=p[a].x+d[a].z*o[a],az=p[a].z-d[a].x*o[a],bx=p[b].x+d[b].z*o[b],bz=p[b].z-d[b].x*o[b],t=((ax+bx)/2-p[i].x)*d[i].z-((az+bz)/2-p[i].z)*d[i].x;q[i]=Math.max(-m,Math.min(m,o[i]*.45+t*.55))}o=q}
  const kl=o.length?p.map((a,i)=>{const P=j=>{j=(j+n)%n;return[p[j].x+d[j].z*o[j],p[j].z-d[j].x*o[j]]},A=P(i-5),B=P(i),C=P(i+5),a1=Math.atan2(B[0]-A[0],B[1]-A[1]),a2=Math.atan2(C[0]-B[0],C[1]-B[1]);return Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1))/(5*pas)}):[];
- const vm=new Float64Array(n);for(let i=0;i<n;i++)vm[i]=Math.min(23.5,Math.sqrt(8.8/Math.max(.002,Math.abs(kl[i]))));for(let k=0;k<2;k++){for(let i=2*n-1;i>=0;i--){const a=i%n,b=(i+1)%n;vm[a]=Math.min(vm[a],Math.sqrt(vm[b]**2+2*6.5*pas))}for(let i=0;i<2*n;i++){const a=i%n,b=(i+n-1)%n;vm[a]=Math.min(vm[a],Math.sqrt(vm[b]**2+2*3.6*pas))}}
+ const vm=new Float64Array(n);for(let i=0;i<n;i++)vm[i]=Math.min(28.4,Math.sqrt(8.8/Math.max(.002,Math.abs(kl[i]))));for(let k=0;k<2;k++){for(let i=2*n-1;i>=0;i--){const a=i%n,b=(i+1)%n;vm[a]=Math.min(vm[a],Math.sqrt(vm[b]**2+2*6.5*pas))}for(let i=0;i<2*n;i++){const a=i%n,b=(i+n-1)%n;vm[a]=Math.min(vm[a],Math.sqrt(vm[b]**2+2*3.6*pas))}}
  /* une grille pour trouver vite le bout de piste le plus proche */const G=new Map(),C=14,cl=(i,j)=>i*4096+j;p.forEach((a,i)=>{const x=Math.floor(a.x/C),z=Math.floor(a.z/C);for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){const q=cl(x+u+2000,z+v+2000);(G.get(q)||G.set(q,[]).get(q)).push(i)}});
  const proche=(x,z)=>{const l=G.get(cl(Math.floor(x/C)+2000,Math.floor(z/C)+2000));if(!l)return null;let bi=0,bd=1e9;for(const i of l){const dx=x-p[i].x,dz=z-p[i].z,q=dx*dx+dz*dz;if(q<bd){bd=q;bi=i}}const dx=x-p[bi].x,dz=z-p[bi].z,la=dx*d[bi].z-dz*d[bi].x;return{i:bi,d:Math.sqrt(bd),l:la,s:bi*pas+dx*d[bi].x+dz*d[bi].z}};
  return{cle,p,d,n,L,pas,k:ks,o,vm,proche,large}}

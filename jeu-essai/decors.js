@@ -1,8 +1,8 @@
 /* La scène change de décor selon la musique : country, rock, orchestre ou jazz, rap. La piste, le feu, le bar pis le monde bougent pas. Chaque décor se bâtit juste quand il sert. Musiciens, enseignes et marques inventés. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612231754';
-import {personne} from './foule.js?v=2612231754';
-import {musicien,pied,batterie,piano} from './instruments.js?v=2612231754';
+import {soudeur} from './souder.js?v=2612231820';
+import {personne} from './foule.js?v=2612231820';
+import {musicien,pied,batterie,piano} from './instruments.js?v=2612231820';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const DECORS=[['auto','✨ Selon la musique'],['dj','🎧 DJ'],['country','🤠 Country'],['rock','🎸 Rock'],['orchestre','🎻 Orchestre'],['rap','🎤 Rap']];
 /* style de musique → décor, groupe */

@@ -1,7 +1,7 @@
 /* La scène psytrance : décor fluo, cristaux qui battent avec la musique, grosses caisses de son, vrai kit de DJ, machine à boucane, pis le clip du Coin sur l’écran. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {soudeur} from './souder.js?v=2612231754';
+import {soudeur} from './souder.js?v=2612231820';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const ECRAN={w:7.4,h:3.2,y:3.45,z:8.35},CLIPS=['../clip-leger_3.mp4','../clip-leger.mp4'];
 export function scenePsy(c){
