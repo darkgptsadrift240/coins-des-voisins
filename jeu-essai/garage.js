@@ -1,8 +1,9 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
+import {moteurMort,reparerMoteur} from './boite.js?v=2612231730';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES} from './autos.js?v=2612230643';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612230643';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js?v=2612230643';
+import {reglages,MAXI,NOMS_C,VEHICULES} from './autos.js?v=2612231730';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612231730';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js?v=2612231730';
 
 export const PLACES_MAX=3;
 const PLACES=[[3.9,5.3],[6.1,5.3],[8.2,5.3],[1.6,5.3],[-1.2,5.6]];
@@ -56,8 +57,9 @@ body.garage #bas,body.garage #sel{display:none!important}
  function titre(x){const t=document.createElement('div');t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=x;opts.append(t)}
  function poserKit(k_,n){const r=reglages[cle]||(reglages[cle]={});if(n)r[k_]=n;else delete r[k_];partout();peindreOptions();sauver()}
  function peindreOptions(){const haut=opts.scrollTop;opts.innerHTML='';const c=reglages[cle]||{},complet=!['quad','motoneige'].includes(cle);
-  const glisse=CHARS.some(x=>x[0]===cle);if(glisse){peindreKit(c);titre('🔧 Réglages de conduite');for(const [k_,nom,vals] of REGLES){const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=vals[v];b.dataset.regle=k_;b.className=v?'on':'';b.onclick=()=>poserKit(k_,(v+1)%vals.length);opts.append(b)}
+  const glisse=CHARS.some(x=>x[0]===cle);if(glisse){peindreKit(c);titre('🔧 Réglages de conduite');for(const [k_,nom,vals] of REGLES){const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=vals[v]+(k_==='bt'&&v&&document.body.classList.contains('touche')?' (au doigt : automatique)':'');b.dataset.regle=k_;b.className=v?'on':'';b.onclick=()=>poserKit(k_,(v+1)%vals.length);opts.append(b)}
    if(estUse(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='glaver';b.append('🧽 Débosseler et laver',s);s.textContent='Comme neuf';b.onclick=()=>{for(const g of[modele,...dehors().filter(g=>g.userData.cle===cle)])g?.userData.int.userData.usure?.laver();dire('Comme neuf !');peindreOptions()};opts.append(b)}titre('🎨 Apparence')}
+  if(moteurMort(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='gmoteur';b.append('🔧 Réparer le moteur',s);s.textContent='Il a sauté';b.onclick=()=>{reparerMoteur(cle);dire('🔧 Moteur neuf !');peindreOptions()};opts.append(b)}
   for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(autoSeul&&!complet||glisse&&!['c','v','n','h','m','x'].includes(k_))continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.className=v?'on':'';
    b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];partout();peindreOptions();sauver()};opts.append(b)}
   const nb=n=>n.toLocaleString('fr-CA'),t=document.createElement('div');t.id='gbourse';t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=estPatron()?'🏆 Performance · administrateur : tout est à toi':'🏆 Performance · tu as '+nb(solde())+' points';opts.append(t);
