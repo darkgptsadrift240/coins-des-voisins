@@ -1,7 +1,7 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {personne} from './foule.js?v=2612222128';
+import {personne} from './foule.js?v=2612222140';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -47,7 +47,7 @@ function eau(){const S=128,h=new Float32Array(S*S);for(let i=0;i<34;i++){const k
  const m=new THREE.ShaderMaterial({transparent:true,fog:true,uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{n:{value:null},t:{value:0},bas:{value:new THREE.Color()},hautc:{value:new THREE.Color()},fond:{value:new THREE.Color()},feuP:{value:V(-6,.8,4)},feuC:{value:new THREE.Color()},luneD:{value:V(0,.5,-1)},luneC:{value:new THREE.Color()}}]),
   vertexShader:`varying vec3 w;varying float pr;attribute float prof;\n#include <fog_pars_vertex>\nvoid main(){vec4 p=modelMatrix*vec4(position,1.);w=position;pr=prof;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
   fragmentShader:`uniform sampler2D n;uniform float t;uniform vec3 bas,hautc,fond,feuP,feuC,luneD,luneC;varying vec3 w;varying float pr;\n#include <fog_pars_fragment>\n#include <common>
-  uniform mat4 invG;void main(){vec2 u=w.xz*vec2(.16,.24);float v=.35+.65*smoothstep(0.,.8,pr);vec3 a=texture2D(n,u+vec2(-t*.10*v,t*.012)).xyz-.5,b=texture2D(n,u*2.3+vec2(-t*.19*v,-t*.02)).xyz-.5,c=texture2D(n,u*.31+vec2(-t*.03,0.)).xyz-.5;
+  uniform mat4 invG;void main(){vec2 u=w.xz*vec2(.16,.24);float v=.8;vec3 a=texture2D(n,u+vec2(-t*.10*v,t*.012)).xyz-.5,b=texture2D(n,u*2.3+vec2(-t*.19*v,-t*.02)).xyz-.5,c=texture2D(n,u*.31+vec2(-t*.03,0.)).xyz-.5;
   vec3 N=normalize(vec3((a.x+b.x*.7+c.x)*.55,1.,(a.y+b.y*.7+c.y)*.55));vec3 cam=(cameraPosition-vec3(${RX}.,0.,0.));vec3 vd=normalize(w-cam);float f=.03+.97*pow(1.-max(0.,-dot(vd,N)),5.);vec3 r=reflect(vd,N);r.y=abs(r.y);
   /* la montagne d’en face se reflète */float mont=smoothstep(.30,.20,r.y+.05*sin(w.x*.4+r.x*9.)*.6);vec3 refl=mix(mix(bas,hautc,pow(clamp(r.y,0.,1.),.6)),fond,mont*step(r.z,0.));
   vec3 prf=mix(vec3(.11,.12,.085),vec3(.016,.030,.026),smoothstep(.1,1.2,pr))*(hautc*.8+bas*.9+.03);vec3 col=mix(prf,refl,clamp(f+.06,0.,1.));
@@ -172,7 +172,7 @@ async function objets(){const L=new GLTFLoader(),l=n=>L.loadAsync(D+n+'.glb').th
  /* la pêche au bout du quai */
  const o=n=>pe.getObjectByName(n),pose=(n,x,y,z,r=0,rx=0)=>{const s=o(n);if(!s)return;const g=new THREE.Group(),c=s.clone(),b=new THREE.Box3().setFromObject(s),ce=b.getCenter(V());c.position.sub(V(ce.x,b.min.y,ce.z));g.add(c);g.scale.setScalar(.01);g.position.set(x,y,z);g.rotation.set(rx,r,0,'YXZ');G.add(g);return g};
  pose('Object_1',-2.72,.01,-13.6,1.4);pose('Object_3',-3.9,.01,-13.2,.4);pose('Object_2',-3.75,.01,-12.6,2);const ep=pose('Object_4',-2.42,.02,-12.3,.4,0);if(ep){ep.rotation.set(-1.45,.3,0);ep.position.y=.1}
- const canne=pose('Object_0',-3.2,.55,-14.6,Math.PI/2,0);if(canne)canne.rotation.set(0,-Math.PI/2,-.35,'YXZ');
+ const canne=pose('Object_0',-3.2,.55,-14.6,Math.PI/2,0);lampes.canne=canne;if(canne)canne.rotation.set(0,-Math.PI/2,-.35,'YXZ');
  const g=new THREE.Group(),b=new THREE.Box3().setFromObject(ca),s=b.getSize(V()),c=b.getCenter(V());ca.position.sub(c);g.add(ca);g.scale.setScalar(.42/Math.max(s.x,s.y,s.z));g.position.set(26.05,4.45,17);g.rotation.set(0,-Math.PI/2,0);G.add(g)}
 /* le vrai kayak : assis dessus, de la couleur qu’on veut ; la proue vers +z */
 
@@ -265,7 +265,7 @@ return{
  permis(x,z){const a=x-RX;if(surQuai(a,z))return true;if(z<-9.2||z>36||Math.abs(a)>24.5)return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const r=k.enAuto()?.9:.18;for(const o of obst){const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
  hauteur:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),
  sol:()=>G?-G.position.y:0,
- maj(p,dt){const la=surRive(p.x);sonner(p);if(!G)return;if(la!==dedans){dedans=la;G.visible=la;barre.hidden=!la;if(la)eclairer();else{quitter();pan.hidden=true;act.textContent='';derniereAct='';if(danse||assis){danse=null;assis=false;k.geste(null)}lacher()}}if(!la)return;
+ maj(p,dt){const la=surRive(p.x);if(lampes.canne)lampes.canne.visible=!document.body.classList.contains('peche');sonner(p);if(!G)return;if(la!==dedans){dedans=la;G.visible=la;barre.hidden=!la;if(la)eclairer();else{quitter();pan.hidden=true;act.textContent='';derniereAct='';if(danse||assis){danse=null;assis=false;k.geste(null)}lacher()}}if(!la)return;
   temps+=dt;const h=this.hauteur(p.x,p.z);G.position.y+=(-h-G.position.y)*Math.min(1,dt*12);if(Math.abs(-h-G.position.y)>1.5)G.position.y=-h;ciel.position.set(p.x-RX,-G.position.y,p.z);
   const O=MOMENTS[moment],c=coup(),t=temps;
   const vac=.82+.12*Math.sin(t*9.3)+.1*Math.sin(t*15.7+1)+.06*Math.sin(t*31);feu.l.intensity=62*vac*O.feu;feu.l.position.set(Math.sin(t*7)*.06,1.15+Math.sin(t*11)*.05,Math.cos(t*8)*.06);feu.fm.uniforms.t.value=t;lampes.braise.emissiveIntensity=1.2+.5*vac;

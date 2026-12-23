@@ -1,6 +1,6 @@
 /* la copie de sûreté : un fichier avec la maison, le bonhomme, les photos, les 3D pis les contrôles */
-import {relire} from './bourse.js?v=2612222128';
-const POINTS=['chezmoi_bourse','chezmoi_drift','chezmoi_volant','chezmoi_usure'];
+import {relire} from './bourse.js?v=2612222140';
+const POINTS=['chezmoi_bourse','chezmoi_drift','chezmoi_volant','chezmoi_usure','chezmoi_kayak','chezmoi_peche'];
 export function sauvegarde(k){
 const {$,menu,bd,sauver,charger,controles,dire}=k;
 const pan=document.createElement('div');pan.id='copie';pan.style.cssText='position:fixed;inset:0;display:none;z-index:6;background:#0b1220f5;overflow:auto;padding:14px';
