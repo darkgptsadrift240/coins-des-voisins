@@ -1,6 +1,6 @@
 /* Les animaux sauvages : lièvre blanc, lapin, renard, raton. Ils bougent les pattes, pis de temps en temps il y en a un qui traverse la cour. */
 import * as THREE from 'three';
-import {vraieBete} from './betes.js?v=2612230351';
+import {vraieBete} from './betes.js?v=2612230430';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 export const ESPECES={lievre:{nom:'Lièvre',e:.85,saute:true,v:2.6,pause:.9},lapin:{nom:'Lapin',e:.7,saute:true,v:1.5,pause:1.6},

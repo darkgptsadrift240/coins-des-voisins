@@ -1,8 +1,8 @@
 /* La vie au party : boire sa bière, manger son blé d’Inde, le bûcheron qui s’occupe du feu, le jongleur de boules de feu. */
 import * as THREE from 'three';
-import {buche as geoBuche,matBuches} from './feu.js?v=2612230351';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612230351';
-import {bete,ESPECES} from './sauvages.js?v=2612230351';
+import {buche as geoBuche,matBuches} from './feu.js?v=2612230430';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612230430';
+import {bete,ESPECES} from './sauvages.js?v=2612230430';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),liss=x=>{x=borne(x,0,1);return x*x*(3-2*x)},HAUT=V(0,1,0);
 
 /* ---------- la bouche, pis porter une affaire à sa bouche ---------- */
@@ -72,17 +72,17 @@ function majJongleur(dt,pres,H){const J=jong,I=J.I;/* elle danse en jonglant, pi
  for(const a of['position','color','taille'])A[a].needsUpdate=true;J.P.material.uniforms.h.value=H*.5}
 
 /* ---------- quelqu’un qui va se chercher une bière, pis un blé d’Inde ---------- */
-let faim=null;const TABLE=[-12.0,6.6],GLA=[-1.0,7.55],COIN=[-6.6,8.6],RETOUR=[-9.2,7.9];
+let faim=null;const TABLE=[13.6,-.05],GLA=[-1.0,7.55],COIN=[-.5,4.3],RETOUR=[.9,-2.2],DEVANT=[12.1,-1.9];
 async function gourmand(){const I=await personne('m1');I.surnom='Ti-Ventre';I.dits=['Une dernière. Celle-là, c’est la vraie dernière.','T’as-tu mis du beurre partout ? Partout, là ?','Je suis à la diète. Demain.','C’est mon quatrième. Dis-le pas à ma blonde.'];I.racine.position.set(COIN[0],haut(...COIN),COIN[1]);G.add(I.racine);
  const prendre=q=>o=>{o.mains=q==='biere'?biere():epi(...lampes.epi);o.sorte=q;o.pris=T;I.os.R_Hand.add(o.mains)},jeter=o=>{o.mains?.removeFromParent();o.mains=null},face=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
- faim=routine(I,[{va:GLA},{geste:'crouch_gestic',face:face(GLA,[-1.4,8.6]),s:2.2,a:1.4,fait:prendre('biere')},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:2.6,s:30,a:29.4,fait:jeter},{va:RETOUR},{va:TABLE},{geste:'idle_breathe_01',face:face(TABLE,[-13.4,7.2]),s:2,a:1.1,fait:prendre('epi')},{va:RETOUR,pas:'walk_stroll_01'},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:2.6,s:32,a:31.4,fait:jeter},{geste:'gestic_laugh_loud',s:8},...(c.toilette?[{va:[-2.6,10.1]},{va:[3.2,10.1]},{va:[11.3,12.1]},{va:[11.4,20.4]},...c.toilette(),{va:[11.4,20.4]},{va:[11.3,12.1]},{va:[3.2,10.1]},{va:[-2.6,10.1]},{va:COIN}]:[])]);return I}
+ faim=routine(I,[{va:GLA},{geste:'crouch_gestic',face:face(GLA,[-1.4,8.6]),s:2.2,a:1.4,fait:prendre('biere')},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:1.75,s:30,a:29.4,fait:jeter},{va:RETOUR},{va:DEVANT},{va:TABLE},{geste:'idle_breathe_01',face:face(TABLE,[14.2,1]),s:2,a:1.1,fait:prendre('epi')},{va:DEVANT,pas:'walk_stroll_01'},{va:RETOUR,pas:'walk_stroll_01'},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:1.75,s:32,a:31.4,fait:jeter},{geste:'gestic_laugh_loud',s:8},...(c.toilette?[{va:[-.35,7.7]},{va:[.1,10.1]},{va:[3.2,10.1]},{va:[11.3,12.1]},{va:[11.4,20.4]},...c.toilette(),{va:[11.4,20.4]},{va:[11.3,12.1]},{va:[3.2,10.1]},{va:[.1,10.1]},{va:[-.35,7.7]},{va:COIN}]:[])]);return I}
 /* une gorgée aux 5 secondes, une bouchée qui dure */
 const cycle=(q,t)=>{if(q==='biere'){const c=t%5.4;return c<1?c:c<2.6?1:c<3.5?1-(c-2.6)/.9:0}const c=t%7;return c<.8?c/.8:c<5?1:c<5.8?1-(c-5)/.8:0};
 const reste=t=>borne(1-t/30,0,1);
 /* ---------- les bêtes sauvages sortent du bois, fouinent, pis repartent ---------- */
-const PISTES=[[[-26,9],[-22,6.8],[-17.5,6.2],[-15.2,6.6],[-21.5,5.9],[-26,6.2]],[[26,-1],[21,-2.6],[14.5,-4.2],[12.6,-6],[19,-6.4],[27,-5]],[[-26,-1],[-20.5,-.6],[-16.5,-.9],[-9.5,-3.4],[-12.6,-1.6],[-26,-4.4]],[[3.4,27],[2.9,21],[3.0,14],[3.2,11.6],[3.0,19],[2.4,27]]];
+const PISTES=[[[-26,9],[-22,6.8],[-17.5,6.2],[-15.2,6.6],[-21.5,5.9],[-26,6.2]],[[26,-1],[22.6,-1.8],[21.2,1.4],[20.6,4.6],[22.6,6.2],[27,3]],[[-26,-1],[-20.5,-.6],[-16.5,-.9],[-9.5,-3.4],[-12.6,-1.6],[-26,-4.4]],[[3.4,27],[2.9,21],[3.0,14],[3.2,11.6],[3.0,19],[2.4,27]]];
 let sauv=null,dansS=10+Math.random()*12,der='';
-function visite(nom,piste){if(sauv)sauv.g.removeFromParent();const L=Object.keys(ESPECES).filter(q=>q!==der);nom=nom||L[Math.floor(Math.random()*L.length)];der=nom;const P=(piste??Math.floor(Math.random()*PISTES.length)),ch=PISTES[P].map(a=>[a[0]+(Math.random()-.5)*.8,a[1]+(Math.random()-.5)*.8]);const g=bete(nom);g.position.set(ch[0][0],haut(...ch[0]),ch[0][1]);G.add(g);sauv={g,nom,ch:ch.slice(1),att:0,vit:0,fuit:false};return nom}
+function visite(nom,piste){if(sauv)sauv.g.removeFromParent();const L=Object.keys(ESPECES).filter(q=>q!==der&&q!=='chevreuil');nom=nom||L[Math.floor(Math.random()*L.length)];der=nom;const P=(piste??Math.floor(Math.random()*PISTES.length)),ch=PISTES[P].map(a=>[a[0]+(Math.random()-.5)*.8,a[1]+(Math.random()-.5)*.8]);const g=bete(nom);g.position.set(ch[0][0],haut(...ch[0]),ch[0][1]);G.add(g);sauv={g,nom,ch:ch.slice(1),att:0,vit:0,fuit:false};return nom}
 function majSauvage(dt,p){if(!sauv){if((dansS-=dt)<0){const n=visite();dire((n==='raton'?'🦝 Un raton vient sentir le blé d’Inde':n==='renard'?'🦊 Un renard passe au bord du bois':n==='chevreuil'?'🦌 Un chevreuil sort du bois pour brouter':'🐇 Un '+ESPECES[n].nom.toLowerCase()+' sort du bois')+'. Bouge pas trop vite !',4000)}return}
  const s=sauv,E=ESPECES[s.nom],q=s.g.position,dx0=q.x-(p.x-RX),dz0=q.z-p.z,d0=Math.hypot(dx0,dz0);if(!s.fuit&&d0<2.6){s.fuit=true;s.att=0;const l=d0||1;s.ch=[[q.x+dx0/l*4,q.z+dz0/l*4],[Math.sign(q.x||1)*28,q.z+dz0/l*6]]}
  let v=0;if(s.att>0)s.att-=dt;else{const[x,z]=s.ch[0],dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz);v=E.v*(s.fuit?2.4:1);const a=Math.min(l,v*dt);q.x+=dx/(l||1)*a;q.z+=dz/(l||1)*a;const c=Math.atan2(dx,dz),e=Math.atan2(Math.sin(c-s.g.rotation.y),Math.cos(c-s.g.rotation.y));s.g.rotation.y+=e*Math.min(1,dt*7);if(l<.15){s.ch.shift();s.att=s.fuit?0:E.pause+1+Math.random()*3;if(!s.ch.length){s.g.removeFromParent();sauv=null;dansS=22+Math.random()*40;return}}}

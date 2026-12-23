@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612230351';
+import {sonsDeChar} from './sons.js?v=2612230430';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -35,7 +35,7 @@ const bPorte=bouton('✊ Cogner et entrer'),bManger=bouton('🍽️ Manger'),bCh
 let ami=null,piste=[],avec=null; /* null : il suit s’il est là ; true : il vient partout ; false : il reste à la maison */
 try{const a=localStorage.getItem('chezmoi_chien');if(a)avec=a==='1'}catch(e){}
 let suit=avec!==false;
-const estVraiChien=g=>!!g.userData.int?.userData.chien;
+let resteHaut=false;const estVraiChien=g=>!!g.userData.int?.userData.chien;
 /* ton animal de compagnie : celui que t’as choisi te suit */
 const ANIMAUX=[['chien','🐕','Chien'],['chat','🐈','Chat'],['poule','🐔','Poule'],['poule2','🐓','Coq'],['canard','🦆','Canard'],['oie','🪿','Oie'],['beagle','🐶','Beagle'],['chevre','🐐','Chèvre'],['mouton','🐑','Mouton'],['cochon','🐖','Cochon'],['cheval','🐎','Cheval'],['vache','🐄','Vache'],['lapin','🐇','Lapin'],['renard','🦊','Renard'],['raton','🦝','Raton'],['lievre','🐾','Lièvre']];
 const GROS={cheval:1.7,vache:1.7,mouton:1.25,cochon:1.25,chevre:1.25},gros=()=>GROS[sorte]||1;let sorte='chien';try{const a=localStorage.getItem('chezmoi_ami');if(ANIMAUX.some(x=>x[0]===a))sorte=a}catch(e){}
@@ -204,8 +204,9 @@ return{get sons(){return muet?null:sonsChar()},toucher,barre,clac,rentrerVite(){
   const d=Math.hypot(p.x-px,p.z-pz);px=p.x;pz=p.z;
   const auto=k.enAuto();chars(dt);
   if((marche||dodo)&&!auto&&bouge&&d<1){distance+=d;const foulee=k.court()?1.05:.68;if(distance>foulee){distance=0;pas(m==='dehors')}}
-  if(marche&&avec===true&&!etape&&!auto&&!dodo&&!repas)amener();
-  if(marche&&suit&&!etape&&!auto&&!repas)suivre(m,p,dt);else if((!marche||auto)&&ami)lacher();
+  if(marche&&avec===true&&!etape&&!auto&&!dodo&&!repas&&!resteHaut)amener();
+  const enHaut=marche&&suit&&gros()>1.5&&p.x>2000&&p.x<2900;if(enHaut!==resteHaut){resteHaut=enHaut;if(enHaut){if(ami)ami.visible=false;dire(AMI()[1]+' '+AMI()[2]+' : trop gros pour le party, y t’attend en haut',4500)}else if(ami){ami.visible=true;amener()}}
+  if(enHaut);else if(marche&&suit&&!etape&&!auto&&!repas)suivre(m,p,dt);else if((!marche||auto)&&ami)lacher();
   bLit.hidden=!!dodo;
   const rueIci=m==='dehors'&&k.surRue(p.x),pres=m==='dedans'||(rueIci?aSaPorte(p):Math.hypot(p.x-DEVANT[0],p.z-DEVANT[1])<1.9);bPorte.hidden=(m==='dehors'&&!marche)||!pres||!!etape||auto||!!dodo||!!repas||!!k.choisi();bPorte.textContent=rueIci?'🚪 Rentrer chez vous':m==='dehors'?'✊ Cogner et entrer':'🚪 Sortir';
   bManger.hidden=m!=='dedans'||!!etape||!!dodo||!!k.choisi();bManger.textContent=repas?'🧍 Me lever':'🍽️ Manger';bManger.hidden=bManger.hidden||m!=='dedans';

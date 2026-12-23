@@ -51,7 +51,7 @@ Le party, la boutique de tatou et les intérieurs de char
 Les animaux réalistes (poules, coq, canards, oies, moineau, vaches, chevreuil, beagle, âne, chèvres, chevaux, cochon, mouton)
   Microsoft Rocketbox, licence MIT (voir LICENCE_Rocketbox.txt). Allégés, puis animés maison (marche, tête, queue).
 Manon, Ruby, Mado, Flammèche et le reste du monde du party : Microsoft Rocketbox, licence MIT.
-La scène, le kit de DJ, les caisses de son, la boucane, les toilettes, l’épluchette, la p’tite ferme, l’île, les échecs, les maringouins : faits maison.
+La scène, le kit de DJ, les caisses de son, la boucane, les toilettes, l’épluchette, les p’tites bêtes, l’île, les échecs, les maringouins : faits maison.
 Le clip sur l’écran géant : « Épluchette entre voisins », le clip du site Le Coin des Voisins.
 
 Pistes : la foule des estrades est cuite à partir des personnages Microsoft Rocketbox (licence MIT). Le paddock, le lac et la pisciculture sont faits maison ; écuries et commerces inventés.
@@ -62,3 +62,5 @@ La chute Montmorency, son pont, la Dame Blanche, l’escalier, le manoir, l’î
 Les feux d’artifice, les applaudissements, le grondement de la chute et le chat (dix pelages) : faits maison.
 
 L’off-road (le chemin des poteaux) : terrain, pylônes, pont, bouette et vue sur Beauport faits maison ; tracé inventé.
+
+Les piétons du village, le pardon et la cote « bon citoyen » (dans le jeu seulement) : faits maison ; monde inventé.

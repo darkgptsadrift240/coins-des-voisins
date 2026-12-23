@@ -22,7 +22,7 @@ function dans(p,x,z){let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++){cons
 export function route(k){
  const {scene,epinettes,dire}=k;
  const groupe=new THREE.Group();groupe.position.x=RX;groupe.visible=false;scene.add(groupe);
- let pret=null,fini=false,horsRue=()=>false,vuX=1e9,vuZ=1e9;
+ let voiesD=null,pret=null,fini=false,horsRue=()=>false,vuX=1e9,vuZ=1e9;
  const lots=[],rues=grille(30),maisons=grille(30),entrees=grille(12),troncs=grille(12),coins=[],TC=200,parCase=new Map();
  const coin=(x,z)=>{const i=Math.floor(x/TC),j=Math.floor(z/TC),key=i+','+j;let c=parCase.get(key);
   if(!c){c={x:(i+.5)*TC,z:(j+.5)*TC,g:new THREE.Group(),tas:new Map(),inst:new Map(),sapins:[]};parCase.set(key,c);coins.push(c);groupe.add(c.g)}return c};
@@ -47,7 +47,7 @@ export function route(k){
   {const m=M('#24394a',{roughness:.18,metalness:.5});for(const p of eau){const f=new THREE.Shape(p.map(([x,z])=>new THREE.Vector2(x,-z)));const o=new THREE.Mesh(new THREE.ShapeGeometry(f),m);o.rotation.x=-Math.PI/2;o.position.y=.004;groupe.add(o)}}
 
   /* ---------- les rues : on les découpe en petits bouts ---------- */
-  const voies=[];let id=0;
+  const voies=[];voiesD=voies;let id=0;
   const couper=(p,pas)=>{const o=[p[0]];for(let i=1;i<p.length;i++){const [ax,az]=p[i-1],[bx,bz]=p[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/pas));for(let j=1;j<=n;j++)o.push([ax+(bx-ax)*j/n,az+(bz-az)*j/n])}return o};
   for(const r of D.rues){let bout=[];const finir=()=>{if(bout.length>1)voies.push({n:r.n||'',g:r.g,hw:demi(r.g),p:couper(bout,4),id:id++});bout=[]};for(const q of couper(r.p,40)){if(inb(q))bout.push(q);else finir()}finir()}
   for(const v of voies)for(let i=1;i<v.p.length;i++){const [ax,az]=v.p[i-1],[bx,bz]=v.p[i],s={ax,az,bx,bz,hw:v.hw,id:v.id,n:v.n};rues.mettre(ax,az,bx,bz,s)}
@@ -162,5 +162,5 @@ export function route(k){
   /* on n'affiche que ce qui est proche */
   maj(joueur){const la=surRoute(joueur.x);groupe.visible=la&&fini;if(!groupe.visible){vuX=1e9;return}const x=joueur.x-RX,z=joueur.z;if(Math.hypot(x-vuX,z-vuZ)<20)return;vuX=x;vuZ=z;
    for(const c of coins)c.g.visible=Math.hypot(c.x-x,c.z-z)<370},
-  lots:()=>lots,
+  lots:()=>lots,voies:()=>fini?voiesD:null,X:RX,
   etat:()=>({coins:coins.length,vus:coins.filter(c=>c.g.visible).length})}}

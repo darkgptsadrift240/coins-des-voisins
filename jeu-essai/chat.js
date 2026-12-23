@@ -1,6 +1,6 @@
 /* Le chat : sculpté à la main pour ce jeu, avec du vrai poil (des couches fines), des yeux qui brillent, des moustaches, pis une dizaine de robes. */
 import * as THREE from 'three';
-import {VERT} from './betes.js?v=2612230351';
+import {VERT} from './betes.js?v=2612230430';
 const c=(...a)=>a.map(x=>new THREE.Color(x));
 /* c : fond, rayures, ventre · r : force des rayures · b : blanc (0 à 1) · p : bouts foncés (siamois) · e : taches (écaille) · y : yeux · n : nez */
 export const ROBES={roux:{nom:'Roux tigré',c:c('#c98243','#8a4a1c','#ecd2ab'),r:1,b:.16,p:0,e:0,y:'#c98a1e',n:'#c9776a'},gris:{nom:'Gris tigré',c:c('#8d8a84','#33312f','#cfcac0'),r:1,b:.1,p:0,e:0,y:'#9aa83a',n:'#a35f55'},brun:{nom:'Brun tigré',c:c('#8a6f4e','#2a2018','#cbb48e'),r:1,b:0,p:0,e:0,y:'#8fa03c',n:'#8c4b40'},smoking:{nom:'Noir et blanc',c:c('#17171a','#0c0c0e','#f2efe9'),r:.15,b:.62,p:0,e:0,y:'#b9b13a',n:'#d08a86'},noir:{nom:'Noir',c:c('#17161a','#0b0b0d','#1d1c20'),r:.2,b:0,p:0,e:0,y:'#d3a21c',n:'#1a1718'},blanc:{nom:'Blanc',c:c('#eeebe4','#ddd8cc','#f7f5f0'),r:.15,b:0,p:0,e:0,y:'#5f9fd0',n:'#e0a09a'},calico:{nom:'Calico',c:c('#c47a38','#17161a','#f4f1ea'),r:0,b:.58,p:0,e:1,y:'#b98f2a',n:'#d3938a'},siamois:{nom:'Siamois',c:c('#dccbb0','#33241b','#ece0cb'),r:0,b:0,p:1,e:0,y:'#4a8fd6',n:'#3a2722'},bleu:{nom:'Bleu russe',c:c('#6f7884','#565e69','#808995'),r:.12,b:0,p:0,e:0,y:'#6fae48',n:'#565059'},creme:{nom:'Crème',c:c('#dcc09a','#c19a68','#f0e2cc'),r:.55,b:.2,p:0,e:0,y:'#c49a34',n:'#d29488'}};
