@@ -1,8 +1,8 @@
 /* La table d’échecs du party : on s’assoit, le jeu s’ouvre, pis Tante Rita joue pour vrai. Les pièces en 3D sur la table suivent la partie. */
 import * as THREE from 'three';
-import {depart,coups,jouer,fin,echec,cle,notation,penser} from './echecs.js?v=2612230351';
-import {personne,plusDeGestes} from './foule.js?v=2612230351';
-export const OU=[-19.4,3.2];
+import {depart,coups,jouer,fin,echec,cle,notation,penser} from './echecs.js?v=2612230430';
+import {personne,plusDeGestes} from './foule.js?v=2612230430';
+export const OU=[-8.8,1.5];
 const CLE='chezmoi_echecs',GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'},V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const NIV=[['😌 Relax',{prof:1,ms:200,hasard:110}],['🙂 Correct',{prof:2,ms:600,hasard:22}],['🧠 Forte',{prof:4,ms:1700,hasard:0}]];
 const DIT={debut:['Bon ! Montre-moi ce que t’as dans le ventre.','Je t’avertis, j’ai gagné le tournoi du club en 82.'],prend:['Merci pour le cadeau !','Oups. C’est à moi, ça.'],pris:['Ah ben coudonc !','Ouin… bien vu.'],echec:['Échec, mon loup.','Attention à ton roi !'],gagne:['Échec et mat ! On remet ça ?'],perd:['Échec et mat… Chapeau, tu joues bien !'],nulle:['Nulle ! On est de la même force.']};
@@ -45,4 +45,4 @@ addEventListener('keydown',e=>{if(ouvert&&e.key==='Escape')fermer()});
 return{batir,peupler,ouvrir,fermer,toucher,neuve,reprendre,get actif(){return ouvert},etat:()=>({S,moi,niv,hist:hist.length,pense,fin:S&&etat()}),niveau:n=>{niv=n},
  actions:(x,z)=>!ouvert&&Math.hypot(x-X0,z-Z0)<2.1?[[hist.length>1&&!etat()?'♟️ Continuer la partie':'♟️ Jouer aux échecs',ouvrir]]:[],
  maj(dt){for(const q of pieces)if(q.va){const v=q.va;v.t=Math.min(1,v.t+dt/.5);const u=v.t*v.t*(3-2*v.t);q.o.position.set(v.x0+(v.x-v.x0)*u,.757+.06*Math.sin(u*Math.PI),v.z0+(v.z-v.z0)*u);if(v.t>=1)q.va=null}if(ouvert){const p=k.position();p.x=RX+X0;p.z=Z0+.80}},
- camera(cam,dt){if(!ouvert)return false;const g=G.position.y+Y(),port=cam.aspect<.9;if(port||innerWidth<700){cam.position.set(RX+X0+.05,g+1.75,Z0+1.25);cam.lookAt(RX+X0,g+.55,Z0+.45)}else{cam.position.set(RX+X0-.55,g+1.62,Z0+1.42);cam.lookAt(RX+X0+.62,g+.80,Z0-.15)}if(cam.fov!==46){cam.fov=46;cam.updateProjectionMatrix()}void dt;return true}}}
+ camera(cam,dt){if(!ouvert)return false;const g=G.position.y+Y(),port=cam.aspect<.9;if(port||innerWidth<700){cam.position.set(RX+X0+.05,g+1.80,Z0+1.42);cam.lookAt(RX+X0,g+.55,Z0+.03)}else{cam.position.set(RX+X0-.55,g+1.62,Z0+1.42);cam.lookAt(RX+X0+.62,g+.80,Z0-.15)}if(cam.fov!==46){cam.fov=46;cam.updateProjectionMatrix()}void dt;return true}}}
