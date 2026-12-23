@@ -7225,7 +7225,7 @@ function genSearch(){const v=$("gq").value.trim().toLowerCase();if(v.length<2){$
 $("gqb").onclick=genSearch;$("gq").addEventListener("keydown",e=>{if(e.key==="Enter")genSearch()});$("gq").addEventListener("focus",e=>{const t=e.target;setTimeout(()=>{try{if(document.activeElement===t)t.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},350)});
 function bq(t,f){const n=ctx.createBiquadFilter();n.type=t;n.frequency.value=f;return n}
 function ensureCtx(){if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();
- master=ctx.createGain();master.gain.value=vol;soloG=ctx.createGain();master.connect(soloG);soloG.connect(ctx.destination);recDest=ctx.createMediaStreamDestination();recMix=ctx.createGain();recMix.channelCount=2;recMix.channelCountMode="explicit";recMix.connect(recDest);spl=ctx.createChannelSplitter(2);anL=ctx.createAnalyser();anR=ctx.createAnalyser();anL.fftSize=anR.fftSize=512;vbuf=new Float32Array(512);recMix.connect(spl);spl.connect(anL,0);spl.connect(anR,1);
+ master=ctx.createGain();master.gain.value=vol;soloG=ctx.createGain();master.connect(soloG);partyG=ctx.createGain();soloG.connect(partyG);partyG.connect(ctx.destination);recDest=ctx.createMediaStreamDestination();recMix=ctx.createGain();recMix.channelCount=2;recMix.channelCountMode="explicit";recMix.connect(recDest);spl=ctx.createChannelSplitter(2);anL=ctx.createAnalyser();anR=ctx.createAnalyser();anL.fftSize=anR.fftSize=512;vbuf=new Float32Array(512);recMix.connect(spl);spl.connect(anL,0);spl.connect(anR,1);
  pan=ctx.createStereoPanner?ctx.createStereoPanner():null;bass=bq("lowshelf",120);treb=bq("highshelf",4000);
  bus=ctx.createGain();gateG=ctx.createGain();filtL=bq("lowpass",22000);filtH=bq("highpass",10);bus.connect(gateG);gateG.connect(filtL);filtL.connect(filtH);filtH.connect(bass);bass.connect(treb);
  gateDepth=ctx.createGain();gateDepth.gain.value=0;gateLfo=ctx.createOscillator();gateLfo.type="square";gateLfo.frequency.value=7;gateLfo.connect(gateDepth);gateDepth.connect(gateG.gain);gateLfo.start();
@@ -8769,6 +8769,10 @@ function cWire(){const r0=$("tr0"),host=$("ctr");if(!r0||!host)return;const r=r0
  const ph=cPhone();$("cwarn").hidden=!ph;$("cbox").open=!ph;cUi()}
 cWire();
 window.__radioC=()=>{const d=cD,T=d.ts;return{st:d.st&&d.st.n,ok:d.ok,mode:d.mode,muted:cMuted,hp:cHpOn,pend:!!cPend,soloG:soloG?soloG.gain.value:null,spk:cSpk?cSpk.gain.value:null,ts:T?{mode:T.mode,sec:Math.round(tsBuf(d)),delay:Math.round(tsDelay(d)),cap:T.cap,first:T.first,head:T.head,segs:T.segs?T.segs.length:0}:null}};
+// le party du jeu « Chez moi » ouvre cette radio-ci dans un cadre : il peut juste savoir si elle joue pis baisser le son quand on s'éloigne
+let partyG=null;
+window.rmParty={joue:()=>!!on&&decks.some(d=>d.st&&d.ok&&!d.paused),volume:v=>{if(partyG&&ctx)partyG.gain.setTargetAtTime(Math.max(0,Math.min(1,+v||0)),ctx.currentTime,.12)},niveau:()=>{try{const d=decks[audible()];if(!d||!d.an||d.mode==="plain")return -1;d.an.getByteFrequencyData(d.buf);let m=0;for(let i=1;i<5;i++)m=Math.max(m,d.buf[i]);return m?Math.max(0,(m-120)/135):-1}catch(e){return -1}}};
+if(location.hash==="#table-de-mixage"){let n=0;const t=setInterval(()=>{let u=null;try{u=getCurrentUser()}catch(e){}if(++n>1200)clearInterval(t);if(!u)return;clearInterval(t);try{window.switchMainTab("radio");setMode("adv",true)}catch(e){}},500)}
 window.openRadioTab=()=>{init();kick();if(uiMode==="adv")draw();else simpRender();if(!midiTried){midiTried=true;try{if(localStorage.getItem("rm_midi_on")==="1"&&navigator.requestMIDIAccess)midiConnect()}catch(e){}}};
 // ===== reculer la toune : on garde en mémoire (sur l'appareil, rien en ligne) le poste en direct, jusqu'à 1 heure =====
 // Seulement pour les postes qui laissent analyser le son (même condition que les graves / aigus). Vidé dès qu'on change de poste, met en pause, éjecte ou éteint.
@@ -19371,7 +19375,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const haut=[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]];
   const reste=[["contacts","📇 Bons contacts"],["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier d’en bas"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
   $("jour-tete").innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
-   +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+'</div></section>';
+   +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+(window.rmIsFriend&&window.rmIsFriend(me)?'':'<a class="j-btn" id="j-jouer" href="jeu-essai/" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center">🎮 Jouer en 3D</a>')+'</div></section>';
   $("jour-corps").innerHTML=nouvelles()+photos()
    +'<div class="j-grid"><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section></div>'
    +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'<button type="button" class="j-btn" data-signaler>🐞 Signaler un problème</button></div></section>';

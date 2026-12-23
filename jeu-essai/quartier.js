@@ -17,10 +17,12 @@ function adoucir(P,No,n){const tas=new Map(),src=No.slice();for(let i=0;i<n;i++)
 export function quartier(k){
  const {scene,epinettes,dire}=k;
  const groupe=new THREE.Group();groupe.position.x=OX;groupe.visible=false;scene.add(groupe);
- let G=null,bits=null,pret=null,dy=0;
+ let G=null,bits=null,pret=null,dy=0,mou=null;
 
  async function lire(){
   const [infos,liste,bin,obst]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),fetch('q/scene.bin').then(r=>r.arrayBuffer()),fetch('q/obst.bin').then(r=>r.arrayBuffer())]);
+  /* la carte des chars : 255 = dur (mur, arbre, clôture), sinon la hauteur de la neige aux 2 cm, par carreau de 20 cm */
+  fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}mou=m}).catch(()=>{});
   const L=new THREE.TextureLoader(),texs={};
   await Promise.all(liste.map(async t=>{const x=await L.loadAsync('q/'+t.id);x.colorSpace=THREE.SRGBColorSpace;x.flipY=t.flipY;x.wrapS=t.wrapS;x.wrapT=t.wrapT;x.repeat.fromArray(t.repeat);x.offset.fromArray(t.offset);x.anisotropy=4;texs[t.id]=x}));
   const grain=await L.loadAsync('q/grain.jpg');grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(60,60);
@@ -39,7 +41,11 @@ export function quartier(k){
   G=infos.grille;bits=new Uint8Array(obst)}
 
  const libre=(x,z)=>{const i=Math.floor((x-G.x0)/G.c),j=Math.floor((z-G.z0)/G.c);if(i<0||j<0||i>=G.w||j>=G.h)return false;const n=j*G.w+i;return !(bits[n>>3]&1<<(n&7))};
+ const carreau=(x,z)=>{const i=Math.floor((x-OX-G.x0)/.2),j=Math.floor((z-G.z0)/.2);return i<0||j<0||i>=826||j>=1550?255:mou[j*826+i]};
  return{
+  /* pour les chars : la neige se traverse, le reste non */
+  permisAuto(x,z){if(!bits)return false;if(!mou)return this.permis(x,z);const lx=x-OX;return lx>-68&&lx<70&&z>-52&&z<205&&carreau(x,z)!==255},
+  neige(x,z){if(!mou||!bits)return 0;const c=carreau(x,z);return c===255?0:c/50},
   charger(){return pret||(pret=lire().catch(e=>{pret=null;console.warn('quartier',e);dire('Ta rue n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
   pret:()=>!!bits,
   /* peut-on être là ? */
