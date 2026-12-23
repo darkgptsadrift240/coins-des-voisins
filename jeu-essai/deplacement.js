@@ -87,6 +87,6 @@ function avancer(dt,essai,regard){
   avant=[p.x,p.z];
   if(va){phase+=dt*(vit>3?12:8.5*Math.max(.55,Math.min(1.1,vit/2.1)))}
   return va}
-return{chercher,avancer,aller,stopper,analog,pousse,enChemin:()=>!!trajet,allure:()=>vit,phase:()=>phase,arret(){vit=0;stopper()},
+return{chercher,avancer,aller,stopper,analog,tactile,pousse,enChemin:()=>!!trajet,allure:()=>vit,phase:()=>phase,arret(){vit=0;stopper()},
   maj(){marque.material.opacity=.55+.4*Math.abs(Math.sin(performance.now()/220));if(trajet&&trajet.m!==mode())stopper()}};
 }

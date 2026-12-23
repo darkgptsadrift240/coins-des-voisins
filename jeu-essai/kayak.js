@@ -1,8 +1,8 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612230643';
-import {personne,viser,bras} from './foule.js?v=2612230643';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612231730';
+import {personne,viser,bras} from './foule.js?v=2612231730';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 export function kayak(k){
@@ -116,10 +116,10 @@ let camV=new THREE.Vector3();
 function maj(dt,largeur,hauteur){if(!etat)return false;const e=etat;temps+=dt;
   if(Math.abs(cam.aspect-largeur/hauteur)>.001){cam.aspect=largeur/hauteur;cam.updateProjectionMatrix()}
   eau.uniforms.t.value=temps;ciel.material.uniforms.t.value=temps;
-  const veutTourner=(touches.g?1:0)-(touches.d?1:0);
+  /* les flèches, ou la bulle au doigt : là, c'est dosé */const an=touches.ky||0,veutTourner=Math.max(-1,Math.min(1,(touches.g?1:0)-(touches.d?1:0)+(touches.kx||0))),rame_=touches.a?1:Math.max(0,an),freine=touches.r?1:Math.max(0,-an);
   if(e.attente>0){e.attente-=dt;txt.textContent=e.attente>0?'Prêt… '+Math.ceil(e.attente):'GO !'}
   else{if(!e.fini)e.t+=dt;const duo=places===2?1.14:1;
-    if(touches.a&&!e.fini)e.v+=3.2*duo*dt;if(touches.r)e.v-=4*dt;e.v-=e.v*.45*dt;e.v=Math.max(-1.2,Math.min(6.4*duo,e.v));
+    if(rame_&&!e.fini)e.v+=3.2*duo*rame_*dt;if(freine)e.v-=4*freine*dt;e.v-=e.v*.45*dt;e.v=Math.max(-1.2,Math.min(6.4*duo,e.v));
     /* la coque tourne avec un peu d’élan */const tour=veutTourner*(1.2+Math.min(1,Math.abs(e.v)/3))/(places===2?1.18:1);e.w=(e.w||0)+(tour-(e.w||0))*Math.min(1,dt*6);e.cap+=e.w*dt;
     const i0=distance(e.x,e.z).i,rp=rapA(i0/N);e.rap+=(rp-e.rap)*Math.min(1,dt*3);const c=e.fini?0:.55+e.rap*2.1;let x=e.x+(Math.sin(e.cap)*e.v+dirs[i0].x*c)*dt,z=e.z+(Math.cos(e.cap)*e.v+dirs[i0].z*c)*dt;
     /* le remous pousse le nez */if(e.rap>.1)e.cap+=Math.sin(temps*2.3+e.x)*e.rap*.16*dt;
@@ -133,8 +133,8 @@ function maj(dt,largeur,hauteur){if(!etat)return false;const e=etat;temps+=dt;
   const s=Math.sin(e.cap),co=Math.cos(e.cap),h=(a,b)=>vague(e.x+s*a+co*b,e.z+co*a-s*b,temps,e.rap),av=h(1.3,0),ar=h(-1.3,0),g_=h(0,.4),dr=h(0,-.4);e.secousse=Math.max(0,(e.secousse||0)-dt);
   const T=e.tang=(e.tang||0)+(Math.atan2(ar-av,2.6)-(e.tang||0))*Math.min(1,dt*9),R=e.roul=(e.roul||0)+(Math.atan2(g_-dr,.8)*.6-(e.w||0)*.05+Math.sin(temps*31)*e.secousse*.12-(e.roul||0))*Math.min(1,dt*9);
   moi.position.set(e.x,(av+ar)/2+Math.sin(temps*2.1)*.012,e.z);moi.rotation.set(T,e.cap,R,'YXZ');
-  const ph0=moi.userData.phase;animer(moi,dt,(touches.a&&e.attente<=0&&!e.fini?1:.0)+(touches.r?.5:0),veutTourner);
-  /* la pale entre dans l’eau : ça gicle */if(touches.a&&Math.floor(ph0/Math.PI+.5)!==Math.floor(moi.userData.phase/Math.PI+.5)){const cot=Math.sin(moi.userData.phase)>0?-1:1;gicler(e.x+s*.7+co*cot*.8,.03,e.z+co*.7-s*cot*.8,7,.75)}
+  const ph0=moi.userData.phase;animer(moi,dt,(e.attente<=0&&!e.fini?rame_:.0)+freine*.5,veutTourner);
+  /* la pale entre dans l’eau : ça gicle */if(rame_>.25&&Math.floor(ph0/Math.PI+.5)!==Math.floor(moi.userData.phase/Math.PI+.5)){const cot=Math.sin(moi.userData.phase)>0?-1:1;gicler(e.x+s*.7+co*cot*.8,.03,e.z+co*.7-s*cot*.8,7,.75)}
   if(e.rap>.3&&Math.random()<dt*26*e.rap)gicler(e.x+s*1.4+co*(Math.random()-.5),.08,e.z+co*1.4-s*(Math.random()-.5),4,.9);volerGouttes(dt);
   for(const o of oiseaux){const u=o.userData,a=temps*u.v+u.p;o.position.set(e.x+Math.cos(a)*u.r,u.h,e.z+30+Math.sin(a)*u.r);o.rotation.y=-a;const w=Math.sin(temps*5+u.p)*.5*(Math.sin(temps*.7+u.p)>0?1:.12);for(const [ai,q] of u.ai)ai.rotation.z=q*w}
   const recul=(largeur<hauteur?6.2:4.7)+(places===2?.9:0),vise=camV.set(e.x-s*recul,2.15+(places===2?.25:0),e.z-co*recul);suivi.lerp(vise,e.t<.1&&e.attente>2.9?1:Math.min(1,dt*3.4));if(suivi.distanceTo(vise)>9)suivi.copy(vise);cam.position.copy(suivi);cam.position.y=2.15+Math.sin(temps*1.3)*.03+e.rap*Math.sin(temps*5)*.04;{const l=distance(cam.position.x,cam.position.z),sol=hautSol(l.l,l.i,cam.position.x,cam.position.z)+.8;if(cam.position.y<sol)cam.position.y=sol}cam.lookAt(e.x+s*3.2,.55,e.z+co*3.2);ciel.position.set(cam.position.x,0,cam.position.z);

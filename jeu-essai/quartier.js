@@ -19,8 +19,10 @@ export function quartier(k){
  const groupe=new THREE.Group();groupe.position.x=OX;groupe.visible=false;scene.add(groupe);
  let G=null,bits=null,pret=null,dy=0,mou=null;
 
+ /* la rue pèse 16 Mo ; tassée, 6. Les vieux navigateurs prennent la grosse */
+ async function sceneBin(){if(typeof DecompressionStream!=='undefined'){try{const r=await fetch('q/scene.bin.gz');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());return b[0]===31&&b[1]===139?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.buffer}}catch(e){console.warn('rue tassée',e)}}return(await fetch('q/scene.bin')).arrayBuffer()}
  async function lire(){
-  const [infos,liste,bin,obst]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),fetch('q/scene.bin').then(r=>r.arrayBuffer()),fetch('q/obst.bin').then(r=>r.arrayBuffer())]);
+  const [infos,liste,bin,obst]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),sceneBin(),fetch('q/obst.bin').then(r=>r.arrayBuffer())]);
   /* la carte des chars : 255 = dur (mur, arbre, clôture), sinon la hauteur de la neige aux 2 cm, par carreau de 20 cm */
   fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}mou=m}).catch(()=>{});
   const L=new THREE.TextureLoader(),texs={};

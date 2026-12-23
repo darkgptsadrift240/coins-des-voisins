@@ -1,6 +1,6 @@
 /* Le son des chars, en direct : les boucles de moteurs.js se fondent l’une dans l’autre selon le régime pis la pédale.
    Pneus, vent, gazon, vibreurs, turbo, pétarades, tôle froissée, clé à chocs, pis les autres chars avec la distance et l’effet Doppler. */
-import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612230643';
+import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612231730';
 export const MOTEUR_DE={glisse:'quatreT',panda:'quatre',rotor:'rotatif',turbo:'sixplat',auto:'v8',coupe:'v8',berline:'quatre',compacte:'quatre',hayon:'quatre',familiale:'v6',vus:'v6',toutterrain:'v6',fourgonnette:'v6',camion:'v8',gratte:'v8',remorqueuse:'v8',quad:'un',motoneige:'deuxtemps'};
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export function sonsDeChar(ac,sortie,{sansFil=false}={}){
@@ -30,12 +30,13 @@ export function sonsDeChar(ac,sortie,{sansFil=false}={}){
  const arreter=()=>{if(M){M.finir();M=null;cle=''}if(P){for(const c of['av','ar','route','grains','neige','vib','vent']){doux(P[c].g.gain,0,.05);const s=P[c].s;setTimeout(()=>{try{s.stop()}catch(e){}},350)}P=null}if(turbo){const t=turbo;doux(t.g.gain,0,.04);doux(t.h.gain,0,.04);setTimeout(()=>{t.o.stop();t.n.stop()},300);turbo=null}boost=charge=0};
  /* e = {char, pot, turbo, part, gaz, passe, vit (m/s), glisse, sous, surface, vibreur, dedans, coupe} */
  function joueur(dt,e){if(!e){if(M||P)arreter();return}preparer();const nom=MOTEUR_DE[e.char]||'quatre',B=banque(e.char,e.pot||0);vie+=dt;
-  if(B.pret&&cle!==e.char+(e.pot||0)){if(M)M.finir();M=new Moteur(B,bus);cle=e.char+(e.pot||0);demarre=1}
+  if(e.mort&&M){M.finir();M=null;cle='';boost=charge=0;if(turbo){doux(turbo.g.gain,0);doux(turbo.h.gain,0)}}
+  if(B.pret&&!e.mort&&cle!==e.char+(e.pot||0)){if(M)M.finir();M=new Moteur(B,bus);cle=e.char+(e.pot||0);demarre=1}
   if(communPret&&!P)pneus();const E=MOTEURS[nom],T_=Math.max(E.turbo,e.turbo?.8:0);
   if(M){erre+=(Math.random()-.5)*dt*3;erre*=1-dt*2;demarre=Math.max(0,demarre-dt*1.3);
    /* le ralenti tremble ; au démarrage, un petit coup de gaz */let part=borne(e.part+(e.part<.08?Math.sin(vie*7.3)*.006+erre*.02:erre*.004)+Math.max(0,Math.sin(demarre*Math.PI))*.22,0,1.03);ps+=(part-ps)*Math.min(1,dt*(e.passe?16:28));
    reposPet-=dt;reposTurbo-=dt;tenu=e.gaz>.5?tenu+dt:Math.max(0,tenu-dt*3);const det=sortie.details??1;if(e.passe&&!passeAv){ps*=.97;if(e.gaz>.4&&partAv>.8&&e.pot>=2&&reposPet<0&&det>0&&Math.random()<.4){reposPet=2.5;coup(commun['pet'+Math.floor(Math.random()*4)],.30*det,.9+Math.random()*.3,bus,.05)}}
-   const limite=e.gaz>.3&&ps>.985&&(vie*17)%1<.42,veut=e.coupe||e.passe||limite?0:e.gaz;charge+=(veut-charge)*Math.min(1,dt*(veut<charge?30:20));
+   const veut=e.coupe||e.passe?0:e.gaz;charge+=(veut-charge)*Math.min(1,dt*(veut<charge?30:20));
    /* on lâche les gaz : le turbo souffle, l’échappement pète */
    if(gazAv>.6&&e.gaz<.15){if(boost>.55&&T_&&communPret&&reposTurbo<0){reposTurbo=1.6;decharge(boost*T_*.5*det)}if(partAv>.66&&tenu>1.4&&reposPet<0&&(e.pot||0)>=1&&commun.pet0){reposPet=3.2;const n=1+Math.floor(Math.random()*(e.pot||0)*1.6);for(let i=0;i<n;i++)coup(commun['pet'+Math.floor(Math.random()*4)],(.12+Math.random()*.16)*(1+.35*(e.pot||0))*det,.85+Math.random()*.4,bus,.06+Math.random()*.6)}}
    gazAv=e.gaz;partAv=e.part;const pv=[1,1.18,1.42][e.pot||0];M.regler(ps,charge,(.26+.50*ps)*(.62+.38*charge)*pv*(e.dedans?.82:1));doux(M.f.frequency,e.dedans?1500:15000,.08);
@@ -57,5 +58,6 @@ export function sonsDeChar(ac,sortie,{sansFil=false}={}){
  let F=null;function foule(n){if(!communPret)return;if(!F){if(n<.02)return;const g=ac.createGain();g.gain.value=0;g.connect(bus);const L=[[420,1.1,.5],[780,.9,.37],[1350,.8,.62]].map(([f,q,r])=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=commun.souffle;s.loop=true;s.playbackRate.value=r;b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b).connect(g);s.start(0,Math.random()*1.5);return s});F={g,L}}doux(F.g.gain,.5*n,.3)}
  let dernierChoc=-9;return{joueur,autres,foule,arreter,banque,preparer,pret:c=>!!banques.get(c+'0')?.pret&&communPret,
   /* f de 0 à 1 */choc(f){preparer();f=borne(f);if(f<.10||T()-dernierChoc<.45)return;dernierChoc=T();coup(commun['tole'+Math.floor(Math.random()*3)],.18+.95*f,1.25-.45*f+Math.random()*.12,bus,0,f<.3?2400:0)},
-  cle(){coup(commun.cle,.5,.96+Math.random()*.08)},petarade(g=.6){coup(commun['pet'+Math.floor(Math.random()*4)],g,.9+Math.random()*.2)},
+  cle(){coup(commun.cle,.5,.96+Math.random()*.08)},
+  /* le moteur saute : le gros coup, la ferraille, pis la vapeur qui siffle */saute(){preparer();coup(commun.pet0,1.15,.42);coup(commun.tole1,1.0,.72,bus,.02);coup(commun.pet2,.8,.6,bus,.13);coup(commun.tole0,.7,1.25,bus,.24);coup(commun.tole2,.45,1.6,bus,.52);if(commun.souffle){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),t=T();s.buffer=commun.souffle;s.loop=true;s.playbackRate.value=1.2;b.type='bandpass';b.Q.value=.9;b.frequency.setValueAtTime(5200,t);b.frequency.exponentialRampToValueAtTime(1500,t+5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.30,t+.35);g.gain.setTargetAtTime(0,t+1.4,1.3);s.connect(b).connect(g).connect(bus);s.start(t);s.stop(t+7)}},petarade(g=.6){coup(commun['pet'+Math.floor(Math.random()*4)],g,.9+Math.random()*.2)},
   corne(){for(const [q,d] of[[0,.16],[.21,.16],[.42,.62]])for(const f of[466,587,698]){const o=ac.createOscillator(),v=ac.createGain(),l=ac.createBiquadFilter(),t=T()+q;o.type='sawtooth';o.frequency.setValueAtTime(f*.94,t);o.frequency.linearRampToValueAtTime(f,t+.04);o.frequency.linearRampToValueAtTime(f*.985,t+d);l.type='lowpass';l.frequency.value=2600;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.075,t+.012);v.gain.setValueAtTime(.075,t+d*.85);v.gain.linearRampToValueAtTime(0,t+d);o.connect(l).connect(v).connect(bus);o.start(t);o.stop(t+d+.02)}},bip(f,d=.18,g=.16){const o=ac.createOscillator(),v=ac.createGain(),t=T();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.setValueAtTime(g,t+d*.7);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(bus);o.start(t);o.stop(t+d+.02)}}}

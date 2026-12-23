@@ -1,0 +1,51 @@
+/* La boîte de vitesses pis la santé du moteur. Les rapports sont fixes, comme sur un vrai char : à 100 dans le village t'es dans les hautes vitesses,
+   le moteur ronronne ; tu pèses, ça rétrograde pis ça remonte. Trop longtemps dans le rouge, le moteur saute. */
+const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+/* la vitesse où chaque rapport arrive au fond, sur la vitesse de pointe du char */
+export const RAPPORTS=[0,.25,.41,.58,.77,.98,1.25],DERNIER=RAPPORTS.length-1;
+/* la force aux roues de chaque rapport (en manuelle) */
+const FORCE=[0,1.77,1.43,1.16,.95,.80,.66];
+export const ROUGE=.92,RALENTI=.115;
+/* le régime pour le son : au ralenti = 0, au fond = 1 */
+export const partSon=t=>borne((t-RALENTI)/(1-RALENTI));
+/* pour les autres chars : juste une automatique simple. m garde son rapport d'une image à l'autre */
+export function regimeSimple(m,part,gaz=1){let r=m.rap||1;const up=.60+.30*gaz,ba=.34+.36*gaz;if(r<DERNIER&&part/RAPPORTS[r]>up)r++;else if(r>1&&part/RAPPORTS[r-1]<ba)r--;m.rap=r;const but=Math.max(RALENTI,Math.min(.97,part/RAPPORTS[r]));m.reg=(m.reg??but)+(but-(m.reg??but))*.35;return partSon(m.reg)}
+
+const CLE='chezmoi_moteur';
+const lire=()=>{try{const d=JSON.parse(localStorage.getItem(CLE));return d&&typeof d==='object'?{mort:d.mort&&typeof d.mort==='object'?d.mort:{},fragile:d.fragile!==0}:{mort:{},fragile:true}}catch(e){return{mort:{},fragile:true}}};
+const M=lire(),garder=()=>{try{localStorage.setItem(CLE,JSON.stringify({mort:M.mort,fragile:M.fragile?1:0}))}catch(e){}};
+export const moteurMort=c=>!!M.mort[c],reparerMoteur=c=>{if(M.mort[c]){delete M.mort[c];garder()}},fragile=v=>{if(v!==undefined){M.fragile=!!v;garder()}return M.fragile};
+
+export function boite(){
+ let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0;
+ const changer=n=>{n=borne(n,1,DERNIER);if(n===r)return false;passe=n>r?.20:.15;attente=n>r?.42:.20;r=n;return true};
+ return{
+  /* on embarque */debut(c){cle=c;r=1;passe=attente=pousse=chaud=avis=vAv=acc=tenu=0;tr=RALENTI;saute=false;coupe=false},
+  passer(d){return changer(r+d)},
+  get rapport(){return r},get tours(){return tr},get passe(){return passe},get coupe(){return coupe},get pousse(){return pousse},get chaud(){return chaud},get manuelle(){return manuelle},get cvt(){return cvt},
+  mort:()=>moteurMort(cle),
+  /* le moteur vient de sauter : vrai une seule fois */vientDeSauter(){const s=saute;saute=false;return s},
+  /* un mot à dire au chauffeur */avis(){const a=avis;avis=0;return a},
+  sauter(){M.mort[cle]=1;garder();chaud=1;saute=true},reparer(){reparerMoteur(cle);chaud=0;tr=RALENTI;r=1},chauffer(v){chaud=v},
+  /* la force aux roues en manuelle : rien au rupteur, pas grand-chose trop bas */
+  couple(v,ref){const p=Math.abs(v)/(ref*RAPPORTS[r]);return p>=1.005||passe>0?0:FORCE[r]*(.45+1.1*p-.65*p*p)},
+  /* trop vite pour le rapport : le moteur retient */
+  retient(v,ref){const p=Math.abs(v)/(ref*RAPPORTS[r]);return p>1.01?Math.min(9,(p-1)*26):0},
+  /* v : la vitesse ; ref : la pointe du char ; max : ce qu'il peut faire ici ; gaz, frein 0-1 ; sport : sur la piste ; gl : à quel point ça glisse ; sur place : les gaz pis le frein à bras */
+  maj(dt,{v,ref,max,gaz,frein,man,sport,gl,surPlace,attend,variateur}){
+   manuelle=man;cvt=variateur;passe=Math.max(0,passe-dt);attente=Math.max(0,attente-dt);const a=Math.abs(v),vit=q=>a/(ref*RAPPORTS[q]),mort=moteurMort(cle);if(mort)gaz=0;
+   /* pousse : est-ce qu'on accélère pour vrai ? à vitesse stable ça retombe, pis la boîte monte tranquillement */
+   {const g=dt>0?(a-vAv)/dt:0;vAv=a;acc+=(borne(g,-6,6)-acc)*Math.min(1,dt/.8);tenu=gaz>.8?tenu+dt:0}let veut=gaz*Math.max(borne(acc/1.5),tenu>.7&&a<max*.9?1:0);if(gl>.15)veut=Math.max(veut,.9*gaz);if(sport)veut=Math.max(veut,gaz>.3?.72:0,frein>.3?.95:0);else veut=Math.max(veut,frein*.45);pousse+=(veut-pousse)*Math.min(1,dt/(veut>pousse?.22:1.1));
+   if(v<-.1){r=1;}
+   else if(!man&&!attente){const up=.50+.40*pousse,ba=.28+.42*pousse;if(r<DERNIER&&vit(r)>up)changer(r+1);else if(r>1&&vit(r-1)<ba)changer(r-1)}
+   /* où l'aiguille s'en va */
+   let but;if(mort)but=0;else if(cvt)but=Math.max(RALENTI,Math.min(.9,gaz*(.30+.28*pousse)+.42*a/max));
+   else{const p=v<-.1?a/(ref*.22):vit(r);but=Math.max(RALENTI,p);/* on part : l'embrayage patine */if(r===1)but=Math.max(but,gaz*.46);if(attend)but=Math.max(but,gaz*.70);if(surPlace)but=Math.max(but,1.02);
+    /* les roues qui patinent : ça monte plus haut */if(gl>.15&&gaz>.2)but*=1+.24*gaz*Math.min(1,gl*1.3);if(!man&&!surPlace)but=Math.min(but,.915)}
+   const vise=Math.min(1.06,but);/* le rupteur : ça coupe pis ça reprend */coupe=false;
+   if(!mort&&vise>=.99&&gaz>.25){phase+=dt*11;const f=phase%1;coupe=f<.4;tr+=((coupe?.945:.995)-tr)*Math.min(1,dt*30)}
+   else tr+=(Math.min(1.04,vise)-tr)*Math.min(1,dt*(passe>0?10:vise>tr?15:11));
+   /* la chaleur : elle monte dans le rouge, encore plus vite si tu rétrogrades trop tôt */
+   if(!mort){const p=vit(r),sur=man&&v>0?Math.max(0,p-1.04):0;if(tr>ROUGE&&(gaz>.25||sur))chaud+=dt*(tr>.94?1/13:1/26);else chaud-=dt*(tr<.75?.09:.045);chaud=Math.max(0,chaud+Math.min(.5,sur*1.6)*dt);
+    if(!M.fragile)chaud=Math.min(chaud,.72);const av=chaud>.78?2:chaud>.45?1:0;if(av>(this.n_||0)){avis=av}this.n_=chaud<.3?0:Math.max(this.n_||0,av);
+    if(chaud>=1&&M.fragile)this.sauter()}else chaud=Math.max(0,chaud-dt*.02)}}}

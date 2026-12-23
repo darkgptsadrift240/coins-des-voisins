@@ -1,12 +1,13 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {TRACES,AUTOUR} from './traces.js?v=2612230643';
-import {ambiance} from './ambiance.js?v=2612230643';
-import {matSol,plantes} from './nature.js?v=2612230643';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612230643';
-import {stand} from './stand.js?v=2612230643';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612230643';
+import {regimeSimple} from './boite.js?v=2612231730';
+import {TRACES,AUTOUR} from './traces.js?v=2612231730';
+import {ambiance} from './ambiance.js?v=2612231730';
+import {matSol,plantes} from './nature.js?v=2612231730';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612231730';
+import {stand} from './stand.js?v=2612231730';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612231730';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -136,7 +137,7 @@ function conduireAutos(dt,m){const go=jeu&&!(jeu.dep>0),tandem=jeu.phase==='tand
   if(!go)vise=0;a.gaz=vise>a.v-.4?1:0;a.v+=Math.max(-9*dt,Math.min((go?5.2*fort:0)*dt,vise-a.v));a.v=Math.max(0,a.v);const l0=a.l,vo=a.voie||2.6;a.l+=Math.max(-vo*dt,Math.min(vo*dt,l-a.l))*Math.min(1,a.v/6);a.pente=Math.atan2(a.l-l0,Math.max(.05,a.v*dt))*.8;a.s+=a.v*dt;placer(a,a.b);a.int?.userData.rouler?.(a.v*dt,THREE.MathUtils.clamp(T.k[(i+3)%n]*14-a.b*1.1,-1,1));a.int?.userData.lumieres?.(moment==='jour'?0:1,false,vise<a.v-1);
   if(Math.abs(a.b)>.2&&a.v>6&&tandem){const s=Math.sin(a.cap),c=Math.cos(a.cap),vx=Math.sin(a.dir)*a.v,vz=Math.cos(a.dir)*a.v;for(const q of[-1,1])if(Math.random()<dt*34)k.fumee(X+a.x+q*.62*c-1.2*s,.14,a.z-q*.62*s-1.2*c,vx,vz,Math.min(1,Math.abs(a.b)*1.6))}}}
 /* ce qu’on entend des autres */
-const PAL=[0,.26,.43,.61,.8,1];function sonsAutres(p,cap,moi){if(!k.sons)return;const L=[];for(const a of autos){const dx=a.x-(p.x-X),dz=a.z-p.z,d=Math.hypot(dx,dz);if(d>150)continue;const r=a.v/24;let g=1;while(g<5&&r>PAL[g]*.95)g++;const vx=Math.sin(a.dir)*a.v-moi[0],vz=Math.cos(a.dir)*a.v-moi[1];L.push({id:a.id,char:a.char,part:a.attente>0&&a.stand===1&&a.v<.3?.05:Math.min(1,r/PAL[g]),gaz:a.gaz??1,d,vr:(dx*vx+dz*vz)/Math.max(1,d),cote:-(dx*Math.cos(cap)-dz*Math.sin(cap))/Math.max(4,d),glisse:Math.abs(a.b)>.25?Math.min(1,Math.abs(a.b)*1.5):0})}L.sort((a,b)=>a.d-b.d);k.sons.autres(L.slice(0,petit?2:4))}
+function sonsAutres(p,cap,moi){if(!k.sons)return;const L=[];for(const a of autos){const dx=a.x-(p.x-X),dz=a.z-p.z,d=Math.hypot(dx,dz);if(d>150)continue;const vx=Math.sin(a.dir)*a.v-moi[0],vz=Math.cos(a.dir)*a.v-moi[1];L.push({id:a.id,char:a.char,part:a.attente>0&&a.stand===1&&a.v<.3?.05:regimeSimple(a,a.v/29.7,a.gaz??1),gaz:a.gaz??1,d,vr:(dx*vx+dz*vz)/Math.max(1,d),cote:-(dx*Math.cos(cap)-dz*Math.sin(cap))/Math.max(4,d),glisse:Math.abs(a.b)>.25?Math.min(1,Math.abs(a.b)*1.5):0})}L.sort((a,b)=>a.d-b.d);k.sons.autres(L.slice(0,petit?2:4))}
 
 /* ---------- le fantôme : ton meilleur tour, en transparent ---------- */
 const fantome=(()=>{let o=null,D=null,R=null,cle='';const CF='chezmoi_fantome';const tout=()=>{try{return JSON.parse(localStorage.getItem(CF))||{}}catch(e){return{}}};
