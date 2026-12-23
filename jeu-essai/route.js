@@ -1,10 +1,10 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
 import * as THREE from 'three';
-import {village} from './village.js?v=2612230626';
-import {silhouette} from './silhouette.js?v=2612230626';
-import {sentier} from './sentier.js?v=2612230626';
-import {patinoire} from './patinoire.js?v=2612230626';
+import {village} from './village.js?v=2612230643';
+import {silhouette} from './silhouette.js?v=2612230643';
+import {sentier} from './sentier.js?v=2612230643';
+import {patinoire} from './patinoire.js?v=2612230643';
 
 export const RX=5000; /* dans le jeu : x = x de la carte + RX */
 export const surRoute=x=>x>3000&&x<8000;/* après 8000, c’est le chemin des poteaux */
@@ -183,7 +183,7 @@ export function route(k){
   /* rendu au coin de chez vous, en prenant votre rue */
   versChezMoi(x,z){const lx=x-RX,d=Math.hypot(lx-J[0],z-J[1]);if(!fini||d<12||d>70)return false;const p=proche(lx,z,30);return!!p&&p.s.n==='Rue de l\'Écart'&&p.d<0},
   /* on n'affiche que ce qui est proche */
-  maj(joueur,dt=.016,oeil=null){const la=surRoute(joueur.x);groupe.visible=la&&fini;if(fini&&la&&aFaire.length){const b=aFaire.shift();if(!b.g){b.g=new THREE.Group();epinettes(b.g,b.L,false,true);b.g.traverse(o=>{o.matrixAutoUpdate=false});b.c.g.add(b.g);b.o.visible=false}}if(fini){vil.maj(dt,joueur.x-RX,joueur.z,oeil,la);sen?.maj(dt,joueur.x-RX,joueur.z,la);pat?.maj(dt,joueur.x-RX,joueur.z,la)}if(!groupe.visible){vuX=1e9;return}const x=joueur.x-RX,z=joueur.z;if(Math.hypot(x-vuX,z-vuZ)<20)return;vuX=x;vuZ=z;
+  maj(joueur,dt=.016,oeil=null){const la=surRoute(joueur.x);groupe.visible=la&&fini;if(fini&&la&&aFaire.length){const b=aFaire.shift();if(!b.g){b.g=new THREE.Group();epinettes(b.g,b.L,false,true,true);b.g.traverse(o=>{o.matrixAutoUpdate=false});b.c.g.add(b.g);b.o.visible=false}}if(fini){vil.maj(dt,joueur.x-RX,joueur.z,oeil,la);sen?.maj(dt,joueur.x-RX,joueur.z,la);pat?.maj(dt,joueur.x-RX,joueur.z,la)}if(!groupe.visible){vuX=1e9;return}const x=joueur.x-RX,z=joueur.z;if(Math.hypot(x-vuX,z-vuZ)<20)return;vuX=x;vuZ=z;
    for(const c of coins)c.g.visible=Math.hypot(c.x-x,c.z-z)<370;
    const PR=k.petit?40:58;aFaire=bosquets.filter(b=>{const p=Math.hypot(b.x-x,b.z-z)<PR+(b.g?.visible?8:0);if(p&&!b.g)return true;if(b.g){b.g.visible=p;b.o.visible=!p}return false}).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))},
   lots:()=>lots,voies:()=>fini?voiesD:null,X:RX,

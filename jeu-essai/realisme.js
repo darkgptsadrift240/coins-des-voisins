@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {silhouette} from './silhouette.js?v=2612230643';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -225,7 +226,13 @@ function preparerSapin(){const c=document.createElement('canvas');c.width=512;c.
  const geo=new THREE.PlaneGeometry(1,1,6,2);geo.translate(.5,0,0);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,-.32*x*x-Math.abs(p.getZ(i))*.35)}geo.computeVertexNormals();
  branche=[geo,m];coeur=std('#1b2b29',{roughness:1})}
 /* les sapins : tout en copies (instances), groupés par coin de carte pour ne dessiner que ce qu’on voit */
-function epinettes(S,liste,ombre=true,leger=false){if(liste.length>1)for(const a of liste)ARBRES.push([S,a]);if(!branche)preparerSapin();const d=new THREE.Object3D(),coins=new Map();
+/* une forêt : proche, des vrais sapins ; plus loin, leur portrait (12 triangles au lieu de 2300). Ça se décide par bosquets de 30 m. */
+const LOD=[];const v0=new THREE.Vector3();
+function epinettes(S,liste,ombre=true,leger=false,vrai=false){const F=leger&&!vrai&&liste.length>8?silhouette(R,sapins):null;if(!F)return sapins(S,liste,ombre,leger);for(const a of liste)ARBRES.push([S,a]);const B=new Map();for(const a of liste){const c=Math.floor(a[0]/30)+','+Math.floor(a[1]/30);(B.get(c)||B.set(c,[]).get(c)).push(a)}const m=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),e=new THREE.Vector3();
+ for(const L of B.values()){const o=new THREE.InstancedMesh(F.geo,F.mat,L.length);let x=0,z=0,r=0;L.forEach((a,i)=>{o.setMatrixAt(i,m.compose(p.set(a[0],a[4]||0,a[1]),q.setFromAxisAngle(Y,i*1.7+a[0]),e.set(a[3],a[2],a[3])));x+=a[0]/L.length;z+=a[1]/L.length});for(const a of L)r=Math.max(r,Math.hypot(a[0]-x,a[1]-z));o.computeBoundingSphere();S.add(o);LOD.push({S,L,x,z,r,o,g:null,ombre})}}
+/* à chaque image : qui est assez proche pour être un vrai sapin ? (un bosquet bâti à la fois) */
+function majSapins(oeil,petit){const D=petit?24:40;let bati=false;for(const b of LOD){if(!b.S.visible||b.S.parent&&!b.S.parent.visible)continue;b.S.getWorldPosition(v0);const d=Math.hypot(v0.x+b.x-oeil.x,v0.z+b.z-oeil.z)-b.r,pr=d<D+(b.g&&b.g.visible?5:0);if(pr&&!b.g){if(bati)continue;bati=true;b.g=new THREE.Group();b.S.add(b.g);sapins(b.g,b.L,b.ombre,true,false)}if(b.g){b.g.visible=pr;b.o.visible=!pr}}}
+function sapins(S,liste,ombre=true,leger=false,noter_=true){if(noter_&&liste.length>1)for(const a of liste)ARBRES.push([S,a]);if(!branche)preparerSapin();const d=new THREE.Object3D(),coins=new Map();
  for(const a of liste){const k=Math.round(a[0]/45)+','+Math.round(a[1]/45);(coins.get(k)||coins.set(k,[]).get(k)).push(a)}
  const gCone=new THREE.ConeGeometry(1,1,10),gTronc=new THREE.CylinderGeometry(.6,1,1,7),tronc=bois('#3c2816',{roughness:1});
  for(const groupe of coins.values()){const br_=[],co=[],tr=[];
@@ -303,4 +310,4 @@ function etoffer(o){const m=o.material;if(!m?.isMeshStandardMaterial||m.map||m.n
  if(!couleurs[cle]){m.color.getHSL(hsl,THREE.SRGBColorSpace);const brun=hsl.h>.04&&hsl.h<.12&&hsl.s>.25&&hsl.l>.15&&hsl.l<.56;if(brun)couleurs[cle]=bois('#'+cle,{roughness:.65});else{const n=m.clone();n.normalMap=bruitN;n.normalScale.set(.12,.12);couleurs[cle]=n}}o.material=couleurs[cle]}
 for(const cle in defs){if(faits.has(cle))continue;const fab=defs[cle].fab;if(!fab)continue;defs[cle].fab=(p,t)=>{fab(p,t);p.traverse(o=>{if(o.isMesh)etoffer(o)})}}
 
-return{fusionner,epinettes,decorDehors,decorDedans,petit,poser,modele,remplace,roche,boite,cyl,boule,bois,std,noirMat}}
+return{majSapins,sapinsLOD:LOD,fusionner,epinettes,decorDehors,decorDedans,petit,poser,modele,remplace,roche,boite,cyl,boule,bois,std,noirMat}}

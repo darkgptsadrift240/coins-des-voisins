@@ -1,9 +1,9 @@
 /* Le bar de Jess, sur le bord de l’eau, à côté de Manon. Un petit menu, des vrais verres, pis la tête qui tourne un peu si t’en prends trop.
    Jess : personnage Rocketbox (MIT) rhabillé maison. Les noms du menu sont inventés. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612230626';
-import {personne,bras} from './foule.js?v=2612230626';
-import {habillerJess} from './habits.js?v=2612230626';
+import {soudeur} from './souder.js?v=2612230643';
+import {personne,bras} from './foule.js?v=2612230643';
+import {habillerJess} from './habits.js?v=2612230643';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const BAR=[-17.2,-4.9],JESS=[-17.2,-5.75];
 /* clé, bouton, ce qu’elle en dit, force (0 = sans alcool, négatif = ça dégrise), sorte de verre, couleur */
