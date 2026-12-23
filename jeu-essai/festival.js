@@ -2,9 +2,9 @@
    Tout le décor fixe est soudé en un seul morceau, pour que ça reste léger. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {personne} from './foule.js?v=2612230448';
-import {vraieBete} from './betes.js?v=2612230448';
-import {QX,MANON} from './manon.js?v=2612230448';
+import {personne} from './foule.js?v=2612230503';
+import {vraieBete} from './betes.js?v=2612230503';
+import {QX,MANON} from './manon.js?v=2612230503';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),lisse=u=>{u=borne(u,0,1);return u*u*(3-2*u)};
 export const CABINES=[[13.98,22.4],[15.32,22.4]],FILE=[13.1,20.4],LAVE=[12.98,22.65];const LC=1.18,PC=1.2,HC=2.2,MADO=[15.1,1.75],BACS=[[-12.6,-2.9],[2.15,2.7],[17.0,8.3]],TABLES=[[19.2,-.4,1.35],[-12.9,.2,.25]],TOURS=[1.75,11.85],TZ=8.7;
 export function festival(c){
@@ -73,7 +73,7 @@ function scene_(){const AL='#b8bec6',N='#15161a',H=6.1;for(const x of TOURS){con
   obst.push([x,TZ,.75]);/* l’écran debout */const g=new THREE.Mesh(new THREE.PlaneGeometry(1.0,2.5),new THREE.MeshBasicMaterial({map:TX.clone()}));const r=F.tour,u=g.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(r[0]+u.getX(i)*r[2])/1024,1-(r[1]+(1-u.getY(i))*r[3])/1024);g.rotation.y=PI;g.position.set(x,y+1.72,TZ-.47);G.add(g);g.material.map.needsUpdate=true;ecrans.push(g);q.b(1.08,2.6,.05,N,0,1.72,-.43)}
  /* la charpente du toit */const L=TOURS[1]-TOURS[0],cx=(TOURS[0]+TOURS[1])/2,q=coin(cx,TZ,0,0),pr=4.1;for(const Z of[.4,.45-pr])q.c(.04,.04,L,AL,0,H+.02,Z,0,0,PI/2,8);for(const x of[-L/2,L/2])q.c(.04,.04,pr,AL,x,H+.02,.45-pr/2,PI/2,0,0,8)}
 /* ---------- les p’tites bêtes : libres, jamais sur le plancher de danse. Rien de plus gros qu’un mouton ---------- */
-const PRE=[-15.6,2.6,-5.2,12.2],BASSE=[12.6,3.4,19.6,7.4];/* le pré à l’ouest, pis le bout de gazon derrière la table à blé d’Inde */
+const PRE=[-17.4,6.6,-11.4,13.4],BASSE=[12.6,3.4,19.6,7.4];/* le pré à l’ouest, pis le bout de gazon derrière la table à blé d’Inde */
 const gene=(x,z,r)=>obst.some(o=>o[2]>0&&(o[0]-x)**2+(o[1]-z)**2<(o[2]+r)**2);
 const placeLibre=(Z,m)=>{for(let i=0;i<30;i++){const x=Z[0]+Math.random()*(Z[2]-Z[0]),z=Z[1]+Math.random()*(Z[3]-Z[1]);if(!gene(x,z,m*.5))return[x,z]}return null};
 function lacherBetes(){for(const[n,Z]of petit?[['mouton',PRE],['poule',BASSE]]:[['mouton',PRE],['chevreb',PRE],['chevre',PRE],['poule',BASSE],['pouleb',BASSE],['coq',BASSE]]){const oi=/poule|coq/.test(n),m=oi?.45:.95,q=placeLibre(Z,m)||[Z[0]+1,Z[1]+1],g=vraieBete(n);g.position.set(q[0],haut(...q),q[1]);g.rotation.y=Math.random()*6;G.add(g);betes.push({g,n,Z,but:null,att:1+Math.random()*5,v:oi?.42:.55,m})}}

@@ -101,50 +101,50 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {realiser} from './realisme.js?v=2612230448';
-import {peupler} from './animaux.js?v=2612230448';
-import {livre} from './livre.js?v=2612230448';
-import {promenade} from './promenade.js?v=2612230448';
-import {bete as sauvage,visites,ESPECES} from './sauvages.js?v=2612230448';
-import {vraieBete,BETES} from './betes.js?v=2612230448';
-import {onde} from './onde.js?v=2612230448';
-import {lift} from './lift.js?v=2612230448';
-import {menu} from './menu.js?v=2612230448';
-import {manette} from './manette.js?v=2612230448';
-import {sauvegarde} from './sauvegarde.js?v=2612230448';
-import {village,permis,bloqueVillage,permisAutoVille,neigeVille} from './ville.js?v=2612230448';
-import {declarer,conduite,VEHICULES,reglages,poserReglages,nettoyer} from './autos.js?v=2612230448';
-import {monGarage,bloqueGarage} from './garage.js?v=2612230448';
-import {quartier,surMaRue,DEPART,CHEZ} from './quartier.js?v=2612230448';
-import {route,surRoute,DEPART as DEPART_R} from './route.js?v=2612230448';
-import {drift,surLac,DEPART_L} from './drift.js?v=2612230448';
-import {rive,surRive,DEPART_V} from './rive.js?v=2612230448';
-import {circuit,surCircuit} from './circuit.js?v=2612230448';
-import {vraiChat,ROBES} from './chat.js?v=2612230448';
-import {offroad,surTrail} from './offroad.js?v=2612230448';
-import {passants} from './passants.js?v=2612230448';
-import {matEau} from './nature.js?v=2612230448';
-import {qualite} from './qualite.js?v=2612230448';
-import {gestesPour} from './foule.js?v=2612230448';
-import {peche} from './peche.js?v=2612230448';
-import * as bourse from './bourse.js?v=2612230448';
-import {volant} from './volant.js?v=2612230448';
-import {CHARS} from './glisse.js?v=2612230448';
-import {VUES,vues} from './vues.js?v=2612230448';
-import {volume} from './volume.js?v=2612230448';
-import {livraison} from './livraison.js?v=2612230448';
-import {bougerPentures,penturesDe} from './portes.js?v=2612230448';
-import {regler as reglerHabitacles} from './habitacle.js?v=2612230448';
-import {peau as peauTatouee} from './peau.js?v=2612230448';
-import {tableau} from './tableau.js?v=2612230448';
-import {pp as ppDe} from './course.js?v=2612230448';
+import {realiser} from './realisme.js?v=2612230503';
+import {peupler} from './animaux.js?v=2612230503';
+import {livre} from './livre.js?v=2612230503';
+import {promenade} from './promenade.js?v=2612230503';
+import {bete as sauvage,visites,ESPECES} from './sauvages.js?v=2612230503';
+import {vraieBete,BETES} from './betes.js?v=2612230503';
+import {onde} from './onde.js?v=2612230503';
+import {lift} from './lift.js?v=2612230503';
+import {menu} from './menu.js?v=2612230503';
+import {manette} from './manette.js?v=2612230503';
+import {sauvegarde} from './sauvegarde.js?v=2612230503';
+import {village,permis,bloqueVillage,permisAutoVille,neigeVille} from './ville.js?v=2612230503';
+import {declarer,conduite,VEHICULES,reglages,poserReglages,nettoyer} from './autos.js?v=2612230503';
+import {monGarage,bloqueGarage} from './garage.js?v=2612230503';
+import {quartier,surMaRue,DEPART,CHEZ} from './quartier.js?v=2612230503';
+import {route,surRoute,DEPART as DEPART_R} from './route.js?v=2612230503';
+import {drift,surLac,DEPART_L} from './drift.js?v=2612230503';
+import {rive,surRive,DEPART_V} from './rive.js?v=2612230503';
+import {circuit,surCircuit} from './circuit.js?v=2612230503';
+import {vraiChat,ROBES} from './chat.js?v=2612230503';
+import {offroad,surTrail} from './offroad.js?v=2612230503';
+import {passants} from './passants.js?v=2612230503';
+import {matEau} from './nature.js?v=2612230503';
+import {qualite} from './qualite.js?v=2612230503';
+import {gestesPour} from './foule.js?v=2612230503';
+import {peche} from './peche.js?v=2612230503';
+import * as bourse from './bourse.js?v=2612230503';
+import {volant} from './volant.js?v=2612230503';
+import {CHARS} from './glisse.js?v=2612230503';
+import {VUES,vues} from './vues.js?v=2612230503';
+import {volume} from './volume.js?v=2612230503';
+import {livraison} from './livraison.js?v=2612230503';
+import {bougerPentures,penturesDe} from './portes.js?v=2612230503';
+import {regler as reglerHabitacles} from './habitacle.js?v=2612230503';
+import {peau as peauTatouee} from './peau.js?v=2612230503';
+import {tableau} from './tableau.js?v=2612230503';
+import {pp as ppDe} from './course.js?v=2612230503';
 bourse.quiEstPatron(()=>identite()?.id==='u-fred');
-import {carte} from './carte.js?v=2612230448';
-import {voisins,propre,identite} from './voisins.js?v=2612230448';
-import {deneigement} from './deneige.js?v=2612230448';
-import {kayak} from './kayak.js?v=2612230448';
-import {solides} from './camera.js?v=2612230448';
-import {deplacement} from './deplacement.js?v=2612230448';
+import {carte} from './carte.js?v=2612230503';
+import {voisins,propre,identite} from './voisins.js?v=2612230503';
+import {deneigement} from './deneige.js?v=2612230503';
+import {kayak} from './kayak.js?v=2612230503';
+import {solides} from './camera.js?v=2612230503';
+import {deplacement} from './deplacement.js?v=2612230503';
 /* la porte : sur le site, le jeu est réservé aux voisins inscrits pis approuvés (contrôle dans le navigateur, pas une serrure de banque) */
 if(/\.github\.io$/.test(location.hostname)&&!identite()){const d=document.createElement('div');d.id='porte';d.style.cssText='position:fixed;inset:0;z-index:99;background:#0f1726;color:#eef3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px system-ui,sans-serif';
   d.innerHTML='<b style="font-size:21px">🏡 Réservé aux voisins du Coin</b><span>Connecte-toi sur le site avec ton compte approuvé, puis reviens ici, sur le même appareil.</span><a href="../" style="background:#c85a17;color:#fff;padding:11px 18px;border-radius:12px;text-decoration:none">Aller au site</a><button style="padding:9px 14px;border-radius:12px">C’est fait, ouvrir le jeu</button>';
@@ -774,7 +774,7 @@ function dessiner(_t,dtf,sansImage){if(!sansImage){qual.image(typeof dtf==='numb
  if(mini_&&bord.fete){miniT+=dt;if(miniT<.045&&!sansImage)return;miniT=0;bord.fete.camera(cam,miniN)}
  bord.ivresse?.(dt,cam);if(!sansImage&&!enPause)R.render(scenes[mode],cam)}
 const pro=promenade({robes:ROBES,changerPelage:(g,r)=>changerPelage(g,r),chez:()=>voisinage?.chez()||null,surRue:x=>surMaRue(x),chargerRue:()=>rue.charger(),ruePrete:()=>rue.pret(),debutRue:yaw=>{persos.dehors.yawVoulu=yaw;if(!penteAv){penteAv=pente;pente=.3}},finRue:()=>{if(penteAv){pente=penteAv;penteAv=0}},dep,creer:(cle,x,z,m)=>{const g=creer(cle,x,z,{mode:m});choisir(null);return g},$,THREE,vue,marche:()=>marche,choisir,choisi:()=>choisi,fermerTel:()=>{if(tel.etape){raccrocher();tel.etape=null;tel.k=0;appareil.visible=false}},items,scenes,persos,aller,marcher,sauver,dire,porte:scenes.dehors.userData.porte,mode:()=>mode,court:()=>court,enAuto:()=>char_.actif(),pot:()=>char_.pot(),vitesse:()=>{const t=char_.tableau();return t?Math.max(.6,t.tours*11+(t.passe?-2:0)):char_.vitesse()},niveau:()=>sonV.bruits(),details:()=>sonV.details()/.6,sonChar:()=>{const e=char_.son();if(!e)return null;const p=persos.dehors.g.position;e.vit=Math.abs(e.vit2);e.vibreur=pistes.la()&&pistes.vibreur(p.x,p.z);e.dedans=vueC===4;e.muet=pistes.jeu?.phase==='reprise';return e},glisse:()=>force_,radioJoue:()=>mode==='dedans'&&radio});
-const visite=visites(scenes.dehors,{dire});
+const visite=visites(scenes.dehors,{dire:(m,t)=>{if(mode==='dehors'&&Math.abs(persos.dehors.g.position.x)<60)dire(m,t)}});
 const rue=quartier({scene:scenes.dehors,epinettes:rea.epinettes,dire:(...a)=>dire(...a)});
 const chemin=route({scene:scenes.dehors,epinettes:rea.epinettes,dire:(...a)=>dire(...a)});
 const permisT=(x,z)=>surTrail(x)?trail.permis(x,z):surCircuit(x)?pistes.permis(x,z):surRive(x)?bord.permis(x,z):surLac(x)?lac.permis(x,z):surRoute(x)?chemin.permis(x,z):surMaRue(x)?rue.permis(x,z):permis(x,z),bloqueT=(x,z,m)=>surTrail(x)||surCircuit(x)||surRive(x)||surLac(x)||surRoute(x)||surMaRue(x)?false:bloqueVillage(x,z,m)||bloqueGarage(x,z,m)||murs3d.branches(x,z,.4).length>0;
@@ -922,7 +922,10 @@ neige=deneigement({gagner:n=>bourse.gagner(n),$,dire,scene:scenes.dehors,rue,deg
 let avantKayak=false;
 rame=kayak({gagner:n=>bourse.gagner(n),femme:()=>look.genre===1,$,dire,touches,menu:plus,couleur:()=>CHOIX.manteau[look.manteau],partager:()=>voisinage?.partager(true),envoyer:p=>voisinage?.kayak(p),annoncer:()=>voisinage?.depart(),
  arriver:async t=>{if(!surRive(persos.dehors.g.position.x)||!bord.pagaye)await allerRive('🛶 Le quai du party');if(bord.pagaye&&!bord.pagaye.actif())bord.pagaye.partir({arrivee:{texte:t}})},entrer:()=>{if(rame.actif())return;if(mode!=='dehors')aller('dehors');if(char_.actif())char_.debarquer();avantKayak=marche;if(!marche)marcher()},sortir:()=>{if(marche!==avantKayak)marcher();taille()}});
-window.__j={qual,passants:passants_,chemin,trail,allerTrail,lift:lift_,livr:livr_,peau:peau_,monChar,preterLeMien,charRendu,get prete(){return prete_},get pret(){return pret_},preter,rendrePret,mini3d,get fete(){return bord.fete},pistes,allerCircuit,get roue(){return roue},bord,allerRive,remonterRue,get truites(){return truites},bourse,lac,allerLac,dep,pro,murs3d,cam,rame,neige,voisinage,VUECH,tabl,voirC:n=>{vueC=n},chemin,allerRoute,gps,tourner:a=>{tour=a},voirN:n=>{vueN=n;reglerVue()},zoomer,rue,allerRue,retourMaison,monG,reglages,voyager,char_,avancer,montrer,reprendreBoucle,visite,copie,ctrl,touches,tel,appeler,composer,appareil,REPERTOIRE,habiller,ajouter,aller,items,defs,cats,choisir,vue,sauver,R,persos,look,marcher,parois,toutMurs,remettre,visage,mettrePhoto,decouper,photos,get mode(){return mode}};
+/* pour « Signaler » : une p’tite image de l’écran pis l’endroit exact */
+function photoEcran(max=4800){montrer();const c=R.domElement,k=document.createElement('canvas'),x=k.getContext('2d'),r=c.height/c.width;for(const w of r>1?[150,120,96]:[256,208,160]){k.width=w;k.height=Math.round(w*r);x.drawImage(c,0,0,k.width,k.height);for(const q of[.55,.4,.28,.18,.1])for(const t of['image/webp','image/jpeg']){const u=k.toDataURL(t,q);if(u.startsWith('data:'+t)&&u.length<=max)return u}}return''}
+function ouSuisJe(){const p=persos[mode].g.position,x=p.x,z=p.z,ou=mode==='dedans'?'dans la maison':surTrail(x)?'chemin des poteaux':surCircuit(x)?'piste de course':surRive(x)?'bord de l’eau':surLac(x)?'lac':surRoute(x)?chemin.nom(x,z):surMaRue(x)?'rue':'cour';return(ou+' ('+Math.round(x)+', '+Math.round(z)+')'+(char_.actif()?' · en char : '+char_.quel():'')).slice(0,72)}
+window.__j={qual,photoEcran,ouSuisJe,passants:passants_,chemin,trail,allerTrail,lift:lift_,livr:livr_,peau:peau_,monChar,preterLeMien,charRendu,get prete(){return prete_},get pret(){return pret_},preter,rendrePret,mini3d,get fete(){return bord.fete},pistes,allerCircuit,get roue(){return roue},bord,allerRive,remonterRue,get truites(){return truites},bourse,lac,allerLac,dep,pro,murs3d,cam,rame,neige,voisinage,VUECH,tabl,voirC:n=>{vueC=n},chemin,allerRoute,gps,tourner:a=>{tour=a},voirN:n=>{vueN=n;reglerVue()},zoomer,rue,allerRue,retourMaison,monG,reglages,voyager,char_,avancer,montrer,reprendreBoucle,visite,copie,ctrl,touches,tel,appeler,composer,appareil,REPERTOIRE,habiller,ajouter,aller,items,defs,cats,choisir,vue,sauver,R,persos,look,marcher,parois,toutMurs,remettre,visage,mettrePhoto,decouper,photos,get mode(){return mode}};
 window.claude?.hot?.snapshot(()=>sauver());
 window.claude?.hot?.ready?window.claude.hot.ready(depart):depart(window.claude?.hot?.data?.dehors?window.claude.hot.data:null);
 </script>

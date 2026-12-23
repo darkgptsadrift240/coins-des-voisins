@@ -1,12 +1,12 @@
 /* L’épluchette, collée sur le feu de camp : le chaudron, une table à carreaux où Mado sert, un rond de balles de foin ouvert vers le feu, le monde qui épluche, pis le concours contre Ginette. Avec les lanternes qui éclairent tout le site. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612230448';
-import {buche,matBuches} from './feu.js?v=2612230448';
-import {personne,bras} from './foule.js?v=2612230448';
+import {soudeur} from './souder.js?v=2612230503';
+import {buche,matBuches} from './feu.js?v=2612230503';
+import {personne,bras} from './foule.js?v=2612230503';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const TABLE_E=[15.0,.95],CHAUDRON=[12.1,-4.75],CERCLE=[15.1,-3.1];
 const BALLES=[0,1,2,3,4,5].map(i=>{const a=-.90+i*.86;return[CERCLE[0]+Math.sin(a)*2.05,CERCLE[1]+Math.cos(a)*2.05,a]});/* la place du joueur : la balle 3 */const MOI=3;
-const LANT=[[-14.4,-1.9,1],[-7.0,-3.9,1],[-11.4,2.7,0],[-4.6,1.0,0],[-3.4,9.4,0],[4.0,14.4,0],[11.5,9.3,0],[11.6,19.2,0],[16.4,27.4,0],[19.9,4.6,0],[18.9,-4.6,0],[-17.2,-3.9,2],[14.9,-1.0,2]];
+const LANT=[[-14.4,-1.9,1],[-7.0,-3.9,1],[-12.6,2.4,0],[-4.6,1.0,0],[-3.4,9.9,0],[-9.9,4.2,0],[-7.6,9.6,2],[4.0,14.4,0],[11.5,9.3,0],[11.6,19.2,0],[16.4,27.4,0],[19.9,4.6,0],[18.9,-4.6,0],[-17.2,-3.9,2],[14.9,-1.0,2]];
 export function epluchette(c){
 const {G,RX,haut,obst,petit,toile,dire,k,lampes}=c;let T=0,flam=null,vap=null,gens=[],jeu=null,seance=null,feuilles=null,mains=null,halos=null,bulbes=[],ronde=[],moment='soir',lueur=null;let g_=8123;const r=()=>(g_=(g_*16807)%2147483647)/2147483647,R=(a,b)=>a+r()*(b-a);
 /* ---------- les matières ---------- */

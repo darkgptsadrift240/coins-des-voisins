@@ -33,7 +33,7 @@
   return o+" · "+n+" · "+innerWidth+"×"+innerHeight+(matchMedia("(pointer:coarse)").matches?" · tactile":"");
  }
  function ou(){
-  if(jeu){const b=document.querySelector("#haut button.on");return "Jeu"+(b?" · "+b.textContent.trim():"")}
+  if(jeu){try{const q=window.__j&&window.__j.ouSuisJe&&window.__j.ouSuisJe();if(q)return "Jeu · "+q}catch(e){}const b=document.querySelector("#haut button.on");return "Jeu"+(b?" · "+b.textContent.trim():"")}
   const b=document.querySelector("button.tab-pill.active[data-nav-mode]");
   const gate=$("login-gate");
   return "Site · "+(gate&&gate.offsetParent?"page de connexion":b?b.textContent.replace(/\d+/g,"").trim():"");
@@ -82,7 +82,8 @@
    +'<div class="sg-sortes"><button type="button" data-sg-sorte="bogue" aria-pressed="true">Ça marche pas</button><button type="button" data-sg-sorte="idee" aria-pressed="false">J’ai une idée</button></div>'
    +'<textarea id="sg-texte" rows="4" maxlength="600" placeholder="Qu’est-ce qui s’est passé ? Sur quel bouton ?"></textarea>'
    +'<input id="sg-nom" maxlength="40" placeholder="Ton prénom (facultatif)">'
-   +'<p>On joint ton type d’appareil pour nous aider.</p>'
+   +(jeu?'<label id="sg-photo" hidden style="display:block;margin:6px 0;font-size:13px"><input type="checkbox" id="sg-joindre" checked style="width:auto;margin:0 7px 0 0;vertical-align:middle">Joindre l’image de mon écran<img id="sg-img" alt="Aperçu de ton écran" style="display:block;width:100%;max-width:256px;border-radius:9px;margin-top:6px"></label>':'')
+   +'<p>On joint ton type d’appareil'+(jeu?' pis l’endroit où t’es rendu dans le jeu':'')+' pour nous aider.</p>'
    +'<p id="sg-etat" role="status"></p>'
    +'<div class="sg-bas"><button type="button" class="sg-envoyer" data-sg="envoyer">Envoyer</button><button type="button" data-sg="fermer">Fermer</button></div>';
   fen.addEventListener("click",e=>{
@@ -94,8 +95,12 @@
   fen.addEventListener("keydown",e=>{if(e.key==="Escape")fermer()});
   document.body.appendChild(fen);
  }
+ // dans le jeu : une toute petite image de l'écran, prise au moment où on pèse sur le bouton
+ const IMG=/^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+\/=]{40,5000}$/;let image="";
  function ouvrir(){
+  image="";if(jeu)try{const i=window.__j&&window.__j.photoEcran&&window.__j.photoEcran(4800);if(IMG.test(i||""))image=i}catch(e){}
   if(!fen)construire();
+  if(jeu&&$("sg-photo")){$("sg-photo").hidden=!image;$("sg-photo").style.display=image?"block":"none";if(image){$("sg-img").src=image;$("sg-joindre").checked=true}}
   const m=qui();$("sg-nom").hidden=!!(m&&m.nom);
   $("sg-etat").textContent="";fen.querySelector(".sg-envoyer").disabled=false;fen.hidden=false;
   $("sg-bandeau")?.remove();
@@ -110,6 +115,7 @@
   const m=qui(),t=Date.now();
   const r={id:"bogue_"+t+"_"+Math.random().toString(36).slice(2,8),updated_at:new Date(t).toISOString(),
    payload:{t,sorte,txt:txt.slice(0,600),nom:(m&&m.nom||$("sg-nom").value.trim()).slice(0,40),uid:m?m.id:"",ou:ou().slice(0,80),app:appareil(),err:erreurs.slice()}};
+  if(image&&$("sg-joindre")&&$("sg-joindre").checked)r.payload.img=image;
   ecrire(ATTENTE,lire(ATTENTE,[]).concat(r).slice(-10));ecrire(JOUR,{d:jour,n:n+1});
   fen.querySelector(".sg-envoyer").disabled=true;etat.textContent="Envoi…";
   await vider();
@@ -122,7 +128,8 @@
  // ---------- dans le jeu : « en construction » ----------
  function avisJeu(){
   const haut=$("haut");
-  if(haut&&!$("sg-btn")){const b=document.createElement("button");b.id="sg-btn";b.type="button";b.setAttribute("data-signaler","");b.title="Jeu en construction : signaler un problème";b.textContent="🚧 Signaler";const compte=$("compte");haut.insertBefore(b,compte&&compte.parentNode===haut?compte:null)}
+  // le bouton est pour les voisins connectés au site sur cet appareil
+  if(haut&&qui()&&!$("sg-btn")){const b=document.createElement("button");b.id="sg-btn";b.type="button";b.setAttribute("data-signaler","");b.title="Jeu en construction : signaler un problème";b.textContent="🚧 Signaler";const compte=$("compte");haut.insertBefore(b,compte&&compte.parentNode===haut?compte:null)}
   const jour=new Date().toDateString();
   if(lire("rm_jeu_avis","")===jour||$("sg-bandeau"))return;
   const d=document.createElement("div");d.id="sg-bandeau";d.setAttribute("role","status");d.textContent="🚧 Jeu en construction";
@@ -154,7 +161,7 @@
   bd.textContent=ouverts.length?ouverts.length+" à voir":"";bd.className="md-badge"+(ouverts.length?" warn":"");
   if(!box.open)return;
   $("bg-body").innerHTML=liste===null?'<p>La base ne répond pas pour le moment. Les signalements sont gardés et apparaîtront plus tard.</p><button type="button" class="btn-soft" data-bg="relire">Réessayer</button>'
-   :(ouverts.length?ouverts.map(x=>{const p=x.payload;return '<div class="bg-item"><div><b>'+(p.sorte==="idee"?"💡 Idée":"🐞 Problème")+'</b> · '+esc(p.nom||"quelqu’un")+' · '+esc(quand(p.t))+'</div><div class="bg-txt">'+esc(p.txt)+'</div><div class="bg-info">'+esc(p.ou||"")+' · '+esc(p.app||"")+(Array.isArray(p.err)&&p.err.length?'<br>Erreurs : '+esc(p.err.join(" | ")):'')+'</div><button type="button" class="btn-soft !text-xs" data-bg="regle" data-id="'+esc(x.id)+'">✓ Réglé</button></div>'}).join(""):'<p>Aucun problème à régler. 👍</p>')+'<button type="button" class="btn-soft !text-xs" data-bg="relire">🔄 Actualiser</button>';
+   :(ouverts.length?ouverts.map(x=>{const p=x.payload;return '<div class="bg-item"><div><b>'+(p.sorte==="idee"?"💡 Idée":"🐞 Problème")+'</b> · '+esc(p.nom||"quelqu’un")+' · '+esc(quand(p.t))+'</div><div class="bg-txt">'+esc(p.txt)+'</div>'+(IMG.test(p.img||"")?'<img class="bg-img" alt="Écran du voisin" src="'+p.img+'">':'')+'<div class="bg-info">'+esc(p.ou||"")+' · '+esc(p.app||"")+(Array.isArray(p.err)&&p.err.length?'<br>Erreurs : '+esc(p.err.join(" | ")):'')+'</div><button type="button" class="btn-soft !text-xs" data-bg="regle" data-id="'+esc(x.id)+'">✓ Réglé</button></div>'}).join(""):'<p>Aucun problème à régler. 👍</p>')+'<button type="button" class="btn-soft !text-xs" data-bg="relire">🔄 Actualiser</button>';
  }
  async function regler(id){
   const x=(liste||[]).find(v=>v.id===id);if(!x)return;
@@ -169,7 +176,7 @@
   const modal=$("admin-modal");if(!modal||$("bg-box")||!isAdm())return;
   const d=document.createElement("details");d.id="bg-box";d.className="md-box";
   d.innerHTML='<summary><span>🐞 Problèmes signalés</span><span class="md-badge" id="bg-bd"></span></summary><div class="md-b" id="bg-body"></div>';
-  const st=document.createElement("style");st.textContent="#bg-box .bg-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14)}#bg-box .bg-txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-size:14px;color:#fff}#bg-box .bg-info{font-size:11px;color:#94a3b8;overflow-wrap:anywhere;margin-bottom:6px}";
+  const st=document.createElement("style");st.textContent="#bg-box .bg-img{display:block;width:100%;max-width:320px;border-radius:9px;margin:6px 0}#bg-box .bg-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14)}#bg-box .bg-txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-size:14px;color:#fff}#bg-box .bg-info{font-size:11px;color:#94a3b8;overflow-wrap:anywhere;margin-bottom:6px}";
   d.appendChild(st);
   const ancre=$("rp-box")||$("sj-box")||$("st-box");
   if(ancre)ancre.insertAdjacentElement("beforebegin",d);
