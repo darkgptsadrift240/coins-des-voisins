@@ -1,8 +1,8 @@
 /* L’épluchette, collée sur le feu de camp : le chaudron, une table à carreaux où Mado sert, un rond de balles de foin ouvert vers le feu, le monde qui épluche, pis le concours contre Ginette. Avec les lanternes qui éclairent tout le site. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612230430';
-import {buche,matBuches} from './feu.js?v=2612230430';
-import {personne,bras} from './foule.js?v=2612230430';
+import {soudeur} from './souder.js?v=2612230448';
+import {buche,matBuches} from './feu.js?v=2612230448';
+import {personne,bras} from './foule.js?v=2612230448';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const TABLE_E=[15.0,.95],CHAUDRON=[12.1,-4.75],CERCLE=[15.1,-3.1];
 const BALLES=[0,1,2,3,4,5].map(i=>{const a=-.90+i*.86;return[CERCLE[0]+Math.sin(a)*2.05,CERCLE[1]+Math.cos(a)*2.05,a]});/* la place du joueur : la balle 3 */const MOI=3;

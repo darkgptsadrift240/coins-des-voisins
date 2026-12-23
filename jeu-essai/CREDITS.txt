@@ -63,4 +63,6 @@ Les feux d’artifice, les applaudissements, le grondement de la chute et le cha
 
 L’off-road (le chemin des poteaux) : terrain, pylônes, pont, bouette et vue sur Beauport faits maison ; tracé inventé.
 
+Les quatre décors de scène (grange, rock, vieux théâtre, ruelle) et tous les instruments : faits maison, enseignes et marques inventées. Musiciens : personnages Microsoft Rocketbox (licence MIT).
+
 Les piétons du village, le pardon et la cote « bon citoyen » (dans le jeu seulement) : faits maison ; monde inventé.

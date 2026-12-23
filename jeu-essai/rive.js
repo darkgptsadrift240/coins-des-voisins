@@ -1,22 +1,22 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612230430';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612230430';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612230430';
-import {ecouter as entendre,graphe} from './basse.js?v=2612230430';
-import {bar} from './bar.js?v=2612230430';
-import {chute} from './chute.js?v=2612230430';
-import {feux} from './feux.js?v=2612230430';
-import {epluchette} from './epluchette.js?v=2612230430';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612230448';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612230448';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612230448';
+import {ecouter as entendre,graphe} from './basse.js?v=2612230448';
+import {bar} from './bar.js?v=2612230448';
+import {chute} from './chute.js?v=2612230448';
+import {feux} from './feux.js?v=2612230448';
+import {epluchette} from './epluchette.js?v=2612230448';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612230430';
-import {fete} from './fete.js?v=2612230430';
-import {vie,porter,epi,serrer} from './vie.js?v=2612230430';
-import {tatou,LIEU} from './tatou.js?v=2612230430';
-import {festival} from './festival.js?v=2612230430';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612230430';
-import {pagayer} from './pagayer.js?v=2612230430';
-import {tableEchecs} from './tableechecs.js?v=2612230430';
+import {plusDeGestes,personne} from './foule.js?v=2612230448';
+import {fete} from './fete.js?v=2612230448';
+import {vie,porter,epi,serrer} from './vie.js?v=2612230448';
+import {tatou,LIEU} from './tatou.js?v=2612230448';
+import {festival} from './festival.js?v=2612230448';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612230448';
+import {pagayer} from './pagayer.js?v=2612230448';
+import {tableEchecs} from './tableechecs.js?v=2612230448';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -299,7 +299,7 @@ function debout(){assis=false;k.geste(null);const p=k.position(),a=Math.atan2(p.
 
 /* ---------- bâtir ---------- */
 async function batir_(){G=new THREE.Group();G.position.x=RX;G.visible=false;scene.add(G);sol();voute();eau();foret();foyer();guirlandes();piste();bouffe();stationnement();quai();await objets();
- F=fete({feux:()=>Y?.spectacle(true),G,M,met,V,toile,haut,obst,petit,RX,DJ,el,barre,dire,gens:()=>gens,k:{...k,tropBu:()=>!!J?.tropBu(),vehicule:k.vehicule,trinquer(){if(enMain?.q!=='biere')prendre('biere');k.geste('drink_drinking');finGeste=temps+7},danser(I){if(I&&!I.occupe&&!I.enDuo)danserAvec(I);else dansons(true)}}});F.batir();
+ F=fete({musiciens:L=>{for(let i=gens.length;i--;)if(gens[i].musicien){const I=gens[i];if(I.etiq)I.etiq.visible=false;if(I.bulle){I.bulle.removeFromParent();I.bulle=null}gens.splice(i,1)}for(const I of L)if(!I.etiq)F.nommer([I]);gens.push(...L)},feux:()=>Y?.spectacle(true),G,M,met,V,toile,haut,obst,petit,RX,DJ,el,barre,dire,gens:()=>gens,k:{...k,tropBu:()=>!!J?.tropBu(),vehicule:k.vehicule,trinquer(){if(enMain?.q!=='biere')prendre('biere');k.geste('drink_drinking');finGeste=temps+7},danser(I){if(I&&!I.occupe&&!I.enDuo)danserAvec(I);else dansons(true)}}});F.batir();
  N=festival({G,RX,EAU,haut,obst,petit,toile,dire,k:{...k,lacher,prendre}});N.batir();
  W=vie({G,toilette:N.etapesToilette,M,met,toile,haut,obst,petit,RX,FEU,k,flamber:f=>{souffle=Math.max(souffle,f)},biere:()=>lampes.biere.clone(),lampes,dire});K=pagayer({G,RX,dire,el,chute:()=>Z,cacher:q=>cacherParty(q),reveil:n=>{dire(n>1?'Manon : « Encore toi ! Ça fait '+n+' kayaks que tu me brises. »':'Manon : « T’es-tu correct ? On t’a repêché dans le bassin ! »',7000)},touches:k.touches,kayak:q=>unKayak(q),pagaie:()=>pagaie(),bravo:t=>{F.bravo();dire(t?.texte||'Belle descente !',7000)},k:{...k,lacher}});T=tatou({G,M,met,toile,haut,obst,petit,RX,dire,el,F,k:{...k,lacher,lever:()=>{k.geste(null);k.vueNormale?.()}}});
  E=tableEchecs({G,M,met,toile,haut,obst,petit,RX,dire,el,F,k:{...k,lacher,lever:()=>{k.geste(null);k.vueNormale?.()}}});E.batir();B=manon({G,RX,haut,obst,dire,el,K,F,k:{...k,lacher}});Y=feux({G,RX,petit,niveau:k.niveau,monde:()=>gens});Z=chute({G,RX,haut,petit,toile,lampes});J=bar({G,haut,obst,RX,dire,petit,toile,dit:(I,t)=>F?.dit(I,t),k:{...k,prendre:prendreVerre}});J.batir();P_=epluchette({G,RX,haut,obst,petit,toile,dire,lampes,dit:(I,t)=>F?.dit(I,t),bravo:()=>F.bravo(),k:{...k,lacher}});P_.batir();await peupler();{const j=gens.find(I=>I.nom==='jardin');if(j){W.donner(j,'epi');j.occupe=true}const a=gens.filter(I=>I.assis)[1];if(a)W.donner(a,'epi')}
@@ -309,7 +309,7 @@ const eclat=new THREE.Color();
 const MURS_=[[4.6,10.6,13.9,18.9,3.0],[-19.7,-14.7,-7.6,-3.0,3.4],[1.2,3.1,4.6,8.1,4.7],[9.7,12.0,4.4,7.1,4.8],[1.2,2.4,8.1,9.3,6.1],[11.2,12.4,8.1,9.3,6.1],[13.3,16.0,21.7,23.1,2.4],[-9.2,-7.0,-7.4,-5.9,2.3]],ECRAN_=[1.2,12.4,7.6,9.3,6.1];let serre=1;
 function serrer_(cam,p){const C=cam.position,ax=p.x-RX,az=p.z,bx=C.x-RX,bz=C.z,dans=(q,x,y,z,m)=>x>q[0]-m&&x<q[1]+m&&z>q[2]-m&&z<q[3]+m&&y<q[4]+m;let t=1;for(const q of p.z>9.5?[...MURS_,ECRAN_]:MURS_){if(dans(q,ax,.5,az,.02))continue;for(let u=.12;u<t;u+=.04)if(dans(q,ax+(bx-ax)*u,1.1+(C.y-1.1)*u,az+(bz-az)*u,.16)){t=Math.max(.2,u-.05);break}}serre=t<serre?t:Math.min(t,serre+.02);if(serre<.995){C.set(p.x+(C.x-p.x)*serre,1.1+(C.y-1.1)*serre+.25*(1-serre),p.z+(C.z-p.z)*serre)}}
 /* quelqu’un entre toi pis la caméra : il s’efface le temps que tu passes */
-function degager(cam){const p=k.position(),vue=!(T?.seance||E?.actif||N?.actif||B?.actif||P_?.actif||K?.actif?.());if(vue&&!(T&&Math.abs(p.x-RX-LIEU[0])<3.1&&Math.abs(p.z-LIEU[1])<2.6))serrer_(cam,p);const C=cam.position,X=C.x-p.x,Z=C.z-p.z,L=Math.hypot(X,Z)||1;for(const I of gens){const x=I.racine.position.x+RX,z=I.racine.position.z,dc=Math.hypot(x-C.x,z-C.z),u=((x-p.x)*X+(z-p.z)*Z)/(L*L),e=Math.hypot(x-p.x-X*u,z-p.z-Z*u),m=I.racine.visible?0:.16,bas=C.y<2.6;const cache=!I.enDuo&&(bas&&dc<.62+m||vue&&!I.assis&&u>.30&&u<1.02&&e<.30+m&&C.y-(C.y-1)*(1-u)<2.05);if(cache===I.racine.visible)I.racine.visible=!cache}}
+function degager(cam){const p=k.position(),vue=!(T?.seance||E?.actif||N?.actif||B?.actif||P_?.actif||K?.actif?.());if(vue&&!(T&&Math.abs(p.x-RX-LIEU[0])<3.1&&Math.abs(p.z-LIEU[1])<2.6))serrer_(cam,p);const C=cam.position,X=C.x-p.x,Z=C.z-p.z,L=Math.hypot(X,Z)||1;for(const I of gens){if(I.absent){I.racine.visible=false;continue}const x=I.racine.position.x+RX,z=I.racine.position.z,dc=Math.hypot(x-C.x,z-C.z),u=((x-p.x)*X+(z-p.z)*Z)/(L*L),e=Math.hypot(x-p.x-X*u,z-p.z-Z*u),m=I.racine.visible?0:.16,bas=C.y<2.6;const cache=!I.enDuo&&(bas&&dc<.62+m||vue&&!I.assis&&u>.30&&u<1.02&&e<.30+m&&C.y-(C.y-1)*(1-u)<2.05);if(cache===I.racine.visible)I.racine.visible=!cache}}
 return{
  charger(){return pret||(pret=batir_().catch(e=>{pret=null;console.warn('rive',e.stack||e);if(G){G.removeFromParent();G=null}gens=[];obst=[];dire('Le bord de l’eau n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
  pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get style(){return stCle},horloge:H_,maDanse:()=>danse&&!monDuo?stCle:null,get duo(){return monDuo},danserAvec,dansons,choreVoisin:(I,st,o,cap)=>{if(GENRES[st])choregraphie(I,st,o,cap,H_.b)},gesteDe:(st,f,i)=>{const L=gestesDe(GENRES[st]?st:'club',f);return L[i%L.length]},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},get bar(){return J},get chute(){return Z},get epluchette(){return P_},get feux(){return Y},/* un nouveau voisin arrive : on fête ça */arrivee(nom){if(!Y||temps-(arriveeT||-99)<25)return;arriveeT=temps;Y.spectacle(true);if(nom)F?.annonce?.('BIENVENUE '+String(nom).slice(0,24).toUpperCase()+' !',14)},portee:x=>K?.actif()?Z?.portee(x-RX)||0:0,tropBu:()=>!!J?.tropBu(),ivresse:(dt,cam)=>J?.effet(dt,cam),croche:()=>J?.croche?.()||0,/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray),/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif||P_?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},/* le feeling : proche des caisses, la basse fait trembler l’image un tout petit peu */secouer(c){degager(c);const f=calme?0:oreille.coeur*(joueQqch()?1:0);if(f<.12||k.enAuto())return;const a=coup()*f*f*.011,t=temps*61;c.position.x+=Math.sin(t)*a;c.position.y+=Math.sin(t*1.31+1)*a*1.2;c.rotation.z+=Math.sin(t*.9)*a*.22},get oreille(){return oreille},camera:(c,dt)=>T?.seance?T.camera(c,dt):P_?.actif?P_.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,sonner,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
@@ -324,6 +324,6 @@ return{
     const e=lampes.eau.uniforms;e.t.value=t;e.feuC.value.set('#ff7a2c').multiplyScalar(O.feu*vac*1.1);ciel.material.uniforms.t.value=t;
   const fete=joueQqch()?1:.25;for(const d of lampes.disco){const te=(t*.13+(d.i>0?.45:0))%1;eclat.setHSL(te,1,.56);d.l.color.copy(eclat);d.l.intensity=(moment==='jour'?6:40)*(.35+c*.9)*(.4+.6*fete);d.l.position.x=DJ[0]+d.i*(2.2+Math.sin(t*.9+d.i)*1.5);d.f.material.uniforms.c.value.copy(eclat);d.f.material.uniforms.f.value=(moment==='jour'?.03:.2)*(.4+c*.7)*(.3+.7*fete);d.f.rotation.set(-.62+Math.sin(t*1.1+d.i)*.35,0,d.i*-.35+Math.sin(t*.8+d.i*2)*.45);for(const v of d.tetes)v.material.color.copy(eclat)}
   dalle.material.color.setScalar(joueQqch()?.45+c*.75:.6);
-   for(const I of gens){const d=Math.hypot(p.x-RX-I.racine.position.x,p.z-I.racine.position.z);if(I.maj(dt,I.enDuo?0:d<9?0:d<18?.05:.1))stylerInvite(I,d);if((I.prochain-=dt)<0&&!I.enDuo){I.prochain=12+rnd()*16;if(I.gestes.length>1){const g=I.gestes[I.geste===I.gestes[0]?1:0];I.jouer(g,{fondu:.8,depuis:rnd()*2,vitesse:H(.92,1.06)})}}}
+   for(const I of gens){if(I.musicien)continue;const d=Math.hypot(p.x-RX-I.racine.position.x,p.z-I.racine.position.z);if(I.maj(dt,I.enDuo?0:d<9?0:d<18?.05:.1))stylerInvite(I,d);if((I.prochain-=dt)<0&&!I.enDuo){I.prochain=12+rnd()*16;if(I.gestes.length>1){const g=I.gestes[I.geste===I.gestes[0]?1:0];I.jouer(g,{fondu:.8,depuis:rnd()*2,vitesse:H(.92,1.06)})}}}
   majDanse(dt,p,c);F.maj(p,dt,c,joueQqch(),moment,{b:H_.b,st:GENRES[stCle],cle:stCle});F.lasers?.plancher(dt,{t,b:H_.b,coup:c,joue:joueQqch(),moment,st:GENRES[stCle],cle:stCle});/* les pas des danseurs, pis les tiens */{const n=Math.floor(H_.b*2);if(n!==majDanse.n){majDanse.n=n;const x=p.x-RX;if((k.bouge()||danse)&&Math.abs(x-6.8)<3.3&&Math.abs(p.z-1.4)<2.9)F.lasers?.pas(x+(n%2?.12:-.12),p.z);else if(joueQqch()&&n%2){const L=gens.filter(I=>I.danseur);const I=L[(n>>1)%Math.max(1,L.length)];if(I)F.lasers?.pas(I.racine.position.x,I.racine.position.z)}}}K?.maj(dt);feter(dt,p);Z?.maj(dt,p.x-RX,null,k.niveau?.()??.8,!!K?.tombe?.());E?.maj(dt);N?.maj(dt,p,c,joueQqch(),moment);P_?.maj(dt,p,moment);B?.maj(dt,p);J?.maj(dt,p,moment,c);if(enMain?.force&&enMain.bu<Math.abs(enMain.force)&&temps-pris>2){const q=Math.min(Math.abs(enMain.force)*dt/24,Math.abs(enMain.force)-enMain.bu);enMain.bu+=q;J.griser(q*Math.sign(enMain.force))}W?.maj(dt,p,k.hEcran?.()||720);T?.maj(dt,p,moment);if(finGeste&&(temps>finGeste||k.bouge())){finGeste=0;if(!danse&&!assis)k.geste(null)}salutations(p);if(enMain&&temps>finMain)lacher();if(danse&&k.bouge()&&!T?.seance&&!E?.actif){danse=null;k.geste(null)}if(assis&&k.bouge()&&!T?.seance&&!E?.actif)debout();boutons(p)}
 }}
