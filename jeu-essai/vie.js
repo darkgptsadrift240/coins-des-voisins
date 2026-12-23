@@ -1,8 +1,8 @@
 /* La vie au party : boire sa bière, manger son blé d’Inde, le bûcheron qui s’occupe du feu, le jongleur de boules de feu. */
 import * as THREE from 'three';
-import {buche as geoBuche,matBuches} from './feu.js?v=2612230256';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612230256';
-import {bete,ESPECES} from './sauvages.js?v=2612230256';
+import {buche as geoBuche,matBuches} from './feu.js?v=2612230332';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612230332';
+import {bete,ESPECES} from './sauvages.js?v=2612230332';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),liss=x=>{x=borne(x,0,1);return x*x*(3-2*x)},HAUT=V(0,1,0);
 
 /* ---------- la bouche, pis porter une affaire à sa bouche ---------- */
@@ -88,11 +88,11 @@ function majSauvage(dt,p){if(!sauv){if((dansS-=dt)<0){const n=visite();dire((n==
  let v=0;if(s.att>0)s.att-=dt;else{const[x,z]=s.ch[0],dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz);v=E.v*(s.fuit?2.4:1);const a=Math.min(l,v*dt);q.x+=dx/(l||1)*a;q.z+=dz/(l||1)*a;const c=Math.atan2(dx,dz),e=Math.atan2(Math.sin(c-s.g.rotation.y),Math.cos(c-s.g.rotation.y));s.g.rotation.y+=e*Math.min(1,dt*7);if(l<.15){s.ch.shift();s.att=s.fuit?0:E.pause+1+Math.random()*3;if(!s.ch.length){s.g.removeFromParent();sauv=null;dansS=22+Math.random()*40;return}}}
  q.y=haut(q.x,q.z);s.g.anime(T,v)}
 const FIXES=[];
-return{visite,get sauvage(){return sauv},gens:[],cycle,reste,routine,get jong(){return jong},get marcheurs(){return MARCHEURS},get vol(){return vol},
+return{visite,get sauvage(){return sauv},gens:[],cycle,reste,routine,get jong(){return jong},jongle:()=>jong&&{I:jong.I,o:JON,pres:jong.pres??99,fin:Math.floor(T/24)},get marcheurs(){return MARCHEURS},get vol(){return vol},
  async peupler(){await plusDeGestes();const L=[];for(const f of petit?[bucheron,jongleur]:[bucheron,jongleur,gourmand])try{const I=await f();I.gestes=[I.geste];I.prochain=1e9;I.assis=false;I.occupe=true;L.push(I)}catch(e){console.warn('vie',e.stack||e)}this.gens=L;return L},
  /* quelqu’un d’assis ou debout qui mange tout le temps */
  donner(I,q){const o=q==='biere'?biere():epi(...lampes.epi);I.os.R_Hand.add(o);FIXES.push({I,o,q,t:Math.random()*20})},
  maj(dt,p,H){T+=dt;majSauvage(dt,p);for(const o of MARCHEURS){o.maj(dt,p);const d=Math.hypot(p.x-RX-o.I.racine.position.x,p.z-o.I.racine.position.z);if(o.I.nom==='bucheron')majBucheron(o,dt);else if(o.mains&&d<26){const t=T-o.pris;porter(o.I,o.mains,o.sorte,o.e.va?0:cycle(o.sorte,t),o.cap,T);if(o.sorte==='epi')o.mains.userData.reste(reste(t-6))}}
   if(vol){vol.t+=dt;const u=vol.t/.62,y=haut(...FEU)+.35;if(u>=1){vol.b.removeFromParent();vol=null;flamber(1)}else{vol.b.position.lerpVectors(vol.p,V(FEU[0],y,FEU[1]),u);vol.b.position.y+=1.5*u*(1-u);vol.b.rotation.x=vol.r+u*5}}
-  if(jong){const d=Math.hypot(p.x-RX-JON[0],p.z-JON[1]);majJongleur(dt,d<60,H)}
+  if(jong){const d=Math.hypot(p.x-RX-JON[0],p.z-JON[1]);jong.pres=d;majJongleur(dt,d<60,H)}
   for(const f of FIXES){f.t+=dt;const d=Math.hypot(p.x-RX-f.I.racine.position.x,p.z-f.I.racine.position.z);if(d>16)continue;const t=f.t%40;f.o.visible=t<34;if(t<34){porter(f.I,f.o,f.q,cycle(f.q,t),f.I.racine.rotation.y,T+3);f.o.userData.reste?.(reste(t))}}}}}
