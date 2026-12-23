@@ -1,9 +1,9 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {ouvrants} from './ouvrants.js?v=2612231754';
+import {ouvrants} from './ouvrants.js?v=2612231820';
 import * as THREE from 'three';
-import {boite,partSon,reparerMoteur} from './boite.js?v=2612231754';
+import {boite,partSon,reparerMoteur} from './boite.js?v=2612231820';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612231754';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612231820';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -141,7 +141,7 @@ export function conduite(k){
    for(const bx of boites)if(px>bx.min.x&&px<bx.max.x&&pz>bx.min.z&&pz<bx.max.z)return true}
   return false}
  /* un char dans le chemin : on le tasse. Il recule, il tourne un peu, pis ça ralentit celui qui pousse */
- const mods=(R_,pf,d)=>[1,1.25,1.55][R_.m||0]*(1+.1*(pf.t||0))*(d?(1+.09*(R_.pu||0))*[1,.9,1.12][R_.rp||0]*(1-.022*(R_.ap||0)):1),vmax=(R_,pf,d)=>(k.court()?13.5:11)*mods(R_,pf,d)*(k.vite&&auto?k.vite(auto.position.x):1)*(k.gaz?.()??1),/* la vraie pointe du char, peu importe où on roule : les rapports partent de là */POINTE=13.5*2.2;
+ const mods=(R_,pf,d)=>[1,1.25,1.55][R_.m||0]*(1+.1*(pf.t||0))*(d?(1+.09*(R_.pu||0))*[1,.9,1.12][R_.rp||0]*(1-.022*(R_.ap||0)):1),/* sur la rue, au village pis sur les pistes : 160 à 200 km/h. Dans la cour, ça reste tranquille */vmax=(R_,pf,d)=>{const z=k.vite&&auto?k.vite(auto.position.x):1,L=z>=2;return(L||k.court()?13.5:11)*(L&&k.court()&&!k.course?.()?1.09:1)*mods(R_,pf,d)*z*(k.gaz?.()??1)},/* la vraie pointe du char, peu importe où on roule : les rapports partent de là */POINTE=13.5*2.2;
  let dc=0,gazDit=0,freinDit=0,sous=0,mainDit=false;
  let bosseA=0;function tasser(x,z,cap,dx,dz,dt){const [we,l]=dim,s=Math.sin(cap),c=Math.cos(cap),f=Math.hypot(dx,dz);if(f<1e-5)return;
   for(const b of boites){const g=b.char;if(!g)continue;let touche=null;for(const [a,e] of[[-1,1],[-.5,1],[0,1],[.5,1],[1,1],[-1,0],[1,0],[-1,-1],[0,-1],[1,-1],[-1,.5],[1,.5]]){const px=x+a*we*.9*c+e*l*.94*s,pz=z-a*we*.9*s+e*l*.94*c;if(px>b.min.x&&px<b.max.x&&pz>b.min.z&&pz<b.max.z){touche=[px,pz,a,e];break}}

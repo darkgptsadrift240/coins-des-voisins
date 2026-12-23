@@ -1,7 +1,7 @@
 /* La signalisation du village : un stop à chaque coin de rue, deux feux qui marchent, pis la zone de l'école : traverse, écoliers, 30 km/h. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ecoliers} from './ecoliers.js?v=2612231754';
+import {ecoliers} from './ecoliers.js?v=2612231820';
 const PI=Math.PI;
 /* où sont les feux (le centre du village, pis le coin d'avant) */
 const FEUX=[[515.6,-2911.0],[374.4,-2755.4]];

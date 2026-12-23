@@ -1,7 +1,7 @@
 /* Les écoliers pis la brigadière, à la traverse de l'école. Règle numéro un : rien peut leur arriver. Ils font pas partie des piétons qui revolent ;
    autour d'eux autres y a une bulle : le char freine tout seul pis il s'arrête avant, peu importe d'où il arrive. */
 import * as THREE from 'three';
-import {personne,plusDeGestes,manteau} from './foule.js?v=2612231754';
+import {personne,plusDeGestes,manteau} from './foule.js?v=2612231820';
 const PI=Math.PI,H=(a,b)=>a+Math.random()*(b-a),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* la distance où le char est arrêté pour de bon */export const BULLE=4.4;
 const ENFANTS=[['f8',.66,'#e23b5a','#7a3fb0','#ffd24a'],['m16',.70,'#2f6fc0','#c22a22','#20262e'],['f1',.62,'#ffb43b','#1f9d8a','#e23b8a'],['f2',.71,'#2f8a3f','#2456a5',null]];

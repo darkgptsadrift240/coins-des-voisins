@@ -1,6 +1,6 @@
 /* Boire un café, manger une poutine ou de la tire : l'objet dans la main, la main à la bouche, pis un p'tit mot. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612231754';
+import {bras} from './foule.js?v=2612231820';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const QUOI={choco:{n:'Un bon chocolat chaud. Ça rentre dans l’corps !',c:'#c0272d',i:'#5a2f1a',t:'tasse'},cafe:{n:'Un café du resto : fort, comme y faut.',c:'#f1ece0',i:'#2a1710',t:'tasse'},poutine:{n:'Le fromage fait skouik skouik. C’est de la vraie.',t:'poutine'},tire:{n:'De la tire sur la neige… Doux Seigneur que c’est bon.',t:'tire'},beigne:{n:'Un beigne au sucre, encore chaud.',t:'beigne'},liqueur:{n:'Ahhh. Ça pétille jusque dans le nez.',t:'canette',c:'#d8262e',i:'#ffd6dc'},jus:{n:'Du jus d’orange : ça, c’est santé.',t:'canette',c:'#f08a1c',i:'#fff2c4'},lait:{n:'Du lait au chocolat, comme à l’école.',t:'canette',c:'#7a3f1d',i:'#f4e6c8'},chips:{n:'Crounche. Au vinaigre, ça réveille !',t:'sac',c:'#2f8a3f',i:'#ffe27a'},barre:{n:'Un bon coup de fouet !',t:'barre',c:'#5a2a18',i:'#ffb43b'},slush:{n:'Aïe, le mal de tête ! Mais ça vaut la peine.',t:'gobelet',c:'#dff2ff',i:'#1f9df0'}};
 export function gouter(k){let S_=null;const m=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,...o}),P=(g,c,x=0,y=0,z=0,o)=>{const q=new THREE.Mesh(g,m(c,o));q.position.set(x,y,z);q.castShadow=true;return q};

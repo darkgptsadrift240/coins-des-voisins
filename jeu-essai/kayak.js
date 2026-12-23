@@ -1,15 +1,18 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612231754';
-import {personne,viser,bras} from './foule.js?v=2612231754';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612231820';
+import {personne,viser,bras} from './foule.js?v=2612231820';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
+/* la veste de flottaison, attachée au dos */
+export function gilet(I,couleur){const mat=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.85,...o});const g=new THREE.Group(),m=mat(couleur,{roughness:.75}),n=mat('#1b1d22'),geo=new THREE.LatheGeometry([[.142,-.2],[.165,-.185],[.172,-.05],[.17,.08],[.15,.17],[.118,.2]].map(a=>new THREE.Vector2(...a)),26);const o=new THREE.Mesh(geo,m);m.side=THREE.DoubleSide;o.scale.set(1.08,1,.86);o.castShadow=true;g.add(o);for(const y of[-.12,.0,.1]){const b=new THREE.Mesh(new THREE.TorusGeometry(.172,.008,6,30),n);b.rotation.x=Math.PI/2;b.scale.set(1.09,.87,1);b.position.y=y;g.add(b)}for(const x of[-.1,.1]){const b=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.17,4,8),m);b.position.set(x,.215,-.005);b.rotation.x=Math.PI/2;g.add(b)}
+ const S=I.os.Spine2;I.racine.updateMatrixWorld(true);const w=S.getWorldPosition(new THREE.Vector3());I.racine.worldToLocal(w);g.position.set(w.x,w.y+3,w.z+2.5);g.scale.setScalar(100);I.racine.add(g);S.updateWorldMatrix(true,false);S.attach(g);return g}
 export function kayak(k){
 const {$,dire,touches}=k;
 const lireM=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch(e){return{}}};
-const memoire=()=>+lireM().record||0;
-const retenir=t=>{try{localStorage.setItem(CLE,JSON.stringify({...lireM(),record:t}))}catch(e){}};
+/* record2 : la course finit maintenant devant le party, elle est plus longue */const memoire=()=>+lireM().record2||0;
+const retenir=t=>{try{localStorage.setItem(CLE,JSON.stringify({...lireM(),record2:t}))}catch(e){}};
 const petit=matchMedia('(max-width:820px)').matches;
 
 /* ---------- le parcours : toujours le même, pour comparer les temps ---------- */
@@ -27,8 +30,6 @@ const mesh=(geo,m,p,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(
 function charger(){return pretM||(pretM=Promise.all(['kayak','pagaie'].map(n=>new GLTFLoader().loadAsync('m/rive/'+n+'.glb').then(r=>r.scene))).then(([a,b])=>modeles={kayak:a,pagaie:b}).catch(e=>{pretM=null;throw e}))}
 function poserModele(src,long,couleur){const c=src.clone(true);c.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=o.material.clone();o.material.metalness=0;if(couleur&&o.material.name==='RIDER_MATERIAL'){o.material.color.set(couleur);o.material.roughness=.3}}});const b=new THREE.Box3().setFromObject(c),s=b.getSize(new THREE.Vector3()),m=b.getCenter(new THREE.Vector3()),i=new THREE.Group(),g=new THREE.Group();c.position.sub(new THREE.Vector3(m.x,b.min.y,m.z));i.add(c);i.scale.setScalar(long/Math.max(s.x,s.z));if(s.x>s.z)i.rotation.y=-Math.PI/2;g.add(i);return g}
 const qx=new THREE.Quaternion(),v1=new THREE.Vector3();
-function gilet(I,couleur){const g=new THREE.Group(),m=mat(couleur,{roughness:.75}),n=mat('#1b1d22'),geo=new THREE.LatheGeometry([[.142,-.2],[.165,-.185],[.172,-.05],[.17,.08],[.15,.17],[.118,.2]].map(a=>new THREE.Vector2(...a)),26);const o=new THREE.Mesh(geo,m);m.side=THREE.DoubleSide;o.scale.set(1.08,1,.86);o.castShadow=true;g.add(o);for(const y of[-.12,.0,.1]){const b=new THREE.Mesh(new THREE.TorusGeometry(.172,.008,6,30),n);b.rotation.x=Math.PI/2;b.scale.set(1.09,.87,1);b.position.y=y;g.add(b)}for(const x of[-.1,.1]){const b=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.17,4,8),m);b.position.set(x,.215,-.005);b.rotation.x=Math.PI/2;g.add(b)}
- const S=I.os.Spine2;I.racine.updateMatrixWorld(true);const w=S.getWorldPosition(new THREE.Vector3());I.racine.worldToLocal(w);g.position.set(w.x,w.y+3,w.z+2.5);g.scale.setScalar(100);I.racine.add(g);S.updateWorldMatrix(true,false);S.attach(g);return g}
 /* un kayak au complet : la coque, une ou deux personnes, leurs pagaies */
 async function equiper(couleur,gens){await charger();const o=new THREE.Group(),n=gens.length,long=n>1?4.35:3.4,co=poserModele(modeles.kayak,long,couleur);co.position.y=-.13;if(n>1){co.children[0].scale.x*=.86;co.children[0].scale.y*=.86;co.children[0].scale.z*=1}o.add(co);const R=[];
  for(let i=0;i<n;i++){const I=await personne(gens[i]);I.jouer(gens[i][0]==='f'?'f_sit_chair_breathe_01':'m_sit_chair_breathe_01',{depuis:i*2});I.maj(.001);const z=n>1?(i?-.98:.62):-.32;I.racine.position.set(0,-.335,z);o.add(I.racine);o.updateMatrixWorld(true);gilet(I,i?'#f2b705':'#e8541c');const p=poserModele(modeles.pagaie,2.15);p.children[0].children[0].position.y-=0;const P=new THREE.Group();p.rotation.y=Math.PI/2;P.add(p);o.add(P);R.push({I,P,z})}
@@ -69,7 +70,7 @@ function batir(){scene=new THREE.Scene();scene.fog=new THREE.Fog('#c3d6df',45,18
   plantes(scene,'sapin',sa,alea);plantes(scene,'feuillu',fe,alea);plantes(scene,'herbe',he,alea)}
  /* les portes : passe entre les deux bouées */
  bouees=[];for(const [u,l] of[[.1,2.5],[.18,1],[.27,-2.8],[.4,1.5],[.45,-2],[.58,3],[.72,.5],[.77,-2.6],[.9,0]]){const i=Math.round(u*N),paire=[];for(const c of[-1,1]){const p=cote(i,l+c*1.9),b=new THREE.Group();b.position.set(p.x,0,p.z);scene.add(b);const co=c<0?'#e8322a':'#17a850',m=mat(co,{roughness:.35});mesh(new THREE.SphereGeometry(.3,20,14),m,b,0,.12,0);mesh(new THREE.CylinderGeometry(.05,.05,1.5,10),mat('#f4f4f2'),b,0,.95,0);const f=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),mat(co,{side:THREE.DoubleSide}));f.position.set(.33,1.5,0);b.add(f);mesh(new THREE.TorusGeometry(.3,.035,8,24),mat('#ffffff'),b,0,.12,0).rotation.x=Math.PI/2;paire.push(b)}bouees.push({i,l,paire,vu:false,ok:false})}
- for(const [u,txt,c] of[[.025,'DÉPART','#1f6b45'],[.97,'ARRIVÉE','#b3261e']]){const i=Math.round(u*N),a=new THREE.Group(),p=axe[i],dr=dirs[i];a.position.set(p.x,0,p.z);a.rotation.y=Math.atan2(dr.x,dr.z);a.name='arche';scene.add(a);
+ for(const [u,txt,c] of[[.025,'DÉPART','#1f6b45'],[.97,k.suite?'VERS LE PARTY':'ARRIVÉE',k.suite?'#5b2399':'#b3261e']]){const i=Math.round(u*N),a=new THREE.Group(),p=axe[i],dr=dirs[i];a.position.set(p.x,0,p.z);a.rotation.y=Math.atan2(dr.x,dr.z);a.name='arche';scene.add(a);
    for(const s2 of[-1,1])mesh(new THREE.CylinderGeometry(.12,.16,5.4,10),mat('#6b4a2c'),a,s2*(LARGE+1),2.4,0);const cv=document.createElement('canvas');cv.width=1024;cv.height=96;const x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1024,96);x.fillStyle='#fff';x.font='bold 64px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,512,50);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
    const ban=mesh(new THREE.PlaneGeometry(2*LARGE+2,1.1),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}),a,0,4.3,0);ban.rotation.y=Math.PI}
  /* les éclaboussures de la pagaie pis des rapides */
@@ -97,8 +98,10 @@ const chrono=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 function accueil(n){fin.innerHTML='';ligne('🛶 Sur la rivière',true);ligne('▲ ramer · ▼ freiner · ◀ ▶ tourner. Dans les rapides, garde ton nez dans le courant.');const r=memoire();if(r)ligne('Ton record : '+chrono(r));
   const ch=(t,l,v,f)=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0';const s=document.createElement('span');s.textContent=t;d.append(s);for(const [c,x] of l){const b=document.createElement('button');b.textContent=x;b.dataset.v=c;if(c===v)b.style.outline='2px solid #ffb43b';b.onclick=()=>{f(c);accueil()};d.append(b)}fin.append(d)};
   if(n)places=n;ch('Kayak :',[[1,'🧍 Tout seul'],[2,'🧑‍🤝‍🧑 À deux']],places,c=>places=c);ch('Moment :',[['jour','☀️'],['soir','🌇'],['nuit','🌙']],moment,choisirMoment);
-  bouton('🏁 Course','kpartir',()=>partir('course'));bouton('🌲 Balade','kbalade',()=>partir('balade'));bouton('Fermer','knon',()=>fin.hidden=true);fin.hidden=false}
-const equipage=()=>{const f=k.femme?.();return places===2?(f?['f1','m16']:['f8','m16']):[f?'f1':'m16']};let numero=0;
+  if(k.suite)ligne('Tu descends les rapides, pis tu finis devant le party.');bouton('🏁 Course','kpartir',()=>depart('course'));bouton('🌲 Balade','kbalade',()=>depart('balade'));bouton('Fermer','knon',()=>fin.hidden=true);fin.hidden=false}
+/* le party est au bout de la rivière : on le prépare avant de partir, pour pas arrêter en chemin */
+async function depart(m){const q=k.charger?.(places);if(q){fin.innerHTML='';ligne('🛶 Je prépare la rivière pis le party…',true);try{await q}catch(e){}if(fin.hidden)return}partir(m)}
+const equipage=()=>{const f=k.femme?.();return places===2?(f?['m20','f1']:['f8','m16']):[f?'f1':'m16']};let numero=0;
 function partir(m='course'){clearTimeout(auto);mode=m==='balade'?'balade':'course';fin.hidden=true;if(!scene)batir();k.entrer();document.body.classList.add('kayak');hud.hidden=false;
   const p=axe[2],d=dirs[2];etat={x:p.x,z:p.z,cap:Math.atan2(d.x,d.z),v:0,attente:mode==='course'?3:.01,t:0,portes:0,manquees:0,choc:0,vx:0,vz:0,rap:0,libre:mode==='balade'};temps=0;suivi.set(p.x,0,p.z);for(const b of bouees){b.vu=b.ok=false;b.paire.forEach(o=>{o.scale.setScalar(1);o.visible=mode==='course'})}scene.traverse(o=>{if(o.name==='arche')o.visible=mode==='course'});
   touches.a=touches.r=touches.g=touches.d=0;if(mode==='course')k.annoncer();
@@ -106,6 +109,11 @@ function partir(m='course'){clearTimeout(auto);mode=m==='balade'?'balade':'cours
 function sortir(){clearTimeout(auto);etat=null;fin.hidden=true;hud.hidden=true;document.body.classList.remove('kayak');for(const f of fantomes.values())f.o.removeFromParent();fantomes.clear();touches.a=touches.r=touches.g=touches.d=0;k.sortir()}
 bq.onclick=sortir;
 let auto=0;const quai=t=>{clearTimeout(auto);sortir();k.arriver?.(t)},versQuai=t=>{if(!k.arriver)return;bouton('🪵 Accoster au party','kquai',()=>quai(t));ligne('Le courant t’amène au quai…');clearTimeout(auto);auto=setTimeout(()=>{if(etat?.fini&&!fin.hidden)quai(t)},7000)};
+const brume=document.createElement('div');brume.id='kbrume';brume.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;background:#dfe9ee;opacity:0;transition:opacity .42s';document.body.append(brume);
+const resultat=C=>{const r=memoire(),neuf=!r||C.total<r;if(neuf)retenir(+C.total.toFixed(1));const gain=k.gagner?.(400+C.portes*30)||0;k.partager();return{neuf,gain}};
+/* un banc de brume, pis on ressort devant le party, avec le même élan pis le même chrono */
+async function passer(){const e=etat;if(e.passe)return;e.passe=true;e.fini=true;brume.style.opacity=1;txt.textContent=e.libre?'🌲 Le party s’en vient…':`🛶 ${chrono(e.t)} · le party s’en vient…`;let ok=false;const duo=places===2;try{ok=(await Promise.all([k.preparer(places),new Promise(f=>setTimeout(f,430))]))[0]!==false}catch(q){console.warn('kayak',q)}
+ if(etat!==e){brume.style.opacity=0;return}if(ok){sortir();k.suite({t:e.t,v:4.6,portes:e.portes,manquees:e.manquees,nb:bouees.length,duo,libre:e.libre,finir:resultat})}else terminer();brume.style.opacity=0}
 function terminer(){const e=etat;if(e.libre){etat={...e,fini:true};fin.innerHTML='';ligne('🌲 Belle balade !',true);versQuai('🌲 Belle balade ! Te v’là au quai du party');bouton('🔁 Repartir d’en haut','kencore',()=>partir('balade'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false;return}
   const total=e.t+e.manquees*3,gain=k.gagner?.(400+e.portes*30)||0,r=memoire(),neuf=!r||total<r;if(neuf)retenir(+total.toFixed(1));etat={...e,fini:true,v:e.v};k.partager();
   fin.innerHTML='';ligne('🏁 Arrivé !',true);ligne(`${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(e.manquees?` (+${e.manquees*3} s)`:'')+(gain?` · +${gain} points`:''));if(neuf)ligne('🏆 Nouveau record !');
@@ -127,7 +135,7 @@ function maj(dt,largeur,hauteur){if(!etat)return false;const e=etat;temps+=dt;
     for(const r of rochers){const dx=x-r.x,dz=z-r.z,q=Math.hypot(dx,dz),m=r.r+.42;if(q<m&&q>0){x=r.x+dx/q*m;z=r.z+dz/q*m;if(e.choc<=0&&e.v>1.4){gicler(x,.1,z,14,1);e.secousse=.5;e.choc=.5}e.v*=1-Math.min(1,dt*7)}}
     e.choc-=dt;e.x=x;e.z=z;d=distance(x,z);
     if(!e.libre)for(const b of bouees)if(!b.vu&&d.i>=b.i){b.vu=true;b.ok=Math.abs(d.l-b.l)<1.9;if(b.ok)e.portes++;else e.manquees++;b.paire.forEach(o=>o.scale.setScalar(b.ok?1.35:.6))}
-    if(!e.fini){txt.textContent=e.libre?`🌲 Balade · ${chrono(e.t)}`+(e.rap>.4?' · 🌊 rapides':''):`🛶 ${chrono(e.t)} · portes ${e.portes}/${bouees.length}`+(e.manquees?` · +${e.manquees*3} s`:'');if(d.i>=Math.round(.97*N))terminer()}
+    if(!e.fini){txt.textContent=e.libre?`🌲 Balade · ${chrono(e.t)}`+(e.rap>.4?' · 🌊 rapides':''):`🛶 ${chrono(e.t)} · portes ${e.portes}/${bouees.length}`+(e.manquees?` · +${e.manquees*3} s`:'');if(d.i>=Math.round(.97*N))k.suite?passer():terminer()}
     else if(d.i>=N-2)e.v=0}
   /* ça flotte : l’avant, l’arrière pis les bords suivent la vague */
   const s=Math.sin(e.cap),co=Math.cos(e.cap),h=(a,b)=>vague(e.x+s*a+co*b,e.z+co*a-s*b,temps,e.rap),av=h(1.3,0),ar=h(-1.3,0),g_=h(0,.4),dr=h(0,-.4);e.secousse=Math.max(0,(e.secousse||0)-dt);
