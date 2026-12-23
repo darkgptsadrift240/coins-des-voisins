@@ -8,6 +8,13 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), fichiers allégés pou
 - « DiffuseTransmissionPlant » : Eric Chadwick / Darmstadt Graphics Group (modèle d'origine : Rico Cilliers, domaine public)
 - Véhicules (autos, pick-up) : Comrade1280 (Sketchfab)
 - 4 roues : julio.mnn (Sketchfab)
+- Chars de drift, carrosseries allégées, sans écussons ni plaques :
+  « 1992 Nissan Silvia S13 » : bagged_ls (https://sketchfab.com/lstance)
+  « Toyota AE86 Sprinter Trueno Zenki » : Martin Trafas (https://sketchfab.com/Bexxie)
+  « FREE 1975 Porsche 911 (930) Turbo » : Lionsharp Studios (https://sketchfab.com/lionsharp)
+  « 1985 Mazda RX-7 MK2 (FC) Coupe » : Res1n (https://sketchfab.com/Res1n)
+  « Realistic JDM Rim Pack » : Visthétique (https://sketchfab.com/visthetique), jantes allégées
+  Les noms et les formes de ces autos appartiennent à leurs fabricants ; le jeu n’est lié à aucun d’eux.
 
 - Chiens : « Barry — PetFlow team, the University of Hong Kong » (https://github.com/jackysywk/barry).
   Modifié : pelages repeints (berger allemand, malamute, husky et autres), malamute étoffé, animations et textures allégées.
@@ -17,6 +24,7 @@ Plancher, brique : textures des exemples three.js (https://github.com/mrdoob/thr
 Éclairage de pièce : BabylonJS Assets (https://github.com/BabylonJS/Assets), CC BY 4.0.
 Personnages : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt).
 
+Pièces des chars, mags et piste du lac : faits sur mesure pour « Chez moi ».
 Poules, coqs et aquarium : faits sur mesure pour « Chez moi ».
 - Lièvre, lapin, renard, raton laveur : fabriqués pour « Chez moi »
 
