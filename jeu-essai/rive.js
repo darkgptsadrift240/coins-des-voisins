@@ -1,8 +1,8 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {personne} from './foule.js?v=2612222322';
-import {fete} from './fete.js?v=2612222322';
+import {personne} from './foule.js?v=2612222332';
+import {fete} from './fete.js?v=2612222332';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -208,10 +208,10 @@ let dernierVol=-1,cadre=null;
 const radioSite=()=>{try{return cadre?.contentWindow?.rmParty||null}catch(e){return null}};
 const siteJoue=()=>{try{return !!radioSite()?.joue()}catch(e){return false}};
 /* plus on descend, plus c’est fort */
-function volumeA(p){if(k.enJeu&&k.enJeu())return .35;if(surRive(p.x)){const d=Math.hypot(p.x-RX-DJ[0],p.z-DJ[1]+2);return borne(1.12-d/42,.22,1)}if(k.surMaRue(p.x)&&p.z<2)return borne((2-p.z)/54,0,1)**1.5*.34;return 0}
-function sonner(p){const v=volumeA(p),site=siteJoue();const vise=site||k.radioJoue?.()?0:v*musique.vol;if(site)try{radioSite().volume(cadreOuvert()?1:Math.max(.05,v))}catch(e){}
+function volumeA(p){if(k.surCircuit?.(p.x))return .55;if(k.enJeu&&k.enJeu())return .35;if(surRive(p.x)){const d=Math.hypot(p.x-RX-DJ[0],p.z-DJ[1]+2);return borne(1.12-d/42,.22,1)}if(k.surMaRue(p.x)&&p.z<2)return borne((2-p.z)/54,0,1)**1.5*.34;return 0}
+function sonner(p){const v=volumeA(p),site=siteJoue();musique.vol=k.volMusique?.()??musique.vol;const vise=site||k.radioJoue?.()?0:v*musique.vol;if(site)try{radioSite().volume(cadreOuvert()?Math.max(.05,musique.vol*1.3):v*musique.vol*1.3)}catch(e){}
  if(musique.poste&&musique.veut&&v>0&&!musique.son&&dedansOuProche(p))jouerPoste(musique.poste);const s=musique.son;if(!s||!s.src)return;if(v<=0&&!s.paused){s.pause();return}if(v>0&&s.paused&&musique.veut&&!site&&musique.poste)s.play().catch(()=>{});if(Math.abs(vise-dernierVol)>.004){dernierVol+=(vise-dernierVol)*.2;s.volume=borne(dernierVol,0,1)}}
-const dedansOuProche=p=>surRive(p.x);
+const dedansOuProche=p=>surRive(p.x)||!!k.surCircuit?.(p.x);
 /* le battement : une horloge à 118 coups par minute quand on peut pas écouter le poste */
 const joueQqch=()=>musique.essai||siteJoue()||!!(musique.son&&musique.veut&&!musique.son.paused&&musique.poste);
 const coup=()=>{if(siteJoue())try{const n=radioSite().niveau?.();if(n>=0)return n}catch(e){}if(!joueQqch())return .12;const b=temps*118/60%1;return Math.pow(1-b,2.6)};
@@ -232,7 +232,7 @@ bMus.onclick=()=>{pan.hidden=!pan.hidden;if(!pan.hidden)peindre()};
 async function peindre(){if(pan.hidden)return;pan.textContent='';el('h3',pan,{textContent:'🎵 La musique du party'});el('div',pan,{textContent:siteJoue()?'La radio du site joue sur la table de mixage':musique.poste&&musique.veut?'▶ '+musique.poste.n:'Choisis un poste',style:'opacity:.85'});
  const st=el('div',pan,{className:'st'});for(const[c,n]of STYLES)el('button',st,{textContent:n,className:c===style?'on':'',onclick:()=>{style=c;peindre()}});
  const li=el('div',pan,{className:'li',textContent:'Je cherche les postes…'}),s0=style,l=await postes(style);if(s0!==style||pan.hidden)return;li.textContent=l.length?'':'Aucun poste trouvé. Vérifie ta connexion.';for(const p of l)el('button',li,{textContent:p.n,className:musique.veut&&musique.poste?.u===p.u?'on':'',onclick:()=>jouerPoste(p)});
- el('div',pan,{textContent:'Volume',style:'margin-top:8px;font-size:12px;opacity:.8'});const v=el('input',pan,{type:'range',min:0,max:100,value:musique.vol*100});v.setAttribute('aria-label','Volume de la musique');v.oninput=()=>{musique.vol=v.value/100;dernierVol=-1};v.onchange=()=>choisirMoment(moment);
+ el('div',pan,{textContent:'Volume',style:'margin-top:8px;font-size:12px;opacity:.8'});const v=el('input',pan,{type:'range',min:0,max:100,value:musique.vol*100});v.setAttribute('aria-label','Volume de la musique');v.oninput=()=>{musique.vol=v.value/100;k.poserVol?.(musique.vol);dernierVol=-1};v.onchange=()=>choisirMoment(moment);
  const b=el('div',pan,{className:'st'});el('button',b,{id:'rcoupe',textContent:musique.veut&&musique.poste?'⏹ Couper':'▶ Repartir',onclick:()=>musique.veut&&musique.poste?couper():musique.poste?jouerPoste(musique.poste):postes(style).then(l=>l[0]&&jouerPoste(l[0]))});el('button',b,{textContent:'Fermer',onclick:()=>pan.hidden=true})}
 
 /* la table de mixage : c’est la vraie radio du site, avec les deux platines */
@@ -264,7 +264,7 @@ async function batir_(){G=new THREE.Group();G.position.x=RX;G.visible=false;scen
 const eclat=new THREE.Color();
 return{
  charger(){return pret||(pret=batir_().catch(e=>{pret=null;console.warn('rive',e.stack||e);if(G){G.removeFromParent();G=null}gens=[];obst=[];dire('Le bord de l’eau n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
- pret:()=>!!G,get fete(){return F},la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
+ pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
  permis(x,z){const a=x-RX;if(surQuai(a,z))return true;if(z<-9.2||z>36||Math.abs(a)>24.5)return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const r=k.enAuto()?.9:.18;for(const o of obst){const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
  hauteur:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),
  sol:()=>G?-G.position.y:0,

@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612222322';
+import {OX} from './quartier.js?v=2612222332';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -79,14 +79,18 @@ function entre(id,metas,tout){if(id===moi.id||!metas?.length)return;const nom=me
   marquer();rendre()}
 function sort(id,metas){const g=gens.get(id);if(!g)return;for(const x of metas||[])g.refs.delete(x.phx_ref);if(!g.refs.size){retirer(id);marquer();rendre()}}
 function retirer(id){const g=gens.get(id);if(!g)return;g.perso?.ote();g.auto?.ote();g.nomS?.removeFromParent();gens.delete(id);
-  if(jase?.id===id)finJase('est parti');if(cogne?.id===id)fermerCogne();if(hote===id){dire(g.nom+' est parti : tu retournes chez toi',5000);quitterVisite()}marquer()}
+  if(jase?.id===id)finJase('est parti');k.voisinParti?.(id,g.nom);if(cogne?.id===id)fermerCogne();if(hote===id){dire(g.nom+' est parti : tu retournes chez toi',5000);quitterVisite()}marquer()}
 
 function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   if(m.t==='k'){k.rame()?.voisin(g.id,g.nom,m);return}
   if(m.t==='course'){if(!k.rame()?.actif())dire('🛶 '+g.nom+' part une course de kayak : ☰ Plus pour embarquer',7000);return}
-  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,t:performance.now()};if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
+  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,t:performance.now()};g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
   if(!pourMoi)return;
   if(m.t==='cogne'){if(monPref().libre===false||jase||cogne)return diffuser({t:'non',a:g.id,r:monPref().libre===false?'ne veut pas être dérangé':'est déjà occupé'});ouvrirCogne(g)}
+  else if(m.t==='d-pret')demandePret(g);
+  else if(m.t==='r-pret'){if(pretA===g.id){pretA=null;if(m.ok===1)k.recevoirPret(g.id,g.nom,g.ex);else dire(g.nom+' garde son char pour à soir',4500)}}
+  else if(m.t==='rend')k.charRendu(g.id,g.nom);
+  else if(m.t==='ravoir')k.ravoir(g.id,g.nom);
   else if(m.t==='non'){if(attend===g.id){attend=null;dire(g.nom+' '+texte(m.r||'n’a pas ouvert',40),5000);rendre()}}
   else if(m.t==='oui'){if(attend===g.id){attend=null;ouvrirJase(g,false);dire(g.nom+' t’a ouvert')}}
   else if(jase?.id!==g.id)return;
@@ -97,7 +101,7 @@ function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
 
 /* ---------- ma position, envoyée juste quand elle change ---------- */
 function position(){if(!joint||!gens.size||!k.marche())return;const n=gens.size+1,attente=Math.max(.25,n*n/50)*1000,maintenant=performance.now();if(maintenant-tPos<attente)return;
-  const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id},s=JSON.stringify(o);
+  const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id},ex=k.expo?.();if(ex)o.ex=ex;const s=JSON.stringify(o);
   if(s===dernier&&maintenant-tPos<8000)return;tPos=maintenant;dernier=s;diffuser(o)}
 const timer=setInterval(position,100);
 
@@ -215,6 +219,11 @@ async function voix(m){try{
   else if(m.t==='v-glace'&&pc){if(pc.remoteDescription)await pc.addIceCandidate(m.c);else glaces.push(m.c)}
   else if(m.t==='v-fin'){ligne('','La voix est coupée.');finVoix(false)}}catch(e){console.warn('voix',e)}}
 
+/* ---------- prêter son char : un demande, l’autre dit oui ou non ---------- */
+let pretA=null;const cartePret=boite('cpret','position:fixed;left:8px;right:8px;max-width:460px;margin:0 auto;bottom:max(8px,env(safe-area-inset-bottom));z-index:8;background:#0f1726fa;border:1px solid #ffffff40;border-radius:14px;padding:10px;color:#eef3ff');{const s=document.createElement('style');s.textContent='#cpret[hidden]{display:none!important}#cpret .r{display:flex;gap:6px;margin-top:8px}';document.head.append(s)}let tPret=0;
+function demandePret(g){const non=()=>diffuser({t:'r-pret',a:g.id,ok:0});if(monPref().libre===false||!k.expo?.()||!cartePret.hidden)return non();cartePret.textContent='';el('b','🔑 '+g.nom+' veut essayer ton char',cartePret);const r=el('div','',cartePret);r.className='r';const fin=()=>{clearTimeout(tPret);cartePret.hidden=true};bouton('Oui, vas-y !',()=>{fin();if(k.preterLeMien(g.id,g.nom))diffuser({t:'r-pret',a:g.id,ok:1});else non()},r).id='poui';bouton('Pas à soir',()=>{fin();non()},r).id='pnon';cartePret.hidden=false;k.toc();tPret=setTimeout(()=>{fin();non()},25000)}
+function demanderPret(id){const g=gens.get(id);if(!g||pretA)return;pretA=id;diffuser({t:'d-pret',a:id});dire('Tu demandes à '+g.nom+'…',4000);setTimeout(()=>{if(pretA===id){pretA=null;dire(g.nom+' n’a pas répondu',4000)}},30000)}
+
 /* ---------- aller chez quelqu'un ---------- */
 const bretour=boite('bretour','');bretour.remove();const br=document.createElement('button');br.id='bretour';br.textContent='🏠 Retourner chez moi';br.hidden=true;br.onclick=()=>quitterVisite();document.body.append(br);
 let enVisite=false;
@@ -241,6 +250,6 @@ async function lireRangees(){if(!moi||Date.now()-tPartage<20000)return;tPartage=
 function commencer(){if(!moi||!monPref().montrer)return;actif=true;relier();rafraichir();marquer();lireRangees();partager()}
 addEventListener('online',()=>{delai=2000;relier()});
 commencer();
-return{chez,maj,ouvrir,partager,annoncer,kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},
+return{chez,maj,ouvrir,partager,annoncer,demanderPret,envoyerA:(t,a)=>diffuser({t,a}),exposes:()=>[...gens.values()].filter(g=>g.ex&&g.pos&&performance.now()-g.pos.t<30000&&g.pos.x>2000&&g.pos.x<2900).map(g=>({id:g.id,nom:g.nom,s:g.ex[0],cle:g.ex[1],vc:g.ex[2]})),moiId:()=>moi?.id||'',kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},
   etat:()=>({joint,moi:moi&&{id:moi.id,nom:moi.nom},gens:[...gens.values()].map(g=>({id:g.id,nom:g.nom,maison:g.f.maison,pos:g.pos&&[g.pos.x,g.pos.z],perso:!!g.perso,auto:g.auto?.cle||null,vu:!!g.perso?.obj.visible})),hote,lumieres:lumieres.children.length,voix:pc?.connectionState||null,rangees:[...rangees.keys()]})};
 }
