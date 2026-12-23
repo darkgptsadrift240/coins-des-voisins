@@ -4,7 +4,7 @@ const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
 const ACTIONS=[['a','Avancer','KeyW',12],['r','Reculer','KeyS',13],['g','Tourner à gauche','KeyA',14],['d','Tourner à droite','KeyD',15],
  ['courir','Courir','ShiftLeft',7],['porte','Cogner / embarquer','KeyE',0],['coucou','Coucou','KeyC',1],['tel','Téléphone','KeyT',2],['dodo','Me coucher','KeyN',3],
- ['chien','Appeler le chien','KeyF',4],['vue','Changer de vue','KeyV',5],['promener','Me promener / aménager','KeyP',9]];
+ ['chien','Appeler le chien','KeyF',4],['vue','Changer de vue','KeyV',5],['promener','Me promener / aménager','KeyP',9],['frein','Frein à main (drift)','Space',6],['vitp','Vitesse + (manuelle)','KeyX',10],['vitm','Vitesse − (manuelle)','KeyZ',11],['feux','Phares','KeyL',-1],['flash','Flasher les phares','KeyK',-1]];
 const FLECHES={ArrowUp:'a',ArrowDown:'r',ArrowLeft:'g',ArrowRight:'d'};
 const BOUTONS=['✕ / A','○ / B','□ / X','△ / Y','L1 / LB','R1 / RB','L2 / LT','R2 / RT','Select','Start','L3','R3','Flèche ↑','Flèche ↓','Flèche ←','Flèche →','Accueil'];
 const CLE='chezmoi-controles';let choix={touche:{},bouton:{}};
@@ -13,9 +13,9 @@ const relire=()=>{try{const d=JSON.parse(localStorage.getItem(CLE));if(d)appliqu
 function appliquer(d){defaut();for(const [a] of ACTIONS){if(typeof d?.touche?.[a]==='string')choix.touche[a]=d.touche[a];if(Number.isInteger(d?.bouton?.[a]))choix.bouton[a]=d.bouton[a]}}
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(choix))}catch(e){}};
 relire();
-const MARCHE=['a','r','g','d'];
+const MARCHE=['a','r','g','d','frein'];
 const clic=id=>{const b=$(id);if(b&&!b.hidden)b.click()};
-const FAIRE={courir:()=>marche()&&clic('bcourir'),porte:()=>{const a=$('bauto');if(a&&!a.hidden)a.click();else clic('bporte')},coucou:()=>clic('bcoucou'),tel:()=>clic('bappeler'),dodo:()=>clic('bdodo'),chien:()=>clic('bchien'),vue:()=>clic('byeux'),promener:()=>clic('bmarche')};
+const FAIRE={courir:()=>marche()&&clic('bcourir'),porte:()=>{const a=$('bauto');if(a&&!a.hidden)a.click();else clic('bporte')},coucou:()=>clic('bcoucou'),tel:()=>clic('bappeler'),dodo:()=>clic('bdodo'),chien:()=>k.boite?.(-1)||clic('bchien'),vue:()=>clic('byeux'),vitp:()=>k.boite?.(1),vitm:()=>k.boite?.(-1),feux:()=>k.phares?.(),flash:()=>k.flasher?.(),promener:()=>clic('bmarche')};
 
 /* ---------- clavier ---------- */
 let attente=null;
@@ -25,15 +25,15 @@ addEventListener('keydown',e=>{
  if(e.target.closest?.('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
  const a=ACTIONS.find(x=>choix.touche[x[0]]===e.code)?.[0]||FLECHES[e.key]||(e.code==='ShiftRight'&&choix.touche.courir==='ShiftLeft'?'courir':null);
  if(!a)return;
- if(MARCHE.includes(a)){if(marche()){touches[a]=1;tient.set(e.code,a);e.preventDefault()}}
+ if(MARCHE.includes(a)){if(marche()){if(a==='frein')document.activeElement?.blur?.();touches[a]=1;tient.set(e.code,a);e.preventDefault()}}
  else if(!e.repeat)FAIRE[a]()});
 addEventListener('keyup',e=>{const a=tient.get(e.code);if(a){touches[a]=0;tient.delete(e.code)}});
 
 /* ---------- manette ---------- */
-let avant=[],axes={a:0,r:0,g:0,d:0},bloquee=false,vue_=null;
-function lire(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].find(Boolean)||null}catch(e){bloquee=true;return null}}
+let avant=[],axes={a:0,r:0,g:0,d:0,frein:0},bloquee=false,vue_=null;
+function lire(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].find(p=>p&&!k.volant?.mien(p.id))||null}catch(e){bloquee=true;return null}}
 let dernier=performance.now();
-function tour(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;const p=lire();
+function tour(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
  if(p){const appuye=p.buttons.map(b=>b.pressed||b.value>.5),neuf=appuye.map((v,i)=>v&&!avant[i]);
   if(attente&&attente.sorte==='bouton'){const i=neuf.indexOf(true);if(i>=0){for(const x in choix.bouton)if(choix.bouton[x]===i)choix.bouton[x]=-1;choix.bouton[attente.a]=i;garder();attente=null;dessinerPanneau()}}
   else{for(const [a] of ACTIONS){const i=choix.bouton[a];if(i>=0&&!MARCHE.includes(a)&&neuf[i])FAIRE[a]()}

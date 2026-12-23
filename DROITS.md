@@ -5,3 +5,7 @@ Aucune copie, modification, redistribution ou vente de ce site ou de son code sa
 Les éléments qui viennent d'autres personnes gardent leur propre licence :
 voir jeu-essai/CREDITS.txt et jeu-essai/LICENCE_Rocketbox.txt.
 Cartes : © les contributeurs d'OpenStreetMap.
+Page de connexion (dossier accueil/) : tracé de la rivière et des rues © les contributeurs d'OpenStreetMap (licence ODbL) ; three.js, licence MIT.
+Le 4 roues de la page de connexion : « Quad Pathcross » de julio.mnn (Sketchfab), licence CC BY 4.0, modèle allégé. https://sketchfab.com/3d-models/quad-pathcross-d6d188d177b9400b923bbea49144b6f5
+Les véhicules : « Generic passenger car pack » de Comrade1280 (Sketchfab), licence CC BY 4.0, modèles allégés. https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+Les arbres, les roches, les personnages, la chargeuse, la souffleuse et les kayaks ont été faits pour ce site.

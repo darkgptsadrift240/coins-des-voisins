@@ -70,8 +70,8 @@ function partir(){fin.hidden=true;if(!scene)batir();k.entrer();document.body.cla
   touches.a=touches.r=touches.g=touches.d=0;k.annoncer()}
 function sortir(){etat=null;fin.hidden=true;hud.hidden=true;document.body.classList.remove('kayak');for(const f of fantomes.values())f.o.removeFromParent();fantomes.clear();touches.a=touches.r=touches.g=touches.d=0;k.sortir()}
 bq.onclick=sortir;
-function terminer(){const e=etat,total=e.t+e.manquees*3,r=memoire(),neuf=!r||total<r;if(neuf)retenir(+total.toFixed(1));etat={...e,fini:true,v:e.v};k.partager();
-  fin.innerHTML='';ligne('🏁 Arrivé !',true);ligne(`${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(e.manquees?` (+${e.manquees*3} s)`:''));if(neuf)ligne('🏆 Nouveau record !');
+function terminer(){const e=etat,total=e.t+e.manquees*3,gain=k.gagner?.(400+e.portes*30)||0,r=memoire(),neuf=!r||total<r;if(neuf)retenir(+total.toFixed(1));etat={...e,fini:true,v:e.v};k.partager();
+  fin.innerHTML='';ligne('🏁 Arrivé !',true);ligne(`${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(e.manquees?` (+${e.manquees*3} s)`:'')+(gain?` · +${gain} points`:''));if(neuf)ligne('🏆 Nouveau record !');
   bouton('🔁 Encore','kencore',partir);bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false}
 
 /* ---------- à chaque image ---------- */

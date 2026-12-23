@@ -27,6 +27,12 @@ function moteur(v,pot=0){if(v===null||!ac||muet){if(mot){mot.g.gain.setTargetAtT
   const o=['sawtooth','square'].map(t=>{const o=ac.createOscillator();o.type=t;o.connect(fl);o.start();return o});mot={o,g,fl}}
  const a=Math.abs(v),f=(38+a*9)*[1,.9,.7][pot];sortie.gain.value=volume();mot.o[0].frequency.setTargetAtTime(f,ac.currentTime,.08);mot.o[1].frequency.setTargetAtTime(f*.503,ac.currentTime,.08);mot.fl.frequency.setTargetAtTime((280+a*90)*[1,1.7,2.3][pot],ac.currentTime,.1);mot.g.gain.setTargetAtTime((.09+a*.006)*[1,1.25,1.6][pot],ac.currentTime,.1)}
 
+/* la glisse du drift : un souffle de neige et de glace */
+let gli=null;
+function crisse(f){if(!ac||!bruitB)return;if(!f||muet){if(gli){gli.g.gain.setTargetAtTime(0,ac.currentTime,.08);const m=gli;setTimeout(()=>m.s.stop(),500);gli=null}return}
+ if(!gli){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;s.loop=true;fl.type='bandpass';fl.Q.value=.9;g.gain.value=0;s.connect(fl).connect(g).connect(sortie);s.start();gli={s,fl,g}}
+ gli.fl.frequency.setTargetAtTime(650+f*1100,ac.currentTime,.06);gli.g.gain.setTargetAtTime(.2*f,ac.currentTime,.06)}
+
 /* ---------- boutons ---------- */
 const son=document.createElement('button');son.id='bson';son.textContent='🔊 Bruits';son.className='on';son.onclick=()=>{muet=!muet;son.textContent=muet?'🔇 Bruits':'🔊 Bruits';son.className=muet?'':'on'};$('haut').insertBefore(son,$('compte'));
 const barre=document.createElement('div');barre.style.cssText='position:fixed;left:0;right:0;bottom:200px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none;z-index:3';document.body.append(barre);
@@ -186,10 +192,10 @@ function toucher(g){const cle=g.userData.cle,m=k.mode();
  if(estChien(g)){dep.aller(g.position.x,g.position.z,()=>dire('Bon chien ! 🐶'));return true}
  return false}
 
-return{toucher,barre,rentrerVite(){if(!k.chez())return false;etape=null;dedans();return true},
+return{toucher,barre,clac,rentrerVite(){if(!k.chez())return false;etape=null;dedans();return true},
  rentrerChezSoi(){const c=k.chez();if(c)dep.aller(c.porte[0],c.porte[1],rentrer)},cogner:()=>{if(k.mode()!=='dehors'||etape||dodo)return;if(!k.marche())marcher();dep.aller(DEVANT[0],DEVANT[1]+.25,()=>{persos.dehors.cap=Math.PI;cogner()})},lever:()=>{if(repas)lever()},scenario:dt=>repas?scenarioRepas(dt):scenario(dt),occupe:()=>!!dodo||!!repas,maj(dt,bouge,marche){const m=k.mode(),p=persos[m].g.position;if(!dodo||dodo.etape!=='porte')porteMaj(dt);poules(dt,m,p,marche||!!dodo);
   const d=Math.hypot(p.x-px,p.z-pz);px=p.x;pz=p.z;
-  const auto=k.enAuto();moteur(auto?k.vitesse():null,auto?k.pot():0);
+  const auto=k.enAuto();moteur(auto?k.vitesse():null,auto?k.pot():0);crisse(auto?k.glisse?.()||0:0);
   if((marche||dodo)&&!auto&&bouge&&d<1){distance+=d;const foulee=k.court()?1.05:.68;if(distance>foulee){distance=0;pas(m==='dehors')}}
   if(marche&&avec===true&&!etape&&!auto&&!dodo&&!repas)amener();
   if(marche&&suit&&!etape&&!auto&&!repas)suivre(m,p,dt);else if((!marche||auto)&&ami)lacher();

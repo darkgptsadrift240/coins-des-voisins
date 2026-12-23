@@ -1,4 +1,6 @@
 /* la copie de sûreté : un fichier avec la maison, le bonhomme, les photos, les 3D pis les contrôles */
+import {relire} from './bourse.js';
+const POINTS=['chezmoi_bourse','chezmoi_drift','chezmoi_volant','chezmoi_usure'];
 export function sauvegarde(k){
 const {$,menu,bd,sauver,charger,controles,dire}=k;
 const pan=document.createElement('div');pan.id='copie';pan.style.cssText='position:fixed;inset:0;display:none;z-index:6;background:#0b1220f5;overflow:auto;padding:14px';
@@ -17,7 +19,7 @@ const enOctets=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 async function faire(){const maison=sauver(),photos={};
  for(const m in maison)if(Array.isArray(maison[m]))for(const o of maison[m])if(o[7]){const u=await lireUne(o[7]);if(u)photos[o[7]]=u}
  const modeles=(await tout('modeles')).map(x=>({id:x.id,nom:x.nom,mode:x.mode,octets:enTexte(x.buf)}));
- return JSON.stringify({app:'chezmoi',v:1,date:new Date().toISOString().slice(0,10),maison,photos,modeles,controles:controles.donnees()})}
+ return JSON.stringify({app:'chezmoi',v:1,date:new Date().toISOString().slice(0,10),maison,photos,modeles,controles:controles.donnees(),points:Object.fromEntries(POINTS.map(c=>[c,localStorage.getItem(c)]).filter(x=>x[1]))})}
 
 async function reprendre(texte){let c;try{c=JSON.parse(texte)}catch(e){return false}
  if(c?.app!=='chezmoi'||!c.maison||!Array.isArray(c.maison.dehors)||!Array.isArray(c.maison.dedans))return false;
@@ -27,6 +29,7 @@ async function reprendre(texte){let c;try{c=JSON.parse(texte)}catch(e){return fa
  for(const [id,u] of Object.entries(c.photos||{}))if(typeof u==='string'&&u.startsWith('data:image/'))await ecrire('photos',id,u).catch(()=>{});
  for(const x of c.modeles||[]){try{if(!/^perso_[a-z0-9]+$/.test(x.id))continue;await ecrire('modeles',x.id,{id:x.id,nom:String(x.nom).slice(0,22),mode:x.mode==='dedans'?'dedans':'dehors',buf:enOctets(x.octets)})}catch(e){}}
  if(c.controles)controles.charger(c.controles);
+ for(const x of POINTS)if(typeof c.points?.[x]==='string'&&c.points[x].length<20000){try{JSON.parse(c.points[x]);localStorage.setItem(x,c.points[x])}catch(e){}}relire();
  await charger(d);sauver();return true}
 
 const b=document.createElement('button');b.id='bsauve';b.textContent='💾 Sauvegarde';b.onclick=()=>{menu.fermer();mot('');pan.style.display='block'};menu.ajouter(b);
