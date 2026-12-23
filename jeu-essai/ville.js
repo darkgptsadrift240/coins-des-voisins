@@ -10,6 +10,9 @@ export const BORNES={x1:55,x2:210,z1:-66,z2:90};
 export const PLACE=[122,20];
 /* où on a le droit d’aller dehors : la cour, la rue pis le village */
 export const permis=(x,z)=>(Math.abs(x)<9&&z>-8&&z<14.2)||(z>9.8&&z<14.2&&x>-55&&x<66)||dansVillage(x,z);
+/* en char, la neige du bord de la rue se traverse : on cale, on ralentit, mais on passe */
+export const permisAutoVille=(x,z)=>permis(x,z)||(z>6.2&&z<18.6&&x>-55&&x<66&&!(Math.abs(x)<9&&z<9.8));
+export const neigeVille=(x,z)=>{if(dansVillage(x,z)||x<=-55||x>=66)return 0;if(Math.abs(x)<9&&z>-8&&z<12)return 0;const d=Math.abs(z-12)-2.15;return d<=0?0:Math.min(.62,d*.24)};
 export const bloqueVillage=(x,z,m=0)=>x>50&&obstacles.some(o=>x>o.x1-m&&x<o.x2+m&&z>o.z1-m&&z<o.z2+m);
 export const obstacles=[]; /* {x1,x2,z1,z2} : on ne passe pas au travers */
 export const dansVillage=(x,z)=>x>BORNES.x1&&x<BORNES.x2&&z>BORNES.z1&&z<BORNES.z2;

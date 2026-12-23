@@ -1,8 +1,8 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612222332';
-import {personne,viser,bras} from './foule.js?v=2612222332';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612230012';
+import {personne,viser,bras} from './foule.js?v=2612230012';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 export function kayak(k){
@@ -99,16 +99,17 @@ function accueil(n){fin.innerHTML='';ligne('🛶 Sur la rivière',true);ligne('�
   if(n)places=n;ch('Kayak :',[[1,'🧍 Tout seul'],[2,'🧑‍🤝‍🧑 À deux']],places,c=>places=c);ch('Moment :',[['jour','☀️'],['soir','🌇'],['nuit','🌙']],moment,choisirMoment);
   bouton('🏁 Course','kpartir',()=>partir('course'));bouton('🌲 Balade','kbalade',()=>partir('balade'));bouton('Fermer','knon',()=>fin.hidden=true);fin.hidden=false}
 const equipage=()=>{const f=k.femme?.();return places===2?(f?['f1','m16']:['f8','m16']):[f?'f1':'m16']};let numero=0;
-function partir(m='course'){mode=m==='balade'?'balade':'course';fin.hidden=true;if(!scene)batir();k.entrer();document.body.classList.add('kayak');hud.hidden=false;
+function partir(m='course'){clearTimeout(auto);mode=m==='balade'?'balade':'course';fin.hidden=true;if(!scene)batir();k.entrer();document.body.classList.add('kayak');hud.hidden=false;
   const p=axe[2],d=dirs[2];etat={x:p.x,z:p.z,cap:Math.atan2(d.x,d.z),v:0,attente:mode==='course'?3:.01,t:0,portes:0,manquees:0,choc:0,vx:0,vz:0,rap:0,libre:mode==='balade'};temps=0;suivi.set(p.x,0,p.z);for(const b of bouees){b.vu=b.ok=false;b.paire.forEach(o=>{o.scale.setScalar(1);o.visible=mode==='course'})}scene.traverse(o=>{if(o.name==='arche')o.visible=mode==='course'});
   touches.a=touches.r=touches.g=touches.d=0;if(mode==='course')k.annoncer();
   const moiN=++numero;equiper(k.couleur()||'#d9481c',equipage()).then(o=>{if(moiN!==numero||!etat)return;moi.removeFromParent();moi=o;scene.add(o)}).catch(e=>console.warn('kayak',e))}
-function sortir(){etat=null;fin.hidden=true;hud.hidden=true;document.body.classList.remove('kayak');for(const f of fantomes.values())f.o.removeFromParent();fantomes.clear();touches.a=touches.r=touches.g=touches.d=0;k.sortir()}
+function sortir(){clearTimeout(auto);etat=null;fin.hidden=true;hud.hidden=true;document.body.classList.remove('kayak');for(const f of fantomes.values())f.o.removeFromParent();fantomes.clear();touches.a=touches.r=touches.g=touches.d=0;k.sortir()}
 bq.onclick=sortir;
-function terminer(){const e=etat;if(e.libre){etat={...e,fini:true};fin.innerHTML='';ligne('🌲 Belle balade !',true);ligne('T’es rendu en bas des rapides.');bouton('🔁 Repartir d’en haut','kencore',()=>partir('balade'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false;return}
+let auto=0;const quai=t=>{clearTimeout(auto);sortir();k.arriver?.(t)},versQuai=t=>{if(!k.arriver)return;bouton('🪵 Accoster au party','kquai',()=>quai(t));ligne('Le courant t’amène au quai…');clearTimeout(auto);auto=setTimeout(()=>{if(etat?.fini&&!fin.hidden)quai(t)},7000)};
+function terminer(){const e=etat;if(e.libre){etat={...e,fini:true};fin.innerHTML='';ligne('🌲 Belle balade !',true);versQuai('🌲 Belle balade ! Te v’là au quai du party');bouton('🔁 Repartir d’en haut','kencore',()=>partir('balade'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false;return}
   const total=e.t+e.manquees*3,gain=k.gagner?.(400+e.portes*30)||0,r=memoire(),neuf=!r||total<r;if(neuf)retenir(+total.toFixed(1));etat={...e,fini:true,v:e.v};k.partager();
   fin.innerHTML='';ligne('🏁 Arrivé !',true);ligne(`${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(e.manquees?` (+${e.manquees*3} s)`:'')+(gain?` · +${gain} points`:''));if(neuf)ligne('🏆 Nouveau record !');
-  bouton('🔁 Encore','kencore',()=>partir('course'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false}
+  versQuai(`🏁 ${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(neuf?' · 🏆 Nouveau record !':''));bouton('🔁 Encore','kencore',()=>partir('course'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false}
 
 /* ---------- à chaque image ---------- */
 let camV=new THREE.Vector3();

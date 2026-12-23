@@ -42,3 +42,8 @@ Le bord de l'eau
 Circuits de course
 - Tracés des pistes, bâtiments et chemins : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Noms, commanditaires et pilotes inventés.
 - Moteurs, pneus, impacts et ambiance : sons simulés par le jeu lui-même (moteurs.js), aucun enregistrement.
+
+Le party, la boutique de tatou et les intérieurs de char
+- Nouveaux personnages et gestes de marche : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt), modèles allégés.
+- Motifs de tatou : dessinés pour « Chez moi » (encre.js), aucun dessin copié.
+- Intérieurs : tirés de « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas et de « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n (Sketchfab, CC BY 4.0), allégés, volant déplacé à gauche, écusson enlevé.
