@@ -10,7 +10,7 @@ export function carte(k){
 #mini canvas{width:118px;height:118px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);background:#eef1ee}
 #mini span{font-size:11px;background:rgba(15,23,38,.85);color:#fff;padding:2px 7px;border-radius:8px;white-space:nowrap}
 #plan{position:fixed;left:8px;right:8px;top:8px;bottom:8px;max-width:760px;margin:0 auto;z-index:8;background:#eef1ee;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);touch-action:none}
-#plan[hidden],#mini[hidden]{display:none}
+#plan[hidden],#mini[hidden]{display:none}@media(max-height:660px){#mini{right:60px}}
 #plan canvas{width:100%;height:100%;display:block}
 #plan .barre{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;justify-content:flex-end}
 #plan .barre button{min-width:42px;height:40px}
