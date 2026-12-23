@@ -1,7 +1,8 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
+import {ouvrants} from './ouvrants.js?v=2612230519';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612230503';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612230519';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -91,7 +92,7 @@ function construire(p,cle,caisse,long){const reserve=new THREE.Mesh(new THREE.Bo
   for(const o of vitres){const m=o.material,{c0}=o.userData;m.color.set(VITRES[c.v||0]||c0)}
   const gros=c.p?1.3:1,monte=[0,.17,-.07][c.h||0];let rayon=0;
   for(const {o,y0,r,m0} of roues){o.scale.setScalar(gros);o.position.y=y0+r*(gros-1);rayon=Math.max(rayon,r*e);const m=o.material,g=MAGS[c.r||0];m.color.set(g?g[0]:m0.color);m.metalness=g?g[1]:m0.metalness;m.roughness=g?g[2]:m0.roughness}
-  const dy=monte+rayon*(gros-1);haut.position.y=dy/e;acc.position.y=dy;
+  const dy=monte+rayon*(gros-1);haut.position.y=dy/e;acc.position.y=dy;pret.cab.position.y=dy;pret.ou?.vitres();
   for(const o of[...acc.children]){acc.remove(o);o.geometry.dispose()}
   accessoires(acc,c,I);neon(p,I.larg,I.L,c.n||0)};
  p.userData.habiller=habiller;
@@ -110,7 +111,9 @@ function construire(p,cle,caisse,long){const reserve=new THREE.Mesh(new THREE.Bo
   const s=new THREE.Box3().setFromObject(w,true).getSize(new THREE.Vector3()),e=long/s.z;w.scale.setScalar(e);
   const I=mesurer(w,cibles,long,s.y*e,s.x*e,cle),acc=new THREE.Group();p.add(w,acc);p.remove(reserve);
   if(cle==='gratte'||cle==='remorqueuse'){const serie=new THREE.Group();p.add(serie);ajouts(serie,cle,long,s.y*e,s.x*e)}
-  pret={corps,vitres,roues,haut,acc,I,e};habiller()}).catch(e=>console.warn('autos',e))}
+  /* la caisse pis les vitres passent en vraies mesures, dans un groupe à part : on peut découper les portes */const cab=new THREE.Group();p.add(cab);{const inv=new THREE.Matrix4();w.updateMatrixWorld(true);p.updateWorldMatrix(true,false);inv.copy(p.matrixWorld).invert();for(const o of[...corps,...vitres]){o.updateWorldMatrix(true,false);const g=o.geometry.clone();for(const n in g.attributes){const a=g.attributes[n];if(a.isInterleavedBufferAttribute||a.normalized||!(a.array instanceof Float32Array)){const f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let c=0;c<a.itemSize;c++)f[i*a.itemSize+c]=a.getComponent(i,c);g.setAttribute(n,new THREE.BufferAttribute(f,a.itemSize))}}g.applyMatrix4(inv.clone().multiply(o.matrixWorld));o.geometry=g;o.removeFromParent();o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);cab.add(o)}}
+  let ou=null;try{ou=ouvrants(p,cab,corps[0],vitres[0],caisse,{couleur:()=>(reglages[cle]||{}).in??0,teinte:()=>(reglages[cle]||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}
+  pret={corps,vitres,roues,haut,acc,I,e,cab,ou};habiller()}).catch(e=>console.warn('autos',e))}
 
 export function declarer({A,defs,cats}){
  /* le 4 roues pis la motoneige : juste les néons pour l’apparence */
