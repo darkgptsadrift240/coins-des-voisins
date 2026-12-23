@@ -1,7 +1,7 @@
 /* La table d’échecs du party : on s’assoit, le jeu s’ouvre, pis Tante Rita joue pour vrai. Les pièces en 3D sur la table suivent la partie. */
 import * as THREE from 'three';
-import {depart,coups,jouer,fin,echec,cle,notation,penser} from './echecs.js?v=2612231730';
-import {personne,plusDeGestes} from './foule.js?v=2612231730';
+import {depart,coups,jouer,fin,echec,cle,notation,penser} from './echecs.js?v=2612231754';
+import {personne,plusDeGestes} from './foule.js?v=2612231754';
 export const OU=[-8.8,1.5];
 const CLE='chezmoi_echecs',GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'},V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const NIV=[['😌 Relax',{prof:1,ms:200,hasard:110}],['🙂 Correct',{prof:2,ms:600,hasard:22}],['🧠 Forte',{prof:4,ms:1700,hasard:0}]];

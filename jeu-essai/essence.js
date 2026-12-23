@@ -1,0 +1,22 @@
+/* Le gaz : la jauge baisse en roulant, on fait le plein aux pompes du Gaz du Nord, pis on paye en dedans (ou à la pompe). */
+import * as THREE from 'three';
+import {bras} from './foule.js?v=2612231754';
+const CLE='chezmoi_gaz',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+export function essence(k){
+ let S={n:{},d:0,on:1};try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&typeof d==='object'){for(const c in d.n||{})if(Number.isFinite(+d.n[c]))S.n[c]=borne(+d.n[c]);S.d=Math.max(0,Math.min(200,Math.round(+d.d||0)));S.on=d.on===0?0:1}}catch(e){}
+ let sale=0,av=null,mot=0,R=null,fui=false,T=0;const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}},niv=c=>S.n[c]??.72;
+ const cle=()=>k.char.actif()?k.char.quel():null;
+ /* la pompe la plus proche du char arrêté */
+ function pompe(){const st=k.station();if(!st||!cle())return null;const p=k.char.objet().position;let m=null;for(const[x,z]of st.pompes){const X=k.RX+x,d=Math.hypot(X-p.x,z-p.z);if(d<4.3&&(!m||d<m.d))m={x:X,z,d}}return m}
+ function commencer(){const P=pompe(),o=k.char.objet();if(!P||R||Math.abs(k.char.vitesse())>1)return;const c=o.rotation.y,s=Math.sin(c),q=Math.cos(c),dx=P.x-o.position.x,dz=P.z-o.position.z,cote=dx*q-dz*s>=0?1:-1,[w,l]=k.char.dim(),B=(a,b,y)=>V(o.position.x+a*q+b*s,o.position.y+y,o.position.z-a*s+b*q),trou=B(cote*(w+.02),-l*.52,.74),av_=V(P.x-o.position.x,0,P.z-o.position.z).normalize();
+  /* le boyau, de la pompe au char */const de=V(P.x-av_.x*.36,1.12,P.z-av_.z*.36),mi=de.clone().lerp(trou,.5);mi.y=.20;const g=new THREE.Group(),noir=new THREE.MeshStandardMaterial({color:'#16181c',roughness:.6}),t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([de,de.clone().lerp(mi,.45).setY(.52),mi,mi.clone().lerp(trou,.6).setY(.42),trou]),30,.022,7),noir);const pi=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.20),new THREE.MeshStandardMaterial({color:'#c22a22',roughness:.5}));pi.position.copy(trou);pi.rotation.y=c+Math.PI/2;t.castShadow=pi.castShadow=true;g.add(t,pi);k.scene.add(g);
+  R={g,o,n0:niv(o.userData.cle),cote,trou,place:B(cote*(w+.52),-l*.36,0),cap:c-cote*Math.PI/2,t:0,ding:0,noir};k.clac?.()}
+ function finir(){if(!R)return;const r=R;R=null;r.g.traverse(m=>m.geometry?.dispose());r.noir.dispose();r.g.removeFromParent();const pris=niv(r.o.userData.cle)-r.n0,pts=Math.round(pris*40);if(pts>0){S.d+=pts;fui=false;k.dire(`⛽ ${Math.round(pris*50)} litres : ${pts} points. Va payer en dedans, ou à la pompe`,5000)}garder();k.clac?.();k.quandDette?.()}
+ return{niveau:()=>{const c=cle();return S.on&&c?niv(c):null},remplit:()=>!!R,dette:()=>S.d,mettre(c,v){S.n[c]=borne(v);garder()},payerGaz(n){S.d=0;garder();void n;if(fui){fui=false;k.bon?.(3,'T’es revenu payer ton gaz')}k.quandDette?.()},angle:()=>R?-R.cote*1.35:0,
+  facteur:()=>S.on&&cle()&&niv(cle())<=0?.33:1,illimite(v){if(v!==undefined){S.on=v?0:1;garder()}return!S.on},
+  actions(){if(R)return[['✋ C’est assez',finir]];if(!cle()||Math.abs(k.char.vitesse())>1)return[];const P=pompe();if(!P)return[];const A=[];if(niv(cle())<.97&&S.on)A.push(['⛽ Mettre du gaz',commencer]);if(S.d)A.push(['💳 Payer à la pompe · '+S.d+' points',()=>{if(!k.patron()&&!k.depenser(Math.min(S.d,k.solde())))return;k.dire('💳 Payé. Bonne route !',2500);this.payerGaz()}]);return A},
+  maj(dt){T+=dt;const c=cle();if(!c){if(R)finir();av=null;return}const o=k.char.objet();
+   if(R){if(R.o!==o)return finir();R.t+=dt;const P=k.perso();P.g.position.x=R.place.x;P.g.position.z=R.place.z;P.cap=P.yaw=R.cap;P.g.rotation.y=R.cap;P.g.visible=true;if(R.t>.7){S.n[c]=borne(niv(c)+dt*.135);R.ding+=dt;if(R.ding>.55){R.ding=0;k.ding?.(.35)}}if(niv(c)>=1)finir();return}
+   if(!S.on||!k.brule())return;const p=o.position;if(av){const d=Math.hypot(p.x-av[0],p.z-av[1]);if(d<4){const n=niv(c),m=borne(n-d/15000);S.n[c]=m;if(n>.12&&m<=.12)k.dire('⛽ Y reste pas grand gaz. Le Gaz du Nord est au village',4500);if(n>0&&m<=0)k.dire('⛽ Tu roules sur les vapeurs… Va faire le plein au Gaz du Nord',5500);if((sale+=dt)>6){sale=0;garder()}}}av=[p.x,p.z];
+   /* parti sans payer */if(S.d&&!fui){const st=k.station();if(st){const d=Math.min(...st.pompes.map(([x,z])=>Math.hypot(k.RX+x-p.x,z-p.z)));if(d>110){fui=true;k.mal?.(5,'⛽ Heille ! T’es parti sans payer ton gaz')}}}},
+  corps(I,P){if(!R||!I?.os?.R_UpperArm)return;const c=P.g.rotation.y,s=Math.sin(c),q=Math.cos(c),p=P.g.position;bras(I,'R',R.trou.clone().add(V(-s*.10,.06,-q*.10)),V(-q*.7,-1,s*.7).normalize());bras(I,'L',V(p.x+q*.24+s*.18,p.y+1.0,p.z-s*.24+q*.18),V(q*.6,-1,-s*.6).normalize())}}}

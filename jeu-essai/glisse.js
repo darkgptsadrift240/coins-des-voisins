@@ -2,8 +2,8 @@
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2612231730';
-import {pentures} from './portes.js?v=2612231730';
+import {monter} from './habitacle.js?v=2612231754';
+import {pentures} from './portes.js?v=2612231754';
 
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze 10 branches','Chrome fumé 5 branches','Grillage or','Laque noire 6 branches'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];
@@ -99,6 +99,7 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon}){const [cle,,,fi
   cogner(a,b,f){if(!pret||f<.12)return;const Me=pret.Me,U=usureDe(cle),nz=b>0?Me.nez[0][1]:-Me.arriere;const x=a*Me.flanc[b>0?0:1],y=.42+Math.random()*.22,z=b*nz*(Math.abs(b)>.9?.97:1);const pres=U.d.find(q=>Math.hypot(q[0]-x,q[2]-z)<.3);if(pres)pres[3]=Math.min(1,pres[3]+f*.4);else{U.d.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+f.toFixed(2)]);if(U.d.length>12)U.d.shift()}bosses=-1;U.g=Math.min(1,U.g+f*.12);user();garderU()},
   frotter(f){const U=usureDe(cle);U.g=Math.min(1,U.g+f*.03);U.s=Math.min(1,U.s+f*.02);if(pret){pret.u.graf.value=U.g;pret.u.sale.value=U.s}garderU()},
   salir(d){const U=usureDe(cle);if(U.s>=1)return;U.s=Math.min(1,U.s+d);if(pret)pret.u.sale.value=U.s;garderU()},
+  /* juste la saleté */rincer(){const U=usureDe(cle);U.s=0;if(pret)pret.u.sale.value=0;garderU()},
   laver(){USURE[cle]={s:0,g:0,d:[]};bosses=-1;user();garderU()},etat:()=>({...usureDe(cle)})};
  /* les roues tournent pour vrai : avance en mètres, volant de -1 à 1 */
  p.userData.rouler=(d,volant)=>{if(!pret)return;for(const r of pret.roues){r.angle=(r.angle+d/(pret.Me.rayon*longueur/pret.Me.long))%(Math.PI*2);r.tourne.rotation.x=r.s*r.angle;if(r.avant)r.pivot.rotation.y+=(volant*.52-r.pivot.rotation.y)*.3}};

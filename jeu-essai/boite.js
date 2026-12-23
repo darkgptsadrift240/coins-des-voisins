@@ -12,9 +12,9 @@ export const partSon=t=>borne((t-RALENTI)/(1-RALENTI));
 export function regimeSimple(m,part,gaz=1){let r=m.rap||1;const up=.60+.30*gaz,ba=.34+.36*gaz;if(r<DERNIER&&part/RAPPORTS[r]>up)r++;else if(r>1&&part/RAPPORTS[r-1]<ba)r--;m.rap=r;const but=Math.max(RALENTI,Math.min(.97,part/RAPPORTS[r]));m.reg=(m.reg??but)+(but-(m.reg??but))*.35;return partSon(m.reg)}
 
 const CLE='chezmoi_moteur';
-const lire=()=>{try{const d=JSON.parse(localStorage.getItem(CLE));return d&&typeof d==='object'?{mort:d.mort&&typeof d.mort==='object'?d.mort:{},fragile:d.fragile!==0}:{mort:{},fragile:true}}catch(e){return{mort:{},fragile:true}}};
-const M=lire(),garder=()=>{try{localStorage.setItem(CLE,JSON.stringify({mort:M.mort,fragile:M.fragile?1:0}))}catch(e){}};
-export const moteurMort=c=>!!M.mort[c],reparerMoteur=c=>{if(M.mort[c]){delete M.mort[c];garder()}},fragile=v=>{if(v!==undefined){M.fragile=!!v;garder()}return M.fragile};
+const lire=()=>{try{const d=JSON.parse(localStorage.getItem(CLE));return d&&typeof d==='object'?{mort:d.mort&&typeof d.mort==='object'?d.mort:{},fragile:d.fragile!==0,huile:Math.max(0,Math.min(9,+d.huile||0))}:{mort:{},fragile:true,huile:0}}catch(e){return{mort:{},fragile:true,huile:0}}};
+const M=lire(),garder=()=>{try{localStorage.setItem(CLE,JSON.stringify({mort:M.mort,fragile:M.fragile?1:0,huile:M.huile}))}catch(e){}};
+export const moteurMort=c=>!!M.mort[c],reparerMoteur=c=>{if(M.mort[c]){delete M.mort[c];garder()}},/* une bouteille d'huile sauve le moteur une fois */huile=n=>{if(n){M.huile=Math.min(9,M.huile+n);garder()}return M.huile},fragile=v=>{if(v!==undefined){M.fragile=!!v;garder()}return M.fragile};
 
 export function boite(){
  let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0;
@@ -48,4 +48,4 @@ export function boite(){
    /* la chaleur : elle monte dans le rouge, encore plus vite si tu rétrogrades trop tôt */
    if(!mort){const p=vit(r),sur=man&&v>0?Math.max(0,p-1.04):0;if(tr>ROUGE&&(gaz>.25||sur))chaud+=dt*(tr>.94?1/13:1/26);else chaud-=dt*(tr<.75?.09:.045);chaud=Math.max(0,chaud+Math.min(.5,sur*1.6)*dt);
     if(!M.fragile)chaud=Math.min(chaud,.72);const av=chaud>.78?2:chaud>.45?1:0;if(av>(this.n_||0)){avis=av}this.n_=chaud<.3?0:Math.max(this.n_||0,av);
-    if(chaud>=1&&M.fragile)this.sauter()}else chaud=Math.max(0,chaud-dt*.02)}}}
+    if(chaud>=1&&M.fragile){if(M.huile>0){M.huile--;garder();chaud=.30;avis=3}else this.sauter()}}else chaud=Math.max(0,chaud-dt*.02)}}}
