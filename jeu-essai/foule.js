@@ -3,8 +3,12 @@ import * as THREE from 'three';
 const D='m/gens/',modeles={};let gestes=null;
 const lireTete=b=>{const n=new DataView(b).getUint32(0,true);return[JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),4+n]};
 const al=n=>n+(-n&3);
-async function lireGestes(){if(!gestes)gestes=fetch(D+'bouge.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const[h,o]=lireTete(b),r={};
-  for(const n in h){const g=h[n];let p=o+g.o;const os={};for(const[k,m]of g.p){os[k]=new Int16Array(b,p,m*4);p+=m*8}r[n]={n:g.n,d:g.d,os,t:new Int16Array(b,p,g.n*3)}}return r}).catch(e=>{gestes=null;throw e});return gestes}
+const ouvrirGestes=b=>{const[h,o]=lireTete(b),r={};
+  for(const n in h){const g=h[n];let p=o+g.o;const os={};for(const[k,m]of g.p){os[k]=new Int16Array(b,p,m*4);p+=m*8}r[n]={n:g.n,d:g.d,v:(g.v||0)/100,os,t:new Int16Array(b,p,g.n*3)}}return r};
+const lireFichier=n=>fetch(D+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ouvrirGestes);
+async function lireGestes(){if(!gestes)gestes=lireFichier('bouge.bin').catch(e=>{gestes=null;throw e});return gestes}
+/* la marche, s’accroupir, travailler, jaser : un deuxième paquet, juste quand on en a besoin */
+let gestes2=null;export async function plusDeGestes(){const a=await lireGestes();if(!gestes2)gestes2=lireFichier('bouge2.bin').then(b=>Object.assign(a,b)).catch(e=>{gestes2=null;throw e});return gestes2}
 async function lireModele(n){if(!modeles[n])modeles[n]=fetch(D+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(async b=>{let[h,p]=lireTete(b);p=al(p);const v=h.n,pr=(T,c)=>{const a=new T(b,p,c);p+=al(a.byteLength);return a};
   const P=pr(Int16Array,v*3),U=pr(Uint16Array,v*2),N=pr(Int8Array,v*4),I=pr(Uint8Array,v*4),W=pr(Uint8Array,v*4),X=pr(Uint16Array,h.i),im=new Uint8Array(b,p,h.img);
   const g=new THREE.BufferGeometry(),pos=new Float32Array(v*3);for(let i=0;i<v*3;i++)pos[i]=P[i]/100;
@@ -25,14 +29,14 @@ export async function personne(nom,{ombre=true}={}){const[M,G]=await Promise.all
    qa.normalize();if(w>=1)b.quaternion.copy(qa);else b.quaternion.slerp(qa,w)}
   const T=a.t,l=k=>(T[i*3+k]+(T[i*3+3+k]-T[i*3+k])*r)/50,e=y0/92,p=os.racine.position;if(w>=1)p.set(l(0)*e,l(1)*e,l(2)*e);else{p.x+=(l(0)*e-p.x)*w;p.y+=(l(1)*e-p.y)*w;p.z+=(l(2)*e-p.z)*w}};
  const I={racine,mesh,os,nom,haut:M.h/100,
-  jouer(n,{fondu=.45,depuis=null,vitesse=1,unefois=null}={}){const a=G[n];if(!a){console.warn('geste',n);return}if(g){av={g,t,vite};f=0;df=fondu}g=a;I.geste=n;t=depuis??0;vite=vitesse;fini=unefois},
+  jouer(n,{fondu=.45,depuis=null,vitesse=1,unefois=null}={}){const a=G[n];if(!a){console.warn('geste',n);return}if(g){av={g,t,vite};f=0;df=fondu}g=a;I.geste=n;I.pas=a.v;t=depuis??0;vite=vitesse;fini=unefois},
   /* pas=1 : à chaque image ; plus loin, on espace */
   maj(dt,pas=0){if(!g)return;t+=dt*vite;attente+=dt;if(av){av.t=(av.t+dt*av.vite)%av.g.d;f=Math.min(1,f+dt/df)}
    if(t>=g.d){if(fini){const s=fini;fini=null;I.jouer(s,{depuis:Math.random()*3});return}t%=g.d}
    if(attente<pas)return;attente=0;if(av&&f<1){poser(av.g,av.t,1);poser(g,t,f*f*(3-2*f))}else{av=null;poser(g,t,1)}},
   enlever(){racine.removeFromParent();mesh.skeleton.dispose()}};
  return I}
-export const GENS=['f1','f3','f5','f8','f12','fp','m2','m5','m8','m12','m16','jardin','chantier'];
+export const GENS=['bucheron','m1','m18','m20','f2','f13','f17','f1','f3','f5','f8','f12','fp','m2','m5','m8','m12','m16','jardin','chantier'];
 export const estFemme=n=>n[0]==='f';
 
 /* les mêmes gestes, mais pour ton personnage à toi */

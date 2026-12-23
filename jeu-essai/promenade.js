@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612222332';
+import {sonsDeChar} from './sons.js?v=2612230012';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -13,7 +13,7 @@ const volume=()=>muet?0:(k.radioJoue()?.18:.8)*(k.niveau?.()??.8)*1.25;
 function env(t0,attaque,duree,fort){const g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(fort,t0+attaque);g.gain.exponentialRampToValueAtTime(.001,t0+duree);g.connect(sortie);return g}
 function souffle(t0,type,f,q,duree,fort,attaque=.005){const s=ac.createBufferSource(),fl=ac.createBiquadFilter();s.buffer=bruitB;fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(env(t0,attaque,duree,fort));s.start(t0,Math.random()*.7,duree+.05)}
 function note(t0,type,f0,f1,duree,fort){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+duree);o.connect(env(t0,.004,duree,fort));o.start(t0);o.stop(t0+duree+.02)}
-function jouer(f){if(!audio())return;sortie.gain.value=volume();if(sortie.gain.value)f(ac.currentTime+.01)}
+function jouer(f){if(!audio())return;sortie.gain.value=volume();sortie.details=Math.min(1.6,k.details?.()??1);if(sortie.gain.value)f(ac.currentTime+.01)}
 const pas=neige=>jouer(t=>{const v=.85+Math.random()*.3;if(neige){for(let i=0;i<4;i++)souffle(t+i*.028*v,'bandpass',(1300+Math.random()*1500)*v,.9,.06,.22-i*.035,.008);souffle(t,'lowpass',320,.7,.13,.3,.012)}
  else{souffle(t,'lowpass',520*v,1,.09,.45);note(t,'sine',110*v,60,.09,.25);souffle(t+.012,'highpass',2600,.7,.03,.05)}});
 const toc=()=>jouer(t=>{for(const d of[0,.21,.4]){note(t+d,'sine',185,105,.13,.7);note(t+d,'triangle',420,260,.05,.22);souffle(t+d,'lowpass',900,1,.05,.4)}});
