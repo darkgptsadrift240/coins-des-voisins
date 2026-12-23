@@ -1,10 +1,10 @@
 /* Autour de la piste, à pied : le paddock en arrière des garages, les grandes estrades avec du vrai monde, le coin DJ, pis le lac avec sa pisciculture.
    La foule : des photos de nos personnages Rocketbox (MIT) cuites dans une seule image. Les commerces pis les écuries sont inventés. */
 import * as THREE from 'three';
-import {soudeur,mat} from './souder.js?v=2612230607';
-import {matSol,matEau,MOMENTS,vague} from './nature.js?v=2612230607';
-import {truite,ESPECES_T} from './truite.js?v=2612230607';
-import {personne,plusDeGestes} from './foule.js?v=2612230607';
+import {soudeur,mat} from './souder.js?v=2612230626';
+import {matSol,matEau,MOMENTS,vague} from './nature.js?v=2612230626';
+import {truite,ESPECES_T} from './truite.js?v=2612230626';
+import {personne,plusDeGestes} from './foule.js?v=2612230626';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},EAU=-.42;
 export const LAC=[24,18],BORD=1.62;/* demi-axes de l’eau ; jusqu’où va la berge */
 const repere=(ox,oz,a)=>{const c=Math.cos(a),s=Math.sin(a);return{ox,oz,a,m:(x,z)=>[ox+x*c+z*s,oz-x*s+z*c],l:(x,z)=>{const u=x-ox,v=z-oz;return[u*c-v*s,u*s+v*c]}}};

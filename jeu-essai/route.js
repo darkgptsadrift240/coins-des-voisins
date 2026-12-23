@@ -1,10 +1,10 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
 import * as THREE from 'three';
-import {village} from './village.js?v=2612230607';
-import {silhouette} from './silhouette.js?v=2612230607';
-import {sentier} from './sentier.js?v=2612230607';
-import {patinoire} from './patinoire.js?v=2612230607';
+import {village} from './village.js?v=2612230626';
+import {silhouette} from './silhouette.js?v=2612230626';
+import {sentier} from './sentier.js?v=2612230626';
+import {patinoire} from './patinoire.js?v=2612230626';
 
 export const RX=5000; /* dans le jeu : x = x de la carte + RX */
 export const surRoute=x=>x>3000&&x<8000;/* après 8000, c’est le chemin des poteaux */
@@ -79,11 +79,11 @@ export function route(k){
   /* le revêtement : des planches de clin, dessinées dans la matière (aucun triangle de plus) */
   const clin=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float yM;').replace('#include <begin_vertex>','#include <begin_vertex>\nyM=(instanceMatrix*vec4(position,1.)).y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float yM;').replace('#include <color_fragment>','#include <color_fragment>\n{float u=yM/.17,w=fwidth(u),l=fract(u),k=1.-smoothstep(.25,.8,w);diffuseColor.rgb*=1.-k*(.26*(1.-smoothstep(0.,.10+w,l))+.07*(1.-l));}')};return m};
   const im={mur:[boite,clin(M('#ffffff',{roughness:.8}))],toit:[prisme,M('#ffffff',{roughness:.7,side:THREE.DoubleSide})],neige:[prisme,M('#eef2f8',{roughness:.95,side:THREE.DoubleSide})],
-   cadre:[plan,M('#f4f4f1')],vitre:[plan,M('#1d2933',{roughness:.1,metalness:.7})],chaud:[plan,M('#ffdc9a',{emissive:'#ffb955',emissiveIntensity:.8})],porte:[plan,M('#ffffff')],bloc:[boite,M('#ffffff')]};
+   cadre:[plan,M('#f4f4f1')],vitre:[plan,M('#1d2933',{roughness:.1,metalness:.7})],veille:[plan,M('#1d2933',{roughness:.1,metalness:.7,emissive:'#ffb866',emissiveIntensity:0})],chaud:[plan,M('#ffdc9a',{emissive:'#ffb955',emissiveIntensity:.8})],porte:[plan,M('#ffffff')],bloc:[boite,M('#ffffff')]};
   const q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3();
   const noter=(c,nom,l,lx,y,lz,sx,sy,sz,coul,ry=0)=>{const s=Math.sin(l.t),co=Math.cos(l.t);V.set(l.x+lx*co+lz*s,y,l.z-lx*s+lz*co);q.setFromAxisAngle(Y,l.t+ry);S.set(sx,sy,sz);const m=new THREE.Matrix4().compose(V,q,S);(c.inst.get(nom)||c.inst.set(nom,[]).get(nom)).push([m,coul])};
   const MURS=['#e9e7e0','#d8cdb4','#b9c6cc','#8f9e8a','#9a4a37','#c98a3c','#6e5644','#aab1b5','#cfc3a6','#57718a','#f1efe9','#7d8a93'],TOITS=['#2a2c31','#3a2c26','#6b2620','#2f4a3b','#35445a'],PORTES=['#f2f2ee','#7a2c22','#2f4a3b','#2d3f5c','#4a2f1c'];
-  const fenetre=(c,l,lx,y,lz,w,h,ry)=>{const n=[Math.sin(ry),Math.cos(ry)];noter(c,'cadre',l,lx+n[0]*.03,y,lz+n[1]*.03,w+.16,h+.16,1,null,ry);noter(c,rnd()<.22?'chaud':'vitre',l,lx+n[0]*.06,y,lz+n[1]*.06,w,h,1,null,ry)};
+  const fenetre=(c,l,lx,y,lz,w,h,ry)=>{const n=[Math.sin(ry),Math.cos(ry)];noter(c,'cadre',l,lx+n[0]*.03,y,lz+n[1]*.03,w+.16,h+.16,1,null,ry);{const v=rnd();noter(c,v<.22?'chaud':v<.60?'veille':'vitre',l,lx+n[0]*.06,y,lz+n[1]*.06,w,h,1,null,ry)}};
   const enseigne=(c,l,texte,y,large,fond='#23324a')=>{const t=toile(512,96,(g,w,h)=>{g.fillStyle=fond;g.fillRect(0,0,w,h);g.strokeStyle='#f4ead2';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#f4ead2';let p=50;do{g.font=`bold ${p}px system-ui,sans-serif`;p-=2}while(g.measureText(texte).width>w-44);g.textAlign='center';g.textBaseline='middle';g.fillText(texte,w/2,h/2+2)});
    const o=new THREE.Mesh(new THREE.PlaneGeometry(large,large*96/512),new THREE.MeshStandardMaterial({map:t,roughness:.6,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.15}));const s=Math.sin(l.t),co=Math.cos(l.t),lz=l.d/2+.12;o.position.set(l.x+lz*s,y,l.z+lz*co);o.rotation.y=l.t;c.g.add(o)};
   for(const l of lots){const c=coin(l.x,l.z),{w,d}=l,f=d/2;
@@ -165,6 +165,7 @@ export function route(k){
    c.tas=c.inst=c.sapins=null;c.g.visible=false;c.g.traverse(o=>{o.matrixAutoUpdate=false;o.updateMatrix()})}
   aPied=(x,z)=>!mouille(x,z)&&!maisons.pres(x,z,30).some(l=>{if(l.libre)return false;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z,eg=l.sorte==='eglise';return Math.abs(dx*c-dz*s)<(eg?Math.min(Math.max(l.w,11),16):l.w)/2+.45&&Math.abs(dx*s+dz*c)<(eg?Math.min(Math.max(l.d,20),30)+8.6:l.d)/2+.45})&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.5);
   horsRue=(x,z)=>!mouille(x,z)&&!vil.plein(x,z,.9)&&!maisons.pres(x,z,24).some(l=>Math.hypot(x-l.x,z-l.z)<l.r*.82)&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.55);
+  /* la nuit : les fenêtres s'allument, les lampadaires font des ronds de lumière */k.heure?.abonner((n,m)=>{im.veille[1].emissiveIntensity=.95*n;im.veille[1].metalness=.7*(1-n);im.chaud[1].emissiveIntensity=.8+.75*n;vil.nuit(n,m)});
   fini=true}
 
  return{

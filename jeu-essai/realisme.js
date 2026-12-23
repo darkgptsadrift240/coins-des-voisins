@@ -140,7 +140,7 @@ A('dedans','🖼️ Au mur','applique','🏮','Applique en cuivre',p=>{poser(p,'
 
 /* ---------- la maison en dedans : plancher et murs ---------- */
 function decorDedans(S){const mat=new THREE.MeshStandardMaterial({map:charger('plancher.jpg',7,12),bumpMap:charger('plancher_b.jpg',7,12,false),bumpScale:.8,roughnessMap:charger('plancher_r.jpg',7,12,false),roughness:1,color:'#d9ccbc',envMapIntensity:.6});
- const f=mesh(new THREE.PlaneGeometry(14,12),mat,S,0,0,0);f.rotation.x=-Math.PI/2;f.castShadow=false;S.background=new THREE.Color('#10151f')}
+ const f=mesh(new THREE.PlaneGeometry(14,12),mat,S,0,0,0);f.rotation.x=-Math.PI/2;f.castShadow=false;S.userData.plancher=f;S.background=new THREE.Color('#10151f')}
 for(const cle of['mur2','mur4','porte','fenetrem','demi']){const fab=defs[cle]?.fab;if(!fab)continue;defs[cle].fab=(p,t)=>{fab(p,t);const m=p.userData.mats[0];m.color.set('#e8e2d5');m.normalMap=platre;m.normalScale.set(.14,.14);m.roughness=.93;m.color.set('#ddd8cc');m.envMapIntensity=.6;
  p.traverse(o=>{if(!o.isMesh||o.material===m)return;const c=o.material.color?.getHexString();if(c==='8a5a2e')o.material=bois('#8a5a2e');else if(c==='f4f1ea')o.material=blanc;else if(o.material.emissiveIntensity<1&&o.material.emissive?.getHex()){o.material=vitre}})}}
 const vueHiver=toileT(256,(x,n)=>{const g=x.createLinearGradient(0,0,0,n);g.addColorStop(0,'#6f93c4');g.addColorStop(.62,'#d9e4ee');g.addColorStop(.63,'#eef3f8');g.addColorStop(1,'#cfdbe8');x.fillStyle=g;x.fillRect(0,0,n,n);
