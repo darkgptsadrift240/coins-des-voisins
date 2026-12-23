@@ -1,7 +1,7 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612230204';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612230256';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -180,7 +180,7 @@ export function conduite(k){
    if(dansTerrain(x,z)&&!(Math.abs(x+2.2)<2.6&&Math.abs(z+6.2)<1.6)&&!boites.some(q=>x>q.min.x&&x<q.max.x&&z>q.min.z&&z<q.max.z)){place=[x,z];break}}
   if(place){P.g.position.set(place[0],0,place[1]);P.cap=Math.atan2(place[0]-g.position.x,place[1]-g.position.z)}g.userData.int?.userData.lumieres?.(0,false,false);{const pe=penture(g);if(pe){pe.portes(1,0);setTimeout(()=>{if(auto!==g)pe.portes(0,0)},1100)}}feux=false;eclat=0;auto=g;redresser();aplat();auto=null;v=0;P.g.visible=true;k.zoom(zmAvant);sauver();if(marche()&&mode()==='dehors')k.refaireObstacles()}
  /* on marche jusqu’à la porte du chauffeur, pis on embarque ; si le chemin est bouché, on embarque quand même */
- function monter(g){const [w]=taille(g),c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),p=persos.dehors.g.position;let m=null;for(const a of[w+.5,-w-.5]){const x=g.position.x+a*c,z=g.position.z-a*s;if(!dansTerrain(x,z))continue;const d=Math.hypot(x-p.x,z-p.z);if(!m||d<m[2]-.8)m=[x,z,d]}
+ function monter(g){if(k.tropBu?.()){k.dire('🍺 T’as pris un verre : ton char reste ici. Le 📱 te trouve un lift',4500);return}const [w]=taille(g),c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),p=persos.dehors.g.position;let m=null;for(const a of[w+.5,-w-.5]){const x=g.position.x+a*c,z=g.position.z-a*s;if(!dansTerrain(x,z))continue;const d=Math.hypot(x-p.x,z-p.z);if(!m||d<m[2]-.8)m=[x,z,d]}
   const entrer=()=>{if(vers!==g)return;vers=null;if(auto||!items.dehors.includes(g))return;persos.dehors.cap=Math.atan2(g.position.x-p.x,g.position.z-p.z);k.clac?.();embarquer(g)};vers=g;
   if(!m||m[2]<.9||!k.marcherVers?.(m[0],m[1],entrer))entrer();else setTimeout(()=>{if(vers===g)entrer()},1300)}
  bAuto.onclick=()=>{if(auto){debarquer();k.clac?.()}else{const g=proche(persos.dehors.g.position);if(g)monter(g)}};

@@ -1,5 +1,5 @@
 /* Manon, aux kayaks : elle te demande ce que t’as envie de faire, elle te passe l’embarcation, pis tu embarques au quai. */
-import {personne} from './foule.js?v=2612230204';
+import {personne} from './foule.js?v=2612230256';
 export const QX=-12.2,FIN=-13.0,ILE=[-27,-47],COIN_P=[-20.6,-41.2],MANON=[QX+2.55,-6.9];
 const PI=Math.PI;
 export function manon(c){
@@ -16,5 +16,5 @@ return{ouvrir,choisir,panneau:pan,get actif(){return !!marche},get perso(){retur
  async peupler(){I=await personne('fp');I.surnom='Manon';I.dits=['Les kayaks sont là, la rivière est là, il manque juste toi.','J’ai descendu les rapides à reculons, une fois. Pas exprès.','La veste, c’est pas une suggestion.','Le meilleur siège du show, c’est sur l’eau.'];const y=haut(...MANON);I.racine.position.set(MANON[0],y,MANON[1]);I.cap0=.35;I.racine.rotation.y=.35;G.add(I.racine);I.occupe=true;I.gestes=['f_idle_breathe_01'];I.prochain=1e9;I.jouer('f_idle_breathe_01');I.maj(.001);obst.push([...MANON,.36]);return I},
  /* elle te laisse passer : tu marches jusqu’au bout du quai, pis tu embarques */
  scenario(dt){const m=marche;if(!m)return false;m.t+=dt;const p=k.position(),b=m.L[m.e];const dx=RX+b[0]-p.x,dz=b[1]-p.z,l=Math.hypot(dx,dz);if(l<.08||m.t>8){if(m.t>8){p.x=RX+b[0];p.z=b[1]}m.t=0;m.e++;if(m.e>=m.L.length){marche=null;partir(m.q)}return m.e<m.L.length}const a=Math.min(l,1.75*dt);p.x+=dx/l*a;p.z+=dz/l*a;k.cap(Math.atan2(dx,dz));return true},
- actions(x,z){return marche||!pan.hidden?[]:Math.hypot(x-MANON[0],z-MANON[1])<2.6||Math.abs(x+18.2)<3.4&&z<-4.2&&z>-9?[['🛶 Demander un kayak à Manon',ouvrir]]:[]},
+ actions(x,z){return marche||!pan.hidden?[]:Math.hypot(x-MANON[0],z-MANON[1])<2.6||Math.abs(x+4)<3.2&&z<-4.6&&z>-9?[['🛶 Demander un kayak à Manon',ouvrir]]:[]},
  maj(dt,p){T+=dt;if(!pan.hidden&&Math.hypot(p.x-RX-MANON[0],p.z-MANON[1])>8)clore();if(pan.hidden&&I&&I.finVise>1e8)I.finVise=0}}}

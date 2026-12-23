@@ -2,11 +2,11 @@
    Tout le décor fixe est soudé en un seul morceau, pour que ça reste léger. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {personne} from './foule.js?v=2612230204';
-import {vraieBete} from './betes.js?v=2612230204';
-import {QX,MANON} from './manon.js?v=2612230204';
+import {personne} from './foule.js?v=2612230256';
+import {vraieBete} from './betes.js?v=2612230256';
+import {QX,MANON} from './manon.js?v=2612230256';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),lisse=u=>{u=borne(u,0,1);return u*u*(3-2*u)};
-export const CABINES=[[13.98,22.4],[15.32,22.4]],FILE=[13.1,20.4],LAVE=[12.98,22.65];const LC=1.18,PC=1.2,HC=2.2,CAMION=[-2.2,15.6],ENCLOS=[-20.9,10.2,3.1,2.3],BACS=[[-6.6,15.2],[.1,5.9],[13.7,8.4]],TABLES=[[-6.0,12.0,.25],[.9,11.6,-.3]],TOURS=[1.75,11.85],TZ=8.7;
+export const CABINES=[[13.98,22.4],[15.32,22.4]],FILE=[13.1,20.4],LAVE=[12.98,22.65];const LC=1.18,PC=1.2,HC=2.2,CAMION=[-2.2,15.6],ENCLOS=[-20.9,10.2,3.1,2.3],BACS=[[-6.6,15.2],[2.15,2.7],[17.0,8.3]],TABLES=[[-6.0,12.0,.25],[.9,11.6,-.3]],TOURS=[1.75,11.85],TZ=8.7;
 export function festival(c){
 const {G,RX,EAU,haut,obst,petit,toile,dire,k}=c;let T=0,seance=null,portes=[],voyants=[],occ=[null,null],betes=[],nageurs=[],lanternes=null,fanions=null,ecrans=[],vendeur=null,attente=0,recu=0,epluche=null;
 /* ---------- souder ---------- */
@@ -26,7 +26,7 @@ function feuille(){return toile(1024,1024,x=>{const R=(r,c_)=>{x.fillStyle=c_;x.
  R(F.kayaks,'#0f5f8a');t('🛶 KAYAKS',540,446,'900 38px '+ui,'#fff');t('chez Manon',540,490,'700 28px '+ui,'#ffe27a');R(F.ferme,'#6d4526');x.strokeStyle='#e9d6a4';x.lineWidth=8;x.strokeRect(436,526,582,118);t('🐐 LA P’TITE FERME 🐑',727,586,'900 50px '+ui,'#ffeec2');
  {const g=x.createLinearGradient(0,520,0,1024);g.addColorStop(0,'#ff2f8a');g.addColorStop(.5,'#6a2bd8');g.addColorStop(1,'#13b5d6');x.fillStyle=g;x.fillRect(...F.tour);x.save();x.translate(100,772);x.rotate(-PI/2);t('LE COIN DES VOISINS',0,-26,'900 44px '+ui,'#fff');t('au bord de l’eau',0,32,'700 36px '+ui,'#ffe27a');x.restore()}
  for(const[q,a,b,s]of[['drapeau','#ff8a1f','#e0246b','PARTY'],['drapeau2','#19b6c9','#2447c8','KAYAK']]){const r=F[q],g=x.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(...r);x.save();x.translate(r[0]+75,r[1]+190);x.rotate(-PI/2);t(s,0,4,'900 92px '+ui,'#fff');x.restore()}
- R(F.plan,'#f3ead2');x.strokeStyle='#5a4226';x.lineWidth=8;x.strokeRect(546,666,472,352);t('LE SITE',782,700,'900 38px '+ui,'#5a2a14');['🎧  Scène pis plancher de danse','🔥  Feu de camp','🌽  L’épluchette','🐐  La p’tite ferme','🖋️  Tatou chez Ruby','♟️  Échecs','🚻  Toilettes','🛶  Quai et kayaks'].forEach((s,i)=>t(s,570,744+i*34,'700 24px '+ui,'#33291c','left'))})}
+ R(F.plan,'#f3ead2');x.strokeStyle='#5a4226';x.lineWidth=8;x.strokeRect(546,666,472,352);t('LE SITE',782,700,'900 38px '+ui,'#5a2a14');['🎧  Scène pis plancher de danse','🔥  Feu de camp','🌽  L’épluchette','🐐  La p’tite ferme','🖋️  Tatou chez Ruby','♟️  Échecs','🚻  Toilettes','🛶  Kayaks, chez Manon','🍸  Bar, chez Jess'].forEach((s,i)=>t(s,570,738+i*31,'700 23px '+ui,'#33291c','left'))})}
 /* ---------- les toilettes ---------- */
 const BLEU='#1f6fb8',CREME='#e9eef2';
 function cabine(i){const[x,z]=CABINES[i],y=haut(x,z)+.06,q=coin(x,z,0,y);q.b(LC+.06,.5,PC+.06,'#23272d',0,-.24,0);q.b(LC-.06,.02,PC-.06,'#5a6068',0,.02,0);
@@ -99,7 +99,7 @@ function eaux(){for(const[n,o]of petit?[['canard',0],['cane',1.1]]:[['canard',0]
 function majEaux(p){for(const a of nageurs){const g=a.g;if(a.eau){const t=T*.075-a.o*.22,x=9+Math.sin(t)*6.5,z=-15.9+Math.cos(t*2)*1.25,dx=Math.cos(t)*6.5,dz=-Math.sin(t*2)*2.5;g.position.set(x+a.o*.3,EAU+.015,z);g.rotation.y=Math.atan2(dx,dz)}else{const t=T*.05-a.o*.16,x=17.5+Math.sin(t)*4.2,z=-7.4+Math.sin(t*2.0+1)*.55;g.position.set(x,haut(x,z),z);g.rotation.y=Math.atan2(Math.cos(t)*4.2,Math.cos(t*2+1)*1.1)}g.anime(T,a.eau?.25:.24)}
  lanternes.userData.p.forEach(([x,z],i)=>lanternes.setMatrixAt(i,m4.makeTranslation(x,EAU+.07+Math.sin(T*1.3+i*1.7)*.025,z)));lanternes.instanceMatrix.needsUpdate=true}
 /* ---------- les drapeaux qui battent au vent ---------- */
-function drapeaux(){const L=[],mats=[[-4.4,-8.5,0],[1.4,-8.6,1],[12.2,-8.5,0],[-22.8,-8.2,1],[19.4,8.2,0],[22.6,-7.8,1]];for(const[x,z,n]of mats){const y=haut(x,z),h=3.5,q=coin(x,z,0,y);q.c(.018,.028,h+.35,'#d5d9de',0,(h+.35)/2,0,0,0,0,7);q.c(.2,.24,.1,'#2a2d31',0,.05,0);obst.push([x,z,.16]);const g=new THREE.PlaneGeometry(.95,2.7,8,6),u=g.attributes.uv,r=n?F.drapeau2:F.drapeau,D=new Float32Array(u.count*2);for(let i=0;i<u.count;i++){D[i*2]=u.getX(i);D[i*2+1]=x;u.setXY(i,(r[0]+u.getX(i)*r[2])/1024,1-(r[1]+(1-u.getY(i))*r[3])/1024)}g.setAttribute('aD',new THREE.BufferAttribute(D,2));g.applyMatrix4(mat(x-.5,y+h-1.15,z,0,PI,0));L.push(g)}
+function drapeaux(){const L=[],mats=[[16.6,-8.6,0],[1.4,-8.6,1],[12.2,-8.5,0],[-22.8,-8.2,1],[19.4,8.2,0],[22.6,-7.8,1]];for(const[x,z,n]of mats){const y=haut(x,z),h=3.5,q=coin(x,z,0,y);q.c(.018,.028,h+.35,'#d5d9de',0,(h+.35)/2,0,0,0,0,7);q.c(.2,.24,.1,'#2a2d31',0,.05,0);obst.push([x,z,.16]);const g=new THREE.PlaneGeometry(.95,2.7,8,6),u=g.attributes.uv,r=n?F.drapeau2:F.drapeau,D=new Float32Array(u.count*2);for(let i=0;i<u.count;i++){D[i*2]=u.getX(i);D[i*2+1]=x;u.setXY(i,(r[0]+(z<0?1-u.getX(i):u.getX(i))*r[2])/1024,1-(r[1]+(1-u.getY(i))*r[3])/1024)}g.setAttribute('aD',new THREE.BufferAttribute(D,2));g.applyMatrix4(mat(x-.5,y+h-1.15,z,0,PI,0));L.push(g)}
  const m=new THREE.MeshLambertMaterial({map:TX,side:THREE.DoubleSide,emissive:'#fff',emissiveMap:TX,emissiveIntensity:.28}),un_={t:{value:0}};m.onBeforeCompile=s=>{s.uniforms.uT=un_.t;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;attribute vec2 aD;').replace('#include <begin_vertex>','vec3 transformed=position;transformed.z+=sin(aD.x*5.-uT*5.2+aD.y)*.17*aD.x;transformed.y-=aD.x*aD.x*.10;')};fanions=new THREE.Mesh(mergeGeometries(L),m);fanions.userData.t=un_.t;fanions.castShadow=true;G.add(fanions)}
 /* ---------- le coin de Manon ---------- */
 function kiosque(){const q=coin(MANON[0]+1.5,MANON[1]+.1,.12),b='#7a5638';for(const X of[-1,1]){q.c(.05,.06,2.3,b,X,1.1,-.25,0,0,0,8);q.c(.05,.06,2.0,b,X,.95,.55,0,0,0,8)}for(let i=0;i<9;i++)q.b(.27,.03,1.35,i%2?'#f4f1e6':'#0f7fb0',-1.08+i*.27,2.24,.14,.22);q.b(2.1,.05,.45,'#a4774c',0,.95,.55);q.b(2.0,.8,.04,'#8a5f3a',0,.55,.74);q.a(F.kayaks,1.5,.72,0,1.86,.62,0);q.b(1.56,.78,.03,'#0a3f5c',0,1.86,.60);
@@ -116,7 +116,7 @@ function maisons(){/* en bas, à côté de la rivière */{const q=coin(-36.5,-2.
 /* ---------- bâtir ---------- */
 let TX,matC,matA;
 function batir(){TX=feuille();matC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.04});matC.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aE;varying float vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vE;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor*vE;')};matA=new THREE.MeshStandardMaterial({map:TX,emissive:'#fff',emissiveMap:TX,emissiveIntensity:.42,roughness:.7});
- cabine(0);cabine(1);bacs(BACS[0],.0);bacs(BACS[1],2.4);bacs(BACS[2],-.5);camion();TABLES.forEach(table);petitsTrucs();scene_();ferme();eaux();drapeaux();kiosque();maisons();
+ cabine(0);cabine(1);bacs(BACS[0],.0);bacs(BACS[1],PI/2);bacs(BACS[2],.12);camion();TABLES.forEach(table);petitsTrucs();scene_();ferme();eaux();drapeaux();kiosque();maisons();
  const g=new THREE.Mesh(mergeGeometries(P),matC);g.castShadow=g.receiveShadow=true;g.name='festival';G.add(g);const a=new THREE.Mesh(mergeGeometries(A),matA);G.add(a);P=A=null}
 async function peupler(){const I=await personne('fchef');I.surnom='Mado';I.dits=['Suivant ! Du beurre, du sel ? Les deux, voyons.','Du blé d’Inde de l’île d’Orléans, cueilli à matin.','Tu veux manger ? Épluches-en trois, pis on jase après.','Roule-le dans le beurre, sois pas gêné.'];I.racine.position.set(CAMION[0]-.45,haut(...CAMION)+.1,CAMION[1]-.42);I.racine.rotation.y=PI;I.cap0=PI;G.add(I.racine);I.occupe=true;I.gestes=['f_idle_breathe_01'];I.geste='f_idle_breathe_01';I.prochain=1e9;I.jouer('f_idle_breathe_01');I.maj(.001);vendeur=I;return I}
 /* ce qu’elle vend : même longueur qu’une bouteille, le bout à la bouche */
