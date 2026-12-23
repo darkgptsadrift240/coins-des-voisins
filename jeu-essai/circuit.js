@@ -1,11 +1,11 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {TRACES,AUTOUR} from './traces.js?v=2612222322';
-import {ambiance} from './ambiance.js?v=2612222322';
-import {matSol,plantes} from './nature.js?v=2612222322';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612222322';
-import {stand} from './stand.js?v=2612222322';
+import {TRACES,AUTOUR} from './traces.js?v=2612222332';
+import {ambiance} from './ambiance.js?v=2612222332';
+import {matSol,plantes} from './nature.js?v=2612222332';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612222332';
+import {stand} from './stand.js?v=2612222332';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -81,7 +81,7 @@ body.circuit #haut,body.circuit .bauto,body.circuit .bprom,body.circuit #mini,bo
 const el=(t,p,o={})=>{const x=document.createElement(t);Object.assign(x,o);p.append(x);return x};
 const hud=el('div',document.body,{id:'cir',hidden:true}),hb=el('b',hud),h1=el('div',hud),h2=el('div',hud),hcl=el('div',hud,{className:'cl'}),gros=el('div',document.body,{id:'cirg'}),mini=el('canvas',document.body,{id:'cirm',width:240,height:240,hidden:true}),bande=el('div',document.body,{id:'cirb',hidden:true}),barv=el('div',document.body,{id:'cirv',hidden:true}),barp=el('div',document.body,{id:'cirp',hidden:true}),bx=el('div',document.body,{id:'cirx'});
 /* les petits boutons, tranquilles dans le coin */
-for(const [id,t,n,f] of[['cirvue','🎥','Changer de vue',()=>k.vueSuivante?.()],['cirpuits','🔧','Aux puits',()=>api.auxPuits()],['cirson','📻','Radio et autres boutons',()=>$('haut').classList.toggle('ouvert')],['cirmaison','🏠','Rentrer chez moi',()=>{if(jeu&&['course','grille'].includes(jeu.phase)&&!bx.sur){bx.sur=setTimeout(()=>bx.sur=0,2500);dire('Encore une fois sur 🏠 pour lâcher la course');return}k.rentrer()}]]){const b=el('button',bx,{id,textContent:t,title:n,onclick:()=>{b.blur();f()}});b.setAttribute('aria-label',n)}
+for(const [id,t,n,f] of[['cirvue','🎥','Changer de vue',()=>k.vueSuivante?.()],['cirpuits','🔧','Aux puits',()=>api.auxPuits()],['cirson','📻','Musique',()=>k.musique?.()],['cirmaison','🏠','Rentrer chez moi',()=>{if(jeu&&['course','grille'].includes(jeu.phase)&&!bx.sur){bx.sur=setTimeout(()=>bx.sur=0,2500);dire('Encore une fois sur 🏠 pour lâcher la course');return}k.rentrer()}]]){const b=el('button',bx,{id,textContent:t,title:n,onclick:()=>{b.blur();f()}});b.setAttribute('aria-label',n)}
 const chrono=t=>!Number.isFinite(t)?'—':Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 let choix={piste:lire().piste||'montmagny'},O=options({...lire().options}),E=etatChar(),la=false,fond=null,service=null,plan={pneus:true,essence:1,reparer:true,gomme:'m'},vue=null,qualif=null,film=null,badge=0;
 const garderO=()=>{garder({...lire(),options:O,moment})};

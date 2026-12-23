@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612222322';
+import {sonsDeChar} from './sons.js?v=2612222332';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -9,7 +9,7 @@ function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;
  if(ac.state==='suspended')ac.resume();return ac}
 addEventListener('pointerdown',audio,{once:false,passive:true});
 /* la radio a toujours la priorité : les bruits se font petits quand elle joue */
-const volume=()=>muet?0:(k.radioJoue()?.18:.8);
+const volume=()=>muet?0:(k.radioJoue()?.18:.8)*(k.niveau?.()??.8)*1.25;
 function env(t0,attaque,duree,fort){const g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(fort,t0+attaque);g.gain.exponentialRampToValueAtTime(.001,t0+duree);g.connect(sortie);return g}
 function souffle(t0,type,f,q,duree,fort,attaque=.005){const s=ac.createBufferSource(),fl=ac.createBiquadFilter();s.buffer=bruitB;fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(env(t0,attaque,duree,fort));s.start(t0,Math.random()*.7,duree+.05)}
 function note(t0,type,f0,f1,duree,fort){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+duree);o.connect(env(t0,.004,duree,fort));o.start(t0);o.stop(t0+duree+.02)}
