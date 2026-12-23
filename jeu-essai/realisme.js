@@ -60,7 +60,7 @@ const pieds=(p,w,d,h,m,r=.035)=>{for(const i of[-1,1])for(const j of[-1,1]){cons
 const tour=(p,pts,m,x=0,y=0,z=0)=>mesh(new THREE.LatheGeometry(pts.map(a=>new THREE.Vector2(a[0],a[1])),32),m,p,x,y,z);
 
 /* ---------- modèles photo-réalistes ---------- */
-const cache={};const modele=f=>cache[f]||(cache[f]=GL.loadAsync('m/'+f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);return g.scene}));
+const cache={};const modele=f=>cache[f]||(cache[f]=GL.loadAsync('m/'+f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);/* une vitre « réfractante » force la carte graphique à dessiner toute la scène deux fois : une vitre ordinaire fait pareil à l’œil */g.scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.28;m.depthWrite=false}});return g.scene}));
 /* pose un modèle : largeur (ou hauteur) voulue, centré, le dessous à y */
 function poser(p,f,{l,h,y=0,x=0,z=0,ry=0,dos=false,reserve}){const boiteR=reserve&&new THREE.Mesh(new THREE.BoxGeometry(...reserve),new THREE.MeshBasicMaterial({visible:false}));
  if(boiteR){boiteR.position.set(x,y+reserve[1]/2,z+(dos?reserve[2]/2:0));p.add(boiteR)}

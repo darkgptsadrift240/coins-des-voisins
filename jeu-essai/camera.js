@@ -1,8 +1,8 @@
 /* La caméra pis les branches : on ne passe plus à travers les maisons ni les arbres. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612230332';
-import {ARBRES} from './realisme.js?v=2612230332';
-import {obstacles} from './ville.js?v=2612230332';
+import {OX} from './quartier.js?v=2612230351';
+import {ARBRES} from './realisme.js?v=2612230351';
+import {obstacles} from './ville.js?v=2612230351';
 
 export function solides({boites,lots,pente=()=>0,RX=5000}){
 /* les maisons de la rue : des cases pleines calculées d'avance */
