@@ -2,7 +2,7 @@
    De proche : une version légère derrière la vitre. Assis dedans : la complète, avec le volant qui tourne pis le vrai cadran. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {couper} from './portes.js?v=2612231820';
+import {couper} from './portes.js?v=2612231841';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* v : la vitre du char d’origine ; r : centre du volant ; p : son angle ; c : où va le cadran [y, z, largeur] */
 const SORTES={a:{v:[[-.748,.752,-1.774],[.748,1.218,.765]],r:[-.367,.756,.331],p:.40,c:[.822,.505,.205],oeil:[1.03,-.30]},r:{v:[[-.769,.842,-1.895],[.769,1.241,.688]],r:[-.372,.732,.198],p:.415,c:[.815,.325,.19],oeil:[1.035,-.40]}};
@@ -26,7 +26,7 @@ export function monter(parent,boite,sorte,{couleur=()=>0,montrer=()=>{},cacher=(
   ouvrir(i,a){if(panneaux?.[i])panneaux[i].rotation.y=(i?-1:1)*a*(1)},
   ote(){veut=null;panneaux=null;if(G.parent){G.removeFromParent();cacher(H)}niv=null;G.clear();roue=null;plan=null},
   /* le volant tourne sur son axe */tourner(d){if(!roue)return;roue.quaternion.setFromAxisAngle(axe,-d*2.3)},
-  cadran(canvas){if(!canvas||!niv)return;if(!plan){ec=new THREE.CanvasTexture(canvas);ec.colorSpace=THREE.SRGBColorSpace;plan=new THREE.Mesh(new THREE.PlaneGeometry(1,.74),new THREE.MeshBasicMaterial({map:ec,transparent:true,toneMapped:false,depthWrite:false}));plan.renderOrder=2;plan.position.set(S.r[0],S.c[0],S.c[1]);plan.scale.set(-S.c[2],S.c[2],1);plan.rotation.set(-.22,Math.PI,0,'YXZ');G.add(plan)}ec.needsUpdate=true},
+  cadran(canvas){if(!canvas||!niv)return;if(!plan){ec=new THREE.CanvasTexture(canvas);ec.colorSpace=THREE.SRGBColorSpace;plan=new THREE.Mesh(new THREE.PlaneGeometry(1.42,.604),new THREE.MeshBasicMaterial({map:ec,transparent:true,toneMapped:false,depthWrite:false}));plan.renderOrder=2;plan.position.set(S.r[0],S.c[0],S.c[1]);plan.scale.set(-S.c[2],S.c[2],1);plan.rotation.set(-.22,Math.PI,0,'YXZ');G.add(plan)}ec.needsUpdate=true},
   oeil(cam,tg){G.updateWorldMatrix(true,false);cam.position.set(S.r[0],S.oeil[0],S.oeil[1]).applyMatrix4(G.matrixWorld);void tg},
   /* où s’assoit le chauffeur, dans le monde */siege(v){G.updateWorldMatrix(true,false);return v.set(S.r[0],0,S.oeil[1]).applyMatrix4(G.matrixWorld)},libre(){return!parent.parent}};
  H.pos=v=>parent.getWorldPosition(v);TOUS.add(new WeakRef(H));H.racine=()=>{let o=parent;while(o.parent)o=o.parent;return o};return H}

@@ -1,7 +1,7 @@
 /* Les écoliers pis la brigadière, à la traverse de l'école. Règle numéro un : rien peut leur arriver. Ils font pas partie des piétons qui revolent ;
    autour d'eux autres y a une bulle : le char freine tout seul pis il s'arrête avant, peu importe d'où il arrive. */
 import * as THREE from 'three';
-import {personne,plusDeGestes,manteau} from './foule.js?v=2612231820';
+import {personne,plusDeGestes,manteau} from './foule.js?v=2612231841';
 const PI=Math.PI,H=(a,b)=>a+Math.random()*(b-a),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* la distance où le char est arrêté pour de bon */export const BULLE=4.4;
 const ENFANTS=[['f8',.66,'#e23b5a','#7a3fb0','#ffd24a'],['m16',.70,'#2f6fc0','#c22a22','#20262e'],['f1',.62,'#ffb43b','#1f9d8a','#e23b8a'],['f2',.71,'#2f8a3f','#2456a5',null]];
@@ -18,7 +18,7 @@ export function ecoliers(k){
  const m1=new THREE.Vector3();
  return{etat:()=>({e,n:L.length,B:!!B}),enfants:()=>L.map(o=>pos(o.u,o.t)),brigadiere:()=>B?pos(B.u,B.t):null,partir,
   /* jusqu'à quelle vitesse on a le droit d'avancer, vers où on s'en va (vx,vz) */
-  limite(x,z,vx,vz,demi=2){if(!L.length)return 99;const v=Math.hypot(vx,vz);if(v<.01)return 99;let m=99;for(const[a,b]of[...this.enfants(),this.brigadiere()].filter(Boolean)){const dx=a-x,dz=b-z,d=Math.hypot(dx,dz);if(d>45)continue;const vers=(dx*vx+dz*vz)/(d*v),lat=Math.abs(dx*vz-dz*vx)/v;/* on s'éloigne, ou ça passe large pis eux autres sont sur le trottoir : correct */if(vers<=0)continue;const bouge=e==='traverse'||e==='monte';if(lat>(bouge?5.2:2.6))continue;const reste=d-demi-BULLE*.55;m=Math.min(m,reste<=0?0:Math.sqrt(2*8.5*reste))}return m},
+  limite(x,z,vx,vz,demi=2){if(!L.length)return 99;const v=Math.hypot(vx,vz);if(v<.01)return 99;let m=99;for(const[a,b]of[...this.enfants(),this.brigadiere()].filter(Boolean)){const dx=a-x,dz=b-z,d=Math.hypot(dx,dz);if(d>95)continue;const vers=(dx*vx+dz*vz)/(d*v),lat=Math.abs(dx*vz-dz*vx)/v;/* on s'éloigne, ou ça passe large pis eux autres sont sur le trottoir : correct */if(vers<=0)continue;const bouge=e==='traverse'||e==='monte';if(lat>(bouge?5.2:2.6))continue;const reste=d-demi-BULLE*.55;m=Math.min(m,reste<=0?0:Math.sqrt(2*8.5*reste))}return m},
   maj(dt,x,z,auto){T+=dt;const d=Math.hypot(E.x-x,E.z-z);if(!G){if(d<150&&!charge)venir();return}if(d>230&&!charge){partir();return}if(charge||!B)return;t+=dt;
    /* personne traverse si un char est trop proche pis qu'il roule */const c=auto?{d:Math.hypot(E.x-auto.x,E.z-auto.z),v:Math.abs(auto.v)}:null,libre=!c||c.d>26||c.v<.6&&c.d>BULLE+3.5||c.d>13&&c.v<5;
    if(e==='attend'&&t>(fois?38:5)&&libre){e='monte';t=0;fois++;B.jouer('f_walk_neutral',{fondu:.25})}
