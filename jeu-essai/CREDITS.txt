@@ -47,3 +47,9 @@ Le party, la boutique de tatou et les intérieurs de char
 - Nouveaux personnages et gestes de marche : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt), modèles allégés.
 - Motifs de tatou : dessinés pour « Chez moi » (encre.js), aucun dessin copié.
 - Intérieurs : tirés de « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas et de « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n (Sketchfab, CC BY 4.0), allégés, volant déplacé à gauche, écusson enlevé.
+
+Les animaux réalistes (poules, coq, canards, oies, moineau, vaches, chevreuil, beagle, âne, chèvres, chevaux, cochon, mouton)
+  Microsoft Rocketbox, licence MIT (voir LICENCE_Rocketbox.txt). Allégés, puis animés maison (marche, tête, queue).
+Manon, Ruby, Mado, Flammèche et le reste du monde du party : Microsoft Rocketbox, licence MIT.
+La scène, le kit de DJ, les caisses de son, la boucane, les toilettes, l’épluchette, la p’tite ferme, l’île, les échecs, les maringouins : faits maison.
+Le clip sur l’écran géant : « Épluchette entre voisins », le clip du site Le Coin des Voisins.

@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612230012';
+import {sonsDeChar} from './sons.js?v=2612230122';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -35,25 +35,36 @@ const bPorte=bouton('✊ Cogner et entrer'),bManger=bouton('🍽️ Manger'),bCh
 let ami=null,piste=[],avec=null; /* null : il suit s’il est là ; true : il vient partout ; false : il reste à la maison */
 try{const a=localStorage.getItem('chezmoi_chien');if(a)avec=a==='1'}catch(e){}
 let suit=avec!==false;
-const estChien=g=>!!g.userData.int?.userData.chien;
+const estVraiChien=g=>!!g.userData.int?.userData.chien;
+/* ton animal de compagnie : celui que t’as choisi te suit */
+const ANIMAUX=[['chien','🐕','Chien'],['chat','🐈','Chat'],['poule','🐔','Poule'],['poule2','🐓','Coq'],['canard','🦆','Canard'],['oie','🪿','Oie'],['beagle','🐶','Beagle'],['chevre','🐐','Chèvre'],['mouton','🐑','Mouton'],['cochon','🐖','Cochon'],['cheval','🐎','Cheval'],['vache','🐄','Vache'],['lapin','🐇','Lapin'],['renard','🦊','Renard'],['raton','🦝','Raton'],['lievre','🐾','Lièvre']];
+const GROS={cheval:1.7,vache:1.7,mouton:1.25,cochon:1.25,chevre:1.25},gros=()=>GROS[sorte]||1;let sorte='chien';try{const a=localStorage.getItem('chezmoi_ami');if(ANIMAUX.some(x=>x[0]===a))sorte=a}catch(e){}
+const AMI=()=>ANIMAUX.find(a=>a[0]===sorte),cleAmi=m=>m==='dehors'?sorte:sorte==='chien'?'chieni':sorte==='chat'?'chati':sorte;
+const estChien=g=>sorte==='chien'?estVraiChien(g):g.userData.cle===sorte||sorte==='chat'&&g.userData.cle==='chati';
+const etatDe=g=>{const u=g?.userData.int?.userData;return u?u.chien||u.poule||u.chat||(u.ami_||(u.ami_={vit:0})):null};
 const plusProche=(m,p)=>items[m].filter(estChien).sort((a,b)=>a.position.distanceTo(p)-b.position.distanceTo(p))[0]||null;
-const lacher=()=>{if(ami?.userData.int?.userData.chien)ami.userData.int.userData.chien.vit=0;ami=null;piste=[]};
-bChien.onclick=()=>{avec=avec!==true;suit=avec;try{localStorage.setItem('chezmoi_chien',avec?'1':'0')}catch(e){}
- if(avec){if(!k.marche())marcher();amener();dire('Le chien vient avec toi')}
- else{const g=ami||plusProche(k.mode(),persos[k.mode()].g.position);lacher();if(g){deplacer(g,'dedans',-1.6,.4)}dire('Le chien reste à la maison')}};
+const lacher=()=>{const e=etatDe(ami);if(e)e.vit=0;ami=null;piste=[]};
+const choixAmi=document.createElement('div');choixAmi.id='choixami';choixAmi.hidden=true;{const c=document.createElement('style');c.textContent='#choixami[hidden]{display:none!important}#choixami{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;background:#0f1726f7;border:1px solid #ffffff30;border-radius:14px;padding:11px;color:#eef3ff;font-size:14px;width:min(420px,calc(100vw - 20px));box-sizing:border-box;text-align:center}#choixami .g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}#choixami button{font-size:13px;padding:9px 4px}#choixami button.on{outline:2px solid #ffb43b}';document.head.append(c)}document.body.append(choixAmi);
+function ouvrirAmi(){choixAmi.textContent='';const t=document.createElement('b');t.textContent='Qui vient avec toi ?';const g=document.createElement('div');g.className='g';for(const[c,e,n]of ANIMAUX){const b=document.createElement('button');b.textContent=e+' '+n;b.dataset.c=c;b.className=avec===true&&c===sorte?'on':'';b.onclick=()=>{choixAmi.hidden=true;if(avec!==true||c!==sorte)prendreAmi(c)};g.append(b)}const x=document.createElement('button');x.textContent='🏠 Tout seul';x.dataset.c='';x.onclick=()=>{choixAmi.hidden=true;if(avec===true)basculer();else{suit=false;lacher()}};const f=document.createElement('button');f.textContent='Fermer';f.onclick=()=>choixAmi.hidden=true;choixAmi.append(t,g,x,' ',f);choixAmi.hidden=false}
+/* change d’animal : l’autre retourne à la maison s’il était parti avec toi */
+function prendreAmi(c){const m=k.mode(),av=ami&&items[m].includes(ami)?ami:null;if(c!==sorte){lacher();if(av&&avec===true){if(av.userData.invite){scenes[m].remove(av);items[m].splice(items[m].indexOf(av),1);sauver()}else deplacer(av,'dedans',-1.6,.4)}sorte=c;try{localStorage.setItem('chezmoi_ami',c)}catch(e){}}avec=false;basculer()}
+bChien.onclick=()=>choixAmi.hidden?ouvrirAmi():(choixAmi.hidden=true);
+function basculer(){avec=avec!==true;suit=avec;try{localStorage.setItem('chezmoi_chien',avec?'1':'0')}catch(e){}
+ if(avec){if(!k.marche())marcher();amener();dire(AMI()[1]+' '+AMI()[2]+' : y te suit partout')}
+ else{const g=ami||plusProche(k.mode(),persos[k.mode()].g.position);lacher();if(g){deplacer(g,'dedans',-1.6,.4)}dire(AMI()[1]+' '+AMI()[2]+' : y reste à la maison')}}
 function deplacer(g,vers,x,z){for(const m in items){const i=items[m].indexOf(g);if(i>=0){scenes[m].remove(g);items[m].splice(i,1)}}scenes[vers].add(g);items[vers].push(g);g.position.set(x,0,z);sauver()}
 /* le chien à côté de toi, peu importe où t’es rendu */
 function amener(){const m=k.mode(),P=persos[m],p=P.g.position,x=p.x+Math.cos(P.cap)*.6,z=p.z-Math.sin(P.cap)*.6;
  let g=items[m].find(estChien);
- if(!g){g=items[m==='dehors'?'dedans':'dehors'].find(estChien);if(g)deplacer(g,m,x,z);else{g=creer(m==='dehors'?'chien':'chieni',x,z,m);if(g)sauver()}ami=g;piste=[]}
+ if(!g){g=items[m==='dehors'?'dedans':'dehors'].find(estChien);if(g)deplacer(g,m,x,z);else{g=creer(cleAmi(m),x,z,m);if(g){g.userData.invite=true;sauver()}}ami=g;piste=[]}
  else if(Math.hypot(g.position.x-p.x,g.position.z-p.z)>14){g.position.x=x;g.position.z=z;ami=g;piste=[]}}
 function suivre(m,p,dt){if(!ami||!items[m].includes(ami)){ami=plusProche(m,p);piste=[];if(!ami)return}
- const c=ami.userData.int.userData.chien,d=ami.position,dernier=piste[piste.length-1];
+ const c=etatDe(ami),d=ami.position,dernier=piste[piste.length-1];
  if(!dernier||Math.hypot(p.x-dernier[0],p.z-dernier[1])>.2){piste.push([p.x,p.z]);if(piste.length>80)piste.shift()}
  const loin=Math.hypot(p.x-d.x,p.z-d.z);let v=0;
  /* rendu proche, il marche à côté de toi : jamais entre toi pis la caméra */
- if(loin<2.6){piste.length=Math.min(piste.length,1);const cp=persos[m].cap,r=m==='dehors'?1.0:.75,x=p.x+Math.cos(cp)*r+Math.sin(cp)*.25,z=p.z-Math.sin(cp)*r+Math.cos(cp)*.25,dx=x-d.x,dz=z-d.z,l=Math.hypot(dx,dz);if(l>.28){v=Math.min(5,.7+l*2.6);const av=Math.min(l,v*dt);d.x+=dx/l*av;d.z+=dz/l*av;let e=Math.atan2(dx,dz)-ami.rotation.y;if(l<.6)e=cp-ami.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));ami.rotation.y+=e*Math.min(1,dt*8)}}
- else if(loin>1.15){while(piste.length>1&&Math.hypot(piste[0][0]-d.x,piste[0][1]-d.z)<.3)piste.shift();
+ const G=gros();if(loin<2.6*G){piste.length=Math.min(piste.length,1);const cp=persos[m].cap,r=(m==='dehors'?1.0:.75)*G,x=p.x+Math.cos(cp)*r+Math.sin(cp)*.25,z=p.z-Math.sin(cp)*r+Math.cos(cp)*.25,dx=x-d.x,dz=z-d.z,l=Math.hypot(dx,dz);if(l>.28){v=Math.min(5,.7+l*2.6);const av=Math.min(l,v*dt);d.x+=dx/l*av;d.z+=dz/l*av;let e=Math.atan2(dx,dz)-ami.rotation.y;if(l<.6)e=cp-ami.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));ami.rotation.y+=e*Math.min(1,dt*8)}}
+ else if(loin>1.15*G){while(piste.length>1&&Math.hypot(piste[0][0]-d.x,piste[0][1]-d.z)<.3)piste.shift();
   /* il passe par où tu es passé, pour ne pas traverser les murs */
   const [x,z]=piste.length>3?piste[0]:[p.x,p.z],dx=x-d.x,dz=z-d.z,l=Math.hypot(dx,dz);
   if(l>.01){v=Math.min(5,.8+(loin-1.15)*2.6);const av=Math.min(l,v*dt);d.x+=dx/l*av;d.z+=dz/l*av;const cible=Math.atan2(dx,dz);let e=cible-ami.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));ami.rotation.y+=e*Math.min(1,dt*9)}}
@@ -83,12 +94,12 @@ function porteMaj(dt){if(!etape){if(porte&&porte.rotation.y<0)porte.rotation.y=M
  else if(etape==='sort'&&temps>.8){etape=null;changer('dehors',DEVANT[0],DEVANT[1]+1.6,0); /* un peu plus loin du mur, pour que la caméra te voie */if(porte)porte.rotation.y=-1.2;setTimeout(clac,420)}}
 
 /* ---------- les poules se promènent, pis te suivent un bout ---------- */
-function poules(dt,m,p,marche){let n=0;for(const g of items[m]){const st=g.userData.int?.userData.poule;if(!st)continue;n++;
+function poules(dt,m,p,marche){let n=0;for(const g of items[m]){const st=g.userData.int?.userData.poule;if(!st||g===ami)continue;n++;
   const pos=g.position;if(!st.maison||Math.hypot(pos.x-st.x,pos.z-st.z)>.02){st.maison=[pos.x,pos.z];st.but=null;st.attente=1+Math.random()*3}
   st.vit=0;st.suit??=!['renard','raton'].includes(g.userData.cle);if(g===k.choisi()){st.x=pos.x;st.z=pos.z;continue}
-  let but=null,v=.35;const loin=Math.hypot(p.x-pos.x,p.z-pos.z);
+  let but=null,v=st.pas||.35;const loin=Math.hypot(p.x-pos.x,p.z-pos.z);
   if(marche&&st.suit&&loin<3.2){if(loin>.9+n%3*.3){but=[p.x,p.z];v=1.1}st.maison=[pos.x,pos.z]}
-  else if(st.but)but=st.but;else if((st.attente-=dt)<0){const a=Math.random()*6.28,r=.3+Math.random()*.8;st.but=[st.maison[0]+Math.cos(a)*r,st.maison[1]+Math.sin(a)*r]}
+  else if(st.but)but=st.but;else if((st.attente-=dt)<0){const a=Math.random()*6.28,r=.3+Math.random()*(st.rayon||.8);st.but=[st.maison[0]+Math.cos(a)*r,st.maison[1]+Math.sin(a)*r]}
   if(but){const dx=but[0]-pos.x,dz=but[1]-pos.z,l=Math.hypot(dx,dz),av=Math.min(l,v*dt),x=pos.x+dx/(l||1)*av,z=pos.z+dz/(l||1)*av,mur=m==='dehors'&&Math.abs(x+2.2)<2.5&&Math.abs(z+6.2)<1.5;
    if(l<.08||mur){st.but=null;st.attente=2+Math.random()*5}else{pos.x=x;pos.z=z;const cible=Math.atan2(dx,dz),e=Math.atan2(Math.sin(cible-g.rotation.y),Math.cos(cible-g.rotation.y));g.rotation.y+=e*Math.min(1,dt*8);st.vit=v}}
   st.x=pos.x;st.z=pos.z}}
@@ -110,7 +121,7 @@ function chemin(de,lit){const c=Math.cos(lit.rotation.y),s=Math.sin(lit.rotation
  pts.push(bord);return pts}
 function coucher(){if(dodo)return;if(repas)lever();if(!trouverLit()){dire('Il te faut un lit : « Chambre »');return}
  if(k.marche())marcher();lacher();k.fermerTel();k.choisir(null);
- dodo={etape:'va',t:0,chien:plusProche(k.mode(),persos[k.mode()].g.position)};
+ dodo={etape:'va',t:0,chien:sorte==='chien'?plusProche(k.mode(),persos[k.mode()].g.position):null};
  if(k.mode()==='dehors')dodo.pts=[V(DEVANT[0],0,DEVANT[1]+.5),V(DEVANT[0],0,DEVANT[1])];
  else{const l=trouverLit(),c=Math.cos(l.rotation.y),s=Math.sin(l.rotation.y);dodo.pts=route(persos.dedans.g.position,V(l.position.x-c*1.15,0,l.position.z+s*1.15))}}
 bLit.onclick=coucher;
@@ -183,7 +194,7 @@ function scenarioRepas(dt){const P=persos.dedans,p=P.g.position,R=repas;if(k.mod
 function toucher(g){const cle=g.userData.cle,m=k.mode();
  if(m==='dedans'){if(cle==='lit'){coucher();return true}if(['table','ilot','basse'].includes(cle)){asseoir(null,true);return true}
   if(SIEGES.some(x=>x[0]===cle)){const a_table=cle==='chaise'&&items.dedans.some(t=>['table','ilot','basse'].includes(t.userData.cle)&&Math.hypot(t.position.x-g.position.x,t.position.z-g.position.z)<1.5);asseoir(g,a_table);return true}}
- if(estChien(g)){dep.aller(g.position.x,g.position.z,()=>dire('Bon chien ! 🐶'));return true}
+ if(estChien(g)){dep.aller(g.position.x,g.position.z,()=>dire(sorte==='chien'?'Bon chien ! 🐶':AMI()[1]+' content de te voir !'));return true}
  return false}
 
 return{get sons(){return muet?null:sonsChar()},toucher,barre,clac,rentrerVite(){if(!k.chez())return false;etape=null;dedans();return true},
@@ -196,5 +207,5 @@ return{get sons(){return muet?null:sonsChar()},toucher,barre,clac,rentrerVite(){
   bLit.hidden=!!dodo;
   const rueIci=m==='dehors'&&k.surRue(p.x),pres=m==='dedans'||(rueIci?aSaPorte(p):Math.hypot(p.x-DEVANT[0],p.z-DEVANT[1])<1.9);bPorte.hidden=(m==='dehors'&&!marche)||!pres||!!etape||auto||!!dodo||!!repas||!!k.choisi();bPorte.textContent=rueIci?'🚪 Rentrer chez vous':m==='dehors'?'✊ Cogner et entrer':'🚪 Sortir';
   bManger.hidden=m!=='dedans'||!!etape||!!dodo||!!k.choisi();bManger.textContent=repas?'🧍 Me lever':'🍽️ Manger';bManger.hidden=bManger.hidden||m!=='dedans';
-  barre.hidden=!!k.choisi();bChien.hidden=auto||!!dodo||!!repas||(m==='dehors'&&!marche);bChien.textContent=avec===true?'🐕 Laisser le chien':'🐕 Amener le chien'}};
+  barre.hidden=!!k.choisi();bChien.hidden=auto||!!dodo||!!repas||(m==='dehors'&&!marche);bChien.textContent=avec===true?AMI()[1]+' Mon animal':'🐾 Amener un animal';if(bChien.hidden)choixAmi.hidden=true}};
 }
