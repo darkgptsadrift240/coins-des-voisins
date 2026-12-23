@@ -1,7 +1,7 @@
 /* Les chars simples ouvrent aussi : portes d’en avant, capot, un moteur en dessous, pis un vrai intérieur derrière les vitres. */
 import * as THREE from 'three';
-import {couper,bouger} from './portes.js?v=2612230626';
-import {monter} from './habitacle.js?v=2612230626';
+import {couper,bouger} from './portes.js?v=2612230643';
+import {monter} from './habitacle.js?v=2612230643';
 /* mesuré sur chaque caisse : z = [arrière, avant] de la porte, y = [bas, ligne de vitre], x = l’épaisseur, pb = [pied, haut] du pare-brise, k = le capot, f = le moteur */
 export const OUVRE={
  sport:{z:[-.42,.52],y:[.20,.67],x:.56,pb:[1.15,.55],k:{x:.50,y:.45,z:[1.12,1.66]},f:'turbo'},

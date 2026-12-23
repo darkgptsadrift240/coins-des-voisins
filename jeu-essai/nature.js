@@ -63,7 +63,9 @@ export function plantes(p,sorte,L,rnd=Math.random){const [larg,cel,couleurs]=SOR
  g.setAttribute('cel',new THREE.InstancedBufferAttribute(ce,4));o.frustumCulled=false;p.add(o);return o}
 
 /* le sol : herbe et galets mélangés selon l’attribut « mel » ; niveau = hauteur de l’eau */
-export function matSol(niveau){const L=new THREE.TextureLoader(),rep=(t,s)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;return t};let g=77;const H=(a,b)=>a+((g=(g*16807)%2147483647)/2147483647)*(b-a);
+/* le sol est noir tant que ses images sont pas arrivées : on les attend avant de t'amener là (8 secondes au plus) */
+const enRoute_=[];export const solsPrets=()=>Promise.race([Promise.all(enRoute_),new Promise(r=>setTimeout(r,8000))]);
+export function matSol(niveau){const L0=new THREE.TextureLoader(),L={load:u=>{let fini;enRoute_.push(new Promise(r=>fini=r));return L0.load(u,fini,undefined,fini)}},rep=(t,s)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;return t};let g=77;const H=(a,b)=>a+((g=(g*16807)%2147483647)/2147483647)*(b-a);
  const c=document.createElement('canvas');c.width=c.height=512;{const x=c.getContext('2d'),w=512;x.fillStyle='#4f6236';x.fillRect(0,0,w,w);for(let i=0;i<14000;i++){const a=H(0,w),b=H(0,w),l=H(3,11),t=H(0,1);x.strokeStyle=t<.4?'rgba(40,62,24,.5)':t<.8?'rgba(112,128,70,.42)':'rgba(158,148,92,.36)';x.lineWidth=H(.6,1.5);const dx=H(-3,3);for(const u of[-w,0,w])for(const v of[-w,0,w]){if(a+u<-12||a+u>w+12||b+v<-12||b+v>w+12)continue;x.beginPath();x.moveTo(a+u,b+v);x.lineTo(a+u+dx,b+v-l);x.stroke()}}}
  const herbe=rep(new THREE.CanvasTexture(c),true),grave=rep(L.load(D+'grave.jpg'),true),m=new THREE.MeshStandardMaterial({map:herbe,normalMap:rep(L.load(D+'grave_n.jpg')),roughness:.95});m.normalScale.set(.9,.9);
  m.onBeforeCompile=s=>{s.uniforms.gr={value:grave};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mel;varying float vMel;varying vec3 vMonde;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMel=mel;vMonde=position;');

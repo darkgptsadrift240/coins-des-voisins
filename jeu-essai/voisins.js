@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612230626';
+import {OX} from './quartier.js?v=2612230643';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -123,6 +123,7 @@ function marquer(){for(const s of lumieres.children){if(s.material.map!==halo)s.
 const zonePartagee=x=>x>40||x<-40;
 const visible=g=>{if(!g.pos||performance.now()-g.pos.t>30000)return false;const x=g.pos.x,maChez=hote||moi.id;
   if(Math.abs(x)<=40)return g.pos.chez===maChez&&g.pos.d===(k.mode()==='dedans');
+  /* au golf, chacun joue son trou : les autres se croisent pas (pour l'instant) */if(x<-3000)return false;
   return k.mode()==='dehors'};
 function maj(dt,s){if(!moi)return;
   for(const o of lumieres.children)o.position.y=rue.pret()?rue.hauteur(o.userData.x,o.userData.z)-rue.sol()+o.userData.dy:o.userData.dy;
