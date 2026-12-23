@@ -1,15 +1,15 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
-import {ecouter as entendre,graphe} from './basse.js?v=2612230202';
+import {ecouter as entendre,graphe} from './basse.js?v=2612230204';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {personne} from './foule.js?v=2612230202';
-import {fete} from './fete.js?v=2612230202';
-import {vie,porter,epi,serrer} from './vie.js?v=2612230202';
-import {tatou,LIEU} from './tatou.js?v=2612230202';
-import {festival} from './festival.js?v=2612230202';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612230202';
-import {pagayer} from './pagayer.js?v=2612230202';
-import {tableEchecs} from './tableechecs.js?v=2612230202';
+import {personne} from './foule.js?v=2612230204';
+import {fete} from './fete.js?v=2612230204';
+import {vie,porter,epi,serrer} from './vie.js?v=2612230204';
+import {tatou,LIEU} from './tatou.js?v=2612230204';
+import {festival} from './festival.js?v=2612230204';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612230204';
+import {pagayer} from './pagayer.js?v=2612230204';
+import {tableEchecs} from './tableechecs.js?v=2612230204';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};

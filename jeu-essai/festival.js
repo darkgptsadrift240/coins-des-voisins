@@ -2,9 +2,9 @@
    Tout le décor fixe est soudé en un seul morceau, pour que ça reste léger. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {personne} from './foule.js?v=2612230202';
-import {vraieBete} from './betes.js?v=2612230202';
-import {QX,MANON} from './manon.js?v=2612230202';
+import {personne} from './foule.js?v=2612230204';
+import {vraieBete} from './betes.js?v=2612230204';
+import {QX,MANON} from './manon.js?v=2612230204';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),lisse=u=>{u=borne(u,0,1);return u*u*(3-2*u)};
 export const CABINES=[[13.98,22.4],[15.32,22.4]],FILE=[13.1,20.4],LAVE=[12.98,22.65];const LC=1.18,PC=1.2,HC=2.2,CAMION=[-2.2,15.6],ENCLOS=[-20.9,10.2,3.1,2.3],BACS=[[-6.6,15.2],[.1,5.9],[13.7,8.4]],TABLES=[[-6.0,12.0,.25],[.9,11.6,-.3]],TOURS=[1.75,11.85],TZ=8.7;
 export function festival(c){
