@@ -1,6 +1,6 @@
 /* Le son des chars, en direct : les boucles de moteurs.js se fondent l’une dans l’autre selon le régime pis la pédale.
    Pneus, vent, gazon, vibreurs, turbo, pétarades, tôle froissée, clé à chocs, pis les autres chars avec la distance et l’effet Doppler. */
-import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612230122';
+import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612230129';
 export const MOTEUR_DE={glisse:'quatreT',panda:'quatre',rotor:'rotatif',turbo:'sixplat',auto:'v8',coupe:'v8',berline:'quatre',compacte:'quatre',hayon:'quatre',familiale:'v6',vus:'v6',toutterrain:'v6',fourgonnette:'v6',camion:'v8',gratte:'v8',remorqueuse:'v8',quad:'un',motoneige:'deuxtemps'};
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export function sonsDeChar(ac,sortie,{sansFil=false}={}){

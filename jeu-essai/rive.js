@@ -1,14 +1,14 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {personne} from './foule.js?v=2612230122';
-import {fete} from './fete.js?v=2612230122';
-import {vie,porter,epi,serrer} from './vie.js?v=2612230122';
-import {tatou,LIEU} from './tatou.js?v=2612230122';
-import {festival} from './festival.js?v=2612230122';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612230122';
-import {pagayer} from './pagayer.js?v=2612230122';
-import {tableEchecs} from './tableechecs.js?v=2612230122';
+import {personne} from './foule.js?v=2612230129';
+import {fete} from './fete.js?v=2612230129';
+import {vie,porter,epi,serrer} from './vie.js?v=2612230129';
+import {tatou,LIEU} from './tatou.js?v=2612230129';
+import {festival} from './festival.js?v=2612230129';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612230129';
+import {pagayer} from './pagayer.js?v=2612230129';
+import {tableEchecs} from './tableechecs.js?v=2612230129';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -220,7 +220,7 @@ const css=document.createElement('style');css.textContent=`#rmus[hidden],#rmix[h
 #rbar{position:fixed;right:8px;top:calc(104px + env(safe-area-inset-top,0px));z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#rbar button{font-size:13px;padding:7px 10px}
 #rmus{position:fixed;right:8px;top:104px;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 210px);overflow:auto;z-index:7;background:#0f1726f7;border:1px solid #ffffff30;border-radius:14px;padding:11px;color:#eef3ff;font-size:14px}
 #rmus h3{margin:0 0 6px;font-size:15px}#rmus .st{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}#rmus button{font-size:12.5px;padding:6px 9px}#rmus .li button{display:block;width:100%;text-align:left;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rmus button.on{outline:2px solid #ffb43b}#rmus input{width:100%}
-#ract{width:max-content;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw}#ract button{font-size:15px;padding:10px 14px;font-weight:700}@media(max-width:700px){#ract{gap:6px;left:auto;right:8px;transform:none;width:auto;max-width:calc(100vw - 168px);justify-content:flex-end;bottom:calc(172px + env(safe-area-inset-bottom,0px))}#ract button{font-size:13px;padding:9px 10px}body.aurive .bprom{bottom:312px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}body.aurive .bprom button{font-size:12.5px;padding:7px 9px}}
+#ract{width:max-content;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw}#ract button{font-size:15px;padding:10px 14px;font-weight:700}@media(max-width:700px){#ract{gap:6px;left:auto;right:8px;transform:none;width:auto;max-width:calc(100vw - 168px);justify-content:flex-end;bottom:calc(172px + env(safe-area-inset-bottom,0px))}#ract button{font-size:13px;padding:9px 10px}}
 #rmix{position:fixed;inset:0;z-index:40;background:#070b14}#rmix iframe{position:absolute;inset:44px 0 0;width:100%;height:calc(100% - 44px);border:0;background:#0b1220}#rmix header{height:44px;display:flex;gap:8px;align-items:center;padding:0 10px;color:#eef3ff;font-size:14px;box-sizing:border-box}#rmix header button{font-size:13px;padding:6px 9px}#rmix header #rmixf{margin-left:auto}#rmix.vue iframe{inset:calc(44px + min(30vh,230px)) 0 0;height:calc(100% - 44px - min(30vh,230px))}@media(max-width:760px){#rmix header b,#rmix header span{display:none}}
 body.kayak #rbar,body.kayak #ract,body.peche #rbar,body.peche #ract,body.kayak #rmus{display:none!important}`;document.head.append(css);
 const el=(t,p,o={})=>{const e=document.createElement(t);Object.assign(e,o);p.append(e);return e};
@@ -268,7 +268,7 @@ async function batir_(){G=new THREE.Group();G.position.x=RX;G.visible=false;scen
 const eclat=new THREE.Color();
 return{
  charger(){return pret||(pret=batir_().catch(e=>{pret=null;console.warn('rive',e.stack||e);if(G){G.removeFromParent();G=null}gens=[];obst=[];dire('Le bord de l’eau n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
- pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},get manon(){return B},/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray),/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},camera:(c,dt)=>T?.seance?T.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
+ pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray),/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},camera:(c,dt)=>T?.seance?T.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
  permis(x,z){const a=x-RX;if(K?.actif())return true;if(surQuai(a,z))return true;if(T&&!T.permis(a,z))return false;if(N&&!N.permis(a,z,k.enAuto()?.5:.18))return false;if(z<-9.2||z>36||Math.abs(a)>24.5&&!(a>0&&a<27&&z>9.5&&z<21))return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const au=k.enAuto(),r=au?.35:.18;for(const o of obst){if(o[2]<0||au&&o[3])continue;const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
  hauteur:(x,z)=>K?.actif()&&!k.enAuto()?K.hauteur():T?.hauteur(x-RX,z)??(surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6)),
  sol:()=>G?-G.position.y:0,terrain:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),
