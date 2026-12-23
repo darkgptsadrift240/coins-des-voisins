@@ -1,10 +1,10 @@
 /* La pêche à la truite, au bout du quai. On vise, on lance, on attend que ça morde, on ferre, pis on la ramène sans casser la ligne. */
-import {QX,ILE} from './manon.js?v=2612230430';
-import {bibittes} from './bibittes.js?v=2612230430';
+import {QX,ILE} from './manon.js?v=2612230448';
+import {bibittes} from './bibittes.js?v=2612230448';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {truite,ESPECES_T,longueurDe} from './truite.js?v=2612230430';
-import {bras} from './foule.js?v=2612230430';
+import {truite,ESPECES_T,longueurDe} from './truite.js?v=2612230448';
+import {bras} from './foule.js?v=2612230448';
 const CLE='chezmoi_peche',V=(x,y,z)=>new THREE.Vector3(x,y,z),EAU=-.42;
 /* les appâts : des noms du coin. aime = ce que chaque truite préfère, heure = le meilleur moment */
 export const APPATS=[['ver','🪱 Ver de terre','Le classique : ça mord souvent, des petites',{mouchetee:1.3,arc:.9,brune:.6},{jour:1.1,soir:1,nuit:.9},.75],['cuillere','🥄 Cuillère Montmo','Brille au soleil, l’arc-en-ciel aime ça',{mouchetee:.9,arc:1.7,brune:.8},{jour:1.35,soir:1,nuit:.45},1],['mouche','🪰 Mouche à Ti-Guy','À la brunante, les mouchetées montent',{mouchetee:1.8,arc:1.1,brune:.7},{jour:.7,soir:1.6,nuit:.8},1.05],['mene','🐟 Méné rouge','Pour les grosses brunes, la nuit',{mouchetee:.6,arc:.8,brune:2.1},{jour:.6,soir:1.1,nuit:1.6},1.35]];

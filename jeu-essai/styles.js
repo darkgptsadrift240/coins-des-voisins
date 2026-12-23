@@ -1,7 +1,7 @@
 /* Ta musique décide du show pis de ta façon de danser. Le style vient du poste ; on peut aussi le choisir à la main.
    Les gestes de base : Microsoft Rocketbox (MIT). Par-dessus, nos propres chorégraphies, calées sur le battement. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612230430';
+import {bras} from './foule.js?v=2612230448';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,li=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 /* pal : couleurs du show · boule : boule disco · laser : forme des faisceaux · sol : motif au plancher · g : gestes de base · duo : comment on danse à deux */
 const BASE={
@@ -32,7 +32,7 @@ export function horloge(){let b=0,pas=.508,av=0,dernier=-9,T=0,L=[];return{get b
 /* ---------- la surcouche : par-dessus le geste de base, juste pour ceux qu’on voit de proche ---------- */
 const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternion();
 /* pencher un os autour d’un axe du monde */
-function pencher(os,axe,a){if(!os)return;os.parent.updateWorldMatrix(true,false);os.parent.getWorldQuaternion(qa);qb.copy(qa).invert();qc.setFromAxisAngle(axe,a);os.quaternion.premultiply(qa).premultiply(qc).premultiply(qb);os.updateMatrixWorld(true)}
+export function pencher(os,axe,a){if(!os)return;os.parent.updateWorldMatrix(true,false);os.parent.getWorldQuaternion(qa);qb.copy(qa).invert();qc.setFromAxisAngle(axe,a);os.quaternion.premultiply(qa).premultiply(qc).premultiply(qb);os.updateMatrixWorld(true)}
 /* I : {os}, o : position des pieds dans le monde, cap : où y regarde, b : battements, w : 0 à 1 */
 export function choregraphie(I,st,o,cap,b,{w=1,ph=0}={}){if(!I?.os?.R_UpperArm||w<=0)return;b+=ph;const d=V(-Math.cos(cap),0,Math.sin(cap)),f=V(Math.sin(cap),0,Math.cos(cap)),P=(x,y,z)=>V(o.x+d.x*x+f.x*z,o.y+y,o.z+d.z*x+f.z*z),u=b-Math.floor(b),coup=Math.pow(1-u,2),n=Math.floor(b),bas=s=>V(0,-1,0).addScaledVector(d,s*.7).addScaledVector(f,-.35);
  const main=(c,x,y,z)=>bras(I,c,P(x,y,z),bas(c==='R'?1:-1)),lie=(a,e,t)=>a.map((v,i)=>v+(e[i]-v)*t),t=li(u*2.6);
