@@ -1,8 +1,8 @@
 /* La fête au bord de l’eau : les noms au-dessus des têtes, jaser avec le monde, l’expo d’autos pis le gros show de DJ. */
 import * as THREE from 'three';
-import {STYLES as GENRES} from './styles.js?v=2612230332';
-import {show as leShow} from './show.js?v=2612230332';
-import {scenePsy,ECRAN} from './scene.js?v=2612230332';
+import {STYLES as GENRES} from './styles.js?v=2612230351';
+import {show as leShow} from './show.js?v=2612230351';
+import {scenePsy,ECRAN} from './scene.js?v=2612230351';
 const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* des surnoms inventés, dans l’ordre des places */
 const NOMS=['DJ Sirop','Miss Pétard','Ti-Loup','Cocotte','Gros Bras','Frisette','Ti-Coune','Zaza','Bobby Boucane','La Grande Lou','Monsieur Gazon','Mémé Disco','Le Cousin'];
@@ -91,7 +91,7 @@ function batirShow(){SC=scenePsy({G,DJ,RX,petit,toile,haut,obst,dire,k});SC.bati
   else if(m<2.5){vec2 g=abs(fract(u*.7+vec2(0.,t*.6))-.5);c=vec3(1.,.22,.8)*smoothstep(.06,.0,min(g.x,g.y))*.7*(.4+.7*b);}
   else{float s=sin(u.x*1.6+sin(u.y*1.3+t*.5)*1.4+t*.4)*sin(u.y*1.5+sin(u.x*1.1-t*.4)*1.4);c=vec3(.1,.6,.8)*pow(abs(s),4.)*.55;}
   gl_FragColor=vec4(c*v*f,1.);}`});const s=new THREE.Mesh(new THREE.PlaneGeometry(17,15).rotateX(-Math.PI/2),sol_);s.position.set(X,.135,1.1);s.renderOrder=2;G.add(s);
- /* la boule miroir */boule=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,3),new THREE.MeshStandardMaterial({color:'#e8edf5',metalness:1,roughness:.16,flatShading:true,emissive:'#5a6478',emissiveIntensity:.35}));boule.position.set(X,3.35,.2);G.add(boule);
+ /* la boule miroir */boule=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,3),new THREE.MeshStandardMaterial({color:'#e8edf5',metalness:1,roughness:.16,flatShading:true,emissive:'#5a6478',emissiveIntensity:.35}));/* accrochée haut au-dessus de la piste : jamais dans le chemin de l’écran */boule.position.set(X,6.05,1.1);boule.scale.setScalar(1.25);G.add(boule);{const h=[X,6.62,1.1],L=[...h,X,6.05,1.1];for(const q of[[X,6.95,4.5],[X-4.6,3.85,-2.6],[X+4.6,3.85,-2.6]])L.push(...h,...q);G.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(L,3)),new THREE.LineBasicMaterial({color:'#2a2d33'})))}
  /* les confettis */{const N=petit?160:420,p=new Float32Array(N*3).fill(-50),q=new Float32Array(N*3),C=new THREE.Color();for(let i=0;i<N;i++){C.setHSL(Math.random(),.9,.6);C.toArray(q,i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(q,3));conf=new THREE.Points(g,new THREE.PointsMaterial({size:.085,vertexColors:true}));conf.frustumCulled=false;conf.visible=false;conf.userData.v=Array.from({length:N},()=>({}));G.add(conf)}
  /* les jets de boucane */const sm=new THREE.SpriteMaterial({map:toile(64,64,g=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,255,255,.7)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}),color:'#e8f0ff',transparent:true,opacity:0,depthWrite:false});for(let i=0;i<16;i++){const o=new THREE.Sprite(sm.clone());o.userData={c:i%2?1:-1,u:i/16};G.add(o);jets.push(o)}}
 function lancerConf(){show.conf=temps;const p=conf.geometry.attributes.position;conf.visible=true;conf.userData.v.forEach((v,i)=>{const s=i%2?1:-1;p.setXYZ(i,DJ[0]+s*3.6,1.2,DJ[1]-.4);v.x=-s*(1+Math.random()*4.5);v.y=5.5+Math.random()*4.5;v.z=-1.5-Math.random()*5.5;v.p=Math.random()*6})}
