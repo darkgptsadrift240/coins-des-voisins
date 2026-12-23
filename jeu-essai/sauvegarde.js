@@ -1,5 +1,5 @@
 /* la copie de sûreté : un fichier avec la maison, le bonhomme, les photos, les 3D pis les contrôles */
-import {relire} from './bourse.js';
+import {relire} from './bourse.js?v=2612222128';
 const POINTS=['chezmoi_bourse','chezmoi_drift','chezmoi_volant','chezmoi_usure'];
 export function sauvegarde(k){
 const {$,menu,bd,sauver,charger,controles,dire}=k;

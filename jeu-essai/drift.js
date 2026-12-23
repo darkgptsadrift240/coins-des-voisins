@@ -110,6 +110,7 @@ function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.
  else{const fort=Math.min(1,Math.abs(e.beta)*1.8)*Math.min(1,e.vit/6);
   if(e.actif&&fort>.08){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi;for(const r of[0,1]){const q=r?1:-1,x=e.x+q*w*.72*c-l*.6*s,z=e.z-q*w*.72*s-l*.6*c;tracer(r,x,z,c*.11,-s*.11);if(Math.random()<dt*46*fort)lever(x,k.haut(x,z)-k.base()+.12,z,e.vx,e.vz,fort)}}
   else der=[null,null];
+  if(e.neige>.12&&e.vit>1.4&&Math.random()<dt*70*Math.min(1,e.vit/7)){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi,q=Math.random()<.5?-1:1,a=e.recule?-1:1,x=e.x+q*w*.8*c+a*l*.75*s,z=e.z-q*w*.8*s+a*l*.75*c;lever(x,k.haut(x,z)-k.base()+.25+e.neige*.6,z,e.vx*1.3,e.vz*1.3,.55+Math.min(.45,e.neige))}
   if(e.choc)perdre();
   else if(e.actif&&Math.abs(e.beta)>.16&&e.vit>3.5){repos=0;montre=0;duree+=dt;pts+=e.vit*Math.abs(e.beta)*24*mult()*dt;hud.hidden=false;hud.className='';gros.textContent=nb(pts)}
   else if(pts&&(repos+=dt)>.9){repos=0;banquer()}}
@@ -118,7 +119,7 @@ function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.
  if(defi){defi.reste-=dt;const t=Math.max(0,Math.ceil(defi.reste));hud.hidden=false;if(!pts&&montre<=0){hud.className='';gros.textContent=nb(defi.total)}petit.textContent=(pts?'×'+mult()+' · ':'')+'total '+nb(defi.total)+' · '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(defi.reste<=0)bilan()}
  else if(pts)petit.textContent='×'+mult()}
 
-return{maj,batir,lancer,arreter,effacer,attendre:()=>!!defi&&defi.dep>0&&k.la(),enDefi:()=>!!defi,etat:()=>({pts,mult:mult(),defi:defi&&{...defi},record:memoire()}),
+return{neige(x,z){const d=proche(x,z).d-LARGE;return d<-.3?0:Math.min(.55,(d+.3)*.42)},maj,batir,lancer,arreter,effacer,attendre:()=>!!defi&&defi.dep>0&&k.la(),enDefi:()=>!!defi,etat:()=>({pts,mult:mult(),defi:defi&&{...defi},record:memoire()}),
  permis:(x,z)=>!!groupe&&proche(x,z).d<LARGE-.35,
  /* le banc de neige : il te repousse mollo au lieu de t’arrêter net */
- pousser(x,z){const {i,d}=proche(x,z),p=axe[i],t=(LARGE-1.9)/Math.max(d,.01);return d>LARGE-1.9?[LX+p.x+(x-LX-p.x)*t,p.z+(z-p.z)*t,d]:null},axe}}
+ pousser(x,z){const {i,d}=proche(x,z),p=axe[i],t=(LARGE+1.5)/Math.max(d,.01);return d>LARGE+1.5?[LX+p.x+(x-LX-p.x)*t,p.z+(z-p.z)*t,d]:null},axe}}
