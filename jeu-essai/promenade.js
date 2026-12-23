@@ -37,7 +37,7 @@ function crisse(f){if(!ac||!bruitB)return;if(!f||muet){if(gli){gli.g.gain.setTar
 const son=document.createElement('button');son.id='bson';son.textContent='🔊 Bruits';son.className='on';son.onclick=()=>{muet=!muet;son.textContent=muet?'🔇 Bruits':'🔊 Bruits';son.className=muet?'':'on'};$('haut').insertBefore(son,$('compte'));
 const barre=document.createElement('div');barre.style.cssText='position:fixed;left:0;right:0;bottom:200px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none;z-index:3';document.body.append(barre);
 const bouton=txt=>{const b=document.createElement('button');b.textContent=txt;b.style.pointerEvents='auto';b.hidden=true;barre.append(b);return b};
-const bPorte=bouton('✊ Cogner et entrer'),bManger=bouton('🍽️ Manger'),bChien=bouton('🐕 Amener le chien');bPorte.id='bporte';bChien.id='bchien';bManger.id='bmanger';
+const bPorte=bouton('✊ Cogner et entrer'),bManger=bouton('🍽️ Manger'),bChien=bouton('🐕 Amener le chien');bChien.id='bchien';bPorte.id='bporte';bChien.id='bchien';bManger.id='bmanger';
 
 /* ---------- le chien ---------- */
 let ami=null,piste=[],avec=null; /* null : il suit s’il est là ; true : il vient partout ; false : il reste à la maison */

@@ -39,3 +39,10 @@ export const estFemme=n=>n[0]==='f';
 export async function gestesPour(){const a=await lireGestes();return{a,appliquer(g,os,temps,w,repos){if(!g)return;const t=temps%g.d,x=Math.min(g.n-1.001,t/g.d*(g.n-1)),i=Math.floor(x),r=x-i;for(const k in g.os){const b=os[k];if(!b)continue;const q=g.os[k];
   if(q.length<8)qa.fromArray(q);else{qa.fromArray(q,i*4);qb.fromArray(q,i*4+4);qa.x+=(qb.x-qa.x)*r;qa.y+=(qb.y-qa.y)*r;qa.z+=(qb.z-qa.z)*r;qa.w+=(qb.w-qa.w)*r}qa.normalize();b.quaternion.slerp(qa,w)}
  const T=g.t,l=k=>(T[i*3+k]+(T[i*3+3+k]-T[i*3+k])*r)/50,e=repos.y/92,p=os.racine.position;p.set(repos.x+l(0)*e*w,repos.y+(l(1)*e-repos.y)*w,repos.z+l(2)*e*w)}}}
+
+/* ---------- tendre un bras ou une jambe vers un point du monde ---------- */
+const qx=new THREE.Quaternion(),qy=new THREE.Quaternion(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=new THREE.Vector3(),v5=new THREE.Vector3();
+/* tourne un os pour qu’il pointe vers une cible (en coordonnées du monde) */
+export function viser(os,enfant,cible){os.updateWorldMatrix(true,false);const a=os.getWorldPosition(v1),b=enfant.getWorldPosition(v2).sub(a).normalize(),c=v3.copy(cible).sub(a).normalize();qx.setFromUnitVectors(b,c);os.getWorldQuaternion(qy);qx.multiply(qy);os.parent.getWorldQuaternion(qy).invert();os.quaternion.copy(qy.multiply(qx));os.updateMatrixWorld(true)}
+/* le bras se rend jusqu’à la pagaie : épaule, coude, main */
+export function bras(I,c,cible,bas){const E=I.os[c+'_UpperArm'],A=I.os[c+'_Forearm'],M=I.os[c+'_Hand'];E.updateWorldMatrix(true,true);const S=E.getWorldPosition(new THREE.Vector3()),L1=S.distanceTo(A.getWorldPosition(v4)),L2=v4.distanceTo(M.getWorldPosition(v5)),d=cible.clone().sub(S),l=Math.min(d.length(),(L1+L2)*.995);d.normalize();const a=(L1*L1-L2*L2+l*l)/(2*l),h=Math.sqrt(Math.max(0,L1*L1-a*a)),p=bas.clone().addScaledVector(d,-bas.dot(d)).normalize(),coude=S.clone().addScaledVector(d,a).addScaledVector(p,h);viser(E,A,coude);viser(A,M,S.clone().addScaledVector(d,l))}
