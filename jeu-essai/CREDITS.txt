@@ -38,3 +38,7 @@ Le bord de l'eau
 - « Fishing supplies set » de FrodoUndead (Sketchfab), CC BY 4.0 : la pêche.
 - « Sci-fi security camera » de ItsKrish7 (Sketchfab), CC BY 4.0 : la caméra du stationnement, allégée.
 - Postes de radio : annuaire Radio Browser (radio-browser.info). La musique vient des postes eux-mêmes.
+
+Circuits de course
+- Tracés des pistes, bâtiments et chemins : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Noms, commanditaires et pilotes inventés.
+- Moteurs, pneus, impacts et ambiance : sons simulés par le jeu lui-même (moteurs.js), aucun enregistrement.

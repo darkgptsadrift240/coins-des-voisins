@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export const RX=5000; /* dans le jeu : x = x de la carte + RX */
-export const surRoute=x=>x>3000;
+export const surRoute=x=>x>3000&&x<15000;
 const BOITE={x1:-700,x2:1700,z1:-3800,z2:450};
 const J=[-153.4,-122.6]; /* le coin de la rue de l'Écart pis de l'avenue */
 const DIR=(()=>{const x=87.5,z=-82.6,l=Math.hypot(x,z);return[x/l,z/l]})();
