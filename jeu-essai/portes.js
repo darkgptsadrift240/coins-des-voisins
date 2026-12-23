@@ -8,7 +8,7 @@ export function couper(g,b){const P=g.attributes.position,N=g.attributes.normal,
   for(const[a,s,v]of plans){const A=[],B=[];for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length],dq=(q[a]-v)*s,dr=(r[a]-v)*s;(dq>=0?A:B).push(q);if(dq>=0!==dr>=0){const u=dq/(dq-dr),m=q.map((x,j)=>x+(r[j]-x)*u);A.push(m);B.push(m)}}if(B.length>2)tri(H,B);p=A;if(p.length<3)break}if(p.length>2)tri(D,p)}
  const geo=L=>{if(!L.length)return null;const g2=new THREE.BufferGeometry(),q=new Float32Array(L.length*3),n=new Float32Array(L.length*3),u=U?new Float32Array(L.length*2):null;L.forEach((v,i)=>{q.set([v[0],v[1],v[2]],i*3);const l=Math.hypot(v[3],v[4],v[5])||1;n.set([v[3]/l,v[4]/l,v[5]/l],i*3);if(u)u.set([v[6],v[7]],i*2)});g2.setAttribute('position',new THREE.BufferAttribute(q,3));g2.setAttribute('normal',new THREE.BufferAttribute(n,3));if(u)g2.setAttribute('uv',new THREE.BufferAttribute(u,2));return g2};return[geo(D),geo(H)]}
 /* où passent les lignes de portes : [arrière, avant, bas, haut de la tôle, bord intérieur] ; en : hauteur où le cadre de vitre arrête */
-const BOUGE=new Set();export const bougerPentures=dt=>{for(const p of BOUGE)if(!p.maj(dt)&&p.fini())BOUGE.delete(p)};
+const BOUGE=new Set();export const bouger=m=>BOUGE.add(m);export const bougerPentures=dt=>{for(const p of BOUGE)if(!p.maj(dt)&&p.fini())BOUGE.delete(p)};
 /* trouve les pentures d’un char, peu importe comment il est emballé */
 export const penturesDe=o=>{let r=null;o?.traverse(q=>{if(!r&&q.userData.pentures)r=q.userData.pentures});return r};
 const CAPOT={ae86:{x:.625,y:.60,z:[.735,1.70]},rx7:{x:.66,y:.55,z:[.66,1.72]},turbo:{x:.585,y:.45,z:[.965,2.16]},glisse:{x:.70,y:.55,z:[.80,1.97]}};
