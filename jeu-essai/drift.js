@@ -64,13 +64,15 @@ function tracer(r,x,z,cx,cz){const y=k.haut(x,z)+.035,a=[x-cx,y,z-cz],b=[x+cx,y,
 function effacer(){tp.fill(0);tg.attributes.position.needsUpdate=true;traces.visible=false;der=[null,null];it=0}
 
 /* ---------- la neige qui lève ---------- */
-const NP=150,pp=new Float32Array(NP*3),pa=new Float32Array(NP*2),pv=Array.from({length:NP},()=>({v:0,m:1,x:0,y:0,z:0}));
+const NP=matchMedia('(max-width:820px)').matches?240:460,pp=new Float32Array(NP*3),pa=new Float32Array(NP*2),pv=Array.from({length:NP},()=>({v:0,m:1,x:0,y:0,z:0}));
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));pg.setAttribute('aa',new THREE.BufferAttribute(pa,2).setUsage(THREE.DynamicDrawUsage));
-const nuage=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:600},c:{value:new THREE.Color('#f2f7ff')}},vertexShader:'attribute vec2 aa;uniform float h;varying float a;void main(){a=aa.y;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(220.,aa.x*h/max(.5,-p.z));gl_Position=projectionMatrix*p;}',
+const nuage=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:600},c:{value:new THREE.Color('#f2f7ff')}},vertexShader:'attribute vec2 aa;uniform float h;varying float a;void main(){a=aa.y;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,aa.x*h/max(.5,-p.z));gl_Position=projectionMatrix*p;}',
  fragmentShader:'varying float a;uniform vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float f=smoothstep(1.,.1,d)*a;if(f<.01)discard;gl_FragColor=vec4(c,f);}'}));nuage.frustumCulled=false;nuage.visible=false;nuage.renderOrder=4;scene.add(nuage);
 let ip=0,vives=0;
-function lever(x,y,z,vx,vz,f){const p=pv[ip];ip=(ip+1)%NP;p.v=p.m=.7+Math.random()*.7;p.x=vx*.25+(Math.random()-.5)*1.4;p.y=.5+Math.random()*1.1*f;p.z=vz*.25+(Math.random()-.5)*1.4;p.f=f;pp[(ip+NP-1)%NP*3]=x;pp[(ip+NP-1)%NP*3+1]=y;pp[(ip+NP-1)%NP*3+2]=z;vives=1.6}
-function vent(dt){if(vives<=0){nuage.visible=false;return}vives-=dt;nuage.visible=true;nuage.material.uniforms.h.value=k.hauteurEcran();for(let i=0;i<NP;i++){const p=pv[i];if(p.v<=0){pa[i*2+1]=0;continue}p.v-=dt;p.y-=1.1*dt;const t=1-p.v/p.m;pp[i*3]+=p.x*dt;pp[i*3+1]=Math.max(.05,pp[i*3+1]+p.y*dt);pp[i*3+2]+=p.z*dt;pa[i*2]=(.5+2.1*t)*(.5+.5*p.f);pa[i*2+1]=Math.max(0,p.v/p.m)*.34*p.f}
+/* la boucane des pneus : plus grosse, elle reste dans les airs pis elle monte tranquillement */
+let boucane=false;
+function lever(x,y,z,vx,vz,f){const p=pv[ip];ip=(ip+1)%NP;p.v=p.m=boucane?1.3+Math.random()*1.5:.7+Math.random()*.7;p.b=boucane;p.x=vx*.25+(Math.random()-.5)*1.4;p.y=.5+Math.random()*1.1*f;p.z=vz*.25+(Math.random()-.5)*1.4;p.f=f;pp[(ip+NP-1)%NP*3]=x;pp[(ip+NP-1)%NP*3+1]=y;pp[(ip+NP-1)%NP*3+2]=z;vives=2.9}
+function vent(dt){if(vives<=0){nuage.visible=false;return}vives-=dt;nuage.visible=true;nuage.material.uniforms.h.value=k.hauteurEcran();for(let i=0;i<NP;i++){const p=pv[i];if(p.v<=0){pa[i*2+1]=0;continue}p.v-=dt;if(p.b){p.y+=(.55-p.y)*dt*1.4;p.x*=1-dt*1.1;p.z*=1-dt*1.1}else p.y-=1.1*dt;const t=1-p.v/p.m;pp[i*3]+=p.x*dt;pp[i*3+1]=Math.max(.05,pp[i*3+1]+p.y*dt);pp[i*3+2]+=p.z*dt;pa[i*2]=p.b?(.7+5.2*Math.sqrt(t))*(.55+.45*p.f):(.5+2.1*t)*(.5+.5*p.f);pa[i*2+1]=p.b?Math.min(1,t*9)*Math.pow(1-t,1.4)*.30*p.f:Math.max(0,p.v/p.m)*.34*p.f}
  pg.attributes.position.needsUpdate=pg.attributes.aa.needsUpdate=true}
 
 /* ---------- les points ---------- */
@@ -102,7 +104,7 @@ function bilan(){banquer();const t=defi.total,m=memoire(),neuf=t>m.defi;defi=nul
 
 /* à chaque image où on conduit : e = {actif, beta, vit, x, z, cap, vx, vz, demi:[largeur, longueur], choc} */
 let avantX=null;
-function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.color.set(as?'#141416':'#4b6474');traces.material.opacity=as?.6:.42;nuage.material.uniforms.c.value.set(as?'#b9bcc2':'#f2f7ff')}document.body.classList.toggle('auto',!!e);
+function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.color.set(as?'#141416':'#4b6474');traces.material.opacity=as?.6:.42;nuage.material.uniforms.c.value.set(e?.herbe?'#8d7b5c':as?k.teinteFumee?.()||'#d5d7da':'#f2f7ff');boucane=!!as&&!e?.herbe}document.body.classList.toggle('auto',!!e);
  if(e){if(avantX!==null&&Math.abs(e.x-avantX)>30)effacer();avantX=e.x;traces.position.y=-k.base()}
  if(groupe)groupe.visible=!!k.la();
  if(defi&&!k.la())arreter();
@@ -111,6 +113,7 @@ function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.
   if(e.actif&&fort>.08){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi;for(const r of[0,1]){const q=r?1:-1,x=e.x+q*w*.72*c-l*.6*s,z=e.z-q*w*.72*s-l*.6*c;tracer(r,x,z,c*.11,-s*.11);if(Math.random()<dt*46*fort)lever(x,k.haut(x,z)-k.base()+.12,z,e.vx,e.vz,fort)}}
   else der=[null,null];
   if(e.neige>.12&&e.vit>1.4&&Math.random()<dt*70*Math.min(1,e.vit/7)){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi,q=Math.random()<.5?-1:1,a=e.recule?-1:1,x=e.x+q*w*.8*c+a*l*.75*s,z=e.z-q*w*.8*s+a*l*.75*c;lever(x,k.haut(x,z)-k.base()+.25+e.neige*.6,z,e.vx*1.3,e.vz*1.3,.55+Math.min(.45,e.neige))}
+  if(e.herbe&&e.vit>3&&Math.random()<dt*40){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi,q=Math.random()<.5?-1:1;lever(e.x+q*w*.8*c-l*.6*s,.12,e.z-q*w*.8*s-l*.6*c,e.vx*.6,e.vz*.6,.5)}
   if(e.choc)perdre();
   else if(e.actif&&Math.abs(e.beta)>.16&&e.vit>3.5){repos=0;montre=0;duree+=dt;pts+=e.vit*Math.abs(e.beta)*24*mult()*dt;hud.hidden=false;hud.className='';gros.textContent=nb(pts)}
   else if(pts&&(repos+=dt)>.9){repos=0;banquer()}}
@@ -119,7 +122,7 @@ function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.
  if(defi){defi.reste-=dt;const t=Math.max(0,Math.ceil(defi.reste));hud.hidden=false;if(!pts&&montre<=0){hud.className='';gros.textContent=nb(defi.total)}petit.textContent=(pts?'×'+mult()+' · ':'')+'total '+nb(defi.total)+' · '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(defi.reste<=0)bilan()}
  else if(pts)petit.textContent='×'+mult()}
 
-return{neige(x,z){const d=proche(x,z).d-LARGE;return d<-.3?0:Math.min(.55,(d+.3)*.42)},maj,batir,lancer,arreter,effacer,attendre:()=>!!defi&&defi.dep>0&&k.la(),enDefi:()=>!!defi,etat:()=>({pts,mult:mult(),defi:defi&&{...defi},record:memoire()}),
+return{fumee(...a){const b=boucane;boucane=true;lever(...a);boucane=b},neige(x,z){const d=proche(x,z).d-LARGE;return d<-.3?0:Math.min(.55,(d+.3)*.42)},maj,batir,lancer,arreter,effacer,attendre:()=>!!defi&&defi.dep>0&&k.la(),enDefi:()=>!!defi,etat:()=>({pts,mult:mult(),defi:defi&&{...defi},record:memoire()}),
  permis:(x,z)=>!!groupe&&proche(x,z).d<LARGE-.35,
  /* le banc de neige : il te repousse mollo au lieu de t’arrêter net */
  pousser(x,z){const {i,d}=proche(x,z),p=axe[i],t=(LARGE+1.5)/Math.max(d,.01);return d>LARGE+1.5?[LX+p.x+(x-LX-p.x)*t,p.z+(z-p.z)*t,d]:null},axe}}
