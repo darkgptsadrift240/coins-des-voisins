@@ -1,7 +1,7 @@
 /* La signalisation du village : un stop à chaque coin de rue, deux feux qui marchent, pis la zone de l'école : traverse, écoliers, 30 km/h. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ecoliers} from './ecoliers.js?v=2612231820';
+import {ecoliers} from './ecoliers.js?v=2612231841';
 const PI=Math.PI;
 /* où sont les feux (le centre du village, pis le coin d'avant) */
 const FEUX=[[515.6,-2911.0],[374.4,-2755.4]];
@@ -42,7 +42,7 @@ export function signaler(k){
  /* ---------- à chaque image ---------- */
  const kids=ecole?ecoliers({E:ecole,groupe,petit:k.petit}):null;let tK=-99;
  let av=new Map(),tE=-99,tF=-99,tM=-99;
- return{kids:()=>kids,/* les enfants d'abord : le char ralentit pis il arrête tout seul avant eux autres */frein(x,z,vx,vz,demi){if(!kids||Math.hypot(ecole.x-x,ecole.z-z)>70)return 99;const m=kids.limite(x,z,vx,vz,demi);if(m<Math.hypot(vx,vz)-1.5&&T-tK>9){tK=T;dire('🛑 Des écoliers ! Ton char a freiné tout seul',2800)}return m},stops:()=>stops,feux:()=>feux,ecole:()=>ecole,coins:()=>coins.length,etat:()=>etat,regler(t){T=t},
+ return{kids:()=>kids,/* les enfants d'abord : le char ralentit pis il arrête tout seul avant eux autres */frein(x,z,vx,vz,demi){if(!kids||Math.hypot(ecole.x-x,ecole.z-z)>115)return 99;const m=kids.limite(x,z,vx,vz,demi);if(m<Math.hypot(vx,vz)-1.5&&T-tK>9){tK=T;dire('🛑 Des écoliers ! Ton char a freiné tout seul',2800)}return m},stops:()=>stops,feux:()=>feux,ecole:()=>ecole,coins:()=>coins.length,etat:()=>etat,regler(t){T=t},
   maj(dt,x,z,c){T+=dt;etat=phase();const s=etat.join();if(s!==dern){dern=s;for(const o of[0,1])for(const i of[0,1,2])mats[o][i].color.set(COUL[i][etat[o]===i?0:1])}
    kids?.maj(dt,x,z,c?{x,z,v:c.v}:null);
    if(!c){if(av.size)av.clear();return}const v=Math.abs(c.v),hx=Math.sin(c.cap)*Math.sign(c.v||1),hz=Math.cos(c.cap)*Math.sign(c.v||1);

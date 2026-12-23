@@ -1,6 +1,6 @@
 /* Le gaz : la jauge baisse en roulant, on fait le plein aux pompes du Gaz du Nord, pis on paye en dedans (ou à la pompe). */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612231820';
+import {bras} from './foule.js?v=2612231841';
 const CLE='chezmoi_gaz',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function essence(k){
  let S={n:{},d:0,on:1};try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&typeof d==='object'){for(const c in d.n||{})if(Number.isFinite(+d.n[c]))S.n[c]=borne(+d.n[c]);S.d=Math.max(0,Math.min(200,Math.round(+d.d||0)));S.on=d.on===0?0:1}}catch(e){}
@@ -13,7 +13,7 @@ export function essence(k){
   R={g,o,n0:niv(o.userData.cle),cote,trou,place:B(cote*(w+.52),-l*.36,0),cap:c-cote*Math.PI/2,t:0,ding:0,noir};k.clac?.()}
  function finir(){if(!R)return;const r=R;R=null;r.g.traverse(m=>m.geometry?.dispose());r.noir.dispose();r.g.removeFromParent();const pris=niv(r.o.userData.cle)-r.n0,pts=Math.round(pris*40);if(pts>0){S.d+=pts;fui=false;k.dire(`⛽ ${Math.round(pris*50)} litres : ${pts} points. Va payer en dedans, ou à la pompe`,5000)}garder();k.clac?.();k.quandDette?.()}
  return{niveau:()=>{const c=cle();return S.on&&c?niv(c):null},remplit:()=>!!R,dette:()=>S.d,mettre(c,v){S.n[c]=borne(v);garder()},payerGaz(n){S.d=0;garder();void n;if(fui){fui=false;k.bon?.(3,'T’es revenu payer ton gaz')}k.quandDette?.()},angle:()=>R?-R.cote*1.35:0,
-  facteur:()=>S.on&&cle()&&niv(cle())<=0?.33:1,illimite(v){if(v!==undefined){S.on=v?0:1;garder()}return!S.on},
+  facteur:()=>S.on&&cle()&&niv(cle())<=0?.2:1,illimite(v){if(v!==undefined){S.on=v?0:1;garder()}return!S.on},
   actions(){if(R)return[['✋ C’est assez',finir]];if(!cle()||Math.abs(k.char.vitesse())>1)return[];const P=pompe();if(!P)return[];const A=[];if(niv(cle())<.97&&S.on)A.push(['⛽ Mettre du gaz',commencer]);if(S.d)A.push(['💳 Payer à la pompe · '+S.d+' points',()=>{if(!k.patron()&&!k.depenser(Math.min(S.d,k.solde())))return;k.dire('💳 Payé. Bonne route !',2500);this.payerGaz()}]);return A},
   maj(dt){T+=dt;const c=cle();if(!c){if(R)finir();av=null;return}const o=k.char.objet();
    if(R){if(R.o!==o)return finir();R.t+=dt;const P=k.perso();P.g.position.x=R.place.x;P.g.position.z=R.place.z;P.cap=P.yaw=R.cap;P.g.rotation.y=R.cap;P.g.visible=true;if(R.t>.7){S.n[c]=borne(niv(c)+dt*.135);R.ding+=dt;if(R.ding>.55){R.ding=0;k.ding?.(.35)}}if(niv(c)>=1)finir();return}

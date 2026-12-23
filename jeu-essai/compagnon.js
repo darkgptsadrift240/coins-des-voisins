@@ -1,8 +1,8 @@
 /* À deux en kayak : l’autre rame avec toi, débarque avec toi au quai, t’attend sur la plage, pis s’en va danser. */
 import * as THREE from 'three';
-import {personne,plusDeGestes,viser,bras} from './foule.js?v=2612231820';
-import {gilet} from './kayak.js?v=2612231820';
-import {QX} from './manon.js?v=2612231820';
+import {personne,plusDeGestes,viser,bras} from './foule.js?v=2612231841';
+import {gilet} from './kayak.js?v=2612231841';
+import {QX} from './manon.js?v=2612231841';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),qx=new THREE.Quaternion(),AXE=V(1,0,0),cible=V(),bas=V();
 export const PLACE_AV=.62;
 const QUI={f:['f8','Maude'],m:['m20','Sam']},PAS_=.4;

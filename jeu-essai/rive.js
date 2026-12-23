@@ -1,23 +1,23 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612231820';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612231820';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612231820';
-import {ecouter as entendre,graphe} from './basse.js?v=2612231820';
-import {bar} from './bar.js?v=2612231820';
-import {chute} from './chute.js?v=2612231820';
-import {feux} from './feux.js?v=2612231820';
-import {epluchette} from './epluchette.js?v=2612231820';
-import {kermesse} from './kermesse.js?v=2612231820';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612231841';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612231841';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612231841';
+import {ecouter as entendre,graphe} from './basse.js?v=2612231841';
+import {bar} from './bar.js?v=2612231841';
+import {chute} from './chute.js?v=2612231841';
+import {feux} from './feux.js?v=2612231841';
+import {epluchette} from './epluchette.js?v=2612231841';
+import {kermesse} from './kermesse.js?v=2612231841';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612231820';
-import {fete} from './fete.js?v=2612231820';
-import {vie,porter,epi,serrer} from './vie.js?v=2612231820';
-import {tatou,LIEU} from './tatou.js?v=2612231820';
-import {festival} from './festival.js?v=2612231820';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612231820';
-import {pagayer} from './pagayer.js?v=2612231820';
-import {tableEchecs} from './tableechecs.js?v=2612231820';
+import {plusDeGestes,personne} from './foule.js?v=2612231841';
+import {fete} from './fete.js?v=2612231841';
+import {vie,porter,epi,serrer} from './vie.js?v=2612231841';
+import {tatou,LIEU} from './tatou.js?v=2612231841';
+import {festival} from './festival.js?v=2612231841';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612231841';
+import {pagayer} from './pagayer.js?v=2612231841';
+import {tableEchecs} from './tableechecs.js?v=2612231841';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -127,7 +127,8 @@ function foyer(){const grp=new THREE.Group();grp.position.set(FEU[0],haut(...FEU
  const n=46,p=new Float32Array(n*3),q=new Float32Array(n);for(let i=0;i<n;i++)q[i]=rnd();const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(p,3));etincelles=new THREE.Points(eg,new THREE.PointsMaterial({map:toile(32,32,x=>{const g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)}),color:'#ffb050',size:.05,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));etincelles.userData.q=q;etincelles.frustumCulled=false;grp.add(etincelles);
  const l=new THREE.PointLight('#ff9448',30,24,1.6);l.position.set(0,1.95,0);grp.add(l);feu={l,fm,B:feuB,v:grp.children.filter(o=>o.material===fm)};obst.push([...FEU,1.15]);
  /* les troncs pour s’asseoir */
- troncs(G,SIEGES_B.map(([a,r])=>{const x=FEU[0]+Math.sin(a)*r,z=FEU[1]+Math.cos(a)*r;for(const d of[-.6,0,.6])obst.push([x+Math.cos(a)*d,z-Math.sin(a)*d,.28]);return[x,haut(x,z),z,a,1.9,.205]}))}
+ troncs(G,SIEGES_B.map(([a,r])=>{const x=FEU[0]+Math.sin(a)*r,z=FEU[1]+Math.cos(a)*r;const libre=SIEGES_B.findIndex(q=>q[0]===a)>1;for(const d of[-.6,0,.6])obst.push([x+Math.cos(a)*d,z-Math.sin(a)*d,.28,0,libre?1:0]);const T_=[x,haut(x,z),z,a,1.9,.205];if(libre)BILLOTS.push(T_);return T_}))}
+/* les troncs qu’on peut enjamber : le sol monte un peu quand t’es dessus */const BILLOTS=[],enjambe=(x,z)=>{let h=0;for(const[X,,Z,a,l,r]of BILLOTS){const dx=x-X,dz=z-Z,L=Math.abs(dx*Math.cos(a)-dz*Math.sin(a));if(L>l/2+.12)continue;const d=Math.abs(dx*Math.sin(a)+dz*Math.cos(a)),u=borne((r+.34-d)/.34,0,1);h=Math.max(h,r*1.9*u*u*(3-2*u))}return h};
 const SIEGES_B=[[2.56,2.6],[1.42,2.7],[-2.56,2.6],[-1.42,2.7]];/* personne dos à la scène */
 function guirlandes(){const P=[[2.2,-2.6],[11.4,-2.6],[11.4,7.6],[2.2,7.6]],bois=M('#6b4e35'),fil=[],amp=[];for(const[x,z]of P){met(new THREE.CylinderGeometry(.055,.07,3.7,8),bois,x,1.85,z);obst.push([x,z,.18])}
  const tend=(a,b,n)=>{for(let i=0;i<=n;i++){const u=i/n,x=a[0]+(b[0]-a[0])*u,z=a[1]+(b[1]-a[1])*u,y=3.6-Math.sin(u*Math.PI)*.62;fil.push(V(x,y,z));if(i)fil.push(V(x,y,z));if(i>0&&i<n)amp.push([x,y-.09,z])}fil.pop()};
@@ -157,7 +158,7 @@ function bouffe(){const jaune=toile(128,128,(x)=>{x.fillStyle='#c98a12';x.fillRe
 function biere(){const g=new THREE.Group(),v=M('#5a2f10',{roughness:.12,transparent:true,opacity:.93});met(new THREE.LatheGeometry([[0,0],[.03,0],[.031,.012],[.031,.115],[.025,.145],[.0125,.17],[.0125,.215],[.014,.217],[.014,.228],[0,.228]].map(a=>new THREE.Vector2(...a)),16),v,0,0,0,g);met(new THREE.CylinderGeometry(.0316,.0316,.06,16,1,true),M('#e8d9a8',{map:toile(128,48,(x)=>{x.fillStyle='#f2e6bf';x.fillRect(0,0,128,48);x.fillStyle='#8a1f1a';x.fillRect(0,4,128,4);x.fillRect(0,40,128,4);x.font='800 17px system-ui';x.textAlign='center';x.fillText('LA MONTMO',64,30)})}),0,.066,0,g);return g}
 function stationnement(){const bois=M('#7a5a3c'),f=toile(512,256,(x)=>{x.fillStyle='#2f4a34';x.fillRect(0,0,512,256);x.strokeStyle='#e9dfc2';x.lineWidth=8;x.strokeRect(12,12,488,232);x.fillStyle='#f3ead0';x.textAlign='center';x.font='800 60px system-ui';x.fillText('Bord de l’eau',256,100);x.font='600 32px system-ui';x.fillText('stationnement · kayak · pêche',256,158);x.fillText('ramène tes canettes 🙂',256,206)});
  const p=new THREE.Group();p.position.set(13.1,0,25.4);p.rotation.y=Math.PI*.12;G.add(p);for(const i of[-1,1])met(new THREE.CylinderGeometry(.06,.07,1.9,8),bois,i*.75,.9,0,p);met(new THREE.BoxGeometry(1.8,.9,.06),[bois,bois,bois,bois,M('#fff',{map:f}),M('#fff',{map:f})],0,1.4,0,p);obst.push([13.1,25.4,.8]);
- for(let i=0;i<6;i++){if(i===4)continue;/* le passage vers les toilettes */const o=met(new THREE.CylinderGeometry(.13,.14,2.1,10),M('#5b4432',{roughness:1}),12.4,.12,11.2+i*2.3);o.rotation.x=Math.PI/2;obst.push([12.4,11.2+i*2.3-.5,.3],[12.4,11.2+i*2.3+.5,.3])}
+ const LT=[];for(let i=0;i<6;i++){if(i===4)continue;/* le passage vers les toilettes */const z=11.2+i*2.3,a=Math.PI/2+[.05,-.07,.03,-.04,0,.06][i],l=[2.0,1.8,2.05,1.9,0,1.95][i],r=[.17,.155,.18,.16,0,.17][i];LT.push([12.4,haut(12.4,z),z,a,l,r]);/* les chars s’arrêtent dessus ; toi, tu passes par-dessus */obst.push([12.4,z-.55,.28,0,1],[12.4,z+.55,.28,0,1])}troncs(G,LT);BILLOTS.push(...LT);
  met(new THREE.CylinderGeometry(.07,.09,4.6,10),M('#5e6268',{roughness:.5,metalness:.5}),26.2,2.3,17);obst.push([26.2,17,.3])}
 function quai(){const b=M('#8a6c4b',{roughness:.9}),b2=M('#765a3c',{roughness:.95});for(let i=0;i<17;i++){const o=met(new THREE.BoxGeometry(1.5,.05,.26),i%3?b:b2,QX,-.02,-8.2-i*.285);o.rotation.z=H(-.008,.008)}for(const x of[QX-.7,QX+.7])met(new THREE.BoxGeometry(.09,.16,4.8),b2,x,-.12,-10.5);for(const z of[-9.3,-12.6])for(const x of[QX-.8,QX+.8])met(new THREE.CylinderGeometry(.075,.085,2.3,10),b2,x,-.55,z)}
 /* sur le quai, on peut avancer au-dessus de l’eau */
@@ -314,9 +315,9 @@ function degager(cam){const p=k.position(),vue=!(T?.seance||E?.actif||N?.actif||
 let moi_=null;return moi_={
  charger(){return pret||(pret=batir_().catch(e=>{pret=null;console.warn('rive',e.stack||e);if(G){G.removeFromParent();G=null}gens=[];obst=[];dire('Le bord de l’eau n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
  ecoute:p=>sonner(p),pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get style(){return stCle},horloge:H_,maDanse:()=>danse&&!monDuo?stCle:null,get duo(){return monDuo},danserAvec,dansons,choreVoisin:(I,st,o,cap)=>{if(GENRES[st])choregraphie(I,st,o,cap,H_.b)},gesteDe:(st,f,i)=>{const L=gestesDe(GENRES[st]?st:'club',f);return L[i%L.length]},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},get bar(){return J},get chute(){return Z},get epluchette(){return P_},get kermesse(){return Q_},get feux(){return Y},/* un nouveau voisin arrive : on fête ça */arrivee(nom){if(!Y||temps-(arriveeT||-99)<25)return;arriveeT=temps;Y.spectacle(true);if(nom)F?.annonce?.('BIENVENUE '+String(nom).slice(0,24).toUpperCase()+' !',14)},portee:x=>K?.actif()?Z?.portee(x-RX)||0:0,tropBu:()=>!!J?.tropBu(),ivresse:(dt,cam)=>J?.effet(dt,cam),croche:()=>J?.croche?.()||0,/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray),/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif||P_?.actif||Q_?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},/* le feeling : proche des caisses, la basse fait trembler l’image un tout petit peu */secouer(c){degager(c);const f=calme?0:oreille.coeur*(joueQqch()?1:0);if(f<.12||k.enAuto())return;const a=coup()*f*f*.011,t=temps*61;c.position.x+=Math.sin(t)*a;c.position.y+=Math.sin(t*1.31+1)*a*1.2;c.rotation.z+=Math.sin(t*.9)*a*.22},get oreille(){return oreille},camera:(c,dt)=>T?.seance?T.camera(c,dt):P_?.actif?P_.camera(c,dt):Q_?.actif?Q_.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,sonner,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
- permis(x,z){const a=x-RX;if(K?.actif())return true;if(surQuai(a,z))return true;if(T&&!T.permis(a,z))return false;if(N&&!N.permis(a,z,k.enAuto()?.5:.18))return false;if(z<-9.2||z>36||Math.abs(a)>24.5&&!(a>0&&a<27&&z>9.5&&z<21))return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const au=k.enAuto(),r=au?.35:.18;for(const o of obst){if(o[2]<0||au&&o[3])continue;const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
- hauteur:(x,z)=>K?.actif()&&!k.enAuto()?K.hauteur():J?.siege?haut(x-RX,z)+.41:T?.hauteur(x-RX,z)??(surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6)),
- sol:()=>G?-G.position.y:0,terrain:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),
+ permis(x,z){const a=x-RX;if(K?.actif())return true;if(surQuai(a,z))return true;if(T&&!T.permis(a,z))return false;if(N&&!N.permis(a,z,k.enAuto()?.5:.18))return false;if(z<-9.2||z>36||Math.abs(a)>24.5&&!(a>0&&a<27&&z>9.5&&z<21))return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const au=k.enAuto(),r=au?.35:.18;for(const o of obst){if(o[2]<0||au&&o[3]||!au&&o[4])continue;const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
+ hauteur:(x,z)=>K?.actif()&&!k.enAuto()?K.hauteur():J?.siege?haut(x-RX,z)+.41:T?.hauteur(x-RX,z)??(surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(k.enAuto()?0:enjambe(x-RX,z))+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6)),
+ sol:()=>G?-G.position.y:0,terrain:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+enjambe(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),
  maj(p,dt){const la=surRive(p.x);if(lampes.canne)lampes.canne.visible=!document.body.classList.contains('peche');sonner(p);if(!G)return;if(la!==dedans){dedans=la;document.body.classList.toggle('aurive',la);G.visible=la;barre.hidden=!la;if(la&&!feter.salut){feter.salut=1;/* bienvenue au party : trois fusées */setTimeout(()=>{if(dedans)Y?.spectacle(false)},4500)}if(la)eclairer();else{quitter();F.fermer();T?.fermer();E?.fermer();N?.fermer();P_?.finir();Q_?.finir();B?.fermer();if(K?.actif())K.sortirDe(false);pan.hidden=true;act.textContent='';derniereAct='';if(danse||assis){danse=null;assis=false;k.geste(null)}lacher();if(J?.siege)J.lever()}}if(!la)return;
   temps+=dt;const h=this.hauteur(p.x,p.z);G.position.y+=(-h-G.position.y)*Math.min(1,dt*12);if(K?.actif())G.position.y=-h;if(Math.abs(-h-G.position.y)>1.5)G.position.y=-h;ciel.position.set(p.x-RX,-G.position.y,p.z);
   const O=MOMENTS[moment],c=coup(),t=temps;
