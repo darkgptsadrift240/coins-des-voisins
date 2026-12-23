@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612230122';
+import {OX} from './quartier.js?v=2612230129';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -87,6 +87,7 @@ function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,ky:typeof m.ky==='string'&&/^#[0-9a-f]{6}$/i.test(m.ky)?m.ky:null,t:performance.now()};g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
   if(!pourMoi)return;
   if(m.t==='cogne'){if(monPref().libre===false||jase||cogne)return diffuser({t:'non',a:g.id,r:monPref().libre===false?'ne veut pas être dérangé':'est déjà occupé'});ouvrirCogne(g)}
+  else if(['d-lift','r-lift','lift-in','lift-out','lift-fin'].includes(m.t))k.lift?.(m.t,g,m);
   else if(m.t==='d-pret')demandePret(g);
   else if(m.t==='r-pret'){if(pretA===g.id){pretA=null;if(m.ok===1)k.recevoirPret(g.id,g.nom,g.ex);else dire(g.nom+' garde son char pour à soir',4500)}}
   else if(m.t==='rend')k.charRendu(g.id,g.nom);
@@ -251,6 +252,6 @@ async function lireRangees(){if(!moi||Date.now()-tPartage<20000)return;tPartage=
 function commencer(){if(!moi||!monPref().montrer)return;actif=true;relier();rafraichir();marquer();lireRangees();partager()}
 addEventListener('online',()=>{delai=2000;relier()});
 commencer();
-return{chez,maj,ouvrir,partager,annoncer,demanderPret,envoyerA:(t,a)=>diffuser({t,a}),exposes:()=>[...gens.values()].filter(g=>g.ex&&g.pos&&performance.now()-g.pos.t<30000&&g.pos.x>2000&&g.pos.x<2900).map(g=>({id:g.id,nom:g.nom,s:g.ex[0],cle:g.ex[1],vc:g.ex[2]})),moiId:()=>moi?.id||'',kayaks:()=>[...gens.values()].filter(g=>g.pos?.ky&&performance.now()-g.pos.t<30000).map(g=>({x:g.au.x,z:g.au.z})),quelquUnA:(x,z,r)=>{for(const g of gens.values())if(g.pos&&performance.now()-g.pos.t<30000&&Math.hypot(g.pos.x-x,g.pos.z-z)<r)return true;return false},kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},
+return{chez,maj,ouvrir,partager,annoncer,demanderPret,envoyerA:(t,a,o)=>diffuser({...o,t,a}),enLigne:()=>[...gens.values()].filter(g=>g.pos&&performance.now()-g.pos.t<30000&&g.f?.libre!==false).map(g=>({id:g.id,nom:g.nom})),ouEst:id=>{const g=gens.get(id);return g?.pos?{x:g.pos.x,z:g.pos.z,c:g.pos.c}:null},autoDe:id=>{const g=gens.get(id);return g?.auto&&g.pos?.v?{x:g.au.x,z:g.au.z,y:g.auto.obj.position.y,c:g.cap??g.pos.c}:null},exposes:()=>[...gens.values()].filter(g=>g.ex&&g.pos&&performance.now()-g.pos.t<30000&&g.pos.x>2000&&g.pos.x<2900).map(g=>({id:g.id,nom:g.nom,s:g.ex[0],cle:g.ex[1],vc:g.ex[2]})),moiId:()=>moi?.id||'',kayaks:()=>[...gens.values()].filter(g=>g.pos?.ky&&performance.now()-g.pos.t<30000).map(g=>({x:g.au.x,z:g.au.z})),quelquUnA:(x,z,r)=>{for(const g of gens.values())if(g.pos&&performance.now()-g.pos.t<30000&&Math.hypot(g.pos.x-x,g.pos.z-z)<r)return true;return false},kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},
   etat:()=>({joint,moi:moi&&{id:moi.id,nom:moi.nom},gens:[...gens.values()].map(g=>({id:g.id,nom:g.nom,maison:g.f.maison,pos:g.pos&&[g.pos.x,g.pos.z],perso:!!g.perso,auto:g.auto?.cle||null,vu:!!g.perso?.obj.visible})),hote,lumieres:lumieres.children.length,voix:pc?.connectionState||null,rangees:[...rangees.keys()]})};
 }
