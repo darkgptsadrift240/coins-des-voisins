@@ -1,6 +1,6 @@
 /* Le son des chars, en direct : les boucles de moteurs.js se fondent l’une dans l’autre selon le régime pis la pédale.
    Pneus, vent, gazon, vibreurs, turbo, pétarades, tôle froissée, clé à chocs, pis les autres chars avec la distance et l’effet Doppler. */
-import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612222310';
+import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612222322';
 export const MOTEUR_DE={glisse:'quatreT',panda:'quatre',rotor:'rotatif',turbo:'sixplat',auto:'v8',coupe:'v8',berline:'quatre',compacte:'quatre',hayon:'quatre',familiale:'v6',vus:'v6',toutterrain:'v6',fourgonnette:'v6',camion:'v8',gratte:'v8',remorqueuse:'v8',quad:'un',motoneige:'deuxtemps'};
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export function sonsDeChar(ac,sortie,{sansFil=false}={}){
@@ -55,4 +55,4 @@ export function sonsDeChar(ac,sortie,{sansFil=false}={}){
  return{joueur,autres,foule,arreter,banque,preparer,pret:c=>!!banques.get(c+'0')?.pret&&communPret,
   /* f de 0 à 1 */choc(f){preparer();f=borne(f);if(f<.04)return;coup(commun['tole'+Math.floor(Math.random()*3)],.18+.95*f,1.25-.45*f+Math.random()*.12,bus,0,f<.3?2400:0)},
   cle(){coup(commun.cle,.5,.96+Math.random()*.08)},petarade(g=.6){coup(commun['pet'+Math.floor(Math.random()*4)],g,.9+Math.random()*.2)},
-  bip(f,d=.18,g=.16){const o=ac.createOscillator(),v=ac.createGain(),t=T();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.setValueAtTime(g,t+d*.7);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(bus);o.start(t);o.stop(t+d+.02)}}}
+  corne(){for(const [q,d] of[[0,.16],[.21,.16],[.42,.62]])for(const f of[466,587,698]){const o=ac.createOscillator(),v=ac.createGain(),l=ac.createBiquadFilter(),t=T()+q;o.type='sawtooth';o.frequency.setValueAtTime(f*.94,t);o.frequency.linearRampToValueAtTime(f,t+.04);o.frequency.linearRampToValueAtTime(f*.985,t+d);l.type='lowpass';l.frequency.value=2600;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.075,t+.012);v.gain.setValueAtTime(.075,t+d*.85);v.gain.linearRampToValueAtTime(0,t+d);o.connect(l).connect(v).connect(bus);o.start(t);o.stop(t+d+.02)}},bip(f,d=.18,g=.16){const o=ac.createOscillator(),v=ac.createGain(),t=T();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.setValueAtTime(g,t+d*.7);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(bus);o.start(t);o.stop(t+d+.02)}}}

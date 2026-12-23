@@ -1,8 +1,8 @@
 /* La caméra pis les branches : on ne passe plus à travers les maisons ni les arbres. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612222310';
-import {ARBRES} from './realisme.js?v=2612222310';
-import {obstacles} from './ville.js?v=2612222310';
+import {OX} from './quartier.js?v=2612222322';
+import {ARBRES} from './realisme.js?v=2612222322';
+import {obstacles} from './ville.js?v=2612222322';
 
 export function solides({boites,lots,pente=()=>0,RX=5000}){
 /* les maisons de la rue : des cases pleines calculées d'avance */
@@ -38,8 +38,8 @@ const tete=new THREE.Vector3(),essai=new THREE.Vector3(),voulu=new THREE.Vector3
 function placer(cam,pos){tete.set(pos.x,1.55,pos.z);const dx=cam.position.x-pos.x,dy=cam.position.y-tete.y,dz=cam.position.z-pos.z;
   if(plein(tete.x,tete.y,tete.z)){h=1;plus=0;return} /* sous un abri : on garde la vue normale */
   let meilleur=-1,bh=1,bplus=0;
-  for(const [k,monte] of[[1,0],[.75,1.1],[.5,2],[.25,2.8],[.12,3.6]]){essai.set(pos.x+dx*k,tete.y+dy+monte,pos.z+dz*k);const f=libre(tete,essai),loin=f*essai.distanceTo(tete);
-    if(loin>meilleur){meilleur=loin;voulu.lerpVectors(tete,essai,f);bh=k*f;bplus=voulu.y-tete.y-dy}if(f===1||loin>2.6)break}
+  /* on se rapproche par-dessus l’épaule avant de monter dans les airs */for(const [k,monte] of[[1,0],[.8,.25],[.6,.4],[.45,.5],[.32,.5],[.5,1.5],[.3,2.2]]){essai.set(pos.x+dx*k,tete.y+dy*Math.min(1,k+.35)+monte,pos.z+dz*k);const f=libre(tete,essai),loin=f*essai.distanceTo(tete),note=loin-monte*.75;
+    if(note>meilleur){meilleur=note;voulu.lerpVectors(tete,essai,f);bh=k*f;bplus=voulu.y-tete.y-dy}if(f===1&&loin>1.25||loin>2.6)break}
   const t=performance.now(),dt=Math.min(.1,(t-avant)/1000);avant=t;
   if(dt>=.1){h=bh;plus=bplus}else{const v=Math.min(1,dt*(bh<h?14:4));h+=(bh-h)*v;plus+=(bplus-plus)*v}
   essai.set(pos.x+dx*h,tete.y+dy+plus,pos.z+dz*h);

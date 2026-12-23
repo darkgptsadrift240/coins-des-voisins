@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612222310';
+import {sonsDeChar} from './sons.js?v=2612222322';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -51,7 +51,9 @@ function suivre(m,p,dt){if(!ami||!items[m].includes(ami)){ami=plusProche(m,p);pi
  const c=ami.userData.int.userData.chien,d=ami.position,dernier=piste[piste.length-1];
  if(!dernier||Math.hypot(p.x-dernier[0],p.z-dernier[1])>.2){piste.push([p.x,p.z]);if(piste.length>80)piste.shift()}
  const loin=Math.hypot(p.x-d.x,p.z-d.z);let v=0;
- if(loin>1.15){while(piste.length>1&&Math.hypot(piste[0][0]-d.x,piste[0][1]-d.z)<.3)piste.shift();
+ /* rendu proche, il marche à côté de toi : jamais entre toi pis la caméra */
+ if(loin<2.6){piste.length=Math.min(piste.length,1);const cp=persos[m].cap,r=m==='dehors'?1.0:.75,x=p.x+Math.cos(cp)*r+Math.sin(cp)*.25,z=p.z-Math.sin(cp)*r+Math.cos(cp)*.25,dx=x-d.x,dz=z-d.z,l=Math.hypot(dx,dz);if(l>.28){v=Math.min(5,.7+l*2.6);const av=Math.min(l,v*dt);d.x+=dx/l*av;d.z+=dz/l*av;let e=Math.atan2(dx,dz)-ami.rotation.y;if(l<.6)e=cp-ami.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));ami.rotation.y+=e*Math.min(1,dt*8)}}
+ else if(loin>1.15){while(piste.length>1&&Math.hypot(piste[0][0]-d.x,piste[0][1]-d.z)<.3)piste.shift();
   /* il passe par où tu es passé, pour ne pas traverser les murs */
   const [x,z]=piste.length>3?piste[0]:[p.x,p.z],dx=x-d.x,dz=z-d.z,l=Math.hypot(dx,dz);
   if(l>.01){v=Math.min(5,.8+(loin-1.15)*2.6);const av=Math.min(l,v*dt);d.x+=dx/l*av;d.z+=dz/l*av;const cible=Math.atan2(dx,dz);let e=cible-ami.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));ami.rotation.y+=e*Math.min(1,dt*9)}}
