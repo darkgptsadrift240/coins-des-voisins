@@ -1,14 +1,15 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
+import {ecouter as entendre,graphe} from './basse.js?v=2612230202';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {personne} from './foule.js?v=2612230129';
-import {fete} from './fete.js?v=2612230129';
-import {vie,porter,epi,serrer} from './vie.js?v=2612230129';
-import {tatou,LIEU} from './tatou.js?v=2612230129';
-import {festival} from './festival.js?v=2612230129';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612230129';
-import {pagayer} from './pagayer.js?v=2612230129';
-import {tableEchecs} from './tableechecs.js?v=2612230129';
+import {personne} from './foule.js?v=2612230202';
+import {fete} from './fete.js?v=2612230202';
+import {vie,porter,epi,serrer} from './vie.js?v=2612230202';
+import {tatou,LIEU} from './tatou.js?v=2612230202';
+import {festival} from './festival.js?v=2612230202';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612230202';
+import {pagayer} from './pagayer.js?v=2612230202';
+import {tableEchecs} from './tableechecs.js?v=2612230202';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -196,8 +197,13 @@ const memo=(()=>{try{return JSON.parse(localStorage.getItem('chezmoi_rive'))||{}
 const SERVEURS=['https://de1.api.radio-browser.info','https://at1.api.radio-browser.info'],STYLES=[['dance','💃 Dance'],['80s','🕺 Années 80'],['country','🤠 Country'],['hip hop','🎤 Hip-hop'],['rock','🎸 Rock'],['house','🎧 House'],['quebec','⚜️ Québec']];
 const musique={poste:memo.p&&typeof memo.p.u==='string'&&/^https:/.test(memo.p.u)?memo.p:null,vol:typeof memo.v==='number'?borne(memo.v,0,1):.7,listes:{},son:null,actx:null,an:null,buf:null,veut:true,rate:0};
 async function postes(style){if(musique.listes[style])return musique.listes[style];for(const s of SERVEURS)try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);const r=await fetch(`${s}/json/stations/search?tag=${encodeURIComponent(style)}&hidebroken=true&is_https=true&order=clickcount&reversed=true&limit=40${style==='quebec'?'&countrycode=CA':''}`,{signal:c.signal});clearTimeout(t);const j=await r.json(),vus=new Set(),l=[];for(const x of j){const u=x.url_resolved||x.url,n=String(x.name||'').trim().slice(0,46);if(!/^https:/.test(u)||x.hls||!/mp3|aac/i.test(x.codec)||vus.has(n))continue;vus.add(n);l.push({n,u,s:style})}if(l.length)return musique.listes[style]=l.slice(0,14)}catch(e){}return[]}
-function jouerPoste(p){musique.poste=p;musique.veut=true;musique.rate=0;choisirMoment(moment);if(!musique.son){musique.son=new Audio();musique.son.preload='none';musique.son.addEventListener('error',()=>{if(!musique.veut)return;if(musique.son.crossOrigin&&musique.sansAnalyse!==musique.poste?.u){/* ce poste refuse l’analyse : on l’écoute quand même */musique.sansAnalyse=musique.poste.u;partir_();return}suivant()})}partir_();peindre()}
-function partir_(){const s=musique.son;if(!musique.poste)return;s.src=musique.poste.u;s.volume=0;s.play().catch(()=>{});dernierVol=-1}
+/* deux lecteurs : un qui passe par la table (basses, balance, battement pour vrai), pis un tout simple pour les postes qui refusent */
+let oreille={v:1,pan:0,db:0,hz:18000,coeur:0};
+function lecteur(riche){const q=riche?'riche':'simple';if(musique[q])return musique[q];const s=new Audio();s.preload='none';if(riche)s.crossOrigin='anonymous';s.addEventListener('error',()=>{if(!musique.veut||musique.son!==s||!s.getAttribute('src'))return;if(riche&&musique.sansAnalyse!==musique.poste?.u){/* ce poste refuse la table : on l’écoute quand même */musique.sansAnalyse=musique.poste.u;partir_();return}suivant()});if(riche){musique.table=graphe(musique.actx.createMediaElementSource(s),musique.actx)}return musique[q]=s}
+function table_(){if(musique.sansTable)return false;try{const A=musique.actx||(musique.actx=new(window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume().catch(()=>{});return A.state==='running'}catch(e){musique.sansTable=true;return false}}
+addEventListener('pointerdown',()=>{if(musique.actx?.state==='suspended')musique.actx.resume().catch(()=>{})});
+function jouerPoste(p){musique.poste=p;musique.veut=true;musique.rate=0;choisirMoment(moment);partir_();peindre()}
+function partir_(){if(!musique.poste)return;const riche=musique.sansAnalyse!==musique.poste.u&&table_();const s=lecteur(riche),v=musique.son;if(v&&v!==s){v.pause();v.removeAttribute('src');v.load()}musique.son=s;s.src=musique.poste.u;s.volume=riche?1:0;s.play().catch(()=>{});dernierVol=-1}
 async function suivant(){if(!musique.veut)return;if(++musique.rate>4){dire('Aucun poste répond en ce moment. Essaie un autre style.');return}const l=await postes(musique.poste?.s||'dance');if(!l.length)return;const i=l.findIndex(x=>x.u===musique.poste?.u),r=musique.rate;jouerPoste(l[(i+1)%l.length]);musique.rate=r}
 function couper(){musique.veut=false;if(musique.son){musique.son.pause();musique.son.removeAttribute('src');musique.son.load()}peindre()}
 let dernierVol=-1,cadre=null;
@@ -205,15 +211,16 @@ let dernierVol=-1,cadre=null;
 const radioSite=()=>{try{return cadre?.contentWindow?.rmParty||null}catch(e){return null}};
 const siteJoue=()=>{try{return !!radioSite()?.joue()}catch(e){return false}};
 /* plus on descend, plus c’est fort */
-function volumeA(p){if(k.surCircuit?.(p.x))return .55;if(k.enJeu&&k.enJeu())return .35;if(surRive(p.x)){const d=Math.hypot(p.x-RX-DJ[0],p.z-DJ[1]+2);return borne(1.12-d/42,.22,1)}if(k.surMaRue(p.x)&&p.z<2)return borne((2-p.z)/54,0,1)**1.5*.34;return 0}
-function sonner(p){const v=volumeA(p),site=siteJoue();musique.vol=k.volMusique?.()??musique.vol;const bas=F?.scene?.ecoute?.05:1,vise=site||k.radioJoue?.()?0:v*musique.vol*bas;if(site)try{radioSite().volume(cadreOuvert()?Math.max(.05,musique.vol*1.3):v*musique.vol*1.3*bas)}catch(e){}
- if(musique.poste&&musique.veut&&v>0&&!musique.son&&dedansOuProche(p))jouerPoste(musique.poste);const s=musique.son;if(!s||!s.src)return;if(v<=0&&!s.paused){s.pause();return}if(v>0&&s.paused&&musique.veut&&!site&&musique.poste)s.play().catch(()=>{});if(Math.abs(vise-dernierVol)>.004){dernierVol+=(vise-dernierVol)*.2;s.volume=borne(dernierVol,0,1)}}
+function volumeA(p){oreille={v:1,pan:0,db:0,hz:18000,coeur:0};if(k.surCircuit?.(p.x))return .55;if(k.enJeu&&k.enJeu())return .35;if(surRive(p.x)){const ex=p.x-(k.camX?.()??p.x),ez=p.z-(k.camZ?.()??p.z);oreille=entendre(p.x-RX,p.z,Math.hypot(ex,ez)>.6?Math.atan2(ex,ez):k.capMoi?.()||0,[-1,1].map(s=>[DJ[0]+s*3.35,DJ[1]-.35,s*.24]));return oreille.v}oreille={v:1,pan:0,db:0,hz:18000,coeur:0};if(k.surMaRue(p.x)&&p.z<2)return borne((2-p.z)/54,0,1)**1.5*.34;return 0}
+function sonner(p){const v=volumeA(p),site=siteJoue();musique.vol=k.volMusique?.()??musique.vol;const bas=F?.scene?.ecoute?.05:1,vise=site||k.radioJoue?.()?0:v*musique.vol*bas;if(site)try{radioSite().espace?.(cadreOuvert()?0:oreille.pan,cadreOuvert()?0:oreille.db,cadreOuvert()?20000:oreille.hz);radioSite().volume(cadreOuvert()?Math.max(.05,musique.vol*1.3):v*musique.vol*1.3*bas)}catch(e){}
+ if(musique.poste&&musique.veut&&v>0&&!musique.son&&dedansOuProche(p))jouerPoste(musique.poste);const s=musique.son;if(!s||!s.src)return;if(v<=0&&!s.paused){s.pause();return}if(v>0&&s.paused&&musique.veut&&!site&&musique.poste)s.play().catch(()=>{});if(s===musique.riche){dernierVol+=(vise-dernierVol)*.2;musique.table.poser(borne(dernierVol,0,1),oreille)}else if(Math.abs(vise-dernierVol)>.004){dernierVol+=(vise-dernierVol)*.2;s.volume=borne(dernierVol,0,1)}}
 const dedansOuProche=p=>surRive(p.x)||!!k.surCircuit?.(p.x);
 /* ce qui joue, pis si on connaît le titre */let titreEcran='';
 const quoiJoue=()=>{if(siteJoue())try{const r=radioSite(),i=r.info?.();return i?{n:i.n,t:i.t||'',u:'site:'+i.n}:{n:'La radio du Coin',t:'',u:'site'}}catch(e){}const s=musique.son;if(musique.poste&&musique.veut&&s&&!s.paused&&!k.radioJoue?.()&&dernierVol>.004)return{n:musique.poste.n,u:musique.poste.u};return null};
 /* le battement : une horloge à 118 coups par minute quand on peut pas écouter le poste */
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const joueQqch=()=>musique.essai||siteJoue()||!!(musique.son&&musique.veut&&!musique.son.paused&&musique.poste);
-const coup=()=>{if(siteJoue())try{const n=radioSite().niveau?.();if(n>=0)return n}catch(e){}if(!joueQqch())return .12;const b=temps*118/60%1;return Math.pow(1-b,2.6)};
+const coup=()=>{if(siteJoue())try{const n=radioSite().niveau?.();if(n>=0)return n}catch(e){}if(!joueQqch())return .12;if(musique.son&&musique.son===musique.riche&&!musique.son.paused){const n=musique.table.battement();if(n>=0)return n}const b=temps*118/60%1;return Math.pow(1-b,2.6)};
 
 /* ---------- le panneau ---------- */
 const css=document.createElement('style');css.textContent=`#rmus[hidden],#rmix[hidden],#rbar[hidden]{display:none!important}
@@ -268,7 +275,7 @@ async function batir_(){G=new THREE.Group();G.position.x=RX;G.visible=false;scen
 const eclat=new THREE.Color();
 return{
  charger(){return pret||(pret=batir_().catch(e=>{pret=null;console.warn('rive',e.stack||e);if(G){G.removeFromParent();G=null}gens=[];obst=[];dire('Le bord de l’eau n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
- pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray),/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},camera:(c,dt)=>T?.seance?T.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
+ pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray),/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},/* le feeling : proche des caisses, la basse fait trembler l’image un tout petit peu */secouer(c){const f=calme?0:oreille.coeur*(joueQqch()?1:0);if(f<.12||k.enAuto())return;const a=coup()*f*f*.011,t=temps*61;c.position.x+=Math.sin(t)*a;c.position.y+=Math.sin(t*1.31+1)*a*1.2;c.rotation.z+=Math.sin(t*.9)*a*.22},get oreille(){return oreille},camera:(c,dt)=>T?.seance?T.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,sonner,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
  permis(x,z){const a=x-RX;if(K?.actif())return true;if(surQuai(a,z))return true;if(T&&!T.permis(a,z))return false;if(N&&!N.permis(a,z,k.enAuto()?.5:.18))return false;if(z<-9.2||z>36||Math.abs(a)>24.5&&!(a>0&&a<27&&z>9.5&&z<21))return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const au=k.enAuto(),r=au?.35:.18;for(const o of obst){if(o[2]<0||au&&o[3])continue;const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
  hauteur:(x,z)=>K?.actif()&&!k.enAuto()?K.hauteur():T?.hauteur(x-RX,z)??(surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6)),
  sol:()=>G?-G.position.y:0,terrain:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),

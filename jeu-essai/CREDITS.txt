@@ -53,3 +53,5 @@ Les animaux réalistes (poules, coq, canards, oies, moineau, vaches, chevreuil, 
 Manon, Ruby, Mado, Flammèche et le reste du monde du party : Microsoft Rocketbox, licence MIT.
 La scène, le kit de DJ, les caisses de son, la boucane, les toilettes, l’épluchette, la p’tite ferme, l’île, les échecs, les maringouins : faits maison.
 Le clip sur l’écran géant : « Épluchette entre voisins », le clip du site Le Coin des Voisins.
+
+Pistes : la foule des estrades est cuite à partir des personnages Microsoft Rocketbox (licence MIT). Le paddock, le lac et la pisciculture sont faits maison ; écuries et commerces inventés.

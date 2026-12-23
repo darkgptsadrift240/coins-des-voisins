@@ -1,5 +1,5 @@
 /* Manon, aux kayaks : elle te demande ce que t’as envie de faire, elle te passe l’embarcation, pis tu embarques au quai. */
-import {personne} from './foule.js?v=2612230129';
+import {personne} from './foule.js?v=2612230202';
 export const QX=-12.2,FIN=-13.0,ILE=[-27,-47],COIN_P=[-20.6,-41.2],MANON=[QX+2.55,-6.9];
 const PI=Math.PI;
 export function manon(c){
