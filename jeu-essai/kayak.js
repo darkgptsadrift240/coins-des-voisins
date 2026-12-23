@@ -1,8 +1,8 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612230202';
-import {personne,viser,bras} from './foule.js?v=2612230202';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612230204';
+import {personne,viser,bras} from './foule.js?v=2612230204';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 export function kayak(k){
