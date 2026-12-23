@@ -1,9 +1,9 @@
 /* La boutique à tatou au bord de l’eau : tu rentres pour vrai, Ruby t’attend, pis tu repars avec de l’encre. */
 import * as THREE from 'three';
-import {personne,bras,viser} from './foule.js?v=2612230012';
-import {MOTIFS,motif,manche,zone,decalquer,encrer} from './encre.js?v=2612230012';
+import {personne,bras,viser} from './foule.js?v=2612230122';
+import {MOTIFS,motif,manche,zone,decalquer,encrer} from './encre.js?v=2612230122';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),HAUT=V(0,1,0),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
-export const LIEU=[-15.6,16.5],LW=3,LD=2.45;const PORTE=[-.05,1.15],SOL=.16,MUR=2.75,SIEGE=[-.55,.35];
+export const LIEU=[7.6,16.4],LW=3,LD=2.45;const PORTE=[-.05,1.15],SOL=.16,MUR=2.75,SIEGE=[-.55,.35];
 export function tatou(c){
 const {G,M,met,toile,haut,obst,petit,RX,k,dire,el,F}=c;let ext=null,int=null,ruby=null,dedans=false,seance=null,T=0,machine=null,fil=null;
 const X=x=>LIEU[0]+x,Z=z=>LIEU[1]+z,dedans_=(x,z,m=0)=>Math.abs(x-LIEU[0])<LW-m&&Math.abs(z-LIEU[1])<LD-m;
@@ -38,7 +38,7 @@ function batir(){/* ---- dehors ---- */ext=groupe();const planche=toile(512,512,
  const tex=toile(1024,1024,x=>x.drawImage(motif('rose',1),0,0,1024,1024));plan(1.5,1.5,M('#fff',{map:tex,transparent:true,roughness:.9,opacity:.55}),SIEGE[0]+.1,.008,SIEGE[1]-1.35,0,int,-Math.PI/2);
  int.userData.neons=[nb]}
 /* ---------- Ruby ---------- */
-async function peuplerRuby(){const I=ruby=await personne('fp');I.surnom='Ruby';I.dits=['Entre, entre ! T’as-tu une idée, ou ben tu veux voir mes dessins ?','Ça pince un peu. Mais une fois parti, tu vas en vouloir un autre.','Mes deux bras, c’est mes dix ans de métier.','Je te charge rien : c’est le party !'];
+async function peuplerRuby(){const I=ruby=await personne('fs2');I.surnom='Ruby';I.dits=['Entre, entre ! T’as-tu une idée, ou ben tu veux voir mes dessins ?','Ça pince un peu. Mais une fois parti, tu vas en vouloir un autre.','Mes deux bras, c’est mes dix ans de métier.','Je te charge rien : c’est le party !'];
  /* sa peau à elle : deux manches complètes, une rose sur le haut de la poitrine */const g=I.mesh.geometry,im=I.mesh.material.map.image,W=im.width,H=im.height,B=I.mesh.skeleton.bones,P=g.attributes.position,U=g.attributes.uv,S=g.attributes.skinIndex,Q=g.attributes.skinWeight,ix=g.index,tri={},pos=n=>{const m=I.mesh.skeleton.boneInverses[B.findIndex(b=>b.name===n)].clone().invert();return V().setFromMatrixPosition(m)};
  for(let i=0;i<ix.count;i+=3){const v=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)],n=v.map(a=>{let w=0,s=0;for(let j=0;j<4;j++)if(Q.getComponent(a,j)>w){w=Q.getComponent(a,j);s=S.getComponent(a,j)}return B[s].name});const o={uv:v.map(a=>[U.getX(a),U.getY(a)]),p:v.map(a=>V().fromBufferAttribute(P,a))};if(o.uv[0][0]>.625)continue;for(const z of new Set(n))(tri[z]||(tri[z]=[])).push(o)}
  const cv=encrer(im,[W*2,H*2],(y,T_)=>{for(const[c,g1,g2]of[['L',5,11],['R',9,3]]){const a=pos(c+'_UpperArm'),b=pos(c+'_Forearm'),h=pos(c+'_Hand');for(const[q,A_,B_,gr]of[[tri[c+'_UpperArm'].concat(tri[c+'_Clavicle']||[]),a,b,g1],[tri[c+'_Forearm'],b,h,g2]]){const z=zone(q,A_,B_,V(0,1,0));decalquer(y,T_,z,manche(gr),{w:TAU*z.r*1.02,h:z.L*1.15,s:z.L*.5})}}});

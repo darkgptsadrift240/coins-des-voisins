@@ -1,6 +1,7 @@
 /* La vie au party : boire sa bière, manger son blé d’Inde, le bûcheron qui s’occupe du feu, le jongleur de boules de feu. */
 import * as THREE from 'three';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612230012';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612230122';
+import {bete,ESPECES} from './sauvages.js?v=2612230122';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),liss=x=>{x=borne(x,0,1);return x*x*(3-2*x)},HAUT=V(0,1,0);
 
 /* ---------- la bouche, pis porter une affaire à sa bouche ---------- */
@@ -34,7 +35,7 @@ function routine(I,etapes){const o={I,i:-1,t:0,e:null,obs:[I.racine.position.x,I
  o.suivante();return o}
 
 /* ---------- le bois de chauffage pis le bûcheron ---------- */
-const TAS=[-1.9,-2.3],ATT=[-2.6,-1.5],PRES=[-5.02,2.35];let buches=[],vol=null,tison=null;const ecorce=M('#5a4232',{roughness:1}),coupe=M('#c79a62',{roughness:.85}),gB=new THREE.CylinderGeometry(.062,.068,.5,10);
+const TAS=[.2,-5.0],ATT=[.8,-4.0],PRES=[5.05,-4.85];let buches=[],vol=null,tison=null;const ecorce=M('#5a4232',{roughness:1}),coupe=M('#c79a62',{roughness:.85}),gB=new THREE.CylinderGeometry(.062,.068,.5,10);
 const buche=()=>{const o=new THREE.Mesh(gB,[ecorce,coupe,coupe]);o.castShadow=true;return o};
 function tas(){const g=new THREE.Group();g.position.set(TAS[0],haut(...TAS),TAS[1]);g.rotation.y=.35;G.add(g);for(let r=0,n=0;r<4;r++)for(let i=0;i<7-r;i++,n++){const o=buche();o.rotation.set(Math.PI/2,((n*37)%11-5)*.02,0);o.rotation.order='YXZ';o.position.set((i-(6-r)/2)*.142,.07+r*.122,((n*13)%7-3)*.008);g.add(o)}for(const s of[-1,1])met(new THREE.CylinderGeometry(.022,.026,.62,7),M('#6d747c',{metalness:.5,roughness:.5}),s*.54,.3,0,g);obst.push([TAS[0]-.3,TAS[1]+.1,.33],[TAS[0]+.3,TAS[1]-.1,.33]);
  /* la hache plantée dans sa bûche */const b=met(new THREE.CylinderGeometry(.2,.22,.4,16),[ecorce,coupe,coupe],TAS[0]+1.0,.2+haut(TAS[0]+1,TAS[1]),TAS[1]+.1);const m=met(new THREE.CylinderGeometry(.014,.018,.62,8),M('#b98a52'),.1,.44,0,b);m.rotation.z=-.62;const l=met(new THREE.BoxGeometry(.15,.075,.022),M('#aeb6bf',{metalness:.8,roughness:.3}),-.055,.245,0,b);l.rotation.z=.95;obst.push([TAS[0]+1,TAS[1]+.1,.3])}
@@ -49,14 +50,14 @@ function majBucheron(o,dt){const I=o.I;if(o.mains){/* la bûche dans les bras, c
 
 /* ---------- le jongleur de boules de feu ---------- */
 const JON=[.7,3.2],NB=5,TB=.28,VOL=1.08,VIDE=.24,HAND=.56,QU=petit?7:13;let jong=null;
-async function jongleur(){const I=await personne('m20');I.surnom='Flammèche';I.dits=['Cinq boules de feu, pis encore tous mes sourcils !','Essaye pas ça chez vous. Sérieusement.','Le truc, c’est de jamais regarder ses mains.','Ça réchauffe son homme !'];I.racine.position.set(JON[0],haut(...JON),JON[1]);I.racine.rotation.y=.55;G.add(I.racine);I.jouer('m_idle_breathe_01');obst.push([...JON,.85]);
+async function jongleur(){const I=await personne('f4');I.surnom='Flammèche';I.dits=['Cinq boules de feu, pis encore tous mes sourcils !','Essaye pas ça chez vous. Sérieusement.','Le truc, c’est de jamais regarder ses mains.','Ça réchauffe sa femme !','Non, je peux pas arrêter. Y’a cinq boules en l’air, là.'];I.racine.position.set(JON[0],haut(...JON),JON[1]);I.racine.rotation.y=.55;G.add(I.racine);I.jouer('f_idle_breathe_01');obst.push([...JON,.85]);
  const n=NB*QU,p=new Float32Array(n*3),q=new Float32Array(n*3),t=new Float32Array(n),g=new THREE.BufferGeometry();for(const[a,b,s]of[['position',p,3],['color',q,3],['taille',t,1]])g.setAttribute(a,new THREE.BufferAttribute(b,s).setUsage(THREE.DynamicDrawUsage));
  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{h:{value:1}},vertexShader:'attribute float taille;attribute vec3 color;varying vec3 c;uniform float h;void main(){c=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=taille*h*projectionMatrix[1][1]/max(.1,-p.z);}',fragmentShader:'varying vec3 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-r),1.7);gl_FragColor=vec4(mix(c,vec3(1.,.95,.75),pow(a,3.)*.8)*a*1.6,a);}'});
  const P=new THREE.Points(g,m);P.frustumCulled=false;P.renderOrder=4;G.add(P);jong={I,P};
  /* sa petite scène ronde */met(new THREE.CylinderGeometry(.75,.8,.1,28),[M('#7a2016'),M('#8a1f1a',{map:toile(128,128,x=>{x.fillStyle='#8a1f1a';x.fillRect(0,0,128,128);x.fillStyle='#e8b83a';for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.arc(64+Math.cos(a)*54,64+Math.sin(a)*54,4,0,7);x.fill()}})}),M('#7a2016')],JON[0],haut(...JON)+.03,JON[1]);I.racine.position.y+=.08;return I}
 /* où est la main h (0 = gauche, 1 = droite) à l’instant t : [côté, hauteur] */
 const mainA=(h,t)=>{let f=(t-h*TB)%HAND;if(f<0)f+=HAND;if(f<VIDE){const u=liss(f/VIDE);return[.12+.22*u,.05*Math.sin(u*Math.PI)]}const u=liss((f-VIDE)/(HAND-VIDE));return[.34-.22*u,-.13*Math.sin(u*Math.PI)]};
-function majJongleur(dt,pres,H){const J=jong,I=J.I,cap=I.racine.rotation.y,f=V(Math.sin(cap),0,Math.cos(cap)),d=V(-Math.cos(cap),0,Math.sin(cap)),Y=1.03,O=I.racine.position,main=h=>{const[a,b]=mainA(h,T);return[a*(h?1:-1),Y+b]},L=[main(0),main(1)];
+function majJongleur(dt,pres,H){const J=jong,I=J.I,cap=I.racine.rotation.y,f=V(Math.sin(cap),0,Math.cos(cap)),d=V(-Math.cos(cap),0,Math.sin(cap)),Y=.98,O=I.racine.position,main=h=>{const[a,b]=mainA(h,T);return[a*(h?1:-1),Y+b]},L=[main(0),main(1)];
  if(pres)for(const h of[0,1]){const w=V(O.x+RX,O.y+G.position.y,O.z).addScaledVector(d,L[h][0]).addScaledVector(f,.36).addScaledVector(HAUT,L[h][1]-.05);bras(I,h?'R':'L',w,V(0,-1,0).addScaledVector(d,h?.55:-.55).addScaledVector(f,-.35))}
  /* où est la boule i à l’instant t : la traînée, c’est la même boule un peu plus tôt */const A=J.P.geometry.attributes;for(let i=0;i<NB;i++)for(let j=0;j<QU;j++){const t=T-j*(petit?.03:.019),k0=Math.floor(t/TB),kk=k0-((k0-i)%NB+NB)%NB,u=t-kk*TB,h=((kk%2)+2)%2;let cote,y;if(u<VOL){const a=(h?1:-1)*.12,b=(h?-1:1)*.34,s=u/VOL;cote=a+(b-a)*s;y=Y+.10+4.905*u*(VOL-u)}else{const[a,b]=mainA(1-h,t);cote=a*(1-h?1:-1);y=Y+b+.10}
   const n=i*QU+j,v=1-j/QU,z=j*.0035*Math.sin(T*23+j*2+i);A.position.setXYZ(n,O.x+d.x*cote+f.x*.40+z,O.y+y+j*.007,O.z+d.z*cote+f.z*.40+z);A.color.setXYZ(n,1*v,.45*v*v,.09*v*v*v);A.taille.setX(n,(j?.34*v+.06:.46+.05*Math.sin(T*31+i)))}
@@ -66,16 +67,24 @@ function majJongleur(dt,pres,H){const J=jong,I=J.I,cap=I.racine.rotation.y,f=V(M
 let faim=null;const TABLE=[-12.0,6.6],GLA=[-1.0,7.55],COIN=[-6.6,8.6],RETOUR=[-9.2,7.9];
 async function gourmand(){const I=await personne('m1');I.surnom='Ti-Ventre';I.dits=['Une dernière. Celle-là, c’est la vraie dernière.','T’as-tu mis du beurre partout ? Partout, là ?','Je suis à la diète. Demain.','C’est mon quatrième. Dis-le pas à ma blonde.'];I.racine.position.set(COIN[0],haut(...COIN),COIN[1]);G.add(I.racine);
  const prendre=q=>o=>{o.mains=q==='biere'?biere():epi(...lampes.epi);o.sorte=q;o.pris=T;I.os.R_Hand.add(o.mains)},jeter=o=>{o.mains?.removeFromParent();o.mains=null},face=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
- faim=routine(I,[{va:GLA},{geste:'crouch_gestic',face:face(GLA,[-1.4,8.6]),s:2.2,a:1.4,fait:prendre('biere')},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:2.6,s:30,a:29.4,fait:jeter},{va:RETOUR},{va:TABLE},{geste:'idle_breathe_01',face:face(TABLE,[-13.4,7.2]),s:2,a:1.1,fait:prendre('epi')},{va:RETOUR,pas:'walk_stroll_01'},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:2.6,s:32,a:31.4,fait:jeter},{geste:'gestic_laugh_loud',s:8}]);return I}
+ faim=routine(I,[{va:GLA},{geste:'crouch_gestic',face:face(GLA,[-1.4,8.6]),s:2.2,a:1.4,fait:prendre('biere')},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:2.6,s:30,a:29.4,fait:jeter},{va:RETOUR},{va:TABLE},{geste:'idle_breathe_01',face:face(TABLE,[-13.4,7.2]),s:2,a:1.1,fait:prendre('epi')},{va:RETOUR,pas:'walk_stroll_01'},{va:COIN,pas:'walk_stroll_01'},{geste:'idle_breathe_01',face:2.6,s:32,a:31.4,fait:jeter},{geste:'gestic_laugh_loud',s:8},...(c.toilette?[{va:[-2.6,10.1]},{va:[3.2,10.1]},{va:[11.3,12.1]},{va:[11.4,20.4]},...c.toilette(),{va:[11.4,20.4]},{va:[11.3,12.1]},{va:[3.2,10.1]},{va:[-2.6,10.1]},{va:COIN}]:[])]);return I}
 /* une gorgée aux 5 secondes, une bouchée qui dure */
 const cycle=(q,t)=>{if(q==='biere'){const c=t%5.4;return c<1?c:c<2.6?1:c<3.5?1-(c-2.6)/.9:0}const c=t%7;return c<.8?c/.8:c<5?1:c<5.8?1-(c-5)/.8:0};
 const reste=t=>borne(1-t/30,0,1);
+/* ---------- les bêtes sauvages sortent du bois, fouinent, pis repartent ---------- */
+const PISTES=[[[-26,9],[-22,6.8],[-17.5,6.2],[-15.2,6.6],[-21.5,5.9],[-26,6.2]],[[26,-1],[21,-2.6],[14.5,-4.2],[12.6,-6],[19,-6.4],[27,-5]],[[-26,-1],[-20.5,-1.2],[-16.5,-3.4],[-9.5,-4],[-17,-7.5],[-26,-5]],[[3.4,27],[2.9,21],[3.0,14],[3.2,11.6],[3.0,19],[2.4,27]]];
+let sauv=null,dansS=10+Math.random()*12,der='';
+function visite(nom,piste){if(sauv)sauv.g.removeFromParent();const L=Object.keys(ESPECES).filter(q=>q!==der);nom=nom||L[Math.floor(Math.random()*L.length)];der=nom;const P=(piste??Math.floor(Math.random()*PISTES.length)),ch=PISTES[P].map(a=>[a[0]+(Math.random()-.5)*.8,a[1]+(Math.random()-.5)*.8]);const g=bete(nom);g.position.set(ch[0][0],haut(...ch[0]),ch[0][1]);G.add(g);sauv={g,nom,ch:ch.slice(1),att:0,vit:0,fuit:false};return nom}
+function majSauvage(dt,p){if(!sauv){if((dansS-=dt)<0){const n=visite();dire((n==='raton'?'🦝 Un raton vient sentir le blé d’Inde':n==='renard'?'🦊 Un renard passe au bord du bois':n==='chevreuil'?'🦌 Un chevreuil sort du bois pour brouter':'🐇 Un '+ESPECES[n].nom.toLowerCase()+' sort du bois')+'. Bouge pas trop vite !',4000)}return}
+ const s=sauv,E=ESPECES[s.nom],q=s.g.position,dx0=q.x-(p.x-RX),dz0=q.z-p.z,d0=Math.hypot(dx0,dz0);if(!s.fuit&&d0<2.6){s.fuit=true;s.att=0;const l=d0||1;s.ch=[[q.x+dx0/l*4,q.z+dz0/l*4],[Math.sign(q.x||1)*28,q.z+dz0/l*6]]}
+ let v=0;if(s.att>0)s.att-=dt;else{const[x,z]=s.ch[0],dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz);v=E.v*(s.fuit?2.4:1);const a=Math.min(l,v*dt);q.x+=dx/(l||1)*a;q.z+=dz/(l||1)*a;const c=Math.atan2(dx,dz),e=Math.atan2(Math.sin(c-s.g.rotation.y),Math.cos(c-s.g.rotation.y));s.g.rotation.y+=e*Math.min(1,dt*7);if(l<.15){s.ch.shift();s.att=s.fuit?0:E.pause+1+Math.random()*3;if(!s.ch.length){s.g.removeFromParent();sauv=null;dansS=22+Math.random()*40;return}}}
+ q.y=haut(q.x,q.z);s.g.anime(T,v)}
 const FIXES=[];
-return{gens:[],cycle,reste,routine,get jong(){return jong},get marcheurs(){return MARCHEURS},get vol(){return vol},
+return{visite,get sauvage(){return sauv},gens:[],cycle,reste,routine,get jong(){return jong},get marcheurs(){return MARCHEURS},get vol(){return vol},
  async peupler(){await plusDeGestes();const L=[];for(const f of petit?[bucheron,jongleur]:[bucheron,jongleur,gourmand])try{const I=await f();I.gestes=[I.geste];I.prochain=1e9;I.assis=false;I.occupe=true;L.push(I)}catch(e){console.warn('vie',e.stack||e)}this.gens=L;return L},
  /* quelqu’un d’assis ou debout qui mange tout le temps */
  donner(I,q){const o=q==='biere'?biere():epi(...lampes.epi);I.os.R_Hand.add(o);FIXES.push({I,o,q,t:Math.random()*20})},
- maj(dt,p,H){T+=dt;for(const o of MARCHEURS){o.maj(dt,p);const d=Math.hypot(p.x-RX-o.I.racine.position.x,p.z-o.I.racine.position.z);if(o.I.nom==='bucheron')majBucheron(o,dt);else if(o.mains&&d<26){const t=T-o.pris;porter(o.I,o.mains,o.sorte,o.e.va?0:cycle(o.sorte,t),o.cap,T);if(o.sorte==='epi')o.mains.userData.reste(reste(t-6))}}
+ maj(dt,p,H){T+=dt;majSauvage(dt,p);for(const o of MARCHEURS){o.maj(dt,p);const d=Math.hypot(p.x-RX-o.I.racine.position.x,p.z-o.I.racine.position.z);if(o.I.nom==='bucheron')majBucheron(o,dt);else if(o.mains&&d<26){const t=T-o.pris;porter(o.I,o.mains,o.sorte,o.e.va?0:cycle(o.sorte,t),o.cap,T);if(o.sorte==='epi')o.mains.userData.reste(reste(t-6))}}
   if(vol){vol.t+=dt;const u=vol.t/.62,y=haut(...FEU)+.35;if(u>=1){vol.b.removeFromParent();vol=null;flamber(1)}else{vol.b.position.lerpVectors(vol.p,V(FEU[0],y,FEU[1]),u);vol.b.position.y+=1.5*u*(1-u);vol.b.rotation.x=vol.r+u*5}}
-  if(jong){const d=Math.hypot(p.x-RX-JON[0],p.z-JON[1]);majJongleur(dt,d<24,H)}
+  if(jong){const d=Math.hypot(p.x-RX-JON[0],p.z-JON[1]);majJongleur(dt,d<60,H)}
   for(const f of FIXES){f.t+=dt;const d=Math.hypot(p.x-RX-f.I.racine.position.x,p.z-f.I.racine.position.z);if(d>16)continue;const t=f.t%40;f.o.visible=t<34;if(t<34){porter(f.I,f.o,f.q,cycle(f.q,t),f.I.racine.rotation.y,T+3);f.o.userData.reste?.(reste(t))}}}}}

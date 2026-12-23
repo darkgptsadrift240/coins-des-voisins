@@ -2,6 +2,7 @@
    De proche : une version légère derrière la vitre. Assis dedans : la complète, avec le volant qui tourne pis le vrai cadran. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {couper} from './portes.js?v=2612230122';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* v : la vitre du char d’origine ; r : centre du volant ; p : son angle ; c : où va le cadran [y, z, largeur] */
 const SORTES={a:{v:[[-.748,.752,-1.774],[.748,1.218,.765]],r:[-.367,.756,.331],p:.40,c:[.822,.505,.205],oeil:[1.03,-.30]},r:{v:[[-.769,.842,-1.895],[.769,1.241,.688]],r:[-.372,.732,.198],p:.415,c:[.815,.325,.19],oeil:[1.035,-.40]}};
@@ -16,10 +17,14 @@ export function monter(parent,boite,sorte,{couleur=()=>0,montrer=()=>{},cacher=(
  G.scale.set(-sx,sy,sz);G.position.set((boite.max.x+boite.min.x)/2,boite.max.y-b.y*sy-.012,boite.max.z-b.z*sz);G.name='habitacle';let niv=null,roue=null,ec=null,plan=null,veut=null;const axe=V(0,Math.sin(S.p),-Math.cos(S.p));
  async function mettre(n){if(niv===n)return;veut=n;const src=await lire(sorte+(n?'':'0'));if(veut!==n)return;niv=n;G.clear();const s=src.clone(true);roue=null;s.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone();o.material=/^Interior|interior$/.test(m.name)&&m.name!=='InteriorPlastic2'?tissu(m,/^InteriorPlastic/.test(m.name)?{tis:uT.tis,tk:{value:0},tm:uT.tm}:uT):m;if(!m.map)m.color.multiplyScalar(sorte==='r'?1.2:3.4);m.side=THREE.DoubleSide;o.castShadow=false;o.receiveShadow=!!n;if(o.name==='volant'||o.parent?.name==='volant'){}});roue=s.getObjectByName('volant');G.add(s);
   if(roue){/* le moyeu : un rond uni par-dessus l’écusson */const c=new THREE.Mesh(new THREE.CylinderGeometry(.034,.036,.012,24),new THREE.MeshStandardMaterial({color:'#0f1013',roughness:.5}));c.quaternion.setFromUnitVectors(V(0,1,0),axe);c.position.copy(axe).multiplyScalar(sorte==='a'?.012:.0);roue.userData.q=roue.quaternion.clone();roue.add(c)}
-  if(!G.parent)parent.add(G);montrer(H);teindre()}
+  if(!G.parent)parent.add(G);montrer(H);teindre();panneaux=null;if(lignes)H.portes(lignes)}
+ let panneaux=null,lignes=null;
  function teindre(){const c=TISSUS[couleur()||0];uT.tk.value=c?1:0;if(c)uT.tis.value.set(c)}
  const H={G,get niveau(){return niv},get vu(){return!!G.parent},dedans:false,teindre,
-  voir(n){return mettre(n).catch(()=>{})},ote(){veut=null;if(G.parent){G.removeFromParent();cacher(H)}niv=null;G.clear();roue=null;plan=null},
+  voir(n){return mettre(n).catch(()=>{})},/* les panneaux de porte suivent la porte : L = lignes du char, dans le repère de la caisse */portes(L){lignes=L;if(!niv||panneaux)return;panneaux=[];const s=G.children[0];if(!s)return;s.updateMatrixWorld(true);const inv=G.matrixWorld.clone().invert(),zl=z=>(z-G.position.z)/G.scale.z,yl=y=>(y-G.position.y)/G.scale.y,z0=zl(L.z[0]+.02),z1=zl(L.z[1]-.01),y0=yl(L.y[0]),y1=yl(L.y[1]+.04);for(const c of[-1,1]){/* G est en miroir : le côté gauche du char (+x) est à −x ici */const p=new THREE.Group();p.position.set(c*.80/Math.abs(G.scale.x),0,z1);G.add(p);panneaux.push(p)}
+   const M=[];s.traverse(o=>{if(o.isMesh&&o.name!=='volant'&&o.parent?.name!=='volant'&&!/Seatbelt/.test(o.material.name))M.push(o)});G.updateMatrixWorld(true);for(const o of M){const m=inv.clone().multiply(o.matrixWorld);let g=o.geometry.clone();for(const n of['position','normal','uv']){const a=g.attributes[n];if(a&&(a.isInterleavedBufferAttribute||a.normalized||!(a.array instanceof Float32Array))){const k=a.itemSize,f=new Float32Array(a.count*k);for(let i=0;i<a.count;i++){f[i*k]=a.getX(i);f[i*k+1]=a.getY(i);if(k>2)f[i*k+2]=a.getZ(i)}g.setAttribute(n,new THREE.BufferAttribute(f,k))}}g.applyMatrix4(m);let touche=false;panneaux.forEach((p,i)=>{const c=i?1:-1,b=c>0?{min:[.585,y0,z0],max:[99,y1,z1]}:{min:[-99,y0,z0],max:[-.585,y1,z1]},[d,h]=couper(g,b);if(!d)return;touche=true;const q=new THREE.Mesh(d,o.material);q.position.set(-p.position.x,0,-z1);p.add(q);if(h)g=h});if(touche){const r=new THREE.Mesh(g,o.material);r.receiveShadow=o.receiveShadow;G.add(r);o.visible=false}}},
+  ouvrir(i,a){if(panneaux?.[i])panneaux[i].rotation.y=(i?-1:1)*a*(1)},
+  ote(){veut=null;panneaux=null;if(G.parent){G.removeFromParent();cacher(H)}niv=null;G.clear();roue=null;plan=null},
   /* le volant tourne sur son axe */tourner(d){if(!roue)return;roue.quaternion.setFromAxisAngle(axe,-d*2.3)},
   cadran(canvas){if(!canvas||!niv)return;if(!plan){ec=new THREE.CanvasTexture(canvas);ec.colorSpace=THREE.SRGBColorSpace;plan=new THREE.Mesh(new THREE.PlaneGeometry(1,.74),new THREE.MeshBasicMaterial({map:ec,transparent:true,toneMapped:false,depthWrite:false}));plan.renderOrder=2;plan.position.set(S.r[0],S.c[0],S.c[1]);plan.scale.set(-S.c[2],S.c[2],1);plan.rotation.set(-.22,Math.PI,0,'YXZ');G.add(plan)}ec.needsUpdate=true},
   oeil(cam,tg){G.updateWorldMatrix(true,false);cam.position.set(S.r[0],S.oeil[0],S.oeil[1]).applyMatrix4(G.matrixWorld);void tg},

@@ -36,7 +36,7 @@ export async function personne(nom,{ombre=true}={}){const[M,G]=await Promise.all
    if(attente<pas)return;attente=0;if(av&&f<1){poser(av.g,av.t,1);poser(g,t,f*f*(3-2*f))}else{av=null;poser(g,t,1)}},
   enlever(){racine.removeFromParent();mesh.skeleton.dispose()}};
  return I}
-export const GENS=['bucheron','m1','m18','m20','f2','f13','f17','f1','f3','f5','f8','f12','fp','m2','m5','m8','m12','m16','jardin','chantier'];
+export const GENS=['fs2','f4','fchef','bucheron','m1','m18','m20','f2','f13','f17','f1','f3','f5','f8','f12','fp','m2','m5','m8','m12','m16','jardin','chantier'];
 export const estFemme=n=>n[0]==='f';
 
 /* les mêmes gestes, mais pour ton personnage à toi */

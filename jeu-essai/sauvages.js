@@ -1,15 +1,17 @@
 /* Les animaux sauvages : lièvre blanc, lapin, renard, raton. Ils bougent les pattes, pis de temps en temps il y en a un qui traverse la cour. */
 import * as THREE from 'three';
+import {vraieBete} from './betes.js?v=2612230122';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 export const ESPECES={lievre:{nom:'Lièvre',e:.85,saute:true,v:2.6,pause:.9},lapin:{nom:'Lapin',e:.7,saute:true,v:1.5,pause:1.6},
- renard:{nom:'Renard',e:1,v:1.25,pause:1.5},raton:{nom:'Raton laveur',e:.82,v:.62,pause:2}};
+ renard:{nom:'Renard',e:1,v:1.25,pause:1.5},raton:{nom:'Raton laveur',e:.82,v:.62,pause:2},chevreuil:{nom:'Chevreuil',v:1.05,pause:4.5,vraie:1}};
 
 const GL=new GLTFLoader(),cache={};
 const charger=n=>cache[n]||(cache[n]=GL.loadAsync('m/'+n+'.glb').then(g=>g.scene));
 
 /* une bête : groupe qu’on peut placer ; bete.anime(t,vitesse) fait bouger les pattes pis la tête */
 export function bete(nom){
+ if(ESPECES[nom].vraie)return vraieBete(nom);
  const E=ESPECES[nom],g=new THREE.Group(),dans=new THREE.Group();g.add(dans);dans.scale.setScalar(E.e);
  let n={},phase=Math.random()*20;
  charger(nom).then(sc=>{const c=sc.clone(true);c.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}if(o.name)n[o.name]=o});for(const k in n)n[k].userData.y=n[k].position.y;dans.add(c)}).catch(()=>{});
