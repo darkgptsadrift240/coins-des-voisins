@@ -14,11 +14,11 @@ export function carte(k){
 #plan canvas{width:100%;height:100%;display:block}
 #plan .barre{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;justify-content:flex-end}
 #plan .barre button{min-width:42px;height:40px}
-#plan .note{position:absolute;left:8px;bottom:8px;right:8px;font-size:11px;color:#223;background:rgba(255,255,255,.85);padding:5px 8px;border-radius:8px}`;
+#plan .places{position:absolute;left:8px;right:8px;top:56px;display:flex;gap:6px;flex-wrap:wrap}#plan .places button{font-size:13px;padding:8px 10px;background:#0f1726e6}#plan .note{position:absolute;left:8px;bottom:8px;right:8px;font-size:11px;color:#223;background:rgba(255,255,255,.85);padding:5px 8px;border-radius:8px}`;
  document.head.append(css);
  const mini=document.createElement('button');mini.id='mini';mini.hidden=true;mini.setAttribute('aria-label','Ouvrir la carte');mini.innerHTML='<canvas width="236" height="236"></canvas><span></span>';
  const plan=document.createElement('div');plan.id='plan';plan.hidden=true;
- plan.innerHTML='<canvas></canvas><div class="barre"><button id="pmoi">📍 Moi</button><button id="pplus" aria-label="Zoomer">+</button><button id="pmoins" aria-label="Dézoomer">−</button><button id="pfermer">Fermer</button></div><div class="note">Ta rue pis la route jusqu’au village se visitent. Maisons inventées. Carte © les contributeurs d’OpenStreetMap.</div>';
+ plan.innerHTML='<canvas></canvas><div class="barre"><button id="pmoi">📍 Moi</button><button id="pplus" aria-label="Zoomer">+</button><button id="pmoins" aria-label="Dézoomer">−</button><button id="pfermer">Fermer</button></div><div class="places"></div><div class="note">Ta rue pis le village se visitent. Maisons inventées. Carte © les contributeurs d’OpenStreetMap.</div>';
  document.body.append(mini,plan);
  const cm=mini.querySelector('canvas'),cg=plan.querySelector('canvas'),nom=mini.querySelector('span');
 
@@ -57,6 +57,7 @@ export function carte(k){
   const larg=r=>r.g==='secondary'||r.g==='tertiary'?11:r.g==='service'?3.5:7;
   for(const r of D.rues){poly(r.p);g.strokeStyle='#b4bac2';g.lineWidth=Math.max(larg(r)+2.5,3/ech);g.stroke()}
   for(const r of D.rues){poly(r.p);g.strokeStyle=r.g==='secondary'||r.g==='tertiary'?'#ffd66b':'#fff';g.lineWidth=Math.max(larg(r),1.8/ech);g.stroke()}
+  {g.setLineDash([9,7]);g.strokeStyle='#7a5a34';g.lineWidth=Math.max(4,2/ech);const S=[[267,-1536]];for(let i=0;i<=60;i++){const a=i/60*Math.PI*2,a0=Math.atan2(157.4,-36.5),r=92+13*Math.sin(a*2+1.1)+9*Math.sin(a*3+.4)+5*Math.sin(a*5);S.push([110+Math.sin(a0+a)*r,-1500+Math.cos(a0+a)*r])}poly(S);g.stroke();g.setLineDash([])}
   if(E){poly(E);g.strokeStyle='#ff8a5c';g.lineWidth=Math.max(7,2.6/ech);g.stroke()}}
 
  function fleche(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-t);g.lineTo(t*.7,t*.8);g.lineTo(0,t*.4);g.lineTo(-t*.7,t*.8);g.closePath();g.fillStyle='#1e6fe0';g.strokeStyle='#fff';g.lineWidth=t*.28;g.stroke();g.fill();g.restore()}
@@ -88,12 +89,15 @@ export function carte(k){
 
  /* quelques repères (positions lues sur la carte) */
  const lat0=46.976195,lon0=-71.201023,kx=111320*Math.cos(lat0*Math.PI/180),XZ=(la,lo)=>[(lo-lon0)*kx,-(la-lat0)*111320];
- const REPERES=[['⛪ Église',...XZ(47.00216,-71.19385)],['🏫 École',...XZ(47.00601,-71.18805)],['🚒 Caserne',...XZ(47.00375,-71.19493)],['🏠 Chez toi',...XZ(46.9766,-71.2020)]];
+ const REPERES=[['⛪ Église',...XZ(47.00216,-71.19385)],['🏫 École',...XZ(47.00601,-71.18805)],['🚒 Caserne',...XZ(47.00375,-71.19493)],['⛸️ Patinoire',631,-2990],['🥾 Sentier du Relais',110,-1500],['🍟 Resto',541,-2938],['🍩 Épicerie',-78,-1898],['⛽ Gaz du Nord',25,-1822],['🏠 Chez toi',...XZ(46.9766,-71.2020)]];
 
+ /* un doigt, pis t’es rendu */
+ for(const [t,id] of [['⛸️ Patinoire','patinoire'],['🥾 Sentier','sentier'],['🍟 Resto','resto'],['🍩 Épicerie','epicerie'],['⛪ Église','eglise']]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{grande=false;plan.hidden=true;derniere='';k.allerPlace?.(id)};plan.querySelector('.places').append(b)}
+ const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;derniere=''};
  function ici(){const m=reel(position(),cap()),a=regard(),v=reel(position(),a);return[m,v]}
  function placer(){const h=$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px';const z=$('zoom');if(z)z.style.top=Math.max(Math.round(innerHeight*.45),Math.round(h+8+150))+'px'}
 
- mini.onclick=()=>{grande=true;centre=null;zoom=Math.min(.55,innerWidth/900);plan.hidden=false;derniere=''};
+ mini.onclick=()=>ouvrir();
  $('pfermer').onclick=()=>{grande=false;plan.hidden=true;derniere=''};
  $('pmoi').onclick=()=>{centre=null;zoom=Math.max(zoom,.55);derniere=''};
  const zoomer=f=>{zoom=Math.max(.06,Math.min(2.5,zoom*f));derniere=''};
@@ -106,10 +110,10 @@ export function carte(k){
  const lache=e=>{pts.delete(e.pointerId);pince=0};cg.addEventListener('pointerup',lache);cg.addEventListener('pointercancel',lache);
  cg.addEventListener('wheel',e=>{e.preventDefault();zoomer(e.deltaY>0?1/1.15:1.15)},{passive:false});
 
- return{
+ return{ouvrir,
   /* à chaque image : on ne redessine que si quelque chose a bougé */
   maj(){const p=position(),visible=mode()==='dehors'&&(p.x<40||p.x>3000)&&!document.getElementById('garage')?.offsetParent;
-   mini.hidden=!visible||!D||!E;if(mini.hidden)return;
+   mini.hidden=!visible||!D||!E;if(mini.hidden&&!grande)return;
    const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight].join();
    if(cle===derniere)return;derniere=cle;placer();
    nom.textContent=k.nomRue?.(p)||(p.x<-400?(p.z>185?'Av. Sainte-Brigitte':'Rue de l’Écart'):'Chez toi');

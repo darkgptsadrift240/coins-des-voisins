@@ -1,7 +1,7 @@
 /* Ta musique décide du show pis de ta façon de danser. Le style vient du poste ; on peut aussi le choisir à la main.
    Les gestes de base : Microsoft Rocketbox (MIT). Par-dessus, nos propres chorégraphies, calées sur le battement. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612230519';
+import {bras} from './foule.js?v=2612230607';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,li=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 /* pal : couleurs du show · boule : boule disco · laser : forme des faisceaux · sol : motif au plancher · g : gestes de base · duo : comment on danse à deux */
 const BASE={

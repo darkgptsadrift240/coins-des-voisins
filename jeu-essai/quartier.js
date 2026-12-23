@@ -7,7 +7,7 @@ export const DEPART={x:OX-13.9,z:6,cap:0};
 /* dans ton entrée, face à la maison aux garages de toile */
 export const CHEZ={x:OX+.8,z:1.2,cap:Math.PI};
 const hauteur=(x,z)=>-Math.min(Math.max(0,-17-z),31)*.17+Math.min(Math.max(0,z-13),20)*.08+Math.min(Math.max(0,z-55),10)*.17+Math.min(Math.max(0,z-132),64)*.12;
-export const surMaRue=x=>x<OX+200;
+export const surMaRue=x=>x<OX+200&&x>-3000;
 
 /* la neige sort cuite à facettes : on fond les arêtes douces, les vrais coins restent francs */
 function adoucir(P,No,n){const tas=new Map(),src=No.slice();for(let i=0;i<n;i++){const k=P[i*3]+','+P[i*3+1]+','+P[i*3+2];const t=tas.get(k);t?t.push(i):tas.set(k,[i])}

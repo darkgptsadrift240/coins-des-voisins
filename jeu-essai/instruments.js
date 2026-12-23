@@ -1,8 +1,8 @@
 /* Les instruments des musiciens, taillés à la main (aucune marque), pis comment on les tient. Repère d’un musicien : +z devant lui, +x à sa gauche, y en haut. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612230519';
-import {bras} from './foule.js?v=2612230519';
-import {pencher} from './styles.js?v=2612230519';
+import {soudeur} from './souder.js?v=2612230607';
+import {bras} from './foule.js?v=2612230607';
+import {pencher} from './styles.js?v=2612230607';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,groupe=m=>{const g=new THREE.Group();g.add(m);return g};
 /* une caisse de guitare ou de violon : deux rondeurs pis une taille */
 function contour(L=.58,a=.19,b=.145,t=.115){const n=40,P=[],h=x=>{const u=x+L/2,lo=Math.sqrt(Math.max(0,1-((u-a)/a)**2))*a,hi=Math.sqrt(Math.max(0,1-((u-(L-b))/b)**2))*b,m=u>a&&u<L-b?t+(.5-.5*Math.cos((Math.abs((u-a)/(L-a-b)-.5)*2)*PI))*.02:0;return Math.max(lo,hi,m)};for(let i=0;i<=n;i++){const x=-L/2+L*i/n;P.push(new THREE.Vector2(x,h(x)))}for(let i=n-1;i>0;i--){const x=-L/2+L*i/n;P.push(new THREE.Vector2(x,-h(x)))}return P}

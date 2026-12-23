@@ -67,3 +67,6 @@ Les p’tits jeux du party (poches, cloche au marteau, dards) : faits maison.
 Les quatre décors de scène (grange, rock, vieux théâtre, ruelle) et tous les instruments : faits maison, enseignes et marques inventées. Musiciens : personnages Microsoft Rocketbox (licence MIT).
 
 Les piétons du village, le pardon et la cote « bon citoyen » (dans le jeu seulement) : faits maison ; monde inventé.
+
+Le village : maisons, commerces, patinoire, hockey, Sentier du Relais, abris d’auto, chars stationnés, montagnes, pancartes et menus faits maison ; commerces et joueurs inventés. Rues : © les contributeurs d’OpenStreetMap.
+Le golf du Boisé : neuf trous, voiturette, bâtons et sons faits maison ; tracé et noms inventés.
