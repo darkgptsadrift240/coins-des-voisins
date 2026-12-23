@@ -1,6 +1,6 @@
 /* Le moteur qui saute : la boucane, la flaque d'huile, les gouttes en arrière, pis toi le nez dans le capot pour le réparer. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612231730';
+import {bras} from './foule.js?v=2612231754';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export const DUREE=6.4;
 /* l'huile : noire, luisante, un bord pas rond pis un peu d'arc-en-ciel */
@@ -28,10 +28,10 @@ export function panne(k){
  function sauter(){const m=place();k.sons()?.saute?.();k.vibrer?.(1,1,420);for(let i=0;i<26;i++)bouffee(m.x+(Math.random()-.5)*.7,m.y+Math.random()*.3,m.z+(Math.random()-.5)*.7,i%4?1:0,1.2+Math.random()*.6);mortT=0;dg=null;flaque(m.x,m.z,1.15+Math.random()*.25);dire('💥 Le moteur a sauté ! Y pisse l’huile. Arrête-toi, pis répare-le',6000);k.secouer?.(.5)}
  function reparer(){if(rep||!k.char.objet()||!k.char.moteur.mort())return false;const m=place(),pe=m.o.userData.int?.userData.pentures;rep={t:0,o:m.o,pe,cl:0};pe?.capot(1);k.clac?.();return true}
  function finir(ok){if(!rep)return;rep.pe?.capot(0);rep=null;if(ok){k.char.moteur.reparer();dire('🔧 Moteur neuf ! Vas-y mollo dans le rouge',4000);k.clac?.()}}
- return{repare:()=>!!rep,reste:()=>rep?Math.max(0,DUREE-rep.t):0,reparer,flaques:()=>F.length,sauter,nettoyer,
+ return{poudre:(x,y,z,vx,vz)=>bouffee(x,y,z,0,.75,vx,vz),repare:()=>!!rep,reste:()=>rep?Math.max(0,DUREE-rep.t):0,reparer,flaques:()=>F.length,sauter,nettoyer,
   maj(dt){T+=dt;const o=k.char.objet(),z=k.zone();if(z!==zone){zone=z;nettoyer()}G.position.y=-k.base();for(const f of F){f.t+=dt;f.m.userData.u.gr.value=.12+.88*(1-Math.exp(-f.t/2.6))}vent(dt);if(!o){if(rep)finir(false);dernier=null;return}
    const B=k.char.moteur;if(o!==dernier){dernier=o;mortT=99;dg=null}if(B.vientDeSauter())sauter();const av=B.avis();if(av===1)dire('🌡️ Le moteur chauffe : monte une vitesse ou lâche un peu',3000);else if(av===2){dire('🔥 Y va sauter ! Lâche les gaz !',3000);k.sons()?.bip?.(880,.16,.2);setTimeout(()=>k.sons()?.bip?.(880,.16,.2),230)}
-   const mort=B.mort(),ch=B.chaud,v=Math.abs(k.char.vitesse());if(mort){mortT+=dt;const m=place();em+=dt*(mortT<9?22:mortT<40?7:2.2);if(rep)em=Math.min(em,.4);while(em>1){em--;bouffee(m.x+(Math.random()-.5)*.6,m.y+.1,m.z+(Math.random()-.5)*.6,mortT<9||Math.random()<.4?1:0,mortT<9?1.1:.7)}
+   if(av===3)dire('🛢️ Ton huile neuve vient de sauver le moteur !',3800);const mort=B.mort(),ch=B.chaud,v=Math.abs(k.char.vitesse());if(mort){mortT+=dt;const m=place();em+=dt*(mortT<9?22:mortT<40?7:2.2);if(rep)em=Math.min(em,.4);while(em>1){em--;bouffee(m.x+(Math.random()-.5)*.6,m.y+.1,m.z+(Math.random()-.5)*.6,mortT<9||Math.random()<.4?1:0,mortT<9?1.1:.7)}
     /* il pisse l'huile en roulant ; arrêté, une deuxième flaque s'il est rendu plus loin */if(mortT<30&&v>.6){if(!dg||Math.hypot(m.x-dg[0],m.z-dg[1])>.75){dg=[m.x,m.z];goutter(m.x+(Math.random()-.5)*.25,m.z+(Math.random()-.5)*.25)}}else if(v<.15&&mortT<30&&mortT>.6&&!F.some(f=>Math.hypot(f.x-m.x,f.z-m.z)<1.6))flaque(m.x+Math.sin(m.c)*.35*m.ar,m.z+Math.cos(m.c)*.35*m.ar,1.75)}
    else if(ch>.6){const m=place();em+=dt*(ch-.55)*42;while(em>1){em--;bouffee(m.x+(Math.random()-.5)*.6,m.y+.1,m.z+(Math.random()-.5)*.6,0,.55+ch*.5)}}else em=0;
    if(rep){rep.t+=dt;const q=[.7,2.1,3.4,4.8];if(rep.cl<q.length&&rep.t>q[rep.cl]){rep.cl++;k.sons()?.cle?.()}if(rep.o!==o||!mort)return finir(false);

@@ -1,0 +1,22 @@
+/* Ce qui revole quand on rentre dedans : le bonhomme de neige éclate, les bacs pis les boîtes à malle partent en culbutes. Tout revient plus tard. */
+import * as THREE from 'three';
+const PI=Math.PI,H=(a,b)=>a+Math.random()*(b-a);
+export function debris(k){
+ const G=new THREE.Group();k.scene.add(G);const N=k.petit?26:52,L=[],O=[];let boules=null,ib=0,vif=0;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3();
+ function preparer(){if(boules)return;const g=new THREE.IcosahedronGeometry(1,1),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),q=1+.16*Math.sin(x*5.1+y*3.3)*Math.sin(z*4.7+x*2.1);a.setXYZ(i,x*q,y*q,z*q)}g.computeVertexNormals();boules=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:'#f3f7fc',roughness:.92}),N);boules.castShadow=true;boules.receiveShadow=true;boules.frustumCulled=false;boules.visible=false;G.add(boules);for(let i=0;i<N;i++){L.push({v:0});boules.setMatrixAt(i,M.makeScale(0,0,0))}}
+ const sol=(x,z)=>k.haut(x,z);
+ /* un morceau tout seul : la tuque, la carotte, une branche, un bac… h = la moitié de son épaisseur quand il est couché */
+ function objet(o,{x,z,y=0,vx=0,vy=3,vz=0,rx=0,ry=0,rz=0,h=.12,vie=16,jeter=true}){o.position.set(x,sol(x,z)+y,z);G.add(o);O.push({o,vx,vy,vz,rx,ry,rz,h,t:0,vie,jeter,cx:H(-1,1),repos:false});if(O.length>26)oter(O.shift());vif=1}
+ function oter(q){q.o.removeFromParent();if(q.jeter)q.o.traverse(m=>m.geometry?.dispose())}
+ const mats={};const mat=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.8}));
+ const piece=(g,c)=>{const o=new THREE.Mesh(g,mat(c));o.castShadow=true;return o};
+ /* pouf ! */
+ function neige(x,z,vx,vz,{e=1,coul='#c0272d'}={}){preparer();const f=Math.hypot(vx,vz),n=k.petit?13:22,y0=sol(x,z);boules.visible=true;vif=1;for(let i=0;i<n;i++){const q=L[ib];const id=ib;ib=(ib+1)%N;const u=i/n,ny=(u<.5?H(.1,.75):u<.8?H(.8,1.25):H(1.3,1.65))*e,a=H(0,6.28),r=H(.05,.30)*e;Object.assign(q,{id,v:H(5,9),m:9,x:x+Math.cos(a)*r,y:y0+ny,z:z+Math.sin(a)*r,vx:vx*H(.35,1.0)+Math.cos(a)*H(.4,2.6),vy:H(1.2,3.4)+f*.13,vz:vz*H(.35,1.0)+Math.sin(a)*H(.4,2.6),s:(u<.45?H(.12,.24):H(.06,.14))*e,a:H(0,6),w:H(-7,7)})}
+  for(let i=0;i<(k.petit?9:18);i++)k.poudre?.(x+H(-.4,.4),y0-k.base()+H(.2,1.6)*e,z+H(-.4,.4),vx*.45,vz*.45);
+  const av=(o,y,h,r=1)=>objet(o,{x:x+H(-.1,.1),z:z+H(-.1,.1),y,h,vx:vx*H(.5,.95)*r+H(-1,1),vz:vz*H(.5,.95)*r+H(-1,1),vy:H(3.4,5.4)+f*.10,rx:H(-9,9),ry:H(-6,6),rz:H(-9,9),vie:22});
+  av(piece(new THREE.ConeGeometry(.045,.27,7),'#ef7d1a'),1.45*e,.045);av(piece(new THREE.CylinderGeometry(.17,.20,.22,12),coul),1.75*e,.11,.8);for(let i=0;i<2;i++)av(piece(new THREE.CylinderGeometry(.016,.024,.72,5),'#5a4030'),1.1*e,.03,.7)}
+ return{neige,objet,nombre:()=>O.length+L.filter(q=>q.v>0).length,vider(){while(O.length)oter(O.pop());for(const q of L)q.v=0},
+  maj(dt,p){G.position.y=-k.base();if(!vif)return;let reste=0;
+   if(boules){for(let i=0;i<N;i++){const q=L[i];if(!(q.v>0))continue;reste++;q.v-=dt;const h=q.s*.72,s=sol(q.x,q.z)+h;q.vy-=9.8*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.y<s){q.y=s;if(q.vy<-1.2){q.vy*=-.24;q.s*=.94}else q.vy=0;const f=Math.exp(-2.6*dt);q.vx*=f;q.vz*=f;q.w*=f}q.a+=q.w*dt;const e=Math.min(1,q.v/1.6)*q.s;M.compose(P.set(q.x,q.y-(q.s-e)*.7,q.z),Q.setFromEuler(E.set(q.a,q.a*.6,q.a*.3)),S.setScalar(q.v>0?e:0));boules.setMatrixAt(i,M);if(q.v<=0)boules.setMatrixAt(i,M.makeScale(0,0,0))}boules.instanceMatrix.needsUpdate=true;boules.visible=reste>0}
+   for(let i=O.length-1;i>=0;i--){const q=O[i],o=q.o;q.t+=dt;if(q.t>q.vie||p&&Math.hypot(o.position.x-p.x,o.position.z-p.z)>220){oter(q);O.splice(i,1);continue}reste++;if(q.repos)continue;q.vy-=9.8*dt;o.position.x+=q.vx*dt;o.position.y+=q.vy*dt;o.position.z+=q.vz*dt;o.rotation.x+=q.rx*dt;o.rotation.y+=q.ry*dt;o.rotation.z+=q.rz*dt;const s=sol(o.position.x,o.position.z)+q.h;if(o.position.y<s&&q.vy<=0){o.position.y=s;q.vy=q.vy<-1.6?q.vy*-.34:0;const f=Math.exp(-(q.vy?3.2:5.5)*dt*3);q.vx*=f;q.vz*=f;q.rx*=f*.92;q.ry*=f;q.rz*=f*.92;/* il se couche à plat */if(!q.vy){const but=a=>PI/2*Math.round(a/(PI/2)-.0001);let bx=but(o.rotation.x);if(q.debout!==false&&Math.abs(Math.cos(bx))>.5&&Math.abs(Math.cos(but(o.rotation.z)))>.5)bx+=PI/2*(q.cx>0?1:-1);if(q.bx===undefined)q.bx=bx;o.rotation.x+=(q.bx-o.rotation.x)*Math.min(1,dt*9);o.rotation.z+=(but(o.rotation.z)-o.rotation.z)*Math.min(1,dt*9);if(Math.hypot(q.vx,q.vz)<.12&&Math.abs(q.bx-o.rotation.x)<.02)q.repos=true}}}
+   if(!reste)vif=0}}}
