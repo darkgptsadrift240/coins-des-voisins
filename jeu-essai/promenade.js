@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612230607';
+import {sonsDeChar} from './sons.js?v=2612230626';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -76,9 +76,10 @@ function suivre(m,p,dt){if(!ami||!items[m].includes(ami)){ami=plusProche(m,p);pi
 const DEVANT=[-2.2,-4.55];let etape=null,temps=0;
 function cogner(){etape='cogne';temps=0;toc()}
 let but=null; /* sa maison sur la rue ; null = la cour */
+/* par où on entre : la porte de ton plan, sinon celle de la maison de base */const ENTREE=()=>k.entree?.()||[-.3,2.6,Math.PI];
 function sortir(){etape='sort';temps=0;grince();but=k.chez();if(but)k.chargerRue().catch(()=>{but=null})}
 function rentrer(){etape='rentre';temps=0;grince()}
-function dedans(){changer('dedans',-.3,2.6,Math.PI);k.finRue();dire('Bienvenue chez vous !')}
+function dedans(){changer('dedans',...ENTREE());k.finRue();dire('Bienvenue chez vous !')}
 /* près de sa porte, sur la rue */
 const aSaPorte=p=>{const c=k.chez();return c&&Math.hypot(p.x-c.porte[0],p.z-c.porte[1])<2.2}
 bPorte.onclick=()=>{if(etape)return;if(k.mode()!=='dehors')sortir();else if(k.surRue(persos.dehors.g.position.x))rentrer();else cogner()};
@@ -89,7 +90,7 @@ function changer(vers,x,z,cap){const de=k.mode(),chien=suit&&ami&&items[de].incl
 function porteMaj(dt){if(!etape){if(porte&&porte.rotation.y<0)porte.rotation.y=Math.min(0,porte.rotation.y+dt*3);return}
  temps+=dt;
  if(etape==='cogne'&&temps>1){etape='ouvre';temps=0;grince()}
- else if(etape==='ouvre'){if(porte)porte.rotation.y=-Math.min(1,temps/.9)*1.7;if(temps>1.5){etape=null;changer('dedans',-.3,2.6,Math.PI);clac();dire('Bienvenue chez vous !')}}
+ else if(etape==='ouvre'){if(porte)porte.rotation.y=-Math.min(1,temps/.9)*1.7;if(temps>1.5){etape=null;changer('dedans',...ENTREE());clac();dire('Bienvenue chez vous !')}}
  else if(etape==='rentre'&&temps>.8){etape=null;dedans();clac()}
  else if(etape==='sort'&&temps>.8&&but){if(!k.ruePrete()){if(temps<1)dire('Je charge ta rue…',8000);return}
    etape=null;changer('dehors',but.x,but.z,but.cap);k.debutRue(but.yaw);dire('Te v’là devant chez vous');setTimeout(clac,420)}
@@ -116,7 +117,7 @@ voile.innerHTML='<div style="font-size:30px">💤</div><div>Partie sauvegardée.
 const nuit=o=>{const c=document.querySelector('canvas');if(c){c.style.transition='filter 1.4s';c.style.filter=o?'brightness(.42) saturate(.7)':''}};
 const bLit=document.createElement('button');bLit.id='bdodo';bLit.textContent='🌙 Me coucher';$('haut').insertBefore(bLit,$('compte'));
 const trouverLit=()=>items.dedans.find(g=>g.userData.cle==='lit');
-function chemin(de,lit){const c=Math.cos(lit.rotation.y),s=Math.sin(lit.rotation.y),bord=V(lit.position.x-c*1.15,0,lit.position.z+s*1.15),pts=[];
+function chemin(de,lit){const c=Math.cos(lit.rotation.y),s=Math.sin(lit.rotation.y),bord=V(lit.position.x-c*1.15,0,lit.position.z+s*1.15),pts=[];if(k.entree?.())return route(de,bord);
  /* passer par la porte si elle sépare de la chambre */
  for(const w of items.dedans){if(w.userData.cle!=='porte')continue;const n=V(Math.sin(w.rotation.y),0,Math.cos(w.rotation.y)),a=n.dot(de.clone().sub(w.position)),b=n.dot(bord.clone().sub(w.position));
   if(a*b<0){pts.push(w.position.clone().addScaledVector(n,Math.sign(a)*.7),w.position.clone().addScaledVector(n,Math.sign(b)*.6));break}}
@@ -145,9 +146,9 @@ function scenario(dt){if(!dodo)return false;const m=k.mode(),P=persos[m],p=P.g.p
   else{const av=Math.min(l,1.9*dt);p.x+=dx/l*av;p.z+=dz/l*av;const cible=Math.atan2(dx,dz);P.cap+=Math.atan2(Math.sin(cible-P.cap),Math.cos(cible-P.cap))*Math.min(1,dt*9);marche_=true}
   if(D.t>25){D.pts=[D.pts[D.pts.length-1]||p.clone()];p.copy(D.pts[0]);D.t=0}}
  else if(D.etape==='porte'){if(porte)porte.rotation.y=-Math.min(1,D.t/.9)*1.7;
-  if(D.t>1.4){aller('dedans');const Q_=persos.dedans;Q_.g.position.set(-.3,0,2.6);Q_.cap=Math.PI;clac();
-   if(chien){scenes.dehors.remove(chien);items.dehors.splice(items.dehors.indexOf(chien),1);scenes.dedans.add(chien);items.dedans.push(chien);chien.position.set(.3,0,3.3)}
-   const v=vue.dedans;v.c.set(-.3,.8,2);D.etape='va';D.t=0;D.pts=chemin(Q_.g.position.clone(),trouverLit())}}
+  if(D.t>1.4){aller('dedans');const Q_=persos.dedans;const E_=ENTREE();Q_.g.position.set(E_[0],0,E_[1]);Q_.cap=E_[2];clac();
+   if(chien){scenes.dehors.remove(chien);items.dehors.splice(items.dehors.indexOf(chien),1);scenes.dedans.add(chien);items.dedans.push(chien);chien.position.set(E_[0]+.4,0,E_[1]+.3)}
+   const v=vue.dedans;v.c.set(E_[0],.8,E_[1]-.6);D.etape='va';D.t=0;D.pts=chemin(Q_.g.position.clone(),trouverLit())}}
  else if(D.etape==='couche'){const lit=trouverLit();if(!lit){dodo=null;return false}const u=Math.min(1,D.t/1.5),f=u*u*(3-2*u),ry=lit.rotation.y,but=V(lit.position.x+Math.sin(ry)*.82,.7,lit.position.z+Math.cos(ry)*.82);
   regarder(dt,lit.position,.95,4.6);p.lerpVectors(D.depart,but,f);p.y+=Math.sin(Math.PI*u)*.25;P.g.rotation.order='YXZ';P.g.rotation.x=-Math.PI/2*f;P.cap+=Math.atan2(Math.sin(ry-P.cap),Math.cos(ry-P.cap))*Math.min(1,dt*6);
   if(u>=1){P.cap=ry;D.etape='dort';couverte.position.set(lit.position.x+Math.sin(ry)*.3,.72,lit.position.z+Math.cos(ry)*.3);couverte.rotation.set(Math.PI/2,0,-ry);couverte.scale.set(1.55,1,.62);scenes.dedans.add(couverte);

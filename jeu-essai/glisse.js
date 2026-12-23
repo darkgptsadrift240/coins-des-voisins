@@ -2,8 +2,8 @@
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2612230607';
-import {pentures} from './portes.js?v=2612230607';
+import {monter} from './habitacle.js?v=2612230626';
+import {pentures} from './portes.js?v=2612230626';
 
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze 10 branches','Chrome fumé 5 branches','Grillage or','Laque noire 6 branches'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];

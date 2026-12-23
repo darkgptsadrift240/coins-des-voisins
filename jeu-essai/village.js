@@ -188,10 +188,10 @@ export function village(k){
  const drapeaux=[];
 
  /* ---------- la rue : les poteaux, les fils, les lampadaires, les pancartes ---------- */
- let der=null,nP=0;
+ let der=null,nP=0;const halos=[];let halo=null;
  function poteau(x,z,a,v){/* a : le sens de la rue */met('croix',x,8.1,z,a);const c=Math.cos(a),s=Math.sin(a),nx=c,nz=-s;nP++;
   if(nP%3===0)met('transfo',x,6.9,z,a+PI/2);
-  const {x:rx,z:rz}=k.proche(x,z,30)||{x,z};if(nP%2===0)met('lampe',x,6.3,z,Math.atan2(rx-x,rz-z)-PI/2,1.15);
+  const {x:rx,z:rz}=k.proche(x,z,30)||{x,z};if(nP%2===0){const a_=Math.atan2(rx-x,rz-z);met('lampe',x,6.3,z,a_-PI/2,1.15);halos.push([x+Math.sin(a_)*2.2,z+Math.cos(a_)*2.2,1])}
   if(der&&der.v===v&&Math.hypot(x-der.x,z-der.z)<62)for(const e of[-1.15,-.06,1.15])fil(der.x+der.nx*e,8.3,der.z+der.nz*e,x+nx*e,8.3,z+nz*e,.75);der={x,z,nx,nz,v}}
  /* l'arrêt au bout d'une p'tite rue : (px,pz) le coin, (dx,dz) vers le fond de la rue */
  function arret(x,z,dx,dz){met('b',x,0,z,0,.07,2.5,.07,'#8d949b');affiche('arret',x+dx*.05,2.25,z+dz*.05,Math.atan2(dx,dz),.78,.78);met('b',x,1.86,z,Math.atan2(dx,dz),.76,.78,.02,'#9aa0a6')}
@@ -205,13 +205,16 @@ export function village(k){
  /* ---------- on bâtit tout ça ---------- */
  function batir(){matieres();for(const l of k.lots){if(l.sorte==='maison')maison(l);else if(l.sorte!=='remise')commerce(l)}pancartes();
   if(places.sapin){const {x,z}=places.sapin;met('sapinlum',x,0,z,0,2.7,3.0,2.7);for(let i=0;i<3;i++){const a=i*2.1+.4;met('banc',x+Math.sin(a)*4.6,0,z+Math.cos(a)*4.6,a+PI)}}
-  montagnes();fumer()}
+  montagnes();fumer();
+  /* un rond de lumière sous chaque lampadaire, quatre grands pour la patinoire, des doux devant les vitrines : un seul objet pour toute la carte */for(const l of k.lots)if(['resto','epicerie','magasin','station','eglise','mairie'].includes(l.sorte)){const [x,z]=sur(l,0,Math.min(l.d,30)/2+3.4);halos.push([x,z,l.sorte==='station'?1.5:.9])}if(places.sapin)halos.push([places.sapin.x,places.sapin.z,1.3]);if(places.patin){const p=places.patin;for(const a of[-8,8])for(const b of[-3.6,3.6])halos.push([...sur(p,a,b),1.9,1])}
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,63);g.addColorStop(0,'rgba(255,214,150,.95)');g.addColorStop(.35,'rgba(255,196,120,.52)');g.addColorStop(.7,'rgba(255,170,90,.15)');g.addColorStop(1,'rgba(255,160,80,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;halo=new THREE.InstancedMesh(new THREE.PlaneGeometry(11,11).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,fog:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),halos.length);const m=new THREE.Matrix4(),C=new THREE.Color();halos.forEach((h,i)=>{m.makeScale(h[2],1,h[2]).setPosition(h[0],.052+(i%5)*.002,h[1]);halo.setMatrixAt(i,m);halo.setColorAt(i,C.set(h[3]?'#cfe0ff':'#ffffff'))});halo.frustumCulled=false;halo.visible=false;halo.renderOrder=2;groupe.add(halo)}
  let drap=null;
  function lesDrapeaux(){if(!drapeaux.length)return;const A=atlas(),[X,Y,W,H_]=A.T.drapeau,g=new THREE.PlaneGeometry(1.8,1.2,8,1).translate(.95,0,0),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(X+u.getX(i)*W)/A.W,1-(Y+(1-u.getY(i))*H_)/A.H);const arr=g.clone();{const u2=arr.attributes.uv;for(let i=0;i<u2.count;i++)u2.setX(i,(X*2+W)/A.W-u2.getX(i))}
   const vent=m=>{m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','vec3 transformed=position;transformed.z+=sin(position.x*3.2-uT*5.)*.10*position.x;')};return m};
   const m1=vent(new THREE.MeshStandardMaterial({map:A.t,side:THREE.FrontSide})),m2=vent(new THREE.MeshStandardMaterial({map:A.t,side:THREE.BackSide}));m2.customProgramCacheKey=()=>'drapdos';m1.customProgramCacheKey=()=>'drapface';drap=new THREE.Group();for(const [x,y,z] of drapeaux)for(const [G_,m] of[[g,m1],[arr,m2]]){const o=new THREE.Mesh(G_,m);o.position.set(x,y,z);o.rotation.y=.5;drap.add(o)}groupe.add(drap)}
 
- return{plein:(x,z,m=0)=>plein_.pres(x,z,8).some(o=>{const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+m&&Math.abs(dx*o.s+dz*o.c)<o.d+m}),reserver,batir(){batir();lesDrapeaux()},poteau,arret,met,affiche,panneau,caisse,sur,places,fil,rect,uT,
+ /* n : 0 = jour, 1 = pleine nuit */function nuit(n,mo){if(monts)for(const m of monts.children)mo==='soir'?m.material.color.set('#a193a6'):m.material.color.setScalar(1).lerp(C_.set('#1c2740'),n*.93);if(halo){halo.visible=n>0;halo.material.opacity=.62*n}if(matA)matA.emissiveIntensity=.32+.28*n;if(fumee)fumee.material.color.set('#dfe5ee').lerp(C_.set('#5a6580'),n)}
+ return{nuit,plein:(x,z,m=0)=>plein_.pres(x,z,8).some(o=>{const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+m&&Math.abs(dx*o.s+dz*o.c)<o.d+m}),reserver,batir(){batir();lesDrapeaux()},poteau,arret,met,affiche,panneau,caisse,sur,places,fil,rect,uT,
   /* à chaque image ; x,z dans le repère de la carte ; oeil = la caméra */
   maj(dt,x,z,oeil,la){if(monts)monts.visible=la;if(!la)return;uT.value+=dt;
    if(oeil){monts.position.set(oeil.position.x,0,oeil.position.z)}

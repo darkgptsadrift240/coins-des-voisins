@@ -70,3 +70,5 @@ Les piétons du village, le pardon et la cote « bon citoyen » (dans le jeu seu
 
 Le village : maisons, commerces, patinoire, hockey, Sentier du Relais, abris d’auto, chars stationnés, montagnes, pancartes et menus faits maison ; commerces et joueurs inventés. Rues : © les contributeurs d’OpenStreetMap.
 Le golf du Boisé : neuf trous, voiturette, bâtons et sons faits maison ; tracé et noms inventés.
+Mon plan de maison (l’éditeur, les murs, les portes, les fenêtres, les planchers dessinés) : fait maison.
+Le soir, la nuit d’hiver et l’aurore boréale : faits maison (calculés par le jeu, aucune photo).

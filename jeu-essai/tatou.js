@@ -1,7 +1,7 @@
 /* La boutique à tatou au bord de l’eau : tu rentres pour vrai, Ruby t’attend, pis tu repars avec de l’encre. */
 import * as THREE from 'three';
-import {personne,bras,viser} from './foule.js?v=2612230607';
-import {MOTIFS,motif,manche,zone,decalquer,encrer} from './encre.js?v=2612230607';
+import {personne,bras,viser} from './foule.js?v=2612230626';
+import {MOTIFS,motif,manche,zone,decalquer,encrer} from './encre.js?v=2612230626';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),HAUT=V(0,1,0),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
 export const LIEU=[7.6,16.4],LW=3,LD=2.45;const PORTE=[-.05,1.15],SOL=.16,MUR=2.75,SIEGE=[-.55,.35];
 export function tatou(c){
