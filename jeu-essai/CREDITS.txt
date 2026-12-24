@@ -45,7 +45,7 @@ Circuits de course
 
 Le party, la boutique de tatou et les intérieurs de char
 - Nouveaux personnages et gestes de marche : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt), modèles allégés.
-- Motifs de tatou : dessinés pour « Chez moi » (encre.js), aucun dessin copié.
+- Motifs de tatou : une dizaine dessinés pour « Chez moi » (encre.js) ; les 32 autres viennent d’Openclipart (openclipart.org), domaine public (CC0), recadrés et recolorés. Merci à leurs auteurs, dont johnny_automatic, liftarn, architetto francesco et Graig Ryan Smith. Collection : github.com/cyanidecupcake/openclipart-svg.
 - Intérieurs : tirés de « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas et de « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n (Sketchfab, CC BY 4.0), allégés, volant déplacé à gauche, écusson enlevé.
 
 Les animaux réalistes (poules, coq, canards, oies, moineau, vaches, chevreuil, beagle, âne, chèvres, chevaux, cochon, mouton)

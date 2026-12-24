@@ -26,8 +26,49 @@ export const MOTIFS=[
  {id:'piston',nom:'🔧 Piston et clés',l:7,f:(x,C)=>{const cle=(a)=>{x.save();x.translate(256,262);x.rotate(a);forme(x,[[-17,-130],[-17,130],[-46,150],[-50,196],[-22,216],[-22,182],[22,182],[22,216],[50,196],[46,150],[17,130],[17,-130],[46,-150],[50,-196],[22,-216],[22,-182],[-22,-182],[-22,-216],[-50,-196],[-46,-150]],C?'#a9b2bd':'#ffffff',{w:7});x.lineWidth=4;pt(x,[[-5,-112],[-5,112]]);x.stroke();x.restore()};cle(.8);cle(-.8);forme(x,[[176,120],[176,92,336,92,336,120],[336,250],[300,250],[288,228],[224,228],[212,250],[176,250]],C?'#d9dee4':'#ffffff',{w:8});for(const y of[128,146,164]){forme(x,[[172,y],[340,y],[340,y+9],[172,y+9]],N,{w:2})}x.beginPath();x.arc(256,204,20,0,TAU);x.fillStyle=C?'#c2541b':N;x.fill();x.lineWidth=6;x.stroke();forme(x,[[238,226],[274,226],[284,372],[228,372]],C?'#a9b2bd':'#ffffff',{w:7});x.beginPath();x.arc(256,404,42,0,TAU);x.fillStyle=C?'#a9b2bd':'#fff';x.fill();x.lineWidth=8;x.stroke();x.beginPath();x.arc(256,404,21,0,TAU);x.fillStyle=N;x.fill();if(C)for(const[a,s]of[[150,1],[362,-1]]){forme(x,[[a,96],[a-s*36,60,a-s*10,14],[a+s*4,40],[a+s*20,10],[a+s*40,60,a+s*18,96]],'#ef7a1a',{w:5})}}},
  {id:'coeur',nom:'❤️ Cœur et ton mot',l:7,mot:true,f:(x,C,mot)=>{forme(x,[[256,430],[120,330,56,250,84,160],[112,84,214,82,256,162],[298,82,400,84,428,160],[456,250,392,330,256,430]],C?'#c3223a':null,{w:10});if(C){x.globalAlpha=.55;x.strokeStyle='#fff';x.lineWidth=12;pt(x,[[122,214],[118,164,160,136]]);x.stroke();x.globalAlpha=1;x.strokeStyle=N}points(x,256,330,20,96,150,.2,2.9);forme(x,[[40,236],[256,196,472,236],[472,306],[256,266,40,306]],C?'#f3ead6':'#ffffff',{w:8});forme(x,[[40,236],[12,262],[30,278],[14,320],[56,302]],C?'#d8c9a4':'#ffffff',{w:6});forme(x,[[472,236],[500,262],[482,278],[498,320],[456,302]],C?'#d8c9a4':'#ffffff',{w:6});x.fillStyle=N;x.textAlign='center';x.textBaseline='middle';let s=58;const m=(mot||'Le Coin').slice(0,14);do x.font=`italic 800 ${s}px Georgia,serif`;while(x.measureText(m).width>380&&(s-=2)>18);x.fillText(m,256,254)}},
  {id:'bracelet',nom:'〰️ Bracelet',l:5.2,tour:true,f:(x,C)=>{for(const y of[84,428]){x.fillStyle=N;x.fillRect(0,y-9,512,18);x.fillRect(0,y+(y<200?20:-26),512,6)}for(let i=0;i<4;i++){const a=i*128;x.save();x.translate(a,0);x.beginPath();x.rect(0,112,128,288);x.clip();for(let k=0;k<4;k++){x.strokeStyle=C&&k===1?'#2f7fae':N;x.lineWidth=[16,11,7,5][k];x.beginPath();for(let q=-4;q<=132;q+=4)x.lineTo(q,250+k*30+Math.sin(q/128*TAU)*44);x.stroke()}x.strokeStyle=N;x.restore();const c=a+30;x.lineWidth=9;x.beginPath();for(let t=0;t<7.4;t+=.2){const r=44-t*5.4;x.lineTo(c+Math.cos(t-1.2)*r,188+Math.sin(t-1.2)*r)}x.stroke();etoile(x,a+96,160,20,8,4,C?'#e8b83a':N,3)}}}];
+/* les beaux dessins : Openclipart, domaine public (CC0). im : la case dans la planche ; co : la couleur en dedans, de haut en bas ; en : la couleur de l’encre ; cj : la case déjà en couleurs */
+MOTIFS.push({id:'dragon',nom:'🐉 Dragon d’Orient',l:9.5,im:0,co:['#c9902a','#2f8f5a']},
+ {id:'dragontribal',nom:'🐲 Dragon tribal',l:8.5,im:1,en:['#8a1414','#e0552a']},
+ {id:'phenix',nom:'🔥 Phénix',l:8.5,im:2,en:['#c3222a','#f08a1c']},
+ {id:'louptribal',nom:'🐺 Loup qui hurle',l:7.5,im:3,en:['#1d2a44','#3f6fa8']},
+ {id:'loup',nom:'🐺 Tête de loup',l:7.6,im:4,cj:0},
+ {id:'lion',nom:'🦁 Lion',l:8,im:5,co:['#d9962e','#a8641c']},
+ {id:'tigre',nom:'🐯 Tigre',l:8,im:6,cj:1},
+ {id:'ours',nom:'🐻 Ours noir',l:7.6,im:7,cj:2},
+ {id:'hibou',nom:'🦉 Grand-duc',l:8.6,im:8,cj:3},
+ {id:'cranegrave',nom:'💀 Crâne gravé',l:7.8,im:9,co:['#f3ead6','#d9c596']},
+ {id:'pirate',nom:'🏴‍☠️ Pirate',l:8,im:10,co:['#f3ead6','#e3d2a6']},
+ {id:'fumeur',nom:'🎩 Le vieux fumeur',l:8,im:11,co:['#efe2c4','#cdb585']},
+ {id:'sirene',nom:'🧜 Sirène et la lune',l:8.4,im:12,co:['#ffe9a8','#8fd0d8']},
+ {id:'roses',nom:'🌹 Roses à la tige',l:9.4,im:13,co:['#d23a55','#3b8d3a']},
+ {id:'bouquet',nom:'💐 Bouquet de roses',l:7.8,im:14,cj:4},
+ {id:'banderoses',nom:'🌹 Bracelet de roses',l:4.4,im:15,co:['#c3223a','#3b7d3a'],tour:true},
+ {id:'bandeceltique',nom:'☘️ Bracelet celtique',l:4.6,im:16,co:['#2f8f5a','#2f7f5a'],tour:true},
+ {id:'papillon',nom:'🦋 Monarque',l:7.6,im:17,co:['#f39a1c','#e0601c']},
+ {id:'colibri',nom:'🐦 Colibri',l:7.8,im:18,en:['#c3224a','#1f8f6a']},
+ {id:'chat',nom:'🐱 Chat tribal',l:7.4,im:19,en:['#2a1a10','#b3621e']},
+ {id:'ailes',nom:'🪽 Ailes',l:9,im:20,co:['#e6eef6','#9fb8d0']},
+ {id:'ancre',nom:'⚓ Ancre',l:7,im:21,cj:5},
+ {id:'corbeau',nom:'🐦‍⬛ Corbeau',l:7.6,im:22,en:['#141a24','#2b3a7a']},
+ {id:'saumon',nom:'🐟 Saumon',l:9.4,im:23,co:['#b9c8d2','#e88a6a']},
+ {id:'pieuvre',nom:'🐙 Pieuvre',l:9.6,im:24,co:['#d8602f','#8f2f4a']},
+ {id:'chevreuil',nom:'🦌 Le buck',l:8,im:25,en:['#3a2414','#8a5a30']},
+ {id:'lune',nom:'🌙 Fée sur la lune',l:7.8,im:26,en:['#2b2f6b','#7a4fb8']},
+ {id:'coeurvrai',nom:'🫀 Vrai cœur',l:7.8,im:27,cj:6},
+ {id:'serpent',nom:'🐍 Serpent',l:9.6,im:28,co:['#6f9a4c','#c9a24a']},
+ {id:'scorpion',nom:'🦂 Scorpion',l:7.8,im:29,cj:7},
+ {id:'cheval',nom:'🐴 Cheval',l:7.8,im:30,en:['#1f140c','#7a4a26']},
+ {id:'noeud',nom:'🍀 Nœud celtique',l:7.4,im:31,co:['#2f8f5a','#d0a63a']});
+/* une seule planche pour tous, chargée juste quand quelqu’un en a besoin */
+let planche=null,planches=null;const CASE=448;
+export function encreImages(){return planches||(planches=Promise.all(['m/encre.webp','m/encrec.webp'].map(u=>new Promise((ok,non)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=non;i.src=u}))).then(a=>{planche=a;for(const q in cache)delete cache[q];return a}).catch(e=>{planches=null;console.warn('encre',e);throw e}))}
+export const enImage=id=>id==='manche'||MOTIFS.find(q=>q.id===id)?.im!==undefined;export const encrePrete=()=>!!planche;
+function deplanche(x,m,C){if(!planche)return;const o=document.createElement('canvas');o.width=o.height=CASE;const y=o.getContext('2d',{willReadFrequently:true}),pose=()=>{if(m.tour)for(const d of[0,256])x.drawImage(o,d,0,256,512);else x.drawImage(o,0,0,512,512)};
+ if(C&&m.cj!==undefined){y.drawImage(planche[1],m.cj*CASE,0,CASE,CASE,0,0,CASE,CASE);pose();return}
+ y.drawImage(planche[0],(m.im%8)*CASE,Math.floor(m.im/8)*CASE,CASE,CASE,0,0,CASE,CASE);const I=y.getImageData(0,0,CASE,CASE),D=I.data,h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),E=(C&&m.en||[N,N]).map(h),F=C&&m.co?m.co.map(h):null;
+ for(let j=0;j<CASE;j++){const u=Math.max(0,Math.min(1,(j/CASE-.16)/.68)),e=[0,1,2].map(i=>E[0][i]+(E[1][i]-E[0][i])*u),f=F&&[0,1,2].map(i=>F[0][i]+(F[1][i]-F[0][i])*u);for(let i=0;i<CASE;i++){const q=(j*CASE+i)*4,a=Math.min(1,Math.max(0,D[q]-14)/215),b=f?Math.max(0,D[q+1]-20)/235*.82:0,t=a+b*(1-a);if(t<.01){D[q+3]=0;continue}for(let c=0;c<3;c++)D[q+c]=(e[c]*a+(f?f[c]*b*(1-a):0))/t;D[q+3]=t*255}}y.putImageData(I,0,0);pose()}
 const cache={};
-export function motif(id,couleur,mot){const c=id+couleur+(mot||'');if(cache[c])return cache[c];const m=MOTIFS.find(q=>q.id===id)||MOTIFS[0],k=document.createElement('canvas');k.width=k.height=512;const x=k.getContext('2d');x.lineJoin=x.lineCap='round';x.strokeStyle=N;m.f(x,!!couleur,mot);if(Object.keys(cache).length>40)for(const q in cache)delete cache[q];return cache[c]=k}
+export function motif(id,couleur,mot){const c=id+couleur+(mot||'');if(cache[c])return cache[c];const m=MOTIFS.find(q=>q.id===id)||MOTIFS[0],k=document.createElement('canvas');k.width=k.height=512;const x=k.getContext('2d');x.lineJoin=x.lineCap='round';x.strokeStyle=N;x.imageSmoothingQuality='high';if(m.im!==undefined){deplanche(x,m,!!couleur);if(!planche)return k}else m.f(x,!!couleur,mot);if(Object.keys(cache).length>90)for(const q in cache)delete cache[q];return cache[c]=k}
 
 /* ---------- sur la peau ----------
    triangles : [uv×3, position×3] en cm, personnage au repos. axe a→b : l’os. devant : la direction du milieu du motif. */
@@ -44,5 +85,5 @@ export function encrer(base,taille,dessins){const c=document.createElement('canv
 /* une manche complète : plein de motifs serrés, avec un fond de points pis de vagues */
 export function manche(graine,W=1024,H=1024){let g=graine;const h=()=>(g=(g*16807)%2147483647)/2147483647,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.lineJoin=x.lineCap='round';
  x.strokeStyle=N;x.globalAlpha=.55;for(let j=0;j<26;j++){x.lineWidth=5+4*Math.sin(j);x.beginPath();for(let q=0;q<=W;q+=14)x.lineTo(q,j*H/25+Math.sin(q*TAU/W*3+j*.9)*15);x.stroke()}x.globalAlpha=.75;x.fillStyle=N;for(let i=0;i<5200;i++){x.beginPath();x.arc(h()*W,h()*H,1.2+h()*2.6,0,TAU);x.fill()}x.globalAlpha=1;
- const P=[['rose',.2,.12,330],['hirondelle',.66,.1,300],['boussole',.92,.3,300],['crane',.45,.33,330],['rose',.05,.47,300],['montagne',.72,.52,320],['rose',.33,.63,330],['lys',.97,.7,240],['truite',.62,.8,330],['rose',.14,.88,310],['boussole',.4,.95,250]];
- for(const[id,u,v,t]of P)for(const d of[0,-W,W]){const X=u*W+d,Y=v*H;x.save();x.translate(X,Y);x.rotate((graine%7-3)*.09+u);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(0,0,t*.40,0,TAU);x.globalAlpha=.85;x.fill();x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(motif(id,id==='rose'||id==='hirondelle'||id==='truite'),-t/2,-t/2,t,t);x.restore()}return k}
+ const SUJETS=[['bouquet','loup','cranegrave','phenix','papillon','pieuvre'],['bouquet','tigre','fumeur','sirene','colibri','dragon'],['bouquet','hibou','pirate','lion','corbeau','coeurvrai']][graine%3],P=planche?[[SUJETS[0],.18,.13,350],[SUJETS[1],.66,.13,380],[SUJETS[2],.42,.37,370],['boussole',.92,.36,290],['roses',.10,.50,360],[SUJETS[3],.74,.60,390],[SUJETS[0],.30,.66,320],[SUJETS[4],.02,.76,310],[SUJETS[5],.56,.86,380],[SUJETS[0],.16,.93,300],['noeud',.88,.92,230]]:[['rose',.2,.12,330],['hirondelle',.66,.1,300],['boussole',.92,.3,300],['crane',.45,.33,330],['rose',.05,.47,300],['montagne',.72,.52,320],['rose',.33,.63,330],['lys',.97,.7,240],['truite',.62,.8,330],['rose',.14,.88,310],['boussole',.4,.95,250]];
+ for(const[id,u,v,t]of P)for(const d of[0,-W,W]){const X=u*W+d,Y=v*H;x.save();x.translate(X,Y);x.rotate((graine%7-3)*.09+u);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(0,0,t*.40,0,TAU);x.globalAlpha=.85;x.fill();x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(motif(id,/rose|hirondelle|truite|bouquet|tigre|papillon|coeur|phenix/.test(id)),-t/2,-t/2,t,t);x.restore()}return k}

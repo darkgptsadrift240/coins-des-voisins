@@ -1,9 +1,9 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {ouvrants} from './ouvrants.js?v=2612231841';
+import {ouvrants} from './ouvrants.js?v=2612231901';
 import * as THREE from 'three';
-import {boite,partSon,reparerMoteur} from './boite.js?v=2612231841';
+import {boite,partSon,reparerMoteur} from './boite.js?v=2612231901';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612231841';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612231901';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];

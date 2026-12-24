@@ -1,7 +1,7 @@
 /* Tes tatous à toi : gardés sur ton appareil, dessinés sur la peau de ton personnage (l’été pis dans la maison, en t-shirt). */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MOTIFS,motif,manche,zone,decalquer,encrer} from './encre.js?v=2612231841';
+import {MOTIFS,motif,manche,zone,decalquer,encrer,encreImages,enImage,encrePrete} from './encre.js?v=2612231901';
 const CLE='chezmoi_tatou',V=(x,y,z)=>new THREE.Vector3(x,y,z),T_={p:.9,m:1.22,g:1.6};
 export const ZONES={R:['Avant-bras droit','R_Forearm','R_Hand'],L:['Avant-bras gauche','L_Forearm','L_Hand'],r:['Mollet droit','R_Calf','R_Foot'],l:['Mollet gauche','L_Calf','L_Foot']};
 export function peau(k){let liste=[];const bon=t=>t&&ZONES[t.z]&&(t.m==='manche'||MOTIFS.some(m=>m.id===t.m))&&T_[t.t];
@@ -19,7 +19,7 @@ const manches={};
 function dessiner(y,S,Z,L,part={}){for(const t of L){const z=Z[t.z];if(!z)continue;const p=t.encours??1,c=t.f?Math.PI:0;if(t.m==='manche'){const im=manches[t.z]||(manches[t.z]=manche(t.z.charCodeAt(0)));decalquer(y,S,z,im,{w:Math.PI*2*z.r*1.02,h:z.L*1.02,s:z.L*.5,part:p});continue}
   const m=MOTIFS.find(q=>q.id===t.m),im=motif(t.m,t.c,t.mot);if(m.tour)decalquer(y,S,z,im,{w:Math.PI*2*z.r*.98,h:m.l*T_[t.t],s:z.L*(t.z==='R'||t.z==='L'?.80:.72),part:p});else{const l=m.l*T_[t.t]*(t.z==='r'||t.z==='l'?1.25:1);decalquer(y,S,z,im,{w:l,h:l,c,s:z.L*(t.z==='R'||t.z==='L'?.42:.36),part:p})}}}
 let der={};
-function texture(genre,base,{taille=0}={}){if(!liste.length)return null;const Z=zones[genre];if(!Z){preparer(genre).then(()=>k.change()).catch(()=>{});return null}const n=taille||(k.petit?1024:2048),c=genre+n+JSON.stringify(liste);if(der.c===c)return der.t;const cv=encrer(base,[n,n],(y,S)=>dessiner(y,S,Z,liste));der.t?.dispose();const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;der={c,t};return t}
+function texture(genre,base,{taille=0}={}){if(!liste.length)return null;const Z=zones[genre];if(!Z){preparer(genre).then(()=>k.change()).catch(()=>{});return null}if(!encrePrete()&&liste.some(t=>enImage(t.m))&&!texture.rate){encreImages().then(()=>{for(const q in manches)delete manches[q];k.change()}).catch(()=>{texture.rate=1;k.change()});return null}const n=taille||(k.petit?1024:2048),c=genre+n+JSON.stringify(liste);if(der.c===c)return der.t;const cv=encrer(base,[n,n],(y,S)=>dessiner(y,S,Z,liste));der.t?.dispose();const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;der={c,t};return t}
 const slot=t=>t.m==='manche'?t.z+'*':MOTIFS.find(m=>m.id===t.m)?.tour?t.z+'t':t.z+t.f;
 return{preparer,texture,MOTIFS,ZONES,get liste(){return liste},existe:(genre,z)=>!!zones[genre]?.[z],zone:(g,z)=>zones[g]?.[z],
  /* un nouveau tatou prend la place de celui qui était là */
