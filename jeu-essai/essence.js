@@ -1,6 +1,6 @@
 /* Le gaz : la jauge baisse en roulant, on fait le plein aux pompes du Gaz du Nord, pis on paye en dedans (ou à la pompe). */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612231841';
+import {bras} from './foule.js?v=2612231901';
 const CLE='chezmoi_gaz',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function essence(k){
  let S={n:{},d:0,on:1};try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&typeof d==='object'){for(const c in d.n||{})if(Number.isFinite(+d.n[c]))S.n[c]=borne(+d.n[c]);S.d=Math.max(0,Math.min(200,Math.round(+d.d||0)));S.on=d.on===0?0:1}}catch(e){}

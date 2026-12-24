@@ -1,7 +1,7 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {noel} from './saison.js?v=2612231841';
+import {noel} from './saison.js?v=2612231901';
 const NOEL=noel(),NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -114,6 +114,7 @@ export function village(k){
  const fil=(x1,y1,z1,x2,y2,z2,mou=.6)=>{const L=caisse((x1+x2)/2,(z1+z2)/2).fils,n=6;let a=[x1,y1,z1];for(let i=1;i<=n;i++){const u=i/n,b=[x1+(x2-x1)*u,y1+(y2-y1)*u-mou*4*u*(1-u),z1+(z2-z1)*u];L.push(...a,...b);a=b}};
 
  /* ---------- la cuisson d'un morceau ---------- */
+ const elan=[0,0,0,0];
  function cuire(d){const M=modeles(),g=d.g=new THREE.Group(),e=new THREE.Euler(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),m=new THREE.Matrix4();
   for(const L of[0,1]){let n=0,ni=0;for(const o of d.det){const t=M[o[0]][L];n+=t.n;ni+=t.m}if(!n)continue;const P=new Float32Array(n*3),N=new Int8Array(n*4),C=new Uint8Array(n*4),I=new Uint32Array(ni),Fr=[];let a=0,b=0;
    for(const o of d.det){const t=M[o[0]][L];if(!t.n)continue;if(o.fr)Fr.push([o,a,t.n,b,t.m]);m.compose(p.set(o[1],o[2],o[3]),q.setFromEuler(e.set(0,o[4],0)),s.set(o[5],o[6],o[7]));const E=m.elements,sx=o[5],sy=o[6],sz=o[7],c=Math.cos(o[4]),si=Math.sin(o[4]);C_.set(o[8]);const r=C_.r,v=C_.g,bl=C_.b;
@@ -239,7 +240,7 @@ export function village(k){
   /* à chaque image ; x,z dans le repère de la carte ; oeil = la caméra */
   maj(dt,x,z,oeil,la){if(monts)monts.visible=la;if(!la)return;uT.value+=dt;
    if(oeil){monts.position.set(oeil.position.x,0,oeil.position.z)}
-   let fait=false;const P=petit?105:150;for(const d of CASES.values()){const e=Math.max(Math.abs(d.x-x),Math.abs(d.z-z))-100;if(e<P){if(!d.g&&(!fait||e<40)){cuire(d);fait=true}if(d.g)d.g.visible=true}else if(d.g){d.g.visible=false;if(e>P+260)jeter(d)}}
+   /* à 240, faut regarder plus loin en avant : on prépare les coins où t’es rendu dans deux secondes */if(dt>0&&Math.hypot(x-elan[0],z-elan[1])<8){const f=Math.min(1,dt*3);elan[2]+=((x-elan[0])/dt-elan[2])*f;elan[3]+=((z-elan[1])/dt-elan[3])*f}else elan[2]=elan[3]=0;elan[0]=x;elan[1]=z;const ax=x+elan[2]*2,az=z+elan[3]*2;let fait=false;const P=petit?105:150;for(const d of CASES.values()){const e0=Math.max(Math.abs(d.x-x),Math.abs(d.z-z))-100,e=Math.min(e0,Math.max(Math.abs(d.x-ax),Math.abs(d.z-az))-100+35);if(e<P){if(!d.g&&(!fait||e0<40)){cuire(d);fait=true}if(d.g)d.g.visible=true}else if(d.g){d.g.visible=false;if(e>P+260)jeter(d)}}
    /* les sept cheminées les plus proches fument */
    const L=fumee.userData;if((L.t=(L.t||0)-dt)<0){L.t=1.2;const q=chem.filter(c=>Math.abs(c[0]-x)<130&&Math.abs(c[2]-z)<130).sort((a,b)=>Math.hypot(a[0]-x,a[2]-z)-Math.hypot(b[0]-x,b[2]-z)).slice(0,NF);L.L=q;fumee.visible=q.length>0}
    const p=fumee.geometry.attributes.position,a=fumee.geometry.attributes.aU,T=uT.value;for(let i=0;i<NF;i++)for(let j=0;j<PF;j++){const n=i*PF+j,c=L.L[i];if(!c){a.array[n]=0;p.array[n*3+1]=-99;continue}const u=((T*.13+c[3]+j/PF)%1+1)%1;a.array[n]=u;p.array[n*3]=c[0]+u*u*3.4+Math.sin(T*.7+j+c[3])*.35*u;p.array[n*3+1]=c[1]+u*5.2;p.array[n*3+2]=c[2]+u*1.1+Math.cos(T*.6+j*2)*.3*u}p.needsUpdate=a.needsUpdate=true},

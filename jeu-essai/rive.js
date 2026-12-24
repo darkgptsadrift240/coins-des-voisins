@@ -1,23 +1,23 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612231841';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612231841';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612231841';
-import {ecouter as entendre,graphe} from './basse.js?v=2612231841';
-import {bar} from './bar.js?v=2612231841';
-import {chute} from './chute.js?v=2612231841';
-import {feux} from './feux.js?v=2612231841';
-import {epluchette} from './epluchette.js?v=2612231841';
-import {kermesse} from './kermesse.js?v=2612231841';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612231901';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612231901';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612231901';
+import {ecouter as entendre,graphe} from './basse.js?v=2612231901';
+import {bar} from './bar.js?v=2612231901';
+import {chute} from './chute.js?v=2612231901';
+import {feux} from './feux.js?v=2612231901';
+import {epluchette} from './epluchette.js?v=2612231901';
+import {kermesse} from './kermesse.js?v=2612231901';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612231841';
-import {fete} from './fete.js?v=2612231841';
-import {vie,porter,epi,serrer} from './vie.js?v=2612231841';
-import {tatou,LIEU} from './tatou.js?v=2612231841';
-import {festival} from './festival.js?v=2612231841';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612231841';
-import {pagayer} from './pagayer.js?v=2612231841';
-import {tableEchecs} from './tableechecs.js?v=2612231841';
+import {plusDeGestes,personne} from './foule.js?v=2612231901';
+import {fete} from './fete.js?v=2612231901';
+import {vie,porter,epi,serrer} from './vie.js?v=2612231901';
+import {tatou,LIEU} from './tatou.js?v=2612231901';
+import {festival} from './festival.js?v=2612231901';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612231901';
+import {pagayer} from './pagayer.js?v=2612231901';
+import {tableEchecs} from './tableechecs.js?v=2612231901';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -304,7 +304,7 @@ async function batir_(){G=new THREE.Group();G.position.x=RX;G.visible=false;scen
  F=fete({musiciens:L=>{for(let i=gens.length;i--;)if(gens[i].musicien){const I=gens[i];if(I.etiq)I.etiq.visible=false;if(I.bulle){I.bulle.removeFromParent();I.bulle=null}gens.splice(i,1)}for(const I of L)if(!I.etiq)F.nommer([I]);gens.push(...L)},feux:()=>Y?.spectacle(true),G,M,met,V,toile,haut,obst,petit,RX,DJ,el,barre,dire,gens:()=>gens,k:{...k,tropBu:()=>!!J?.tropBu(),vehicule:k.vehicule,trinquer(){if(enMain?.q!=='biere')prendre('biere');k.geste('drink_drinking');finGeste=temps+7},danser(I){if(I&&!I.occupe&&!I.enDuo)danserAvec(I);else dansons(true)}}});F.batir();
  N=festival({G,RX,EAU,haut,obst,petit,toile,dire,k:{...k,lacher,prendre}});N.batir();
  W=vie({G,toilette:N.etapesToilette,M,met,toile,haut,obst,petit,RX,FEU,k,flamber:f=>{souffle=Math.max(souffle,f)},biere:()=>lampes.biere.clone(),lampes,dire});K=pagayer({G,RX,dire,el,chute:()=>Z,cacher:q=>cacherParty(q),reveil:n=>{dire(n>1?'Manon : « Encore toi ! Ça fait '+n+' kayaks que tu me brises. »':'Manon : « T’es-tu correct ? On t’a repêché dans le bassin ! »',7000)},touches:k.touches,kayak:(q,l)=>unKayak(q,l),pagaie:()=>pagaie(),gens:()=>gens,dit:(I,t)=>F.dit(I,t),nommer:L=>F.nommer(L),permis:(x,z)=>moi_.permis(x,z),sol:(x,z)=>moi_.terrain(RX+x,z),/* le monde crie quand tu passes, pis encore plus quand tu finis */passe:C=>{Y?.applaudir({fort:.9,joie:true});F.annonce(C.r.duo?'🛶 LES V’LÀ !':'🛶 LE V’LÀ QUI PASSE !',7)},arrivee:(C,m,t)=>{F.annonce('🏁 '+t.split(' ')[1]+(m.neuf?' · RECORD !':' !'),14);F.bravo();if(m.neuf)setTimeout(()=>Y?.spectacle(false),900);dire(t,8000)},bravo:t=>{F.bravo();dire(t?.texte||'Belle descente !',7000)},k:{...k,lacher}});T=tatou({G,M,met,toile,haut,obst,petit,RX,dire,el,F,k:{...k,lacher,lever:()=>{k.geste(null);k.vueNormale?.()}}});
- E=tableEchecs({G,M,met,toile,haut,obst,petit,RX,dire,el,F,k:{...k,lacher,lever:()=>{k.geste(null);k.vueNormale?.()}}});E.batir();B=manon({G,RX,haut,obst,dire,el,K,F,k:{...k,lacher}});Y=feux({G,RX,petit,niveau:k.niveau,monde:()=>gens});Z=chute({G,RX,haut,petit,toile,lampes});J=bar({G,haut,obst,RX,dire,petit,toile,dit:(I,t)=>F?.dit(I,t),k:{...k,prendre:prendreVerre}});J.batir();P_=epluchette({G,RX,haut,obst,petit,toile,dire,lampes,dit:(I,t)=>F?.dit(I,t),bravo:()=>F.bravo(),k:{...k,lacher}});P_.batir();Q_=kermesse({G,RX,haut,obst,petit,toile,dire,bravo:()=>F.bravo(),k:{...k,lacher}});Q_.batir();Q_.init();await peupler();{const j=gens.find(I=>I.nom==='jardin');if(j){W.donner(j,'epi');j.occupe=true}const a=gens.filter(I=>I.assis)[1];if(a)W.donner(a,'epi')}
+ E=tableEchecs({G,M,met,toile,haut,obst,petit,RX,dire,el,F,k:{...k,lacher,lever:()=>{k.geste(null);k.vueNormale?.()}}});E.batir();B=manon({G,RX,haut,obst,dire,el,K,F,k:{...k,lacher}});Y=feux({G,RX,petit,niveau:k.niveau,monde:()=>gens});Z=chute({G,RX,haut,petit,toile,lampes});J=bar({G,haut,obst,RX,dire,petit,toile,dit:(I,t)=>F?.dit(I,t),k:{...k,prendre:prendreVerre}});J.batir();P_=epluchette({G,RX,haut,obst,petit,toile,dire,lampes,dit:(I,t)=>F?.dit(I,t),bravo:()=>F.bravo(),k:{...k,lacher}});P_.batir();Q_=kermesse({G,RX,haut,obst,petit,toile,dire,bravo:()=>F.bravo(),k:{...k,lacher,ivre:()=>J?.croche?.()||0}});Q_.batir();Q_.init();await peupler();try{gens.push(await Q_.peupler())}catch(e){console.warn('Ti-Zoune',e)}{const j=gens.find(I=>I.nom==='jardin');if(j){W.donner(j,'epi');j.occupe=true}const a=gens.filter(I=>I.assis)[1];if(a)W.donner(a,'epi')}
  const[L,ruby,rita,mado,man,jess,plu]=await Promise.all([W.peupler().catch(e=>{console.warn('vie',e);return[]}),T.batir(),E.peupler(),N.peupler().catch(e=>{console.warn('mado',e)}),B.peupler().catch(e=>{console.warn('manon',e)}),J.peupler().catch(e=>{console.warn('jess',e)}),P_.peupler()]);gens.push(...plu);gens.push(...L);if(ruby)gens.push(ruby);if(rita)gens.push(rita);if(mado)gens.push(mado);if(man)gens.push(man);if(jess)gens.push(jess);F.nommer(gens)}
 const eclat=new THREE.Color();
 /* les gros morceaux : la caméra s’avance au lieu de rentrer dedans [x0,x1,z0,z1,hauteur] */
