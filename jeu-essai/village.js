@@ -1,10 +1,12 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {noel} from './saison.js?v=2612261745';
+import {noel} from './saison.js?v=2612261804';
 const NOEL=noel(),NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
+/* ce qui a un vrai modèle détaillé quand t’es proche (proches.js) */
+const VRAIS=new Set(['berline','vus','pickup','banc','borne','bac','boite','lampe']);
 const PI=Math.PI,C_=new THREE.Color();
 
 /* ---------- les modèles : des petites formes soudées, une seule fois ---------- */
@@ -39,6 +41,7 @@ function modeles(){if(MOD)return MOD;const M=MOD={};
  M.boite=modele([[G.b(.08,1.05,.08),'#6a4c33',0,.52,0],[G.b(.22,.22,.44),'T',0,1.14,0],[G.b(.24,.05,.46),'#f3f6fb',0,1.27,0],[G.b(.02,.16,.05),'#c22a22',.13,1.24,-.1]]);
  M.bac=modele([[G.b(.52,.86,.60),'T',0,.50,0],[G.b(.58,.07,.68),'T',0,.96,.02],[G.b(.50,.05,.55),'#f3f6fb',0,1.02,0],[G.c(.09,.09,.60,8),'#141416',0,.09,-.26,0,0,PI/2]]);
  {const P=[[G.b(1.95,1.0,.36),'#4a3423',.03,.52,0]];for(let r=0;r<5;r++)for(let i=0;i<9;i++)for(const f of[0,PI]){const X=(i-4)*.215+(r%2?.1:0),q=[new THREE.CircleGeometry(.102,6),['#8a6242','#77512f','#9a7350'][(r*5+i*3)%3]],e=[new THREE.CircleGeometry(.078,5),'#d2a878'],Y=.12+r*.19;P.push([...q,X,Y,f?-.20:.20,0,f],[...e,X,Y,f?-.215:.215,0,f])}P.push([G.b(2.15,.14,.5),'#f3f6fb',.03,1.12,0]);M.corde=modele(P)}
+ M.octo=modele([[new THREE.CylinderGeometry(.5,.5,.03,8).rotateX(PI/2).rotateZ(PI/8),'#9aa0a6',0,0,0]]);
  M.moto=modele([[profil([[-1.25,.32],[.95,.30],[1.35,.52],[.95,.78],[.35,.86],[-.1,.66],[-1.2,.70]],.62),'T'],[G.b(.40,.26,.05),'#26323b',0,1.02,.42,-.6],[G.b(.42,.14,1.1),'#17181b',0,.80,-.62],[G.b(.40,.18,1.9),'#0f1012',0,.16,-.25],[G.b(.13,.05,1.0),'#d9dde2',.38,.06,1.05],[G.b(.13,.05,1.0),'#d9dde2',-.38,.06,1.05],[G.b(.70,.04,.04),'#101114',0,1.0,.16],[G.b(.45,.07,.9),'#f3f6fb',0,.90,-.62]]);
  M.basket=modele([[G.c(.05,.07,3.0,7),'#26292e',0,1.5,0],[G.b(1.1,.72,.05),'#eef1f4',0,3.15,.42],[G.b(.46,.34,.055),'#c9402e',0,3.02,.425],[G.b(.38,.26,.06),'#eef1f4',0,3.02,.426],[G.b(.05,.05,.45),'#26292e',0,2.95,.2],[G.t(.23,.018,5,14),'#e06a25',0,2.86,.70,PI/2],[G.c(.22,.14,.36,10,true),'#dfe5ea',0,2.67,.70]]);
  M.banc=modele([[G.b(1.6,.06,.42),'#7b5535',0,.45,0],[G.b(1.6,.36,.05),'#7b5535',0,.74,-.21,-.12],[G.b(.07,.45,.4),'#2b2d31',.7,.22,0],[G.b(.07,.45,.4),'#2b2d31',-.7,.22,0],[G.b(1.5,.08,.36),'#f3f6fb',0,.52,.02]]);
@@ -105,7 +108,7 @@ export function village(k){
  /* un paquet qui revole d'un bloc : ses morceaux dans la case, pis sa place dans la grille */
  const fragile_=(d,x,z,r,s,nom,det,aff=[],pl=null)=>{const c={x,z,r,s,nom,det,aff,pl,casse:false,d};for(const o of det)o.fr=1;for(const o of aff)o.fr=1;d.cass.push(c);cass_.mettre(x,z,x,z,c);return c};
  const solide=(x,z,ry,w,d,mm)=>{const o={x,z,s:Math.sin(ry),c:Math.cos(ry),w,d,mm};plein_.mettre(x,z,x,z,o);return o};
- const met=(nom,x,y,z,ry=0,sx=1,sy=1,sz=1,coul='#ffffff',cs=null)=>{if(!NOEL&&NOELS.has(nom))return null;const e=PLEIN[nom],q=y<.5?CASSE[nom]:null,d=cs||caisse(x,z),o=[nom,x,y,z,ry,sx,sy,sz,coul];const pl=e&&y<.5?solide(x,z,ry,e[0]*sx,e[1]*sz,q?.06:undefined):null;d.det.push(o);if(q)fragile_(d,x,z,q[0]*Math.max(sx,sz),q[1],nom,[o],[],pl);return o};
+ const met=(nom,x,y,z,ry=0,sx=1,sy=1,sz=1,coul='#ffffff',cs=null)=>{if(!NOEL&&NOELS.has(nom))return null;const e=PLEIN[nom],q=y<.5?CASSE[nom]:null,d=cs||caisse(x,z),o=[nom,x,y,z,ry,sx,sy,sz,coul];if(VRAIS.has(nom)){o.fr=1;(d.vrais||(d.vrais=[])).push(o)}const pl=e&&y<.5?solide(x,z,ry,e[0]*sx,e[1]*sz,q?.06:undefined):null;d.det.push(o);if(q)fragile_(d,x,z,q[0]*Math.max(sx,sz),q[1],nom,[o],[],pl);return o};
  const sur=(l,lx,lz)=>{const s=Math.sin(l.t),c=Math.cos(l.t);return[l.x+lx*c+lz*s,l.z-lx*s+lz*c]};
  const chez=(l,nom,lx,y,lz,ry=0,sx=1,sy=1,sz=1,coul)=>{const [x,z]=sur(l,lx,lz);met(nom,x,y,z,l.t+ry,sx,sy,sz,coul,caisse(l.x,l.z))};
  /* une affiche : centre, angle, grandeur ; deux = se lit des deux bords */
@@ -128,24 +131,26 @@ export function village(k){
   for(const c of d.cass){c.casse=false;if(c.pl)c.pl.mort=false}
   if(d.fils.length){const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.Float32BufferAttribute(d.fils,3));g.add(new THREE.LineSegments(G_,matF))}
   g.traverse(o=>{o.matrixAutoUpdate=false});groupe.add(g)}
+ /* cacher un morceau cuit pendant que le vrai modèle prend sa place, pis le remettre après */
+ function cacher(q,v){if(!q.ou||!!q.cache===v)return false;for(const L of[0,1]){const w=q.ou[L];if(!w)continue;const[G_,a,,b,m]=w,I=G_.index;if(v){(q.sauve||(q.sauve=[]))[L]=I.array.slice(b,b+m);I.array.fill(a,b,b+m)}else if(q.sauve?.[L])I.array.set(q.sauve[L],b);I.addUpdateRange?.(b,m);I.needsUpdate=true}q.cache=v;if(!v)q.sauve=null;return true}
+ /* les bacs que le camion à vidanges peut vider */const partis=[];
+ function prendreBac(c){if(c.casse||!c.d.g)return null;const v=k.vrai?.('bac',c.det[0]),o=arracher(c);let g=o;if(v){o.traverse(m=>m.geometry?.dispose());g=v}g.position.set(c.x+k.X,0,c.z);if(v)g.rotation.y=c.det[0][4];k.scene.add(g);partis.push({c,g,v});return{g}}
  /* arracher un paquet du décor : on copie ses points dans un objet à part, pis on écrase les originaux */
- function arracher(c){const o=new THREE.Group();c.casse=true;if(c.pl)c.pl.mort=true;const vide=(G_,a,n)=>{const p=G_.attributes.position;for(let i=a;i<a+n;i++)p.setXYZ(i,c.x,-6,c.z);p.addUpdateRange?.(a*3,n*3);p.needsUpdate=true};
+ function arracher(c){const o=new THREE.Group();c.casse=true;for(const q of c.det){cacher(q,false);q.pris=true}if(c.pl)c.pl.mort=true;const vide=(G_,a,n)=>{const p=G_.attributes.position;for(let i=a;i<a+n;i++)p.setXYZ(i,c.x,-6,c.z);p.addUpdateRange?.(a*3,n*3);p.needsUpdate=true};
   for(const q of c.det)for(const L of[0,1]){const w=q.ou?.[L];if(!w)continue;const[G_,a,n,b,m]=w,P=G_.attributes.position.array.slice(a*3,(a+n)*3);for(let i=0;i<n;i++){P[i*3]-=c.x;P[i*3+2]-=c.z}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(G_.attributes.normal.array.slice(a*4,(a+n)*4),4,true));g.setAttribute('color',new THREE.BufferAttribute(G_.attributes.color.array.slice(a*4,(a+n)*4),4,true));const I=G_.index.array.slice(b,b+m);for(let i=0;i<m;i++)I[i]-=a;g.setIndex(new THREE.BufferAttribute(I,1));const x=new THREE.Mesh(g,L?matL:mat);x.castShadow=!L;o.add(x);vide(G_,a,n)}
   for(const q of c.aff){if(!q.ou)continue;const[G_,i]=q.ou,P=G_.attributes.position.array.slice(i*12,i*12+12);for(let j=0;j<4;j++){P[j*3]-=c.x;P[j*3+2]-=c.z}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(G_.attributes.normal.array.slice(i*12,i*12+12),3));g.setAttribute('uv',new THREE.BufferAttribute(G_.attributes.uv.array.slice(i*8,i*8+8),2));g.setIndex([0,1,2,0,2,3]);o.add(new THREE.Mesh(g,matA));vide(G_,i*4,4)}
   return o}
  /* ce que le char vient de frapper : x,z,cap, demi-largeur, demi-longueur, pis un peu d'avance */
  function casser(x,z,cap,w,l,av){const S=Math.sin(cap),C=Math.cos(cap),R=[];for(const c of cass_.pres(x,z,8)){if(c.casse||!c.d.g)continue;const dx=c.x-x,dz=c.z-z,a=dx*C-dz*S,b=dx*S+dz*C;if(Math.abs(a)<w+c.r&&b<l+c.r+Math.max(0,av)&&b>-l-c.r+Math.min(0,av))R.push({nom:c.nom,s:c.s,x:c.x,z:c.z,coul:c.det[0]?.[8],e:c.det[0]?.[6]||1,o:c.s==='neige'?(arracher(c).traverse(m=>m.geometry?.dispose()),null):arracher(c)})}return R}
- function jeter(d){d.g.removeFromParent();d.g.traverse(o=>o.geometry?.dispose());d.g=null}
+ function jeter(d){for(const q of d.vrais||[]){q.cache=false;q.sauve=null;q.pris=false;q.ou=null}for(let i=partis.length-1;i>=0;i--)if(partis[i].c.d===d){const p=partis[i];p.g.removeFromParent();if(!p.v)p.g.traverse(m=>m.geometry?.dispose());p.c.fait=false;partis.splice(i,1)}d.g.removeFromParent();d.g.traverse(o=>o.geometry?.dispose());d.g=null}
  function matieres(){mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.04,side:THREE.FrontSide});
   matL=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});matL.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;varying float vF;').replace('#include <begin_vertex>','#include <begin_vertex>\nvF=color.a>.5?1.:.42+.75*smoothstep(-.3,.6,sin(uT*2.1+floor(dot(position,vec3(3.1,5.7,3.7))*1.3)*2.4));');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vF;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vF;')};
   const A=atlas();matA=new THREE.MeshStandardMaterial({map:A.t,alphaTest:.5,roughness:.6,emissive:'#ffffff',emissiveMap:A.t,emissiveIntensity:.32});matF=new THREE.LineBasicMaterial({color:'#2a2d33',transparent:true,opacity:.75})}
 
  /* ---------- les montagnes tout autour : trois crêtes, chacune un peu plus pâle ---------- */
  let monts=null;
- function montagnes(){monts=new THREE.Group();const n=180,vag=(a,s,f)=>f.reduce((t,[q,p])=>t+p*Math.sin(a*q+s*(q+1.7)),0),F=[[2,.30],[3,.34],[5,.22],[8,.13],[13,.07],[21,.045],[34,.03]];
-  for(const [r,b,h,s,bas,haut] of[[187,4,30,1.3,'#c3cdd9','#8496ab'],[184,2,21,4.1,'#b9c5d2','#64798c'],[181,0,12.5,7.7,'#aebccb','#45586a']]){const P=[],C=[],I=[],A=new THREE.Color(bas),B=new THREE.Color(haut),c=new THREE.Color(),N=n*2;
-   for(let i=0;i<=N;i++){const a=i/N*PI*2,y=Math.max(1.5,b+h*(.52+.62*vag(a,s,F))+(h*.028)*(Math.abs(Math.sin(i*12.9898+s)*43758.5)%1));const l=8;for(let j=0;j<=l;j++){const u=j/l;P.push(Math.cos(a)*r,-3+(y+3)*u,Math.sin(a)*r);const q=Math.min(1,u*1.25),br=.90+.2*(Math.abs(Math.sin(i*7.13+j*31.7)*9173.3)%1)*u;c.copy(A).lerp(B,q*q*(3-2*q));C.push(c.r*br,c.g*br,c.b*br)}if(i<N)for(let j=0;j<l;j++){const k_=i*(l+1)+j;I.push(k_,k_+1,k_+l+1,k_+1,k_+l+2,k_+l+1)}}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide}));m.renderOrder=-10+monts.children.length;m.frustumCulled=false;m.userData.r=r;monts.add(m)}
+ function montagnes(){monts=new THREE.Group();const t=new THREE.TextureLoader().load('m/monts.webp');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.anisotropy=4;/* des Laurentides boisées, peintes arbre par arbre : un seul grand cylindre autour de toi */
+  const g=new THREE.CylinderGeometry(186,186,44,96,1,true).translate(0,20.2,0),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,alphaTest:.42,fog:false,depthWrite:false,depthTest:false,side:THREE.BackSide,toneMapped:false}));m.renderOrder=-10;m.frustumCulled=false;m.userData.r=186;monts.add(m);
   monts.visible=false;k.scene.add(monts)}
 
  /* ---------- la fumée des cheminées ---------- */
@@ -199,6 +204,9 @@ export function village(k){
   if(s==='eglise'){const W=Math.min(Math.max(w,11),16),P=Math.min(Math.max(d,20),30),z=P/2+4.1;for(let i=0;i<4;i++)chez(l,'b',0,0,z+.5+i*.34,0,4.4+i*.5,.56-i*.14,1.0,'#a7a9ab');for(const a of[1,-1]){for(let q=-P/2+.9;q<P/2-1;q+=4.2)chez(l,'b',a*(W/2+.22),0,q,0,.5,5.6,.8,'#b5afa1');chez(l,'couronne',a*1.7,2.3,z+.06,0,1.6,1.6,1.6);chez(l,'b',a*2.55,0,z-1.4,0,.22,15,.22,'#c4beb0')}
    afficheL(l,'vitrail',0,7.3,z+.08,0,1.6,2.1);for(const a of[1,-1])for(let q=-P/2+3;q<P/2-2;q+=4.2)afficheL(l,'vitrail',a*(W/2+.09),5,q,a*PI/2,1.15,3.1);for(const [y,r] of[[14.4,5.2]])for(let i=0;i<4;i++){const a=i*PI/2;chez(l,'guirb',Math.sin(a)*2.62,y,P/2+1.6+Math.cos(a)*2.62,a,5)}
    {const [x,z_]=sur(l,W/2+2.4,z+1);if((k.proche(x,z_,30)?.d??9)>1.2)affiche('bienv',x,1.5,z_,l.t,1.9,.95,true)}}
+  else if(l.vrai){if(s==='station'){l.zPompe=Math.max(7.2,2.3+l.prof*.5);const z=f+l.zPompe;for(const a of[1,-1]){const[px,pz]=sur(l,a*2.6,z);solide(px,pz,l.t,.62,2.0,.14)}l.pompes=[2.6,-2.6].map(a=>sur(l,a,z));l.tx=7.9;l.tz=Math.min(4.6,l.prof+2.3-l.zPompe-1);const[tx,tz]=sur(l,l.tx,z+l.tz);solide(tx,tz,l.t,1.1,.3,.12)}
+   else if(s!=='caserne'&&l.prof>6.4){const n=Math.floor((w+l.large-2)/2.8);for(let i=0;i<n;i++){const lx=(i+.5-n/2)*2.8;if(Math.abs(lx-(l.pe||0))<2.6||rnd()<(s==='epicerie'?.42:.5))continue;chez(l,au(['berline','vus','vus','pickup']),lx,0,f+2.3+2.7,rnd()<.7?PI:0,1,1,1,au(CHARS))}}
+   chez(l,'bac',w/2+.75,0,-f*.4,PI/2,1.1,1.1,1.1,'#2f7d3a');chez(l,'bac',w/2+.75,0,-f*.4+1,PI/2,1.1,1.1,1.1,'#2563a8')}
   else{const v=s==='resto'?'vresto':s==='epicerie'?'vepic':s==='magasin'?'vmag':null;for(const a of[1,-1])for(const b of[1,-1])chez(l,'b',a*w/2,0,b*f,0,.2,h,.2,blanc);chez(l,'b',0,0,0,0,w+.06,.4,d+.06,'#85898e');
    if(v){for(const a of[1,-1]){const L=Math.min(5.2,w/2-1.4);if(L>1.2)afficheL(l,v,a*(L/2+1.05),1.55,f+.13,0,L,1.75)}const t=au(['#8c2a22','#1f4f3a','#24406e']);chez(l,'b',0,2.62,f+.62,0,w*.92,.10,1.25,t);chez(l,'b',0,2.72,f+.62,0,w*.9,.10,1.2,'#f2f5fa');chez(l,'b',0,2.42,f+1.22,0,w*.92,.22,.05,t);const n=Math.max(3,Math.round(w*.92/1.0));for(let i=0;i<n;i++)chez(l,'guirb',(i-(n-1)/2)*w*.92/n,2.42,f+1.26,0,w*.92/n);if(s==='resto')afficheL(l,'menu',Math.min(w/2-.9,2.6)+.6,1.0,f+1.4,0,1.2,.75),chez(l,'b',Math.min(w/2-.9,2.6)+.6,0,f+1.36,0,.08,1.2,.05,'#6a4c33');chez(l,'couronne',0,1.6,f+.12,0,1.3,1.3,1.3)}
    else if(s==='ecole'||s==='mairie'||s==='caserne'){const n=Math.max(4,Math.round(w));for(let i=0;i<n;i++)chez(l,'guirf',(i-(n-1)/2)*w/n,h-.05,f+.3,0,w/n);chez(l,'b',0,0,f+.8,0,3.4,.14,1.6,'#a4a7aa');
@@ -217,7 +225,7 @@ export function village(k){
   const {x:rx,z:rz}=k.proche(x,z,30)||{x,z};if(nP%2===0){const a_=Math.atan2(rx-x,rz-z);met('lampe',x,6.3,z,a_-PI/2,1.15);halos.push([x+Math.sin(a_)*2.2,z+Math.cos(a_)*2.2,1])}
   if(der&&der.v===v&&Math.hypot(x-der.x,z-der.z)<62)for(const e of[-1.15,-.06,1.15])fil(der.x+der.nx*e,8.3,der.z+der.nz*e,x+nx*e,8.3,z+nz*e,.75);der={x,z,nx,nz,v}}
  /* l'arrêt au bout d'une p'tite rue : (px,pz) le coin, (dx,dz) vers le fond de la rue */
- function arret(x,z,dx,dz){const D=caisse(x,z),a=met('b',x,0,z,0,.07,2.5,.07,'#8d949b',D),q=affiche('arret',x+dx*.05,2.25,z+dz*.05,Math.atan2(dx,dz),.78,.78,false,D),b=met('b',x,1.86,z,Math.atan2(dx,dz),.76,.78,.02,'#9aa0a6',D);fragile_(D,x,z,.14,'objet','panneau',[a,b],q)}
+ function arret(x,z,dx,dz){const D=caisse(x,z),a=met('b',x,0,z,0,.07,2.5,.07,'#8d949b',D),q=affiche('arret',x+dx*.05,2.25,z+dz*.05,Math.atan2(dx,dz),.78,.78,false,D),b=met('octo',x-dx*.02,2.25,z-dz*.02,Math.atan2(dx,dz),.84,.84,1,'#ffffff',D);fragile_(D,x,z,.14,'objet','panneau',[a,b],q)}
  function panneau(nom,x,z,a,w,h,y=1.9){const D=caisse(x,z),b=met('b',x,0,z,a,.07,y+h/2,.07,'#8d949b',D),q=affiche(nom,x+Math.sin(a)*.05,y,z+Math.cos(a)*.05,a,w,h,false,D);fragile_(D,x,z,.14,'objet','panneau',[b],q)}
  function pancartes(){/* les vitesses, l'orignal, la motoneige : à droite de la route, face à toi */const T=['v50','orignal','motoneige','v50'];let n=0;for(const v of k.voies)if(v.g==='secondary'||v.g==='tertiary'){let s=rnd()*200+60;for(let i=2;i<v.p.length;i++){const [ax,az]=v.p[i-1],[bx,bz]=v.p[i],l=Math.hypot(bx-ax,bz-az)||1;s+=l;if(s<330)continue;s=0;for(const c of[1,-1]){const ux=(bx-ax)/l*c,uz=(bz-az)/l*c,x=bx-uz*(v.hw+2.1),z=bz+ux*(v.hw+2.1),p=k.proche(x,z,20);if(p&&p.d<1.2)continue;const t=T[n++%4];panneau(t,x,z,Math.atan2(-ux,-uz),t==='v50'?.72:.95,t==='v50'?.72:.95,2.1)}}}
   /* des bornes-fontaines : ça prend ça dans un village */for(const v of k.voies)if(v.g==='residential'&&rnd()<.6){const i=v.p.length>>1,[ax,az]=v.p[Math.max(0,i-1)],[bx,bz]=v.p[i],l=Math.hypot(bx-ax,bz-az)||1,x=bx-(bz-az)/l*(v.hw+1.9),z=bz+(bx-ax)/l*(v.hw+1.9);if((k.proche(x,z,20)?.d??9)>1.2)met('borne',x,0,z)}
@@ -236,7 +244,7 @@ export function village(k){
   const m1=vent(new THREE.MeshStandardMaterial({map:A.t,side:THREE.FrontSide})),m2=vent(new THREE.MeshStandardMaterial({map:A.t,side:THREE.BackSide}));m2.customProgramCacheKey=()=>'drapdos';m1.customProgramCacheKey=()=>'drapface';drap=new THREE.Group();for(const [x,y,z] of drapeaux)for(const [G_,m] of[[g,m1],[arr,m2]]){const o=new THREE.Mesh(G_,m);o.position.set(x,y,z);o.rotation.y=.5;drap.add(o)}groupe.add(drap)}
 
  /* n : 0 = jour, 1 = pleine nuit */function nuit(n,mo){if(monts)for(const m of monts.children)mo==='soir'?m.material.color.set('#a193a6'):m.material.color.setScalar(1).lerp(C_.set('#1c2740'),n*.93);if(halo){halo.visible=n>0;halo.material.opacity=.62*n}if(matA)matA.emissiveIntensity=.32+.28*n;if(fumee)fumee.material.color.set('#dfe5ee').lerp(C_.set('#5a6580'),n)}
- return{nuit,casser,solide,cassables:()=>[...CASES.values()].flatMap(d=>d.cass),plein:(x,z,M=0)=>plein_.pres(x,z,8).some(o=>{if(o.mort)return false;const m=Math.min(M,o.mm??M),dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+m&&Math.abs(dx*o.s+dz*o.c)<o.d+m}),reserver,batir(){batir();lesDrapeaux()},poteau,arret,met,affiche,panneau,caisse,sur,places,fil,rect,uT,
+ return{nuit,casser,solide,cacher,prendreBac,bacs:(x,z)=>cass_.pres(x,z,16).filter(c=>c.nom==='bac'&&c.d.g&&!c.casse),/* les morceaux qui ont un vrai modèle, autour */vrais(x,z,r,f){for(const d of CASES.values()){if(!d.g||!d.vrais||Math.abs(d.x-x)>r+130||Math.abs(d.z-z)>r+130)continue;for(const q of d.vrais){if(q.pris||!q.ou)continue;const e=(q[1]-x)**2+(q[3]-z)**2;if(e<r*r)f(q,e)}}},cassables:()=>[...CASES.values()].flatMap(d=>d.cass),plein:(x,z,M=0)=>plein_.pres(x,z,8).some(o=>{if(o.mort)return false;const m=Math.min(M,o.mm??M),dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+m&&Math.abs(dx*o.s+dz*o.c)<o.d+m}),reserver,batir(){batir();lesDrapeaux()},poteau,arret,met,affiche,panneau,caisse,sur,places,fil,rect,uT,
   /* à chaque image ; x,z dans le repère de la carte ; oeil = la caméra */
   maj(dt,x,z,oeil,la){if(monts)monts.visible=la;if(!la)return;uT.value+=dt;
    if(oeil){monts.position.set(oeil.position.x,0,oeil.position.z)}

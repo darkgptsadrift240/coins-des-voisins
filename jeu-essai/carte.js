@@ -60,14 +60,17 @@ export function carte(k){
   {g.setLineDash([9,7]);g.strokeStyle='#7a5a34';g.lineWidth=Math.max(4,2/ech);const S=[[267,-1536]];for(let i=0;i<=60;i++){const a=i/60*Math.PI*2,a0=Math.atan2(157.4,-36.5),r=92+13*Math.sin(a*2+1.1)+9*Math.sin(a*3+.4)+5*Math.sin(a*5);S.push([110+Math.sin(a0+a)*r,-1500+Math.cos(a0+a)*r])}poly(S);g.stroke();g.setLineDash([])}
   if(E){poly(E);g.strokeStyle='#ff8a5c';g.lineWidth=Math.max(7,2.6/ech);g.stroke()}}
 
+ /* le chemin du GPS, pis l’épingle */function chemin(g,ech){const p=k.guide?.route();if(!p)return;g.beginPath();p.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.lineJoin=g.lineCap='round';g.strokeStyle='#0d47a1';g.lineWidth=Math.max(9,7/ech);g.stroke();g.strokeStyle='#4aa3ff';g.lineWidth=Math.max(6,4.4/ech);g.stroke()}
+ function pin(g,x,y,t){g.beginPath();g.arc(x,y-t*1.5,t*.8,Math.PI*.8,Math.PI*2.2);g.lineTo(x,y);g.closePath();g.fillStyle='#e02f2f';g.strokeStyle='#fff';g.lineWidth=t*.22;g.fill();g.stroke();g.beginPath();g.arc(x,y-t*1.5,t*.3,0,7);g.fillStyle='#fff';g.fill()}
  function fleche(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-t);g.lineTo(t*.7,t*.8);g.lineTo(0,t*.4);g.lineTo(-t*.7,t*.8);g.closePath();g.fillStyle='#1e6fe0';g.strokeStyle='#fff';g.lineWidth=t*.28;g.stroke();g.fill();g.restore()}
 
  function dessinerMini(m,vers){
   const g=cm.getContext('2d'),W=cm.width,ech=1.25,tourne=-Math.PI/2-Math.atan2(vers.dz,vers.dx);
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#eef1ee';g.fillRect(0,0,W,W);
-  g.translate(W/2,W/2);g.rotate(tourne);g.scale(ech,ech);g.translate(-m.x,-m.z);fond(g,ech);
+  g.translate(W/2,W/2);g.rotate(tourne);g.scale(ech,ech);g.translate(-m.x,-m.z);fond(g,ech);chemin(g,ech);const e_=k.guide?.epingle(),M_=e_&&g.getTransform().transformPoint(new DOMPoint(e_.x,e_.z));
   g.setTransform(1,0,0,1,0,0);
   fleche(g,W/2,W/2,Math.atan2(m.dz,m.dx)+Math.PI/2+tourne,17);
+  if(M_){const d=Math.hypot(M_.x-W/2,M_.y-W/2),R_=W/2-20,f=d>R_?R_/d:1;pin(g,W/2+(M_.x-W/2)*f,W/2+(M_.y-W/2)*f+8,12)}
   /* le N de la boussole */
   const an=-Math.PI/2+tourne,r=W/2-19,nx=W/2+Math.cos(an)*r,ny=W/2+Math.sin(an)*r;
   g.beginPath();g.arc(nx,ny,15,0,7);g.fillStyle='#d8362a';g.fill();g.fillStyle='#fff';g.font='bold 19px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('N',nx,ny+1)}
@@ -76,45 +79,44 @@ export function carte(k){
   const w=cg.clientWidth,h=cg.clientHeight,r=Math.min(2,devicePixelRatio||1);if(cg.width!==Math.round(w*r)){cg.width=Math.round(w*r);cg.height=Math.round(h*r)}
   const g=cg.getContext('2d'),c=centre||m;
   g.setTransform(r,0,0,r,0,0);g.fillStyle='#eef1ee';g.fillRect(0,0,w,h);
-  g.translate(w/2,h/2);g.scale(zoom,zoom);g.translate(-c.x,-c.z);fond(g,zoom);
+  g.translate(w/2,h/2);g.scale(zoom,zoom);g.translate(-c.x,-c.z);fond(g,zoom);chemin(g,zoom);
   g.setTransform(r,0,0,r,0,0);
   const P=(x,z)=>[w/2+(x-c.x)*zoom,h/2+(z-c.z)*zoom];
   g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   const ecrire=(t,x,y,px,coul)=>{g.font=`${px}px system-ui`;g.lineWidth=3;g.strokeStyle='#fff';g.strokeText(t,x,y);g.fillStyle=coul;g.fillText(t,x,y)};
   if(zoom>.3){const vus=[];const parLong=[...D.rues].filter(r=>r.n).sort((a,b)=>b.p.length-a.p.length);
    for(const rue of parLong){if(vus.some(v=>v===rue.n))continue;vus.push(rue.n);const i=Math.max(1,rue.p.length>>1),a=rue.p[i-1],b=rue.p[i];let an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const [x,y]=P((a[0]+b[0])/2,(a[1]+b[1])/2);if(x<0||y<0||x>w||y>h)continue;g.save();g.translate(x,y);g.rotate(an);ecrire(rue.n,0,0,11,'#38404c');g.restore()}}
-  for(const [t,x,z] of REPERES){const [px,py]=P(x,z);ecrire(t,px,py,13,'#7a2f66')}
+  {const B=[];for(const [t,x,z] of reperes()){const [px,py]=P(x,z);if(px<-60||py<-20||px>w+60||py>h+20)continue;g.font='600 12.5px system-ui';let l=g.measureText(t).width/2+4,q=t;/* si ça se pile dessus, on garde juste l’icône */const pile=()=>B.some(b=>Math.abs(b[0]-px)<b[2]+l&&Math.abs(b[1]-py)<15);if(pile()){q=t.split(' ')[0];l=9}B.push([px,py,l]);ecrire(q,px,py,q===t?12.5:15,'#7a2f66')}}
+  {const e=k.guide?.epingle();if(e)pin(g,...P(e.x,e.z),13)}
   fleche(g,...P(m.x,m.z),Math.atan2(m.dz,m.dx)+Math.PI/2,11);
   ecrire('N ↑',26,h-52,15,'#d8362a')}
 
  /* quelques repères (positions lues sur la carte) */
  const lat0=46.98,lon0=-71.2,kx=111320*Math.cos(lat0*Math.PI/180),XZ=(la,lo)=>[(lo-lon0)*kx,-(la-lat0)*111320];
- const REPERES=[['⛪ Église',...XZ(47.00216,-71.19385)],['🏫 École',...XZ(47.00601,-71.18805)],['🚒 Caserne',...XZ(47.00375,-71.19493)],['⛸️ Patinoire',631,-2990],['🥾 Sentier du Relais',110,-1500],['🍟 Resto',541,-2938],['🍩 Épicerie',-78,-1898],['⛽ Gaz du Nord',25,-1822],['🏠 Chez toi',-74.2,-45.1]];
+ const FIXES=[['🏠 Chez toi',-74.2,-45.1]];const reperes=()=>{const L=k.guide?.places()||[];return[...L.map(p=>[zoom>.24?p.i+' '+p.n:p.i,p.x,p.z]),...FIXES]};
 
- /* un doigt, pis t’es rendu */
- for(const [t,id] of [['⛸️ Patinoire','patinoire'],['🥾 Sentier','sentier'],['🍟 Resto','resto'],['🍩 Épicerie','epicerie'],['⛪ Église','eglise']]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{grande=false;plan.hidden=true;derniere='';k.allerPlace?.(id)};plan.querySelector('.places').append(b)}
- const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;derniere=''};
+ const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;derniere='';k.guide?.panneau(plan.querySelector('.places'))};
  function ici(){const m=reel(position(),cap()),a=regard(),v=reel(position(),a);return[m,v]}
  function placer(){const h=$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px';const z=$('zoom');if(z)z.style.top=Math.max(Math.round(innerHeight*.45),Math.round(h+8+150))+'px'}
 
  mini.onclick=()=>ouvrir();
- $('pfermer').onclick=()=>{grande=false;plan.hidden=true;derniere=''};
+ const fermer=()=>{grande=false;plan.hidden=true;derniere='';k.guide?.fermerCarte()};$('pfermer').onclick=fermer;
  $('pmoi').onclick=()=>{centre=null;zoom=Math.max(zoom,.55);derniere=''};
  const zoomer=f=>{zoom=Math.max(.06,Math.min(2.5,zoom*f));derniere=''};
  $('pplus').onclick=()=>zoomer(1.4);$('pmoins').onclick=()=>zoomer(1/1.4);
- const pts=new Map();let pince=0;
- cg.addEventListener('pointerdown',e=>{cg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pince=0});
+ const pts=new Map();let pince=0,tape=null;
+ cg.addEventListener('pointerdown',e=>{cg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pince=0;tape=pts.size===1?[e.clientX,e.clientY,performance.now()]:null});
  cg.addEventListener('pointermove',e=>{const av=pts.get(e.pointerId);if(!av||!D)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pince)zoomer(d/pince);pince=d;return}
   const c=centre||ici()[0];centre={x:c.x-(e.clientX-av[0])/zoom,z:c.z-(e.clientY-av[1])/zoom};derniere=''});
- const lache=e=>{pts.delete(e.pointerId);pince=0};cg.addEventListener('pointerup',lache);cg.addEventListener('pointercancel',lache);
+ const lache=e=>{pts.delete(e.pointerId);pince=0};cg.addEventListener('pointerup',e=>{/* une p’tite tape : on pique un point */if(tape&&pts.size===1&&Math.hypot(e.clientX-tape[0],e.clientY-tape[1])<7&&performance.now()-tape[2]<450&&D){const q=cg.getBoundingClientRect(),c=centre||ici()[0],x=c.x+(e.clientX-q.left-q.width/2)/zoom,z=c.z+(e.clientY-q.top-q.height/2)/zoom;centre={x:c.x,z:c.z};let m=null;for(const p of k.guide?.places()||[]){const d=Math.hypot(p.x-x,p.z-z)*zoom;if(d<24&&(!m||d<m.d))m={d,p}}if(m)k.guide.montrer(m.p);else k.guide?.toucher(x,z);derniere=''}tape=null;lache(e)});cg.addEventListener('pointercancel',lache);
  cg.addEventListener('wheel',e=>{e.preventDefault();zoomer(e.deltaY>0?1/1.15:1.15)},{passive:false});
 
- return{ouvrir,
+ return{ouvrir,fermer,centrer(x,z){centre={x,z};zoom=Math.max(zoom,.34);derniere=''},ou:()=>D&&E?ici()[0]:null,
   /* à chaque image : on ne redessine que si quelque chose a bougé */
   maj(){const p=position(),visible=mode()==='dehors'&&(p.x<40||p.x>3000)&&!document.getElementById('garage')?.offsetParent;
    mini.hidden=!visible||!D||!E;if(mini.hidden&&!grande)return;
-   const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight].join();
+   const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight,k.guide?.version()].join();
    if(cle===derniere)return;derniere=cle;placer();
    nom.textContent=k.nomRue?.(p)||(p.x<-400?(p.z>185?'Av. Sainte-Brigitte':'Rue de l’Écart'):'Chez toi');
    dessinerMini(m,v);if(grande)dessinerPlan(m)},

@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612261745';
+import {silhouette} from './silhouette.js?v=2612261804';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -32,8 +32,8 @@ function eclairer(S,dedans){S.children.filter(o=>o.isLight).forEach(o=>S.remove(
 eclairer(scenes.dedans,true);eclairer(scenes.dehors,false);
 const pm=new THREE.PMREMGenerator(R);
 new RGBELoader().load('m/piece.hdr',t=>{scenes.dedans.environment=pm.fromEquirectangular(t).texture;t.dispose()});
-TL.load('m/ciel.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;scenes.dehors.background=t;scenes.dehors.environment=pm.fromEquirectangular(t).texture});
-scenes.dehors.background=new THREE.Color('#9fb6d4');scenes.dehors.fog=new THREE.Fog('#b9c6d6',38,105);
+TL.load(petit?'m/ciel.jpg':'m/ciel_h.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;scenes.dehors.background=t;scenes.dehors.environment=pm.fromEquirectangular(t).texture});
+scenes.dehors.background=new THREE.Color('#9fb6d4');scenes.dehors.fog=new THREE.Fog('#c3cedb',38,105);
 
 /* ---------- textures ---------- */
 function charger(f,rx=1,ry=1,couleur=true){const t=TL.load('m/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(couleur)t.colorSpace=THREE.SRGBColorSpace;return t}

@@ -74,3 +74,21 @@ Mon plan de maison (l’éditeur, les murs, les portes, les fenêtres, les planc
 Le soir, la nuit d’hiver et l’aurore boréale : faits maison (calculés par le jeu, aucune photo).
 
 Les manettes reconnues sans installation : correspondances tirées de SDL_GameControllerDB (mdqinc/SDL_GameControllerDB), licence zlib, liste réduite aux manettes de Windows.
+
+LES VRAIS VÉHICULES, LA CASERNE, LES STATIONS ET LES OBJETS DU VILLAGE
+Modèles 3D libres (licence Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/), trouvés sur Sketchfab par la collection Objaverse.
+Tous ont été modifiés pour le jeu : allégés, remis à l’échelle, textures regroupées, textes et logos enlevés ou francisés.
+- « Generic civil service vehicles pack » par Comrade1280 (camion de pompier, autobus, vidanges, service, remorque, colis)
+- « Maintenance vehicles » par ondrasaur (voirie)
+- « FireEngine Coursework for XYZ » par Bestolkovaya (camion échelle)
+- « 2001 Crown Victoria Police Interceptor Game Prop » par 8sianDude (police)
+- « LCT 3000 '95 », « LCT 3000 '07 », « Shvan '92 », « Shvan '92 Ambulance », « Bokaroo '67 », « Kiri '10 », « Kiri '86 », « Urban '10 », « Conquer '89 Pickup », « Lightbody Lifted '85 », « Fairheaven LT '80 », « Fairheaven SW '84 », « Negotiator '80 », « Milano '95 » par Daniel Zhabotinsky (camions et autos)
+- « Fire Department Building » par jimbogies · « Gas pump » par alvaro932 · « Classic Park Bench (Low Poly) » par Berk Gedik · « Fire Hydrant » par TraianDumbrava · « Shopping Cart » par AdrianXY
+- « Convenience Store Shelves » par ellieharrodine · « Groceries Pack » par tulex_art · « Display Case for Groceries » par Kirill Chechin · « Game Ready Food Asset Pack » et « Sub Sandwich » par Meerschaum Digital · « Low Poly Soda Pack » par BillieBones · « Package Low » par Bowen154
+- « Slush machine » par timmy · « Soda Fountain Machine » par diegogarcia_05 · « Soda Fountain Fast Food Cup » par arctiem · « Coffee Shop Cup » par David Zerba
+- « Low poly bar table and booths set » par anDDDres · « Table Chair Restaurant Pack » par chris_models
+- « Church Pew Bench » par tori.cane · « Candlestands » par soidev · « Empty Cross » par VHM777 · « Game Assets / Old Organ » par Valentin.Szabo · « Stained Glass Window, Southwark Cathedral » par Thomas Flynn · « Dome window | Stained glass » par lavakongen
+- « Fire Hose Cabinet » par RED2000 · « Fire extinguisher » par Nick Pekarsky · « Closed Cardboard Box » par sharpened · « Parcel 01 » par tblunden
+- « Mannequin (1900s) » par Aleksei Moskvin · « sneakers » par abazibiz · « Teddy Bear » par Schmoldt5000 · « BMX Bike » par Erdem Dağdelen · « Basketball Hoop » par paethon · « Lawn Mower Low Poly » par Batuhan13
+Objets, textures de neige, d’asphalte, de planchers et ciel d’hiver (Winter Lake 01) : Poly Haven (polyhaven.com), domaine public (CC0). La rue d’hiver, le stationnement et le plancher de vinyle sont composés à partir de ces photos.
+Montagnes boisées, bacs à roulettes, boîtes à malle, façades, enseignes, intérieurs, feu, fumée, eau, sirène, orgue et GPS : faits maison. Commerces, compagnies, prix et noms : inventés. Pompiers, police, pharmaciens, clients : personnages Microsoft Rocketbox (licence MIT), modifiés.

@@ -8,7 +8,7 @@ const ouvrirGestes=b=>{const[h,o]=lireTete(b),r={};
 const lireFichier=n=>fetch(D+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ouvrirGestes);
 async function lireGestes(){if(!gestes)gestes=lireFichier('bouge.bin').catch(e=>{gestes=null;throw e});return gestes}
 /* la marche, s’accroupir, travailler, jaser : un deuxième paquet, juste quand on en a besoin */
-let gestes2=null;export async function plusDeGestes(){const a=await lireGestes();if(!gestes2)gestes2=Promise.all(['bouge2.bin','bouge3.bin'].map(lireFichier)).then(l=>Object.assign(a,...l)).catch(e=>{gestes2=null;throw e});return gestes2}
+let gestes2=null;export async function plusDeGestes(){const a=await lireGestes();if(!gestes2)gestes2=Promise.all(['bouge2.bin','bouge3.bin','bouge4.bin'].map(lireFichier)).then(l=>Object.assign(a,...l)).catch(e=>{gestes2=null;throw e});return gestes2}
 async function lireModele(n){if(!modeles[n])modeles[n]=fetch(D+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(async b=>{let[h,p]=lireTete(b);p=al(p);const v=h.n,pr=(T,c)=>{const a=new T(b,p,c);p+=al(a.byteLength);return a};
   const P=pr(Int16Array,v*3),U=pr(Uint16Array,v*2),N=pr(Int8Array,v*4),I=pr(Uint8Array,v*4),W=pr(Uint8Array,v*4),X=pr(Uint16Array,h.i),im=new Uint8Array(b,p,h.img);
   const g=new THREE.BufferGeometry(),pos=new Float32Array(v*3);for(let i=0;i<v*3;i++)pos[i]=P[i]/100;
