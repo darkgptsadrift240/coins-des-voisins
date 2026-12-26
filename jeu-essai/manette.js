@@ -1,6 +1,6 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {manetteDirecte} from './hid.js?v=2612261708';
+import {manetteDirecte} from './hid.js?v=2612261718';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -93,7 +93,7 @@ function menus(p,neuf,t){const P=panneau();if(!P){viser(null);direction=null;ret
 const mettre=(a,v)=>{v=v?1:0;if(v!==(axes[a]||0)){touches[a]=v;axes[a]=v}},lacher=()=>{for(const a of MARCHE)mettre(a,0);if(k.analog)k.analog.x=k.analog.y=0;etat.actif=false;etat.dir=etat.gaz=etat.frein=etat.rx=0;etat.main=etat.arriere=false};
 let bouge=0;
 function tour(t){requestAnimationFrame(tour);const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
- const nom=p?propre(p.id):'';if(nom!==vue_){vue_=nom;repos=p?p.axes.map(v=>v):null;reposDe=nom;avant=[];if(nom){dire('🎮 Manette branchée : '+nomDe(nom)+(p.mapping==='standard'||choix.pads[nom]?'':' · choisis tes boutons dans ☰ Plus → Contrôles'),5000)}else if(reposDe!==undefined)lacher();if(ouvert())dessinerPanneau()}
+ const nom=p?propre(p.id):'';if(nom!==vue_){vue_=nom;repos=p?p.axes.map(v=>v):null;reposDe=nom;avant=[];if(nom){dire('🎮 Manette branchée : '+nomDe(nom)+(p.mapping==='standard'||choix.pads[nom]?'':' · choisis tes boutons dans ☰ Plus → Contrôles'),5000)}else if(reposDe!==undefined)lacher();if(nom&&attendBt){attendBt=false;mot_='';pan.style.display='none'}if(ouvert())dessinerPanneau()}
  if(!p){if(etat.actif)lacher();return}
  const appuye=p.buttons.map(b=>bval(b)>.5),neuf=appuye.map((v,i)=>v&&!avant[i]);avant=appuye;if(neuf.includes(true)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.6)doigt(false);
  if(attente&&attente.sorte!=='touche'){apprendre(p,neuf);return}
@@ -131,7 +131,7 @@ pan.style.cssText='position:fixed;inset:0;display:none;z-index:12;background:#0b
 const ouvert=()=>pan.style.display!=='none';
 const nomTouche=c=>!c?'—':({ShiftLeft:'Maj',ShiftRight:'Maj droite',Space:'Espace',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Enter:'Entrée'})[c]||c.replace(/^Key|^Digit/,'');
 const nomSrc=s=>!s?'—':s[0]==='b'?BOUTONS[+s.slice(1)]||'Bouton '+s.slice(1):s[0]==='h'?'Croix ('+s.slice(1)+')':({'a0-':'Bâton gauche ←','a0+':'Bâton gauche →','a1-':'Bâton gauche ↑','a1+':'Bâton gauche ↓','a2-':'Bâton droit ←','a2+':'Bâton droit →','a3-':'Bâton droit ↑','a3+':'Bâton droit ↓'})[s]||'Axe '+s.slice(1);
-let onglet='char',mot_='';
+let onglet='char',mot_='',attendBt=false;
 const SANSFIL='\n\nSans fil : tiens SHARE pis PS ensemble 5 secondes (PS5 : CREATE pis PS) jusqu’à ce que ça flashe vite. Après, dans Windows : Bluetooth → Ajouter un appareil → « Wireless Controller ». Reviens ici pis pèse sur un bouton.';
 const MOTS={rien:'La fenêtre était vide ? Ça veut dire que ton ordi voit pas la manette pantoute. Ben des câbles font juste charger.'+SANSFIL,refus:'Le navigateur a refusé. Essaie avec Chrome ou Edge.',navigateur:'Ce navigateur-ci peut pas lire une manette directement. Ouvre le jeu dans Chrome, Edge ou Opera.',occupee:'La manette est là, mais un autre programme la garde pour lui (Steam, DS4Windows…). Ferme-le pis réessaie.',muette:'La manette est branchée mais elle dit rien. Pèse sur le bouton PS, pis réessaie.'+SANSFIL,bon:''};
 function el(t,txt,css){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e}
@@ -139,7 +139,7 @@ function dessinerPanneau(){pan.textContent='';const c=el('div',null,'max-width:6
  const tete=el('div',null,'display:flex;justify-content:space-between;align-items:center;gap:8px');const f=el('button','Fermer');f.onclick=()=>{attente=null;assistant=null;pan.style.display='none'};tete.append(el('h3','🎮 Contrôles'),f);c.append(tete);
  c.append(el('p',bloquee?'Cet écran-ci ne laisse pas la page voir la manette. Le clavier marche.':p?'✅ Branchée : '+nomDe(p.id):'Branche ta manette (fil ou Bluetooth), clique dans le jeu, pis pèse sur un bouton.','opacity:.9'));
  if(!p&&!bloquee)c.append(el('p','PS4, PS5, Xbox pis manettes de PC : rien à installer. PS3 : sur Windows, ça prend le pilote gratuit DsHidMini. PS2 : ça prend un adaptateur USB.','opacity:.7;font-size:13px'));
- if(!p||p.direct){const q=el('button',p?'🔍 Changer de manette':'🔍 Trouve ma manette','margin:2px 0 6px'),m=el('p',mot_,'font-size:14px;margin:4px 0 10px;white-space:pre-line');q.id='bhid';m.id='mhid';q.onclick=async()=>{q.blur();m.textContent='Choisis ta manette dans la p’tite fenêtre du navigateur…';const x=await directe.chercher();mot_=MOTS[x]||'';if(x==='bon')dire('🎮 Je l’ai ! Ta manette marche.',4000);dessinerPanneau()};c.append(q,m)}
+ if(!p||p.direct){const q=el('button',p?'🔍 Changer de manette':'🔍 Trouve ma manette','margin:2px 0 6px'),m=el('p',mot_,'font-size:14px;margin:4px 0 10px;white-space:pre-line');q.id='bhid';m.id='mhid';q.onclick=async()=>{q.blur();m.textContent='Choisis ta manette dans la p’tite fenêtre du navigateur…';const x=await directe.chercher();mot_=MOTS[x]||'';if(x==='bon')dire('🎮 Je l’ai ! Ta manette marche.',4000);dessinerPanneau()};c.append(q);if(/Win/i.test(navigator.platform||navigator.userAgent)){const w=el('a','🔵 Ouvrir le Bluetooth de Windows','display:inline-block;margin:2px 0 6px 8px;padding:9px 13px;border:1px solid #ffffff44;border-radius:12px;color:#fff;text-decoration:none;font-weight:600');w.href='ms-settings:bluetooth';w.id='bbtw';/* une fois cliqué, il s’en va : Windows prend la relève */w.onclick=()=>setTimeout(()=>{w.remove();mot_='Windows est ouvert. Clique « Ajouter un appareil », pis tiens SHARE + PS. Quand elle est connectée, reviens ici pis pèse sur un bouton : cet écran-ci va se fermer tout seul.';m.textContent=mot_;attendBt=true},300);c.append(w)}c.append(m)}
  if(attente&&attente.sorte==='char'&&assistant!==null){c.append(el('p',(assistant+1)+' / '+CHAR.length,'opacity:.7;margin-bottom:0'),el('h2','Pèse sur : '+CHAR[assistant][1],'margin:4px 0 10px'));const s=el('button','Passer');s.onclick=()=>{assistant++;base=null;if(assistant>=CHAR.length){assistant=null;attente=null}else attente={a:CHAR[assistant][0],sorte:'char'};dessinerPanneau()};c.append(s);return}
  const o=el('div',null,'display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap');for(const [q,n] of[['char','🏎️ En char'],['pied','🚶 À pied'],['confort','🎚️ Sensibilité']]){const b=el('button',n);b.className=onglet===q?'on':'';b.onclick=()=>{onglet=q;attente=null;dessinerPanneau()};o.append(b)}c.append(o);
  const g=el('div',null,'display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center');
