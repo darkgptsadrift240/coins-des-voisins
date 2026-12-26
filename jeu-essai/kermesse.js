@@ -1,8 +1,8 @@
 /* Le coin des p’tits jeux, à côté des échecs : le jeu de poches (tu tires, tu vises, tu lâches), la cloche au marteau pis les dards.
    Au doigt, à la souris, au clavier ou à la manette. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612231947';
-import {bras,personne} from './foule.js?v=2612231947';
+import {soudeur} from './souder.js?v=2612261645';
+import {bras,personne} from './foule.js?v=2612261645';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),A=L=>L[Math.floor(Math.random()*L.length)];
 /* où on se place, pis où on regarde */
 export const JEUX={poches:{x:-6.9,z:5.4,cap:-PI/2,nom:'🥏 Jeu de poches'},cloche:{x:-5.9,z:8.35,cap:0,nom:'🔔 La cloche au marteau'},dards:{x:-9.6,z:7.55,cap:0,nom:'🎯 Les dards'}};

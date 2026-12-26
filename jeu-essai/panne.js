@@ -1,6 +1,6 @@
 /* Le moteur qui saute : la boucane, la flaque d'huile, les gouttes en arrière, pis toi le nez dans le capot pour le réparer. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612231947';
+import {bras} from './foule.js?v=2612261645';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export const DUREE=6.4;
 /* l'huile : noire, luisante, un bord pas rond pis un peu d'arc-en-ciel */

@@ -1,6 +1,6 @@
 /* Le dernier bout de la course de kayak : devant le party, live. On passe devant la scène, on fait le tour de l’île, pis on finit devant le monde. */
 import * as THREE from 'three';
-import {soudeur,deuxCotes} from './souder.js?v=2612231947';
+import {soudeur,deuxCotes} from './souder.js?v=2612261645';
 const EAU=-.42,DEMI=2.2,ARCHE=5,angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* [x, z] de chaque porte ; « p » = l’arche en passant, « f » = la même arche, mais c’est l’arrivée */
 export const TRAJET=[[-40,-31],[-24,-29.6],[-7,-28.8],[7,-30,'p'],[22,-32.5],[31.5,-44],[21,-56],[-3,-60.5],[-27,-62.5],[-45.5,-48],[-30,-31.5],[7,-30,'f']];

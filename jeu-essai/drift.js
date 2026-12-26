@@ -126,4 +126,4 @@ function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.
 return{fumee(...a){const b=boucane;boucane=true;lever(...a);boucane=b},neige(x,z){const d=proche(x,z).d-LARGE;return d<-.3?0:Math.min(.55,(d+.3)*.42)},maj,batir,lancer,arreter,effacer,attendre:()=>!!defi&&defi.dep>0&&k.la(),enDefi:()=>!!defi,etat:()=>({pts,mult:mult(),defi:defi&&{...defi},record:memoire()}),
  permis:(x,z)=>!!groupe&&proche(x,z).d<LARGE-.35,
  /* le banc de neige : il te repousse mollo au lieu de t’arrêter net */
- pousser(x,z){const {i,d}=proche(x,z),p=axe[i],t=(LARGE+1.5)/Math.max(d,.01);return d>LARGE+1.5?[LX+p.x+(x-LX-p.x)*t,p.z+(z-p.z)*t,d]:null},axe}}
+ pousser(x,z){const {i,d}=proche(x,z),p=axe[i],t=(LARGE+1.5)/Math.max(d,.01);return d>LARGE+1.5?[LX+p.x+(x-LX-p.x)*t,p.z+(z-p.z)*t,d]:null},axe,surLaRoute(x,z,cap){const{i}=proche(x,z),d=dirs[i],s=d.x*Math.sin(cap)+d.z*Math.cos(cap)<0?-1:1;return{x:LX+axe[i].x,z:axe[i].z,cap:Math.atan2(d.x*s,d.z*s)}}}}

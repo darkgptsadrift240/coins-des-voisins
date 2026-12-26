@@ -1,7 +1,7 @@
 /* Tes tatous à toi : gardés sur ton appareil, dessinés sur la peau de ton personnage (l’été pis dans la maison, en t-shirt). */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MOTIFS,motif,manche,zone,decalquer,encrer,encreImages,enImage,encrePrete} from './encre.js?v=2612231947';
+import {MOTIFS,motif,manche,zone,decalquer,encrer,encreImages,enImage,encrePrete} from './encre.js?v=2612261645';
 const CLE='chezmoi_tatou',V=(x,y,z)=>new THREE.Vector3(x,y,z),T_={p:.9,m:1.22,g:1.6};
 export const ZONES={R:['Avant-bras droit','R_Forearm','R_Hand'],L:['Avant-bras gauche','L_Forearm','L_Hand'],r:['Mollet droit','R_Calf','R_Foot'],l:['Mollet gauche','L_Calf','L_Foot']};
 export function peau(k){let liste=[];const bon=t=>t&&ZONES[t.z]&&(t.m==='manche'||MOTIFS.some(m=>m.id===t.m))&&T_[t.t];
