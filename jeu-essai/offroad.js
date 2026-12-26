@@ -1,8 +1,8 @@
 /* Le chemin des poteaux : de Sainte-Brigitte à Beauport par la ligne électrique. Du relief pour vrai, de la bouette, un gué, un p’tit pont, une côte à pic, des roches, pis un winch pour s’en sortir. Tout est inventé pis fait maison. */
 import * as THREE from 'three';
-import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612261645';
-import {soudeur,deuxCotes} from './souder.js?v=2612261645';
-import {personne} from './foule.js?v=2612261645';
+import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612261646';
+import {soudeur,deuxCotes} from './souder.js?v=2612261646';
+import {personne} from './foule.js?v=2612261646';
 export const TX=9500;export const surTrail=x=>x>=8000&&x<15000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const FIN=930,LARG=33,ZG=318,CLE='chezmoi_trail';
