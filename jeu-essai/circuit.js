@@ -1,13 +1,13 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {regimeSimple} from './boite.js?v=2612231947';
-import {TRACES,AUTOUR} from './traces.js?v=2612231947';
-import {ambiance} from './ambiance.js?v=2612231947';
-import {matSol,plantes} from './nature.js?v=2612231947';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612231947';
-import {stand} from './stand.js?v=2612231947';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612231947';
+import {regimeSimple} from './boite.js?v=2612261645';
+import {TRACES,AUTOUR} from './traces.js?v=2612261645';
+import {ambiance} from './ambiance.js?v=2612261645';
+import {matSol,plantes} from './nature.js?v=2612261645';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,servir} from './course.js?v=2612261645';
+import {stand} from './stand.js?v=2612261645';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612261645';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -184,6 +184,7 @@ return Object.defineProperties(api,Object.getOwnPropertyDescriptors({menu:()=>la
  tableauPlus:()=>!la||!enPiste()?null:{pneus:O.usure?E.pneus:null,gomme:GOMMES[E.gomme][0],couleur:GOMMES[E.gomme][2],essence:O.essence?E.essence:null,limiteur:moiPuits},
  choisirMoment(m){moment=m;garderO();if(la)eclairer()},
  permis(x,z){if(!T)return false;if(jeu?.phase==='pied')return vie.permis(x,z);x-=X;const q=T.proche(x,z);if(q){const s=T.puits.s,o=q.l*s;/* le muret des puits */if(o>T.large/2+2.5&&o<T.large/2+3.3&&dansI(T,q.i,-22,10))return false;if(o>T.large/2+13&&dansI(T,q.i,-37,24))return false;if(q.d<T.large/2+12.8)return true}return T.extra.some(e=>dist(x,z,e)<e[2]+3)},
+ surLaRoute(x,z,cap){if(!T)return null;const q=T.proche(x-X,z);if(!q)return null;const p=T.p[q.i],d=T.d[q.i];return{x:X+p.x,z:p.z,cap:Math.atan2(d.x,d.z)}},
  herbe(x,z){if(!T)return 0;x-=X;const q=T.proche(x,z);if(q&&(q.d<T.large/2+1.2||q.l*T.puits.s>0&&dansI(T,q.i,-36,22)))return 0;return T.extra.some(e=>dist(x,z,e)<e[2])?0:1},
  vibreur(x,z){if(!T)return false;const q=T.proche(x-X,z),o=Math.abs(q?.l||0)-T.large/2;return!!q&&o>-.25&&o<1.3&&Math.abs(T.k[q.i])>.0125},
  maj(p,dt){const ici=surCircuit(p.x);if(ici!==la){la=ici;document.body.classList.toggle('circuit',la);mini.hidden=!la;if(la){if(T)eclairer()}else{air.sortir();for(const l of lum){l.visible=false;l.intensity=0}if(G)G.visible=false;quitter()}}if(!la||!T)return;if(eclairerApres){eclairerApres=false;eclairer();ligneIdeale(O.ligne)}temps+=dt;{const c=k.cam?.().position;air.maj(c&&Math.hypot(c.x-p.x,c.z-p.z)<900?c.x:p.x,c&&Math.hypot(c.x-p.x,c.z-p.z)<900?c.z:p.z,temps)}

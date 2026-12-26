@@ -47,6 +47,8 @@ export function quartier(k){
  return{
   /* pour les chars : la neige se traverse, le reste non */
   permisAuto(x,z){if(!bits)return false;if(!mou)return this.permis(x,z);const lx=x-OX;return lx>-68&&lx<70&&z>-52&&z<205&&carreau(x,z)!==255},
+  /* le milieu de la rue, dans le sens où tu regardes */
+  surLaRoute:(x,z,cap)=>({x:OX-13.9+(Math.cos(cap)>=0?-1.1:1.1),z:Math.max(-40,Math.min(192,z)),cap:Math.cos(cap)>=0?0:Math.PI}),
   neige(x,z){if(!mou||!bits)return 0;const c=carreau(x,z);return c===255?0:c/50},
   charger(){return pret||(pret=lire().catch(e=>{pret=null;console.warn('quartier',e);dire('Ta rue n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
   pret:()=>!!bits,

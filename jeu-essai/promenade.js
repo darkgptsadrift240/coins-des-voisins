@@ -1,5 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {sonsDeChar} from './sons.js?v=2612231947';
+import {sonsDeChar} from './sons.js?v=2612261645';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;

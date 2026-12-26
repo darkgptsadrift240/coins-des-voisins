@@ -1,9 +1,9 @@
 /* Le golf du Boisé : neuf trous inventés. Tu vises, tu tires vers le bas pour prendre ton élan, tu remontes d'un coup sec. Vent, pente, sable, eau, roulé.
    Entre les coups, tu chauffes ta voiturette toi-même : jusqu'à ta balle, pis par le sentier jusqu'au prochain départ. */
 import * as THREE from 'three';
-import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2612231947';
-import {soudeur,deuxCotes} from './souder.js?v=2612231947';
-import {bras} from './foule.js?v=2612231947';
+import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2612261645';
+import {soudeur,deuxCotes} from './souder.js?v=2612261645';
+import {bras} from './foule.js?v=2612261645';
 export const GX=-6000;export const surGolf=x=>x<-3000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),CLE='chezmoi_golf',verges=m=>Math.round(m*1.094);
 /* chaque trou : normale, l'axe [x,z] du départ au vert, largeur, sable [x,z,rx,rz], eau [x,z,rx,rz], relief [montée, bosses], le vert [rx,rz] */

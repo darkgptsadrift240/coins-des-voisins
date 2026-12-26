@@ -1,8 +1,8 @@
 /* La caméra pis les branches : on ne passe plus à travers les maisons ni les arbres. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612231947';
-import {ARBRES} from './realisme.js?v=2612231947';
-import {obstacles} from './ville.js?v=2612231947';
+import {OX} from './quartier.js?v=2612261645';
+import {ARBRES} from './realisme.js?v=2612261645';
+import {obstacles} from './ville.js?v=2612261645';
 
 export function solides({boites,lots,pente=()=>0,RX=5000}){
 /* les maisons de la rue : des cases pleines calculées d'avance */
@@ -24,7 +24,7 @@ function plein(x,y,z){
   ranger();const ci=Math.floor(x/PAS),cj=Math.floor(z/PAS);
   for(let a=ci-1;a<=ci+1;a++)for(let q=cj-1;q<=cj+1;q++){const c=carreaux.get(a*100003+q);if(c)for(const o of c)if(y<o.h){const r=o.r*.85*(1-y/o.h)+.12,dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz<r*r)return true}}
   if(x<OX+200){charger();if(!rueVox)return false;const i=Math.floor((x-OX-GX)/C),j=Math.floor((z-GZ)/C),n=Math.floor(y/.5);return i>=0&&j>=0&&i<W&&j<H&&n>=0&&n<16&&!!((rueVox.get(j*W+i)||0)&1<<n)}
-  if(x>3000){for(const l of lots()){const dx=x-RX-l.x,dz=z-l.z;if(Math.abs(dx)>12||Math.abs(dz)>12||y>4.6)continue;const s=Math.sin(l.t),c=Math.cos(l.t);if(Math.abs(dx*c-dz*s)<l.w/2&&Math.abs(dx*s+dz*c)<l.d/2)return true}return false}
+  if(x>3000){for(const l of lots()){const dx=x-RX-l.x,dz=z-l.z;const m=Math.max(12,(l.r||0)+1);if(Math.abs(dx)>m||Math.abs(dz)>m||y>Math.max(4.6,(l.h||0)+.6))continue;const s=Math.sin(l.t),c=Math.cos(l.t);if(Math.abs(dx*c-dz*s)<l.w/2&&Math.abs(dx*s+dz*c)<l.d/2)return true}return false}
   if(x>50)return y<4.5&&obstacles.some(o=>o.x2-o.x1>1&&x>o.x1&&x<o.x2&&z>o.z1&&z<o.z2);
   if(dans(COUR,x,y,z))return true;
   return boites().some(b=>b.max.y>y&&b.min.y<y&&x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)}

@@ -1,11 +1,11 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612231947';
-import {village} from './village.js?v=2612231947';
-import {silhouette} from './silhouette.js?v=2612231947';
-import {sentier} from './sentier.js?v=2612231947';
-import {patinoire} from './patinoire.js?v=2612231947';
+import {signaler} from './signalisation.js?v=2612261645';
+import {village} from './village.js?v=2612261645';
+import {silhouette} from './silhouette.js?v=2612261645';
+import {sentier} from './sentier.js?v=2612261645';
+import {patinoire} from './patinoire.js?v=2612261645';
 
 export const RX=5000; /* dans le jeu : x = x de la carte + RX */
 export const surRoute=x=>x>3000&&x<8000;/* après 8000, c’est le chemin des poteaux */
@@ -181,6 +181,8 @@ export function route(k){
   /* en char, on peut monter dans le banc de neige pis un peu dans le champ */
   casser:(x,z,...a)=>fini?vil.casser(x-RX,z,...a).map(q=>({...q,x:q.x+RX})):[],village:()=>vil,
   permisAuto(x,z){if(!fini)return false;const lx=x-RX,p=proche(lx,z,30);return!!p&&(p.d<1.2||p.d<11&&horsRue(lx,z))},
+  /* ta voie, sur la rue la plus proche */
+  surLaRoute(x,z,cap){if(!fini)return null;const lx=x-RX;let p=null;for(const r of[30,60,120,240])if(p=proche(lx,z,r))break;if(!p)return null;const s=p.s,l=Math.hypot(s.bx-s.ax,s.bz-s.az)||1;let ux=(s.bx-s.ax)/l,uz=(s.bz-s.az)/l;if(ux*Math.sin(cap)+uz*Math.cos(cap)<0){ux=-ux;uz=-uz}const e=Math.min(2.1,s.hw*.42);return{x:p.x-uz*e+RX,z:p.z+ux*e,cap:Math.atan2(ux,uz)}},
   neige(x,z){if(!fini)return 0;const p=proche(x-RX,z,30);if(!p||p.d<.1)return 0;const b=Math.max(0,1-Math.abs(p.d-.8)/.9);return Math.max(.42*b,p.d>.9?.3:0)},
   nom(x,z){const p=fini&&proche(x-RX,z,30);return p&&p.s.n?p.s.n:'Sainte-Brigitte'},
   /* rendu au coin de chez vous, en prenant votre rue */
