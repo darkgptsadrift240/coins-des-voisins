@@ -1,8 +1,8 @@
 /* La chute Montmorency, au bout de la rivière : la crête de 46 m, les 83 m de vide, le cirque de roche, la Dame Blanche, le pont suspendu,
    l’escalier, le téléphérique, le bassin, le fleuve pis l’île d’Orléans en face avec son pont. Sculptée à la main d’après les mesures connues. */
 import * as THREE from 'three';
-import {matEau,plantes,ondes,roche,matRoche} from './nature.js?v=2612261645';
-import {soudeur,deuxCotes} from './souder.js?v=2612261645';
+import {matEau,plantes,ondes,roche,matRoche} from './nature.js?v=2612261646';
+import {soudeur,deuxCotes} from './souder.js?v=2612261646';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 export const EAU=-.42,H=83,BAS=EAU-H,ZC=-43,PONT=140;
 /* la falaise : [haut x, haut z, bas x, bas z], du sud au nord. Le milieu, c’est la crête de la chute. */

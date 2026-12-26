@@ -1,7 +1,7 @@
 /* La patinoire du village : du hockey de fond de cour. Tu chausses tes patins, tu joues avec le monde du coin. Tout le monde est inventé. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612261645';
-import {bulle} from './village.js?v=2612261645';
+import {bras} from './foule.js?v=2612261646';
+import {bulle} from './village.js?v=2612261646';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),H=(a,b)=>a+Math.random()*(b-a),A=L=>L[Math.random()*L.length|0];
 export const HL=13,HW=7;const GL=10.9,BUT=.95,RC=3.4;/* demi-longueur, demi-largeur, ligne des buts, demi-but, coin rond */
 const PORTE=8.6;/* la p'tite porte, côté rue */
