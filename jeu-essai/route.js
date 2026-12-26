@@ -1,11 +1,11 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612261718';
-import {village} from './village.js?v=2612261718';
-import {silhouette} from './silhouette.js?v=2612261718';
-import {sentier} from './sentier.js?v=2612261718';
-import {patinoire} from './patinoire.js?v=2612261718';
+import {signaler} from './signalisation.js?v=2612261724';
+import {village} from './village.js?v=2612261724';
+import {silhouette} from './silhouette.js?v=2612261724';
+import {sentier} from './sentier.js?v=2612261724';
+import {patinoire} from './patinoire.js?v=2612261724';
 
 export const RX=5000; /* dans le jeu : x = x de la carte + RX */
 export const surRoute=x=>x>3000&&x<8000;/* après 8000, c’est le chemin des poteaux */
