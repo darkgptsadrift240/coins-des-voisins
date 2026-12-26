@@ -72,3 +72,5 @@ Le village : maisons, commerces, patinoire, hockey, Sentier du Relais, abris d�
 Le golf du Boisé : neuf trous, voiturette, bâtons et sons faits maison ; tracé et noms inventés.
 Mon plan de maison (l’éditeur, les murs, les portes, les fenêtres, les planchers dessinés) : fait maison.
 Le soir, la nuit d’hiver et l’aurore boréale : faits maison (calculés par le jeu, aucune photo).
+
+Les manettes reconnues sans installation : correspondances tirées de SDL_GameControllerDB (mdqinc/SDL_GameControllerDB), licence zlib, liste réduite aux manettes de Windows.

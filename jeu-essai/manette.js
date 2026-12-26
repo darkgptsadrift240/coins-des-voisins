@@ -49,7 +49,19 @@ addEventListener('keyup',e=>{const a=tient.get(e.code);if(a){touches[a]=0;tient.
 const propre=id=>id.replace(/\s+/g,' ').trim().slice(0,80),nomDe=id=>id.replace(/\(.*?\)/g,'').trim().slice(0,36)||'Manette';
 let avant=[],axes={},bloquee=false,vue_=null,dernier=performance.now(),repos=null,reposDe='',avSrc={},navT=0;
 const etat={actif:false,pad:true,dir:0,gaz:0,frein:0,main:false,arriere:false,rx:0};
-function lire(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||null}catch(e){bloquee=true;return null}}
+/* les manettes que le navigateur connaît pas : une banque libre (SDL) dit quel bouton est lequel, pis on la fait passer pour une manette ordinaire */
+let banque=null,demande=false;const virt=new Map();
+function traduire(p){if(!p||p.mapping==='standard'||choix.pads[propre(p.id)]||!/Win/i.test(navigator.platform||navigator.userAgent))return p;
+ if(!banque){if(!demande){demande=true;fetch('m/manettes.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{banque=new Map();for(const l of t.split('\n')){const i=l.indexOf('=');if(i===8)banque.set(l.slice(0,8),l.slice(9))}if(banque.has(cleP(p)))vue_=null}).catch(()=>{demande=false})}return p}
+ const L=banque.get(cleP(p));if(!L)return p;let V=virt.get(p.id);if(!V){const[b,a]=L.split('|').map(x=>x.split(' ')),n=Math.max(0,...[...b,...a].map(s=>{const q=/a(\d+)/.exec(s);return q?+q[1]:0}));virt.set(p.id,V={b,a,n,ax:n===3?[0,1,2,5]:[0,1,2,3,4,5,6,7]})}
+ /* les bâtons sont pas toujours rangés pareil : on regarde lequel vit */if(V.n===3&&V.ax[2]===2&&!p.axes[2]&&!p.axes[5]&&(p.axes[3]||p.axes[4]))V.ax=[0,1,3,4];
+ const val=s=>{if(!s||s==='.')return 0;const q=/^([+-]?)([abh])(\d+)(?:\.(\d+))?(~?)$/.exec(s);if(!q)return 0;if(q[2]==='b')return bval(p.buttons[+q[3]]||0);if(q[2]==='h'){const h=p.axes[9]??p.axes[p.axes.length-1];if(h===undefined||h>1.05||h<-1.05||p.axes.length<7)return 0;const k_=Math.round((h+1)*3.5),m={1:[7,0,1],2:[1,2,3],4:[3,4,5],8:[5,6,7]}[+q[4]];return m?.includes(k_)?1:0}
+  let v=p.axes[V.ax[+q[3]]??+q[3]]||0;if(q[5])v=-v;return q[1]==='+'?Math.max(0,v):q[1]==='-'?Math.max(0,-v):v};
+ const g=i=>{const s=V.b[i],v=val(s);/* une gâchette sur un axe entier part de −1 */return/^a/.test(s||'')?(v+1)/2:v};
+ return{id:p.id,index:p.index,connected:p.connected,mapping:'standard',vibrationActuator:p.vibrationActuator,buttons:V.b.map((_,i)=>{const v=g(i);return{value:v,pressed:v>.5}}),axes:V.a.map(val)}}
+const cleP=p=>{const m=/vendor:\s*([0-9a-f]{4})\s*product:\s*([0-9a-f]{4})/i.exec(p.id)||/^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(p.id);return m?(m[1]+m[2]).toLowerCase():''};
+function lire(){return traduire(lireBrut())}
+function lireBrut(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||null}catch(e){bloquee=true;return null}}
 const bval=b=>typeof b==='object'?Math.max(b.value||0,b.pressed?1:0):+b||0;
 /* une gâchette peut être un bouton ou un axe qui dort à −1 : on part toujours de sa position de repos */
 function valeur(p,s){if(!s)return 0;if(s[0]==='b')return bval(p.buttons[+s.slice(1)]||0);if(s[0]==='h'){const [i,v]=s.slice(1).split(':'),x=p.axes[+i];return x!==undefined&&Math.abs(x-v)<.18?1:0}
@@ -123,7 +135,7 @@ function el(t,txt,css){const e=document.createElement(t);if(txt!=null)e.textCont
 function dessinerPanneau(){pan.textContent='';const c=el('div',null,'max-width:600px;margin:0 auto');pan.append(c);const p=lire();
  const tete=el('div',null,'display:flex;justify-content:space-between;align-items:center;gap:8px');const f=el('button','Fermer');f.onclick=()=>{attente=null;assistant=null;pan.style.display='none'};tete.append(el('h3','🎮 Contrôles'),f);c.append(tete);
  c.append(el('p',bloquee?'Cet écran-ci ne laisse pas la page voir la manette. Le clavier marche.':p?'✅ Branchée : '+nomDe(p.id):'Branche ta manette (fil ou Bluetooth), clique dans le jeu, pis pèse sur un bouton.','opacity:.9'));
- if(!p&&!bloquee)c.append(el('p','PS4, PS5 pis Xbox : ça marche en branchant. PS3 : sur Windows, ça prend le pilote gratuit DsHidMini. PS2 : ça prend un adaptateur USB.','opacity:.7;font-size:13px'));
+ if(!p&&!bloquee)c.append(el('p','PS4, PS5, Xbox pis manettes de PC : rien à installer, branche pis pèse sur un bouton. PS3 : sur Windows, ça prend le pilote gratuit DsHidMini. PS2 : ça prend un adaptateur USB.','opacity:.7;font-size:13px'));
  if(attente&&attente.sorte==='char'&&assistant!==null){c.append(el('p',(assistant+1)+' / '+CHAR.length,'opacity:.7;margin-bottom:0'),el('h2','Pèse sur : '+CHAR[assistant][1],'margin:4px 0 10px'));const s=el('button','Passer');s.onclick=()=>{assistant++;base=null;if(assistant>=CHAR.length){assistant=null;attente=null}else attente={a:CHAR[assistant][0],sorte:'char'};dessinerPanneau()};c.append(s);return}
  const o=el('div',null,'display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap');for(const [q,n] of[['char','🏎️ En char'],['pied','🚶 À pied'],['confort','🎚️ Sensibilité']]){const b=el('button',n);b.className=onglet===q?'on':'';b.onclick=()=>{onglet=q;attente=null;dessinerPanneau()};o.append(b)}c.append(o);
  const g=el('div',null,'display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center');
