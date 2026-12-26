@@ -1,9 +1,9 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {ouvrants} from './ouvrants.js?v=2612261724';
+import {ouvrants} from './ouvrants.js?v=2612261745';
 import * as THREE from 'three';
-import {boite,partSon,reparerMoteur} from './boite.js?v=2612261724';
+import {boite,partSon,reparerMoteur} from './boite.js?v=2612261745';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612261724';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612261745';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -162,7 +162,7 @@ export function conduite(k){
   const bord=k.pousser?.(x,z);if(bord){A.x=bord[0];A.z=bord[1];auto.rotation.y=cap;v*=Math.max(0,1-dt*2.4);return true}
   /* vite : on regarde aussi entre les deux images, sinon on passe au travers des clôtures pis des poteaux */{const L=Math.hypot(x-A.x,z-A.z),n=Math.min(12,Math.ceil(L/.17));if(n>1&&L<3){const x0=A.x,z0=A.z,xf=x,zf=z,cf=cap;let e=cf-c0;e=Math.atan2(Math.sin(e),Math.cos(e));for(let i=1;i<n;i++){const u=i/n,X=x0+(xf-x0)*u,Z=z0+(zf-z0)*u;if(cogne(X,Z,c0+e*u)){x=X;z=Z;cap=c0+e*u;break}}}}
   if(!cogne(x,z,cap)){A.x=x;A.z=z;auto.rotation.y=cap;return true}
-  const touche=coup&&[...coup],fc=Math.hypot(v,lat),dx=x-A.x,dz=z-A.z,l=Math.hypot(dx,dz);
+  const touche=coup&&[...coup],fc=Math.hypot(v,lat),dx=x-A.x,dz=z-A.z,l=Math.hypot(dx,dz);if(fc>2.5)k.frappe?.(A.x,A.z,cap,fc,v);
   /* à cheval sur une clôture ou un poteau : tout ce qui rentre pas plus creux est permis, à reculons comme en avant */
   {const n0=pris(A.x,A.z,c0);if(!n0)nRef=0;else{nRef=nRef?Math.min(nRef,n0):n0;const n1=pris(x,z,cap);if(n1<=nRef*1.4+2){A.x=x;A.z=z;auto.rotation.y=cap;const q=Math.hypot(v,lat);if(q>2.6){v*=2.6/q;lat*=2.6/q}return true}}}
   /* déjà collé : on laisse sortir */
@@ -216,7 +216,7 @@ export function conduite(k){
    const couple=manu&&v>=0?B_.couple(v,ref):1;if(manu&&v>0)v=Math.max(0,v-B_.retient(v,ref)*dt);if(place_)v=0;
    mainDit=!!t.frein;sous*=1-Math.min(1,dt*2);eclat=Math.max(0,eclat-dt);auto.userData.int?.userData.lumieres?.(feux?1:0,eclat>0,!!(t.r&&v>.2||t.frein));
    const usure=auto.userData.int?.userData.usure;usure?.salir(Math.abs(v)*dt*(k.sale?.(auto.position.x)??.0007));
-   gazDit=t.a?GAZ:0;freinDit=t.r&&v>.5?FR:0;if(place_);else if(t.a&&!(t.r&&ana)&&!(C_?.aide&&v>C_.aide))v=v>max*GAZ&&GAZ<1?v-1.2*dt:Math.min(max,v+(v<0?11:4.5*force*force*couple*leger/rp)*GAZ*dt);else if(t.r||C_?.aide&&v>C_.aide)v=Math.max(t.r?-3:0,v-(v>0?(C_?12.5+1.6*(R_.fr||0):11)*(C_?Math.min(1.1,C_.av):1):3)*(t.r?FR:.85)*dt);else v-=Math.sign(v)*Math.min(Math.abs(v),2.5*dt);
+   gazDit=t.a?GAZ:0;freinDit=t.r&&v>.5?FR:0;if(place_);else if(t.a&&!(t.r&&ana)&&!(C_?.aide&&v>C_.aide))v=v>max*GAZ&&GAZ<1?v-1.2*dt:Math.min(max,v+(v<0?11:4.5*force*force*couple*leger/rp)*GAZ*dt);else if(t.r||C_?.aide&&v>C_.aide)v=Math.max(t.r?-3:0,v-(v>0?(C_?15.5+1.8*(R_.fr||0)+.12*v:/* en balade, ça mord : plus tu vas vite, plus ça freine */19+.42*v+1.6*(R_.fr||0))*(C_?Math.min(1.1,C_.av):1):3)*(t.r?FR:.85)*dt);else v-=Math.sign(v)*Math.min(Math.abs(v),2.5*dt);
    /* l’off-road : la pente, la bouette, le ruisseau */const TT=k.tout?.(auto.position.x);if(TT)v=TT.effet(v,{a:t.a?GAZ:0,r:!!t.r,cap:auto.rotation.y,x:auto.position.x,z:auto.position.z,cle:auto.userData.cle,l:dim[1],w:dim[0]},dt);if(v>max)v=Math.max(max,v-(herbe?9:neige>.06?5+neige*16:6)*dt);if(C_?.lim&&v>C_.lim)v=Math.max(C_.lim,v-16*dt);if(v<-2&&neige>.06)v=Math.min(-1.6,v+4*neige*dt);
    aideT=Math.max(0,aideT-dt);if(!att&&!mort_&&!place_&&(coince>.35||(t.a||t.r)&&Math.abs(v)<.5&&neige>.2))aideT=6;if(aideT>0&&t.frein&&!t.a&&Math.abs(v)<.8&&!att){if(remettre())return true}
    if((t.a||t.r)&&!place_&&!k.attendre?.()){const A=auto.position;if(!repere||Math.hypot(A.x-repere[0],A.z-repere[1])>.45){repere=[A.x,A.z];coince=0}else degager(dt)}else{repere=null;coince=0}
@@ -228,7 +228,7 @@ export function conduite(k){
     if(facil){const f=facil,avec=sd===f.s,contre=sd===-f.s,cible=(avec?(t.frein?.92:.68)*(.55+.45*Math.abs(dir)):contre?0:0)*(R_.br&&drift_?1.12:1)*(C_?1.18-.18*Math.min(1.1,C_.ar)/1:1);f.b+=(cible-f.b)*Math.min(1,dt*(avec?(t.frein?4.6:3.1):contre?4.6:t.a?1.5:2.4));
      if(contre&&f.b<.14){f.s=-f.s;f.b=.02}
      const om=f.s*(avec?.34+1.12*Math.min(1,f.b/.62):contre?.05:.10+.75*f.b)*Math.min(1,V/5.5)*(V>10.5?10.5/V:1),beta=-f.s*f.b,cible_v=(t.frein?.62:t.a?.9:0)*max;
-     let V2=V;if(V>cible_v)V2=Math.max(cible_v,V-(t.a&&!t.frein?1.6:t.r?9:3.4)*dt);else V2=Math.min(cible_v,V+4.2*force*dt);if(neige>.1)V2*=Math.max(0,1-dt*neige*3.2);
+     let V2=V;if(V>cible_v)V2=Math.max(cible_v,V-(t.a&&!t.frein?1.6:t.r?17:3.4)*dt);else V2=Math.min(cible_v,V+4.2*force*dt);if(neige>.1)V2*=Math.max(0,1-dt*neige*3.2);
      const theta=(f.th??auto.rotation.y+Math.atan2(lat,Math.max(.5,v)))+om*dt;f.th=theta;const cap2=theta+f.s*f.b;v=V2*Math.cos(beta);lat=V2*Math.sin(beta);volant+=((contre?-f.s:-f.s*f.b*.9)-volant)*Math.min(1,dt*7);rot=om;
      const x=auto.position.x+Math.sin(theta)*V2*dt,z=auto.position.z+Math.cos(theta)*V2*dt;bosseA-=dt;tasser(x,z,cap2,x-auto.position.x,z-auto.position.z,dt);const bord=k.pousser?.(x,z);
      if(bord){auto.position.x=bord[0];auto.position.z=bord[1];auto.rotation.y=cap2;const q=Math.max(0,1-dt*2.6);v*=q;lat*=q;usure?.frotter(dt*V*.2)}else if(!avancer(x,z,cap2,dt,usure))facil=null;
