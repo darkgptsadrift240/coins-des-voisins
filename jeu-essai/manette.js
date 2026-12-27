@@ -153,5 +153,5 @@ function dessinerPanneau(){pan.textContent='';const c=el('div',null,'max-width:6
    b.onclick=()=>{b.blur();base=null;const w=()=>{attente={a,sorte};dessinerPanneau()};sorte==='touche'?w():setTimeout(w,0)};g.append(b)}}c.append(el('p','Bâton gauche : marcher. Bâton droit : regarder autour. Dans les menus : la croix pour bouger, ✕ pour choisir, ○ pour fermer.','opacity:.7;font-size:13px'))}
  const d=el('button','Remettre comme au début','margin-top:12px');d.onclick=()=>{defaut();garder();attente=null;dessinerPanneau()};c.append(d)}
 const b=el('button','🎮 Contrôles');b.id='bctrl';b.onclick=()=>{menu.fermer();pan.style.display='block';dessinerPanneau()};menu.ajouter(b);
-return{etat,vibrer,nom:()=>vue_?nomDe(vue_):'',donnees:()=>choix,charger(d){appliquer(d);garder()}};
+return{etat,vibrer,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
 }

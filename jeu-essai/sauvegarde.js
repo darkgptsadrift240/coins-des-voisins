@@ -1,6 +1,7 @@
 /* la copie de sûreté : un fichier avec la maison, le bonhomme, les photos, les 3D pis les contrôles */
 import {relire} from './bourse.js';
-const POINTS=['chezmoi_bourse','chezmoi_drift','chezmoi_volant','chezmoi_usure','chezmoi_kayak','chezmoi_peche','chezmoi_circuit','chezmoi_fantome','chezmoi_fete','chezmoi_volume','chezmoi_tatou','chezmoi_ami','chezmoi_echecs'];
+import {copieQuartier} from './copie_quartier.js';
+const POINTS=['chezmoi_bourse','chezmoi_drift','chezmoi_volant','chezmoi_usure','chezmoi_kayak','chezmoi_peche','chezmoi_circuit','chezmoi_fantome','chezmoi_fete','chezmoi_volume','chezmoi_tatou','chezmoi_ami','chezmoi_echecs','chezmoi_trail','chezmoi_sports','chezmoi_carnet','chezmoi_golf','chezmoi_citoyen','chezmoi_kermesse','chezmoi_epluchette','chezmoi_chute','chezmoi_chien','chezmoi_robe','chezmoi_moteur','chezmoi_gaz','chezmoi_stock','chezmoi_sac','chezmoi_tripes','chezmoi_expe','chezmoi_frigo','chezmoi_camion','chezmoi_decor','chezmoi_boue'];
 export function sauvegarde(k){
 const {$,menu,bd,sauver,charger,controles,dire}=k;
 const pan=document.createElement('div');pan.id='copie';pan.style.cssText='position:fixed;inset:0;display:none;z-index:6;background:#0b1220f5;overflow:auto;padding:14px';
@@ -21,6 +22,9 @@ async function faire(){const maison=sauver(),photos={};
  const modeles=(await tout('modeles')).map(x=>({id:x.id,nom:x.nom,mode:x.mode,octets:enTexte(x.buf)}));
  return JSON.stringify({app:'chezmoi',v:1,date:new Date().toISOString().slice(0,10),maison,photos,modeles,controles:controles.donnees(),points:Object.fromEntries(POINTS.map(c=>[c,localStorage.getItem(c)]).filter(x=>x[1]))})}
 
+/* la p’tite copie pour le compte : tout sauf les photos, les 3D, les contrôles pis le fantôme de course, qui restent sur l’appareil */
+async function legere(){if(k.enVisite?.())throw new Error('en visite');const maison=sauver();return{app:'chezmoi',v:1,maison,points:Object.fromEntries(POINTS.filter(c=>c!=='chezmoi_fantome').map(c=>[c,localStorage.getItem(c)]).filter(x=>x[1]&&x[1].length<20000))}}
+
 async function reprendre(texte){let c;try{c=JSON.parse(texte)}catch(e){return false}
  if(c?.app!=='chezmoi'||!c.maison||!Array.isArray(c.maison.dehors)||!Array.isArray(c.maison.dedans))return false;
  const nombre=v=>Number.isFinite(v);
@@ -32,15 +36,16 @@ async function reprendre(texte){let c;try{c=JSON.parse(texte)}catch(e){return fa
  for(const x of POINTS)if(typeof c.points?.[x]==='string'&&c.points[x].length<20000){try{JSON.parse(c.points[x]);localStorage.setItem(x,c.points[x])}catch(e){}}relire();
  await charger(d);sauver();return true}
 
-const b=document.createElement('button');b.id='bsauve';b.textContent='💾 Sauvegarde';b.onclick=()=>{menu.fermer();mot('');pan.style.display='block'};menu.ajouter(b);
+const b=document.createElement('button');b.id='bsauve';b.textContent='💾 Sauvegarde';b.onclick=()=>{menu.fermer();mot('');quartier_?.paraitre();pan.style.display='block'};menu.ajouter(b);
 $('cfermer').onclick=()=>pan.style.display='none';
 let downloads=null;const pret=window.claude?.use?window.claude.use('downloads').then(x=>downloads=x).catch(()=>{}):Promise.resolve();
-$('cfaire').onclick=async()=>{mot('Je prépare ta copie…');const texte=await faire(),nom='Ma maison '+new Date().toISOString().slice(0,10)+'.json';
- try{if(window.claude?.use){await pret;if(!downloads){mot('Le téléchargement n’est pas disponible sur cet écran.');return}await downloads.save({filename:nom,data:texte})}
-   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texte],{type:'application/json'}));a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-   mot('Ta copie est prête : « '+nom+' ».')}catch(e){mot('La copie n’a pas été enregistrée.')}};
+async function enregistrer(nom,texte){if(window.claude?.use){await pret;if(!downloads)throw new Error('ecran');await downloads.save({filename:nom,data:texte})}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texte],{type:'application/json'}));a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}
+$('cfaire').onclick=async()=>{mot('Je prépare ta copie…');try{const texte=await faire(),nom='Ma maison '+new Date().toISOString().slice(0,10)+'.json';await enregistrer(nom,texte);mot('Ta copie est prête : « '+nom+' ».')}catch(e){mot(e.message==='ecran'?'Le téléchargement n’est pas disponible sur cet écran.':'La copie n’a pas été enregistrée.')}};
+const quartier_=k.patron&&copieQuartier({hote:d=>$('cmot').before(d),patron:k.patron,moi:k.moi,jeton:k.jeton,enregistrer});
 $('crouvrir').onclick=()=>$('cfichier').click();
 $('cfichier').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>40e6)return mot('Fichier trop gros.');mot('Je remets ta maison…');
  const ok=await reprendre(await f.text());mot(ok?'C’est fait : ta maison est revenue.':'Ce fichier-là n’est pas une copie de « Chez moi ».');if(ok)dire('Ta maison est revenue')};
-return{faire,reprendre};
+/* la partie dans le compte : la section apparaît juste si ça marche */const cl=document.createElement('div');cl.id='ccompte';cl.hidden=true;$('cmot').before(cl);function direCompte(c,quand){const e=c?.etat;cl.hidden=!e||e.marche!==true;if(cl.hidden)return;cl.textContent='';const h=document.createElement('p'),b=document.createElement('button');h.textContent=e.attente?'☁️ Une partie plus récente t’attend dans ton compte ('+quand(e.attente.t)+').':e.gros?'☁️ Ta maison est rendue trop grosse pour ton compte : fais plutôt une copie en fichier.':e.t?'☁️ Gardée dans ton compte '+quand(e.t)+'. Sur un autre appareil, connecte-toi pis elle te suit. Tes photos restent ici.':'☁️ Ta partie va se garder dans ton compte.';b.id='ccmaint';b.textContent=e.attente?'Choisir':'☁️ La garder maintenant';b.onclick=()=>{if(e.attente)c.demander();else c.envoyer().then(o=>mot(o?'C’est gardé dans ton compte.':'C’était déjà à jour.'))};cl.append(h,b)}
+return{faire,reprendre,legere,direCompte};
 }
