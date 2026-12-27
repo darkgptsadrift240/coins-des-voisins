@@ -5,6 +5,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {silhouette} from './silhouette.js?v=2612270320';
+import {SAISON} from './terrain.js?v=2612270320';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -31,8 +33,11 @@ function eclairer(S,dedans){S.children.filter(o=>o.isLight).forEach(o=>S.remove(
 eclairer(scenes.dedans,true);eclairer(scenes.dehors,false);
 const pm=new THREE.PMREMGenerator(R);
 new RGBELoader().load('m/piece.hdr',t=>{scenes.dedans.environment=pm.fromEquirectangular(t).texture;t.dispose()});
-TL.load('m/ciel.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;scenes.dehors.background=t;scenes.dehors.environment=pm.fromEquirectangular(t).texture});
-scenes.dehors.background=new THREE.Color('#9fb6d4');scenes.dehors.fog=new THREE.Fog('#b9c6d6',38,105);
+const poserCiel=t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;scenes.dehors.background=t;scenes.dehors.environment=pm.fromEquirectangular(t).texture};
+/* passé l’hiver : un vrai ciel de saison (moitié haute en photo, le bas prend la couleur du sol) */
+if(SAISON.value){const i=new Image();i.onload=()=>{const W=petit?2048:4096,H=W/2,h=Math.round(H*1664/3072),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(i,0,0,W,h);x.drawImage(i,0,i.height-2,i.width,2,0,h-1,W,H-h+1);const g=x.createLinearGradient(0,H*.5,0,H*.64),q=['','122,112,88','86,98,62','124,104,70'][SAISON.value];g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(1,`rgba(${q},1)`);x.fillStyle=g;x.fillRect(0,H*.5,W,H*.5);poserCiel(new THREE.CanvasTexture(c))};i.src=`m/ciel_${SAISON.value}${petit?'p':''}.webp`}
+else TL.load(petit?'m/ciel_p.jpg':'m/ciel_h.jpg',poserCiel);
+scenes.dehors.background=new THREE.Color('#9fb6d4');scenes.dehors.fog=new THREE.Fog('#c3cedb',38,105);
 
 /* ---------- textures ---------- */
 function charger(f,rx=1,ry=1,couleur=true){const t=TL.load('m/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(couleur)t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -60,7 +65,7 @@ const pieds=(p,w,d,h,m,r=.035)=>{for(const i of[-1,1])for(const j of[-1,1]){cons
 const tour=(p,pts,m,x=0,y=0,z=0)=>mesh(new THREE.LatheGeometry(pts.map(a=>new THREE.Vector2(a[0],a[1])),32),m,p,x,y,z);
 
 /* ---------- modèles photo-réalistes ---------- */
-const cache={};const modele=f=>cache[f]||(cache[f]=GL.loadAsync('m/'+f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);return g.scene}));
+const cache={};const modele=f=>cache[f]||(cache[f]=GL.loadAsync('m/'+f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);/* une vitre « réfractante » force la carte graphique à dessiner toute la scène deux fois : une vitre ordinaire fait pareil à l’œil */g.scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.28;m.depthWrite=false}});return g.scene}));
 /* pose un modèle : largeur (ou hauteur) voulue, centré, le dessous à y */
 function poser(p,f,{l,h,y=0,x=0,z=0,ry=0,dos=false,reserve}){const boiteR=reserve&&new THREE.Mesh(new THREE.BoxGeometry(...reserve),new THREE.MeshBasicMaterial({visible:false}));
  if(boiteR){boiteR.position.set(x,y+reserve[1]/2,z+(dos?reserve[2]/2:0));p.add(boiteR)}
@@ -140,7 +145,7 @@ A('dedans','🖼️ Au mur','applique','🏮','Applique en cuivre',p=>{poser(p,'
 
 /* ---------- la maison en dedans : plancher et murs ---------- */
 function decorDedans(S){const mat=new THREE.MeshStandardMaterial({map:charger('plancher.jpg',7,12),bumpMap:charger('plancher_b.jpg',7,12,false),bumpScale:.8,roughnessMap:charger('plancher_r.jpg',7,12,false),roughness:1,color:'#d9ccbc',envMapIntensity:.6});
- const f=mesh(new THREE.PlaneGeometry(14,12),mat,S,0,0,0);f.rotation.x=-Math.PI/2;f.castShadow=false;S.background=new THREE.Color('#10151f')}
+ const f=mesh(new THREE.PlaneGeometry(14,12),mat,S,0,0,0);f.rotation.x=-Math.PI/2;f.castShadow=false;S.userData.plancher=f;S.background=new THREE.Color('#10151f')}
 for(const cle of['mur2','mur4','porte','fenetrem','demi']){const fab=defs[cle]?.fab;if(!fab)continue;defs[cle].fab=(p,t)=>{fab(p,t);const m=p.userData.mats[0];m.color.set('#e8e2d5');m.normalMap=platre;m.normalScale.set(.14,.14);m.roughness=.93;m.color.set('#ddd8cc');m.envMapIntensity=.6;
  p.traverse(o=>{if(!o.isMesh||o.material===m)return;const c=o.material.color?.getHexString();if(c==='8a5a2e')o.material=bois('#8a5a2e');else if(c==='f4f1ea')o.material=blanc;else if(o.material.emissiveIntensity<1&&o.material.emissive?.getHex()){o.material=vitre}})}}
 const vueHiver=toileT(256,(x,n)=>{const g=x.createLinearGradient(0,0,0,n);g.addColorStop(0,'#6f93c4');g.addColorStop(.62,'#d9e4ee');g.addColorStop(.63,'#eef3f8');g.addColorStop(1,'#cfdbe8');x.fillStyle=g;x.fillRect(0,0,n,n);
@@ -225,7 +230,13 @@ function preparerSapin(){const c=document.createElement('canvas');c.width=512;c.
  const geo=new THREE.PlaneGeometry(1,1,6,2);geo.translate(.5,0,0);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,-.32*x*x-Math.abs(p.getZ(i))*.35)}geo.computeVertexNormals();
  branche=[geo,m];coeur=std('#1b2b29',{roughness:1})}
 /* les sapins : tout en copies (instances), groupés par coin de carte pour ne dessiner que ce qu’on voit */
-function epinettes(S,liste,ombre=true,leger=false){if(liste.length>1)for(const a of liste)ARBRES.push([S,a]);if(!branche)preparerSapin();const d=new THREE.Object3D(),coins=new Map();
+/* une forêt : proche, des vrais sapins ; plus loin, leur portrait (12 triangles au lieu de 2300). Ça se décide par bosquets de 30 m. */
+const LOD=[];const v0=new THREE.Vector3();
+function epinettes(S,liste,ombre=true,leger=false,vrai=false){const F=leger&&!vrai&&liste.length>8?silhouette(R,sapins):null;if(!F)return sapins(S,liste,ombre,leger);for(const a of liste)ARBRES.push([S,a]);const B=new Map();for(const a of liste){const c=Math.floor(a[0]/30)+','+Math.floor(a[1]/30);(B.get(c)||B.set(c,[]).get(c)).push(a)}const m=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),e=new THREE.Vector3();
+ for(const L of B.values()){const o=new THREE.InstancedMesh(F.geo,F.mat,L.length);let x=0,z=0,r=0;L.forEach((a,i)=>{o.setMatrixAt(i,m.compose(p.set(a[0],a[4]||0,a[1]),q.setFromAxisAngle(Y,i*1.7+a[0]),e.set(a[3],a[2],a[3])));x+=a[0]/L.length;z+=a[1]/L.length});for(const a of L)r=Math.max(r,Math.hypot(a[0]-x,a[1]-z));o.computeBoundingSphere();S.add(o);LOD.push({S,L,x,z,r,o,g:null,ombre})}}
+/* à chaque image : qui est assez proche pour être un vrai sapin ? (un bosquet bâti à la fois) */
+function majSapins(oeil,petit,nv=0){const D=petit?24:nv>2?28:40;let bati=false;for(const b of LOD){if(!b.S.visible||b.S.parent&&!b.S.parent.visible)continue;b.S.getWorldPosition(v0);const d=Math.hypot(v0.x+b.x-oeil.x,v0.z+b.z-oeil.z)-b.r,pr=d<D+(b.g&&b.g.visible?5:0);if(pr&&!b.g){if(bati)continue;bati=true;b.g=new THREE.Group();b.S.add(b.g);sapins(b.g,b.L,b.ombre,true,false)}if(b.g){b.g.visible=pr;b.o.visible=!pr}}}
+function sapins(S,liste,ombre=true,leger=false,noter_=true){if(noter_&&liste.length>1)for(const a of liste)ARBRES.push([S,a]);if(!branche)preparerSapin();const d=new THREE.Object3D(),coins=new Map();
  for(const a of liste){const k=Math.round(a[0]/45)+','+Math.round(a[1]/45);(coins.get(k)||coins.set(k,[]).get(k)).push(a)}
  const gCone=new THREE.ConeGeometry(1,1,10),gTronc=new THREE.CylinderGeometry(.6,1,1,7),tronc=bois('#3c2816',{roughness:1});
  for(const groupe of coins.values()){const br_=[],co=[],tr=[];
@@ -303,4 +314,4 @@ function etoffer(o){const m=o.material;if(!m?.isMeshStandardMaterial||m.map||m.n
  if(!couleurs[cle]){m.color.getHSL(hsl,THREE.SRGBColorSpace);const brun=hsl.h>.04&&hsl.h<.12&&hsl.s>.25&&hsl.l>.15&&hsl.l<.56;if(brun)couleurs[cle]=bois('#'+cle,{roughness:.65});else{const n=m.clone();n.normalMap=bruitN;n.normalScale.set(.12,.12);couleurs[cle]=n}}o.material=couleurs[cle]}
 for(const cle in defs){if(faits.has(cle))continue;const fab=defs[cle].fab;if(!fab)continue;defs[cle].fab=(p,t)=>{fab(p,t);p.traverse(o=>{if(o.isMesh)etoffer(o)})}}
 
-return{fusionner,epinettes,decorDehors,decorDedans,petit,poser,modele,remplace,roche,boite,cyl,boule,bois,std,noirMat}}
+return{majSapins,sapinsLOD:LOD,fusionner,epinettes,decorDehors,decorDedans,petit,poser,modele,remplace,roche,boite,cyl,boule,bois,std,noirMat}}

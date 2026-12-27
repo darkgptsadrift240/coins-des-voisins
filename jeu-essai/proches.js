@@ -1,0 +1,41 @@
+/* Les vraies affaires proches de toi : les autos stationnées, les bacs, les bornes-fontaines, les bancs…
+   De loin, le décor cuit suffit ; de proche, le modèle détaillé prend sa place. Des copies : un seul dessin par sorte, même s’il y en a vingt. */
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612270320';
+const CAP=26,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
+const h_=q=>Math.abs(Math.floor(q[1]*7.3+q[3]*13.7));
+/* nom du décor → [dossier, modèles au choix, distance] */
+const SORTES={berline:['v',['rouge','blanche','verte','berline','familiale','hayon'],62],vus:['v',['vus','quatre','vus','familiale'],62],pickup:['v',['pickup','leve'],62],banc:['o',['parc'],34],borne:['o',['borne'],34],bac:['o',['bac'],40],boite:['o',['boite'],40]};
+/* ---------- faits maison : le bac à roulettes pis la boîte à malle ---------- */
+const rond=(w,d,r,h)=>{const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2,curveSegments:5}).rotateX(-Math.PI/2)};
+const PT=()=>{const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.55,metalness:.02});m.name='peinture';return m},MA=(c,r=.7,e=.05)=>{const m=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:e});m.name='fait';return m};
+const colle=L=>mergeGeometries(L.map(g=>{g=g.index?g.toNonIndexed():g;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return g}));
+const FAITS={bac(){const c=[],n=[],B=(w,h,d,x,y,z,rx=0)=>new THREE.BoxGeometry(w,h,d).rotateX(rx).translate(x,y,z);
+  {const g=rond(.56,.66,.055,.86),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getY(i)/.86,e=.80+.20*u;p.setX(i,p.getX(i)*e);p.setZ(i,p.getZ(i)*(e-.02*(1-u))+.035*(1-u))}g.computeVertexNormals();c.push(g.translate(0,.10,0))}
+  c.push(rond(.615,.72,.06,.022).translate(0,.965,0),rond(.55,.60,.09,.035).translate(0,.985,.02),rond(.36,.38,.08,.02).translate(0,1.02,.03));
+  for(const x of[-.19,-.065,.065,.19])c.push(B(.022,.52,.012,x,.52,.315,.055));for(const s of[1,-1])c.push(B(.012,.50,.02,s*.268,.55,.12),B(.012,.50,.02,s*.268,.55,-.10));
+  c.push(B(.62,.045,.05,0,.93,-.345));n.push(new THREE.CylinderGeometry(.016,.016,.44,8).rotateZ(Math.PI/2).translate(0,.955,-.40));for(const s of[1,-1])n.push(B(.03,.04,.07,s*.20,.95,-.37),new THREE.CylinderGeometry(.115,.115,.06,18).rotateZ(Math.PI/2).translate(s*.285,.115,-.255),new THREE.TorusGeometry(.092,.022,6,18).rotateY(Math.PI/2).translate(s*.318,.115,-.255));n.push(new THREE.CylinderGeometry(.012,.012,.6,6).rotateZ(Math.PI/2).translate(0,.115,-.255));
+  const e=B(.20,.13,.004,0,.70,.338,.055);return[{m:PT(),g:colle(c)},{m:MA('#141518'),g:colle(n)},{m:MA('#e9edf0',.6),g:colle([e])}]},
+ boite(){const c=[],b=[],r=[],B=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);b.push(new THREE.CylinderGeometry(.052,.058,1.06,10).translate(0,.53,0),B(.10,.06,.40,0,1.035,0),B(.05,.05,.34,0,.86,.10).rotateX(0));
+  {const s=new THREE.Shape();s.moveTo(-.10,0);s.lineTo(.10,0);s.lineTo(.10,.12);s.absarc(0,.12,.10,0,Math.PI,false);s.lineTo(-.10,0);c.push(new THREE.ExtrudeGeometry(s,{depth:.46,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:10}).translate(0,1.075,-.23));c.push(new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelThickness:.006,bevelSize:.016,bevelSegments:2,curveSegments:10}).translate(0,1.073,.235))}
+  c.push(B(.03,.012,.03,0,1.23,.268));r.push(B(.008,.20,.022,.122,1.25,-.02),B(.008,.06,.09,.122,1.33,.02));return[{m:PT(),g:colle(c)},{m:MA('#6e5138',.9,0),g:colle(b)},{m:MA('#c22a22',.5),g:colle(r)}]}};
+/* un objet simple : tous ses morceaux fondus par matière */
+const objets=new Map();
+export function objet(n){if(objets.has(n))return objets.get(n);if(FAITS[n]){const p=Promise.resolve(FAITS[n]());objets.set(n,p);return p}const p=new GLTFLoader().loadAsync('m/o/'+n+'.glb').then(G=>{G.scene.updateMatrixWorld(true);return fondre(G.scene)}).catch(e=>{objets.delete(n);throw e});objets.set(n,p);return p}
+export function fondre(s){const T=new Map();s.traverse(o=>{if(!o.isMesh)return;const g=new THREE.BufferGeometry(),a=o.geometry;for(const k of['position','normal','uv']){const w=a.attributes[k];if(!w)continue;const n=w.count,z=w.itemSize,f=new Float32Array(n*z);const G_=['getX','getY','getZ','getW'];for(let i=0;i<n;i++)for(let j=0;j<z;j++)f[i*z+j]=w[G_[j]](i);g.setAttribute(k,new THREE.BufferAttribute(f,z))}if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(a.attributes.position.count*2),2));g.setIndex(a.index?new THREE.BufferAttribute(new Uint32Array(a.index.array),1):[...Array(a.attributes.position.count).keys()]);g.applyMatrix4(o.matrixWorld);(T.get(o.material)||T.set(o.material,[]).get(o.material)).push(g)});return[...T].map(([m,L])=>({m,g:L.length>1?mergeGeometries(L):L[0]}))}
+/* un vrai exemplaire, tout seul (un bac qu’on vide, une affaire à poser) */
+export async function un(n){const L=await objet(n),g=new THREE.Group();for(const{m,g:q}of L){const o=new THREE.Mesh(q,m);o.castShadow=o.receiveShadow=true;g.add(o)}return g}
+export function proches(k){
+ const{scene,RX,petit}=k,LOT=new Map();let G=null,vx=1e9,vz=1e9,t=0,actifs=new Set();
+ async function lot(dos,n){const c=dos+n;if(LOT.has(c))return LOT.get(c);LOT.set(c,null);try{let L;if(dos==='v'){const m=await charger(n),s=new THREE.Group();s.add(m.corps.clone());for(const r of m.roues)s.add(r.o.clone());s.updateMatrixWorld(true);L=fondre(s);L.push({m:matOmbre(),g:geoOmbre(m.L,m.l)})}else L=await objet(n);
+   const R=L.map(({m,g})=>{const mm=m.name==='peinture'?m.clone():m,o=new THREE.InstancedMesh(g,mm,CAP);if(m.name==='peinture'){mm.color.set('#ffffff');o.setColorAt(0,C.set('#fff'));o.userData.peint=true}o.count=0;const plat=/^(vitre|ombre)$/.test(m.name);o.castShadow=!plat&&!petit;o.receiveShadow=!plat;if(m.name==='ombre')o.renderOrder=-1;if(m.name==='vitre')o.renderOrder=1;o.frustumCulled=false;G.add(o);return o});LOT.set(c,R);vx=1e9;return R}catch(e){console.warn('proche',n,e);return null}}
+ /* tout de suite, si c’est déjà chargé */const deja=n=>{const L=LOT.get('o'+n);if(!L)return null;const g=new THREE.Group();for(const o of L){const q=new THREE.Mesh(o.geometry,o.material);q.castShadow=true;g.add(q)}return g};
+ return{un,deja,vider(){for(const q of actifs)k.village()?.cacher(q,false);actifs.clear();for(const L of LOT.values())for(const o of L||[])o.count=0;vx=1e9;if(G)G.visible=false},
+  nombre:()=>actifs.size,
+  maj(dt,la){const vil=k.village();if(!la||!vil){if(G?.visible)this.vider();return}if(!G){G=new THREE.Group();G.name='proches';scene.add(G)}G.visible=true;const p=k.position(),x=p.x-RX,z=p.z;t-=dt;if(t>0&&Math.hypot(x-vx,z-vz)<4)return;if(t>.0&&vx<1e8)return;t=.45;vx=x;vz=z;
+   const F=new Map(),veut=new Set(),L=[];const nv=k.niveau?.()??0;vil.vrais(x,z,petit?34:[62,52,42,32,26][nv]??42,(q,e)=>{const s=SORTES[q[0]];if(s&&e<(s[2]*(petit?.55:1))**2&&k.a(q[0]))L.push([q,e,s])});L.sort((a,b)=>a[1]-b[1]);let autos=0;
+   for(const[q,,s]of L){const v=s[0]==='v';if(v&&++autos>(petit?4:[9,8,6,4,3][nv]??6))continue;const n=s[1][h_(q)%s[1].length],c=s[0]+n,R=LOT.get(c);if(R===undefined){lot(s[0],n);continue}if(!R)continue;const l=F.get(c)||F.set(c,[]).get(c);if(l.length>=CAP)continue;l.push(q);veut.add(q)}
+   for(const q of actifs)if(!veut.has(q))vil.cacher(q,false);for(const q of veut)vil.cacher(q,true);actifs=veut;
+   for(const[c,R]of LOT){if(!R)continue;const l=F.get(c)||[];for(const o of R){l.forEach((q,i)=>{M.compose(P.set(RX+q[1],c[0]==='v'?.02:q[2],q[3]),Q.setFromAxisAngle(Y,q[4]),S.setScalar(c[0]==='v'?1:q[6]));o.setMatrixAt(i,M);if(o.userData.peint)o.setColorAt(i,C.set(q[8]))});o.count=l.length;o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}}}}}

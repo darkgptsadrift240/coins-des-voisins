@@ -1,6 +1,9 @@
-/* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Tout est gratuit pis gardé. */
+/* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
+import {moteurMort,reparerMoteur} from './boite.js?v=2612270320';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES} from './autos.js';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES} from './autos.js?v=2612270320';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612270320';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js?v=2612270320';
 
 export const PLACES_MAX=3;
 const PLACES=[[3.9,5.3],[6.1,5.3],[8.2,5.3],[1.6,5.3],[-1.2,5.6]];
@@ -11,7 +14,7 @@ export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
 
 const OPTIONS=[['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
  ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['b','🔦 Barre de lumières',['Non','Oui'],1],
- ['s','🎿 Skis sur le toit',['Non','Oui'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
+ ['s','🎿 Sur le toit',['Rien','Skis','Planches à neige','Vélo sur son rack'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
 
 function batir(scene){const g=new THREE.Group(),m=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}),boite=(a,b,c,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const clin=m('#f1f0ec'),brun=m('#8c2f2a',{roughness:.6}),noir=m('#2b2d33'),neige=m('#f7faff',{roughness:.95}),W=3.7,D=3.5,H=2.35;
@@ -35,7 +38,7 @@ export function monGarage(k){
 body.garage #bas,body.garage #sel{display:none!important}
 @media (min-aspect-ratio:11/10){#garage{left:auto;top:96px;width:350px;max-height:none}#garage .opts{flex:1;align-content:start}}`;document.head.append(st);
  const p=document.createElement('div');p.id='garage';p.hidden=true;p.innerHTML='<div class="tete"><b>🚗 Mon garage</b><span id="gcompte"></span><button id="gfermer">Fermer</button></div><div class="choix"></div><div class="opts"></div><button id="gsortir"></button>';document.body.append(p);
- const rangee=p.querySelector('.choix'),opts=p.querySelector('.opts');
+ const rangee=p.querySelector('.choix'),opts0=p.querySelector('.opts');let opts=opts0,filtre=null;
  const liste=()=>[...VEHICULES].filter(c=>defs[c]);
  const dehors=()=>items.dehors.filter(g=>VEHICULES.has(g.userData.cle));
  let ouvert=false,cle='camion',modele=null,avant=null;
@@ -47,9 +50,23 @@ body.garage #bas,body.garage #sel{display:none!important}
 
  function peindreListe(){rangee.innerHTML='';for(const c of liste()){const b=document.createElement('button'),n=dehors().filter(g=>g.userData.cle===c).length;b.textContent=defs[c].emo+' '+defs[c].nom+(n?' ✓':'');b.className=c===cle?'on':'';b.onclick=()=>montrer(c);rangee.append(b)}
   $('gcompte').textContent=dehors().length+' / '+PLACES_MAX+' dans la cour';const la=dehors().some(g=>g.userData.cle===cle);$('gsortir').textContent=la?'⬆️ Le rentrer au garage':'⬇️ Le sortir dans ma cour'}
- function peindreOptions(){const haut=opts.scrollTop;opts.innerHTML='';const c=reglages[cle]||{},complet=!['quad','motoneige'].includes(cle);
-  for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(autoSeul&&!complet)continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.className=v?'on':'';
-   b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];partout();peindreOptions();sauver()};opts.append(b)}opts.scrollTop=haut}
+ /* le kit du char de drift : une pièce s’achète une fois, après elle est à toi */
+ function peindreKit(c){for(const [k_,nom,noms,cout] of KIT){const vals=noms||NOMS_C,b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);b.dataset.kit=k_;b.className=v?'on':'';const suiv=(v+1)%vals.length,du=cout&&suiv&&!aPiece(cle,k_,suiv);
+   s.textContent=vals[v]+(du?' → '+vals[suiv]+' : '+cout+' points':'');
+   b.onclick=()=>{if(du){if(solde()<cout){/* pas assez : on saute à la prochaine qu’on a déjà */let n=suiv;while(n&&!aPiece(cle,k_,n))n=(n+1)%vals.length;if(n===v||!v&&!n){dire('« '+vals[suiv]+' » coûte '+cout+' points. Il t’en manque '+(cout-solde())+'.');return}poserKit(k_,n);return}acheterPiece(cle,k_,suiv,cout);dire(vals[suiv]+' : c’est à toi')}poserKit(k_,suiv)};opts.append(b)}}
+ function titre(x){const t=document.createElement('div');t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=x;opts.append(t)}
+ function poserKit(k_,n){const r=reglages[cle]||(reglages[cle]={});if(n)r[k_]=n;else delete r[k_];partout();peindreOptions();sauver()}
+ function peindreOptions(){peindreTout();if(filtre)for(const b of[...opts.children]){const q=b.dataset?.opt||b.dataset?.kit||b.dataset?.regle||b.dataset?.piece||b.id||'';if(q&&!filtre(q)||!q&&filtre('d')&&!filtre('n'))b.remove()}}
+ function peindreTout(){const haut=opts.scrollTop;opts.innerHTML='';const c=reglages[cle]||{},complet=!SIMPLES.has(cle);
+  const glisse=CHARS.some(x=>x[0]===cle);if(glisse){peindreKit(c);titre('🔧 Réglages de conduite');for(const [k_,nom,vals] of REGLES){const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=vals[v]+(k_==='bt'&&v&&document.body.classList.contains('touche')?' (au doigt : automatique)':'');b.dataset.regle=k_;b.className=v?'on':'';b.onclick=()=>poserKit(k_,(v+1)%vals.length);opts.append(b)}
+   if(estUse(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='glaver';b.append('🧽 Débosseler et laver',s);s.textContent='Comme neuf';b.onclick=()=>{for(const g of[modele,...dehors().filter(g=>g.userData.cle===cle)])g?.userData.int.userData.usure?.laver();dire('Comme neuf !');peindreOptions()};opts.append(b)}titre('🎨 Apparence')}
+  if(moteurMort(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='gmoteur';b.append('🔧 Réparer le moteur',s);s.textContent='Il a sauté';b.onclick=()=>{reparerMoteur(cle);dire('🔧 Moteur neuf !');peindreOptions()};opts.append(b)}
+  for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(autoSeul&&!complet&&!(k_==='c'&&cle!=='quad')||glisse&&!['c','v','n','h','m','x'].includes(k_))continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.className=v?'on':'';
+   b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];if(k_==='c')delete r.pc;partout();peindreOptions();sauver()};opts.append(b)}
+  const nb=n=>n.toLocaleString('fr-CA'),t=document.createElement('div');t.id='gbourse';t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=estPatron()?'🏆 Performance · administrateur : tout est à toi':'🏆 Performance · tu as '+nb(solde())+' points';opts.append(t);
+  for(const k_ in PIECES){const P=PIECES[k_],n=niveau(cle,k_),p_=prix(cle,k_),b=document.createElement('button'),s=document.createElement('small');b.append(P.nom+(n?' '+'I'.repeat(n):''),s);b.dataset.piece=k_;b.className=n?'on':'';s.textContent=p_===null?'Au maximum':P.effet+(p_?' · '+nb(p_)+' points':'');b.disabled=p_===null;if(p_!==null&&solde()<p_)b.style.opacity=.6;
+   b.onclick=()=>{if(acheter(cle,k_)){dire(P.nom+' posé sur ton '+defs[cle].nom.toLowerCase());peindreOptions()}else dire('Il te manque '+nb(p_-solde())+' points. Déneige, drifte ou rame pour en gagner.')};opts.append(b)}opts.scrollTop=haut}
+ quandCaChange(()=>{if(ouvert||filtre)peindreOptions()});
  function montrer(c){cle=c;vitrine();peindreListe();peindreOptions();rangee.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
 
  function cadrer(){const v=vue.dehors,large=innerWidth>innerHeight*1.1;v.a=.12;v.e=.3;v.d=large?9.5:8.8;v.c.set(VITRINE.x+(large?1.8:0),large?.3:-1.05,VITRINE.z+.2)}
@@ -68,4 +85,4 @@ body.garage #bas,body.garage #sel{display:none!important}
  /* les autres boutons du haut ferment le garage */
  $('haut').addEventListener('click',e=>{if(!['bplus','bradio','bson'].includes(e.target.id))fermer()},true);
  const porte=document.createElement('button');porte.id='bgarage';porte.textContent='🚗 Mon garage';porte.hidden=true;porte.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:200px;z-index:3';porte.onclick=()=>ouvrir();document.body.append(porte);
- return{ouvrir,fermer,ouvert:()=>ouvert,maj(joueur,auto){porte.hidden=!(marche()&&mode()==='dehors'&&!auto&&Math.hypot(joueur.x-PORTE[0],joueur.z-PORTE[1])<2.4)}}}
+ return{ouvrir,fermer,ouvert:()=>ouvert,/* les mêmes choix, montrés au garage du village */dans(el,c,f){cle=c;opts=el;filtre=f||(()=>true);peindreOptions()},horsDe(){opts=opts0;filtre=null},maj(joueur,auto){porte.hidden=!(marche()&&mode()==='dehors'&&!auto&&Math.hypot(joueur.x-PORTE[0],joueur.z-PORTE[1])<2.4)}}}

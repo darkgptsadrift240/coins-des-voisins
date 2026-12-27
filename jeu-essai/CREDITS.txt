@@ -8,6 +8,13 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), fichiers allégés pou
 - « DiffuseTransmissionPlant » : Eric Chadwick / Darmstadt Graphics Group (modèle d'origine : Rico Cilliers, domaine public)
 - Véhicules (autos, pick-up) : Comrade1280 (Sketchfab)
 - 4 roues : julio.mnn (Sketchfab)
+- Chars de drift, carrosseries allégées, sans écussons ni plaques :
+  « 1992 Nissan Silvia S13 » : bagged_ls (https://sketchfab.com/lstance)
+  « Toyota AE86 Sprinter Trueno Zenki » : Martin Trafas (https://sketchfab.com/Bexxie)
+  « FREE 1975 Porsche 911 (930) Turbo » : Lionsharp Studios (https://sketchfab.com/lionsharp)
+  « 1985 Mazda RX-7 MK2 (FC) Coupe » : Res1n (https://sketchfab.com/Res1n)
+  « Realistic JDM Rim Pack » : Visthétique (https://sketchfab.com/visthetique), jantes allégées
+  Les noms et les formes de ces autos appartiennent à leurs fabricants ; le jeu n’est lié à aucun d’eux.
 
 - Chiens : « Barry — PetFlow team, the University of Hong Kong » (https://github.com/jackysywk/barry).
   Modifié : pelages repeints (berger allemand, malamute, husky et autres), malamute étoffé, animations et textures allégées.
@@ -17,7 +24,94 @@ Plancher, brique : textures des exemples three.js (https://github.com/mrdoob/thr
 Éclairage de pièce : BabylonJS Assets (https://github.com/BabylonJS/Assets), CC BY 4.0.
 Personnages : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt).
 
+Pièces des chars, mags et piste du lac : faits sur mesure pour « Chez moi ».
 Poules, coqs et aquarium : faits sur mesure pour « Chez moi ».
 - Lièvre, lapin, renard, raton laveur : fabriqués pour « Chez moi »
 
 Carte des rues et empreintes des maisons : © les contributeurs d’OpenStreetMap (licence ODbL), https://www.openstreetmap.org/copyright
+
+Le bord de l'eau
+- Personnages et mouvements : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt), modèles allégés.
+- « River rocks scan » de CommonSpence (Sketchfab), CC BY 4.0 : la grève, projetée en image.
+- « Galaxy Kayak Rider » de BlueMesh / VapTor (Sketchfab), CC BY 4.0 : kayak et pagaie, repeints et allégés, logo enlevé.
+- « Korg PA588 3D » de madde.g (Sketchfab), CC BY 4.0 : le clavier du DJ, allégé, marque enlevée.
+- « Fishing supplies set » de FrodoUndead (Sketchfab), CC BY 4.0 : la pêche.
+- « Sci-fi security camera » de ItsKrish7 (Sketchfab), CC BY 4.0 : la caméra du stationnement, allégée.
+- Postes de radio : annuaire Radio Browser (radio-browser.info). La musique vient des postes eux-mêmes.
+
+Circuits de course
+- Tracés des pistes, bâtiments et chemins : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Noms, commanditaires et pilotes inventés.
+- Moteurs, pneus, impacts et ambiance : sons simulés par le jeu lui-même (moteurs.js), aucun enregistrement.
+
+Le party, la boutique de tatou et les intérieurs de char
+- Nouveaux personnages et gestes de marche : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt), modèles allégés.
+- Motifs de tatou : une dizaine dessinés pour « Chez moi » (encre.js) ; les 32 autres viennent d’Openclipart (openclipart.org), domaine public (CC0), recadrés et recolorés. Merci à leurs auteurs, dont johnny_automatic, liftarn, architetto francesco et Graig Ryan Smith. Collection : github.com/cyanidecupcake/openclipart-svg.
+- Intérieurs : tirés de « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas et de « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n (Sketchfab, CC BY 4.0), allégés, volant déplacé à gauche, écusson enlevé.
+
+Les animaux réalistes (poules, coq, canards, oies, moineau, vaches, chevreuil, beagle, âne, chèvres, chevaux, cochon, mouton)
+  Microsoft Rocketbox, licence MIT (voir LICENCE_Rocketbox.txt). Allégés, puis animés maison (marche, tête, queue).
+Manon, Ruby, Mado, Flammèche et le reste du monde du party : Microsoft Rocketbox, licence MIT.
+La scène, le kit de DJ, les caisses de son, la boucane, les toilettes, l’épluchette, les p’tites bêtes, l’île, les échecs, les maringouins : faits maison.
+Le clip sur l’écran géant : « Épluchette entre voisins », le clip du site Le Coin des Voisins.
+
+Pistes : la foule des estrades est cuite à partir des personnages Microsoft Rocketbox (licence MIT). Le paddock, le lac et la pisciculture sont faits maison ; écuries et commerces inventés.
+
+Le bar de Jess, le feu en tipi, les danses, les lasers et le plancher de lumière : faits maison. Jess et la nouvelle jongleuse de feu sont des personnages Microsoft Rocketbox (licence MIT) rhabillés pour le jeu. Noms des consommations inventés.
+
+La chute Montmorency, son pont, la Dame Blanche, l’escalier, le manoir, l’île d’Orléans et son pont : sculptés à la main d’après les mesures publiques (83 m de haut, 46 m de large). Aucune image ni donnée de Google.
+Les feux d’artifice, les applaudissements, le grondement de la chute et le chat (dix pelages) : faits maison.
+
+L’off-road (le chemin des poteaux) : terrain, pylônes, pont, bouette et vue sur Beauport faits maison ; tracé inventé.
+
+Les p’tits jeux du party (poches, cloche au marteau, dards) : faits maison.
+Les quatre décors de scène (grange, rock, vieux théâtre, ruelle) et tous les instruments : faits maison, enseignes et marques inventées. Musiciens : personnages Microsoft Rocketbox (licence MIT).
+
+Les piétons du village, le pardon et la cote « bon citoyen » (dans le jeu seulement) : faits maison ; monde inventé.
+
+Le village : maisons, commerces, patinoire, hockey, Sentier du Relais, abris d’auto, chars stationnés, montagnes, pancartes et menus faits maison ; commerces et joueurs inventés. Rues : © les contributeurs d’OpenStreetMap.
+Le golf du Boisé : neuf trous, voiturette, bâtons et sons faits maison ; tracé et noms inventés.
+Mon plan de maison (l’éditeur, les murs, les portes, les fenêtres, les planchers dessinés) : fait maison.
+Le soir, la nuit d’hiver et l’aurore boréale : faits maison (calculés par le jeu, aucune photo).
+
+Les manettes reconnues sans installation : correspondances tirées de SDL_GameControllerDB (mdqinc/SDL_GameControllerDB), licence zlib, liste réduite aux manettes de Windows.
+
+LES VRAIS VÉHICULES, LA CASERNE, LES STATIONS ET LES OBJETS DU VILLAGE
+Modèles 3D libres (licence Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/), trouvés sur Sketchfab par la collection Objaverse.
+Tous ont été modifiés pour le jeu : allégés, remis à l’échelle, textures regroupées, textes et logos enlevés ou francisés.
+- « Generic civil service vehicles pack » par Comrade1280 (camion de pompier, autobus, vidanges, service, remorque, colis)
+- « Maintenance vehicles » par ondrasaur (voirie)
+- « FireEngine Coursework for XYZ » par Bestolkovaya (camion échelle)
+- « 2001 Crown Victoria Police Interceptor Game Prop » par 8sianDude (police)
+- « LCT 3000 '95 », « LCT 3000 '07 », « Shvan '92 », « Shvan '92 Ambulance », « Bokaroo '67 », « Kiri '10 », « Kiri '86 », « Urban '10 », « Conquer '89 Pickup », « Lightbody Lifted '85 », « Fairheaven LT '80 », « Fairheaven SW '84 », « Negotiator '80 », « Milano '95 » par Daniel Zhabotinsky (camions et autos)
+- « Fire Department Building » par jimbogies · « Gas pump » par alvaro932 · « Classic Park Bench (Low Poly) » par Berk Gedik · « Fire Hydrant » par TraianDumbrava · « Shopping Cart » par AdrianXY
+- « Convenience Store Shelves » par ellieharrodine · « Groceries Pack » par tulex_art · « Display Case for Groceries » par Kirill Chechin · « Game Ready Food Asset Pack » et « Sub Sandwich » par Meerschaum Digital · « Low Poly Soda Pack » par BillieBones · « Package Low » par Bowen154
+- « Slush machine » par timmy · « Soda Fountain Machine » par diegogarcia_05 · « Soda Fountain Fast Food Cup » par arctiem · « Coffee Shop Cup » par David Zerba
+- « Low poly bar table and booths set » par anDDDres · « Table Chair Restaurant Pack » par chris_models
+- « Church Pew Bench » par tori.cane · « Candlestands » par soidev · « Empty Cross » par VHM777 · « Game Assets / Old Organ » par Valentin.Szabo · « Stained Glass Window, Southwark Cathedral » par Thomas Flynn · « Dome window | Stained glass » par lavakongen
+- « Fire Hose Cabinet » par RED2000 · « Fire extinguisher » par Nick Pekarsky · « Closed Cardboard Box » par sharpened · « Parcel 01 » par tblunden
+- « Mannequin (1900s) » par Aleksei Moskvin · « sneakers » par abazibiz · « Teddy Bear » par Schmoldt5000 · « BMX Bike » par Erdem Dağdelen · « Basketball Hoop » par paethon · « Lawn Mower Low Poly » par Batuhan13
+Objets, textures de neige, d’asphalte, de planchers et ciel d’hiver (Winter Lake 01) : Poly Haven (polyhaven.com), domaine public (CC0). La rue d’hiver, le stationnement et le plancher de vinyle sont composés à partir de ces photos.
+Montagnes boisées, bacs à roulettes, boîtes à malle, façades, enseignes, intérieurs, feu, fumée, eau, sirène, orgue et GPS : faits maison. Commerces, compagnies, prix et noms : inventés. Pompiers, police, pharmaciens, clients : personnages Microsoft Rocketbox (licence MIT), modifiés.
+
+Véhicules ajoutés, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), modifiés : allégés, recolorés, sans écussons ni plaques, roues, skis et guidons séparés :
+- « American Muscle car » de massive-graphisme, https://sketchfab.com/3d-models/american-muscle-car-35d0e4c2310344f88823d7dbf955af26
+- « 1965 Ford Mustang » de David_Holiday, https://sketchfab.com/3d-models/1965-ford-mustang-7e93cc22b96a4788897a513374ef4486
+- « Quad Bike 3d » de Tech developers, https://sketchfab.com/3d-models/quad-bike-3d-aa9d465112c8419a832f204e0d97fa52
+- « Suzuki Quadzilla 500 ATV » et « Yamaha raptor ATV » de moto man 135, https://sketchfab.com/csharp122705
+
+LA CARTE DE SAINTE-BRIGITTE-DE-LAVAL
+- Rues, noms, sentiers, cours d’eau, poteaux, pylônes, parcs et places : © les contributeurs d’OpenStreetMap, licence ODbL 1.0 (openstreetmap.org/copyright)
+- Empreintes des bâtisses manquantes : Microsoft, « Canadian Building Footprints », licence ODbL
+- Relief au laser (MNT) et hauteur des arbres (MHC) : gouvernement du Québec, ministère des Ressources naturelles et des Forêts, « Données lidar du Québec », licence CC BY 4.0. Modifiés : rééchantillonnés, rues adoucies, rivière mise à niveau.
+- Couleur des toits, sorte des arbres et piscines : tirées des photos aériennes de l’Inventaire écoforestier du Québec méridional, gouvernement du Québec, licence CC BY 4.0
+- Année, étages et genre des maisons : rôle d’évaluation foncière ouvert, ministère des Affaires municipales et de l’Habitation, licence CC BY 4.0. Aucun propriétaire, aucune adresse ni valeur gardés.
+- Relief hors du laser : AWS Terrain Tiles (données ouvertes, voir registry.opendata.aws/terrain-tiles)
+Les arbres, les maisons, les roches, la glace, l’eau, les pylônes et les plaques de rue sont faits maison à partir de ces données. Les commerces et leurs noms sont inventés.
+
+Arbres feuillus : générés avec ez-tree, de Daniel Greenheck (licence MIT).
+Matières, ciels, plantes et objets scannés : Poly Haven (domaine public, CC0).
+Ruisseaux, sentiers, parcs, terrains de sport : © les contributeurs d'OpenStreetMap (ODbL).
+
+Cours à scrap, vieux loader, grange, presse, remorques, dépôt du coin : faits sur mesure pour « Chez moi ». Contours des terrains : © les contributeurs d’OpenStreetMap. Noms de commerces inventés.
+
+Sons des échappements : réponses impulsionnelles tirées de « engine-sim », Copyright 2022 AngeTheGreat (Ange Yaghi), licence MIT (texte complet : LICENCE_engine-sim.txt). Raccourcies et ramenées à 32 kHz ; moteurs, backfires et pneus calculés maison.
