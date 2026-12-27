@@ -1,0 +1,1 @@
+cd /home/claude/drift; V="$1" S=${2:-0} P=$((8840+RANDOM%100)) timeout 215 python3 /tmp/lieu.py 2>&1 | grep -v "HTTP/1\|code 404" | grep -v "File \"\|\^\^\|~~\|socketserver\|self\." | cut -c1-500 | tail -20

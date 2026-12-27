@@ -5,7 +5,7 @@ async def main():
         E=[];b,p=await ouvrir(pw,int(os.environ.get('PORT','8995')),larg=1000,haut=720);ev=p.evaluate;p.on('pageerror',lambda e:E.append(str(e)[:300]));p.on('console',lambda m:m.type=='error' and 'GPU' not in m.text and '404' not in m.text and E.append('C '+m.text[:400]))
         await ev("()=>{__j.R.setAnimationLoop(null);for(let i=0;i<20;i++)__j.avancer(1,.05);__j.montrer()}");ok('chez nous s’affiche',not E,E)
         await ev("async()=>{await __j.allerRoute('route');__j.avancer(20,.05);__j.montrer();__j.avancer(5,.05);__j.montrer()}");ok('le village charge pis s’affiche',not E,E);X=await ev("()=>__j.chemin.X")
-        L=await ev("()=>__j.chemin.lots().filter(l=>l.vrai).map(l=>[l.style,Math.round(l.x),Math.round(l.z)])");print(L);ok('trois postes à gaz, dont celui du 247',sum(1 for l in L if l[0] in('coin','express','station'))==3,L)
+        L=await ev("()=>__j.chemin.lots().filter(l=>l.vrai).map(l=>[l.style,Math.round(l.x),Math.round(l.z)])");print(L);ok('trois postes à gaz, dont celui du 247',sum(1 for l in L if l[0] in('coin','express','domaine'))==3,L)
         P=[l[0] for l in L if l[0] in('pharmacie','sousmarin','veterinaire','dentiste')];ok('la plaza dans le bon ordre',P==['pharmacie','sousmarin','veterinaire','dentiste'],P)
         # à pied : on marche vraiment
         r=await ev("async()=>{const J=__j,X=J.chemin.X;J.voyager(X-60,-210,0);await J.chemin.preparer(X-60,-210);J.avancer(4,.05);const p=J.persos.dehors.g.position,a=[p.x,p.z];J.touches.a=1;J.avancer(60,.05);J.touches.a=0;return Math.hypot(p.x-a[0],p.z-a[1])}");ok('on marche dans la rue',r>2,r)

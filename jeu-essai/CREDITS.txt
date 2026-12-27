@@ -111,3 +111,5 @@ Les arbres, les maisons, les roches, la glace, l’eau, les pylônes et les plaq
 Arbres feuillus : générés avec ez-tree, de Daniel Greenheck (licence MIT).
 Matières, ciels, plantes et objets scannés : Poly Haven (domaine public, CC0).
 Ruisseaux, sentiers, parcs, terrains de sport : © les contributeurs d'OpenStreetMap (ODbL).
+
+Cours à scrap, vieux loader, grange, presse, remorques, dépôt du coin : faits sur mesure pour « Chez moi ». Contours des terrains : © les contributeurs d’OpenStreetMap. Noms de commerces inventés.
