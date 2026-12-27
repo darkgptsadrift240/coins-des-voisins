@@ -1,10 +1,10 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole} from './cabosse.js?v=2612262037';
+import {usureTole} from './cabosse.js?v=2612262047';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612262037';
-import {ouvrants} from './ouvrants.js?v=2612262037';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612262047';
+import {ouvrants} from './ouvrants.js?v=2612262047';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -35,6 +35,7 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   for(const q of[...acc.children]){acc.remove(q);q.geometry.dispose()}o.accessoires(acc,c,I);o.neon(p,I.larg,I.L,c.n||0)};
  p.userData.habiller=habiller;
  let on_='';p.userData.lumieres=(on,eclat,frein)=>{if(!pret)return;const n=eclat?2:on,c=n+'|'+frein;if(c===on_)return;on_=c;const{lum,I}=pret;if(n||frein)p.add(lum.g);else lum.g.removeFromParent();for(const h of lum.av){h.visible=!!n;h.scale.setScalar(n===2?1.5:.95)}lum.sol.visible=!!n;lum.sol.material.opacity=n===2?.7:.4;for(const h of lum.ar){h.visible=!!n||frein;h.material.opacity=frein?1:.45;h.scale.setScalar(frein?.8:.5)}void I};
+ p.userData.patiner=(d,av)=>{if(!pret)return;for(const r of pret.roues)if(!!r.av===av){r.ang=(r.ang+d/(r.pivot.position.y||r.r))%6.2831853;r.tourne.rotation.x=r.ang}};
  p.userData.rouler=(d,volant)=>{if(!pret)return;for(const r of pret.roues){r.ang=(r.ang+d/(r.pivot.position.y||r.r))%6.2831853;r.tourne.rotation.x=r.ang;if(r.av)r.pivot.rotation.y+=(volant*.46-r.pivot.rotation.y)*.3}};
  charger(N.f).then(M=>{const cab=new THREE.Group(),acc=new THREE.Group(),serie=new THREE.Group(),G={},E=new THREE.Matrix4().makeScale(K,K,K);cab.name='caisse';
   M.corps.updateMatrixWorld(true);M.corps.traverse(q=>{if(!q.isMesh)return;const g=enFlot(q.geometry).applyMatrix4(q.matrixWorld).applyMatrix4(E);for(const n in g.attributes)if(!/^(position|normal|uv)$/.test(n))g.deleteAttribute(n);(G[q.material.name]||=[q.material,[]])[1].push(g)});
@@ -66,6 +67,7 @@ export const siegeDe=cle=>{const n=ENGINS[cle];return n?[n.s[0]*n.e,n.s[1]*n.e,n
 export function engin(p,cle,o){const N=ENGINS[cle],K=N.e;const reserve=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,2.4),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.55;reserve.name='reserve';p.add(reserve);let pret=null;
  p.userData.habiller=()=>{if(!pret)return;const c=o.reglage()||{},T=o.teinteDe(c);if(pret.peint){pret.peint.color.set(T||N.col);o.finir(pret.peint,c)}else if(pret.rep){pret.rep.userData.u.tk.value=T||N.t!=='jaune'?1:0;pret.rep.userData.u.tc.value.set(T||N.col)}o.neon(p,pret.l,pret.L,c.n||0)};
  let on_='';p.userData.lumieres=(on,eclat,frein)=>{if(!pret)return;const n=eclat?2:on,c=n+'|'+frein;if(c===on_)return;on_=c;const{g,av,ar,sol}=pret.lum;if(n||frein)p.add(g);else g.removeFromParent();av.visible=!!n;av.scale.setScalar(n===2?1.4:.9);sol.visible=!!n;ar.visible=!!n||frein;ar.material.opacity=frein?1:.45};
+ p.userData.patiner=(d,av)=>{if(!pret)return;for(const r of pret.roues)if(!!r.av===av){r.ang=(r.ang+d/r.r)%6.2831853;r.tourne.rotation.x=r.ang}};
  p.userData.rouler=(d,v)=>{if(!pret)return;for(const r of pret.roues){r.ang=(r.ang+d/r.r)%6.2831853;r.tourne.rotation.x=r.ang;if(r.av)r.pivot.rotation.y+=(v*.5-r.pivot.rotation.y)*.3}for(const t of pret.tourne)t.pivot.rotation.y+=(v*t.k-t.pivot.rotation.y)*.3};
  charger(N.f).then(M=>{const E=new THREE.Matrix4().makeScale(K,K,K),G={},mats={};M.corps.updateMatrixWorld(true);M.corps.traverse(q=>{if(q.isMesh)(G[q.material.name]||=[q.material,[]])[1].push(enFlot(q.geometry).applyMatrix4(q.matrixWorld).applyMatrix4(E))});
   const cab=new THREE.Group();for(const n in G){const m=mats[n]=G[n][0].clone();for(const g of G[n][1]){const q=new THREE.Mesh(g,m);q.castShadow=n!=='vitre';q.receiveShadow=true;if(n==='vitre'){m.transparent=true;m.opacity=.34;m.color.set('#8fa3ad');m.depthWrite=false;q.renderOrder=3}cab.add(q)}}if(N.t&&mats.caisse)repeint(mats.caisse,N.t);p.add(cab);p.remove(reserve);

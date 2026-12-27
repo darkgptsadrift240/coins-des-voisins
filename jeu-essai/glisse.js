@@ -2,8 +2,8 @@
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2612262037';
-import {pentures} from './portes.js?v=2612262037';
+import {monter} from './habitacle.js?v=2612262047';
+import {pentures} from './portes.js?v=2612262047';
 
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze 10 branches','Chrome fumé 5 branches','Grillage or','Laque noire 6 branches'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];
@@ -102,6 +102,7 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){const [cl
   /* juste la saleté */rincer(){const U=usureDe(cle);U.s=0;if(pret)pret.u.sale.value=0;garderU()},
   laver(){USURE[cle]={s:0,g:0,d:[]};bosses=-1;user();garderU()},etat:()=>({...usureDe(cle)})};
  /* les roues tournent pour vrai : avance en mètres, volant de -1 à 1 */
+ p.userData.patiner=(d,av)=>{if(!pret)return;for(const r of pret.roues)if(!!r.avant===av){r.angle=(r.angle+d/(pret.Me.rayon*longueur/pret.Me.long))%(Math.PI*2);r.tourne.rotation.x=r.s*r.angle}};
  p.userData.rouler=(d,volant)=>{if(!pret)return;for(const r of pret.roues){r.angle=(r.angle+d/(pret.Me.rayon*longueur/pret.Me.long))%(Math.PI*2);r.tourne.rotation.x=r.s*r.angle;if(r.avant)r.pivot.rotation.y+=(volant*.52-r.pivot.rotation.y)*.3}};
  lire(fichier).then(R=>{const Me=R.mes,K=longueur/Me.long,tout=new THREE.Group(),caisse=new THREE.Group(),pieces=new THREE.Group();tout.scale.setScalar(K);tout.add(caisse);caisse.add(pieces);
   const u={col2:{value:new THREE.Color()},liv:{value:0},sale:{value:0},graf:{value:0}},paint=peinture(u),D={side:THREE.DoubleSide},chromeM=M('#d6dade',{metalness:.95,roughness:.16,...D}),bas2=fichier==='ae86'?M('#141518',{roughness:.3,metalness:.3,...D}):null,noirM=M('#17181b',{roughness:.55,metalness:.25,...D}),verre=M('#28323d',{roughness:.06,metalness:.75,...D}),trou=M('#050506',{roughness:1,metalness:0,...D}),capotM=M('#1c1d21',{roughness:.3,metalness:.5,...D});

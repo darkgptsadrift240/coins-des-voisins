@@ -58,21 +58,22 @@ function batir(){if(groupe)return;groupe=new THREE.Group();groupe.position.x=LX;
 const NT=420,tp=new Float32Array(NT*2*4*3),ti=[];for(let i=0;i<NT*2;i++)ti.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);
 const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(tp,3).setUsage(THREE.DynamicDrawUsage));tg.setIndex(ti);
 const traces=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:'#4b6474',transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));traces.frustumCulled=false;traces.visible=false;scene.add(traces);
-let it=0,der=[null,null];
+const it=[0,0];let der=[null,null];
 function tracer(r,x,z,cx,cz){const y=k.haut(x,z)+.035,a=[x-cx,y,z-cz],b=[x+cx,y,z+cz],d=der[r];if(d&&Math.hypot(d[0][0]-a[0],d[0][2]-a[2])<.22)return;
- if(d&&Math.hypot(d[0][0]-a[0],d[0][2]-a[2])<3){tp.set([...d[0],...d[1],...a,...b],(it*2+r)*12);tg.attributes.position.needsUpdate=true;traces.visible=true;if(r)it=(it+1)%NT}der[r]=[a,b]}
-function effacer(){tp.fill(0);tg.attributes.position.needsUpdate=true;traces.visible=false;der=[null,null];it=0}
+ if(d&&Math.hypot(d[0][0]-a[0],d[0][2]-a[2])<3){tp.set([...d[0],...d[1],...a,...b],(it[r]*2+r)*12);tg.attributes.position.needsUpdate=true;traces.visible=true;it[r]=(it[r]+1)%NT}der[r]=[a,b]}
+function effacer(){tp.fill(0);tg.attributes.position.needsUpdate=true;traces.visible=false;der=[null,null];it[0]=it[1]=0}
 
 /* ---------- la neige qui lève ---------- */
 const NP=matchMedia('(max-width:820px)').matches?240:460,pp=new Float32Array(NP*3),pa=new Float32Array(NP*2),pv=Array.from({length:NP},()=>({v:0,m:1,x:0,y:0,z:0}));
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));pg.setAttribute('aa',new THREE.BufferAttribute(pa,2).setUsage(THREE.DynamicDrawUsage));
-const nuage=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:600},c:{value:new THREE.Color('#f2f7ff')}},vertexShader:'attribute vec2 aa;uniform float h;varying float a;void main(){a=aa.y;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,aa.x*h/max(.5,-p.z));gl_Position=projectionMatrix*p;}',
- fragmentShader:'varying float a;uniform vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float f=smoothstep(1.,.1,d)*a;if(f<.01)discard;gl_FragColor=vec4(c,f);}'}));nuage.frustumCulled=false;nuage.visible=false;nuage.renderOrder=4;scene.add(nuage);
+const nuage=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:600},fu:{value:0},c:{value:new THREE.Color('#f2f7ff')}},vertexShader:'attribute vec2 aa;uniform float h;varying float a;varying float g;void main(){a=aa.y;g=fract(float(gl_VertexID)*.61803)*6.2832;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,aa.x*h/max(.5,-p.z));gl_Position=projectionMatrix*p;}',
+ fragmentShader:`varying float a;varying float g;uniform vec3 c;uniform float fu;float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.98,78.23)),dot(i+vec2(1.,0.),vec2(12.98,78.23)),dot(i+vec2(0.,1.),vec2(12.98,78.23)),dot(i+1.,vec2(12.98,78.23))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}
+void main(){vec2 u=gl_PointCoord-.5;float d=length(u)*2.;float f=smoothstep(1.,.1,d)*a;vec3 k=c;if(fu>.5){/* une vraie volute : du creux, du plein, plus pâle en haut */vec2 r=mat2(cos(g),sin(g),-sin(g),cos(g))*u*3.2+g*7.;float n=n2(r)*.6+n2(r*2.3+3.)*.4;f=smoothstep(1.,.15,d+(n-.5)*.75)*a*(.35+1.1*n);k=c*(.74+.30*n-.26*u.y);}if(f<.008)discard;gl_FragColor=vec4(k,f);}`}));nuage.frustumCulled=false;nuage.visible=false;nuage.renderOrder=4;scene.add(nuage);
 let ip=0,vives=0;
 /* la boucane des pneus : plus grosse, elle reste dans les airs pis elle monte tranquillement */
 let boucane=false;
 function lever(x,y,z,vx,vz,f){const p=pv[ip];ip=(ip+1)%NP;p.v=p.m=boucane?1.3+Math.random()*1.5:.7+Math.random()*.7;p.b=boucane;p.x=vx*.25+(Math.random()-.5)*1.4;p.y=.5+Math.random()*1.1*f;p.z=vz*.25+(Math.random()-.5)*1.4;p.f=f;pp[(ip+NP-1)%NP*3]=x;pp[(ip+NP-1)%NP*3+1]=y;pp[(ip+NP-1)%NP*3+2]=z;vives=2.9}
-function vent(dt){if(vives<=0){nuage.visible=false;return}vives-=dt;nuage.visible=true;nuage.material.uniforms.h.value=k.hauteurEcran();for(let i=0;i<NP;i++){const p=pv[i];if(p.v<=0){pa[i*2+1]=0;continue}p.v-=dt;if(p.b){p.y+=(.55-p.y)*dt*1.4;p.x*=1-dt*1.1;p.z*=1-dt*1.1}else p.y-=1.1*dt;const t=1-p.v/p.m;pp[i*3]+=p.x*dt;pp[i*3+1]=Math.max(.05,pp[i*3+1]+p.y*dt);pp[i*3+2]+=p.z*dt;pa[i*2]=p.b?(.7+5.2*Math.sqrt(t))*(.55+.45*p.f):(.5+2.1*t)*(.5+.5*p.f);pa[i*2+1]=p.b?Math.min(1,t*9)*Math.pow(1-t,1.4)*.30*p.f:Math.max(0,p.v/p.m)*.34*p.f}
+function vent(dt){if(vives<=0){nuage.visible=false;return}vives-=dt;nuage.visible=true;nuage.material.uniforms.h.value=k.hauteurEcran();for(let i=0;i<NP;i++){const p=pv[i];if(p.v<=0){pa[i*2+1]=0;continue}p.v-=dt;if(p.b){p.y+=(.55-p.y)*dt*1.4;p.x*=1-dt*1.1;p.z*=1-dt*1.1}else p.y-=1.1*dt;const t=1-p.v/p.m;pp[i*3]+=p.x*dt;pp[i*3+1]=Math.max(.05,pp[i*3+1]+p.y*dt);pp[i*3+2]+=p.z*dt;pa[i*2]=p.b?(.7+5.2*Math.sqrt(t))*(.55+.45*p.f):(.5+2.1*t)*(.5+.5*p.f);pa[i*2+1]=p.b?Math.min(1,t*9)*Math.pow(1-t,1.4)*.155*p.f:Math.max(0,p.v/p.m)*.34*p.f}
  pg.attributes.position.needsUpdate=pg.attributes.aa.needsUpdate=true}
 
 /* ---------- les points ---------- */
@@ -103,16 +104,17 @@ function bilan(){banquer();const t=defi.total,m=memoire(),neuf=t>m.defi;defi=nul
  fin.textContent='';const l=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;fin.append(e);return e};l('h3','🏁 '+nb(t)+' points');l('p',neuf&&t?'Nouveau record !':'Ton record : '+nb(m.defi));const b=l('button','🔁 Encore');b.id='dencore';b.onclick=lancer;const f=l('button','Fermer');f.id='dfermer';f.onclick=()=>fin.hidden=true;fin.hidden=false}
 
 /* à chaque image où on conduit : e = {actif, beta, vit, x, z, cap, vx, vz, demi:[largeur, longueur], choc} */
-let avantX=null;
-function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.color.set(as?'#141416':'#4b6474');traces.material.opacity=as?.6:.42;nuage.material.uniforms.c.value.set(e?.herbe?'#8d7b5c':as?k.teinteFumee?.()||'#d5d7da':'#f2f7ff');boucane=!!as&&!e?.herbe}document.body.classList.toggle('auto',!!e);
+let avantX=null,noir=0;
+function maj(dt,e){vent(dt);compteur();{const as=k.asphalte?.();traces.material.color.set(as||noir>0?'#141416':'#4b6474');traces.material.opacity=as||noir>0?.62:.42;nuage.material.uniforms.c.value.set(e?.herbe?'#8d7b5c':as||noir>0?k.teinteFumee?.()||'#d5d7da':'#f2f7ff');nuage.material.uniforms.fu.value=as||noir>0?1:0;boucane=!!as&&!e?.herbe}document.body.classList.toggle('auto',!!e);
  if(e){if(avantX!==null&&Math.abs(e.x-avantX)>30)effacer();avantX=e.x;traces.position.y=-k.base()}
  if(groupe)groupe.visible=!!k.la();
  if(defi&&!k.la())arreter();
  if(!e){der=[null,null];if(!defi)hud.hidden=true;if(pts)pts=duree=0;if(defi&&!k.la())arreter()}
  else{const fort=Math.min(1,Math.abs(e.beta)*1.8)*Math.min(1,e.vit/6);
   if(e.actif&&fort>.08){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi;for(const r of[0,1]){const q=r?1:-1,x=e.x+q*w*.72*c-l*.6*s,z=e.z-q*w*.72*s-l*.6*c;tracer(r,x,z,c*.11,-s*.11);if(Math.random()<dt*46*fort)lever(x,k.haut(x,z)-k.base()+.12,z,e.vx,e.vz,fort)}}
-  else der=[null,null];
-  /* les gaz au fond, le frein à bras tiré : ça boucane sur place */if(e.brule){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi;if(Math.random()<dt*52){const q=Math.random()<.5?-1:1,x=e.x+q*w*.75*c-l*.62*s,z=e.z-q*w*.75*s-l*.62*c;lever(x,k.haut(x,z)-k.base()+.14,z,-s*7,-c*7,.95)}}
+  else if(!e.brule&&!e.elan)der=[null,null];
+  /* le show : gaz + frein, les roues motrices boucanent sur place ; tu lâches le frein, ça part en laissant ses deux traces */const show=e.brule||e.elan||0;if(show){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi,L=(e.axe==='av'?.60:-.60)*l,b0=boucane;boucane=!e.herbe;for(const r of[0,1]){const q=r?1:-1,x=e.x+q*w*.74*c+L*s,z=e.z-q*w*.74*s+L*c;if(!(e.actif&&fort>.08))tracer(r,x,z,c*.12,-s*.12);let n=dt*(e.brule?20+34*e.brule:30*e.elan);while(n>0){if(Math.random()<n)lever(x+(Math.random()-.5)*.25,k.haut(x,z)-k.base()+.12,z+(Math.random()-.5)*.25,e.brule?-s*(3+6*e.brule):e.vx*.5-s*2,e.brule?-c*(3+6*e.brule):e.vz*.5-c*2,e.brule?.45+.6*e.brule:.35+.5*e.elan);n--}}boucane=b0;noir=8}
+  noir=Math.max(0,noir-dt)
   if(e.neige>.12&&e.vit>1.4&&Math.random()<dt*70*Math.min(1,e.vit/7)){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi,q=Math.random()<.5?-1:1,a=e.recule?-1:1,x=e.x+q*w*.8*c+a*l*.75*s,z=e.z-q*w*.8*s+a*l*.75*c;lever(x,k.haut(x,z)-k.base()+.25+e.neige*.6,z,e.vx*1.3,e.vz*1.3,.55+Math.min(.45,e.neige))}
   if(e.herbe&&e.vit>3&&Math.random()<dt*40){const s=Math.sin(e.cap),c=Math.cos(e.cap),[w,l]=e.demi,q=Math.random()<.5?-1:1;lever(e.x+q*w*.8*c-l*.6*s,.12,e.z-q*w*.8*s-l*.6*c,e.vx*.6,e.vz*.6,.5)}
   if(e.choc)perdre();
