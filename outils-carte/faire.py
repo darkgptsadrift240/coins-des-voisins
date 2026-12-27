@@ -4,7 +4,7 @@ from scipy import ndimage as nd
 from collections import defaultdict
 O=json.load(open('sainte_brigitte_osm.json'));cx,cz=json.load(open('cale.json'))
 f=lambda q:(round(cx[0]*(q[1]+71.2)+cx[1]*(q[0]-46.98)+cx[2],1),round(cz[0]*(q[1]+71.2)+cz[1]*(q[0]-46.98)+cz[2],1))
-B=(-3950,3950,-12650,4350);ded=lambda p:B[0]<p[0]<B[1] and B[2]<p[1]<B[3]
+B=(-3950,3950,-12650,4560);ded=lambda p:B[0]<p[0]<B[1] and B[2]<p[1]<B[3]
 A0=np.frombuffer(gzip.open('sainte_brigitte_relief.gz').read(),'<i2').reshape(916,431)/20.;X0,Z0=-4300,-13300
 AUTO={'primary','primary_link','secondary_link','tertiary_link','road','secondary','tertiary','residential','unclassified','living_street'}
 rues=[];service=[];sent=[]

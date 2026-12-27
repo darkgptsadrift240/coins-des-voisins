@@ -145,7 +145,7 @@ def houx():
         for q in range(int(l/20)):
             if w<15:t=random.random();px,py=x+(X-x)*t+random.uniform(-12,12),y+(Y-y)*t+random.uniform(-12,12);r=random.uniform(9,14);c=co((150,34,30));d.ellipse([px-r,py-r,px+r,py+r],fill=c);d.ellipse([px-r*.5,py-r*.6,px,py-r*.1],fill=(206,96,84,255))
         for s in range(3 if w>14 else 2):br(X,Y,a+random.uniform(-.62,.62),l*random.uniform(.66,.9),w*.66)
-    for k in range(5):br(S*.5+random.uniform(-60,60),S,-math.pi/2+(k-2)*.30+random.uniform(-.1,.1),235,24)
+    for k in range(10):br(S*.5+random.uniform(-60,60),S,-math.pi/2+(k-4.5)*.115+random.uniform(-.05,.05),random.uniform(160,196),19)
     return im
 def soleils():
     im,d=pl()
@@ -164,7 +164,7 @@ def planche(T,f):
     A=Image.new('RGBA',(1024,1024),(0,0,0,0))
     for i,im in enumerate(T):
         # une ombre douce vers le bas pis dans le creux, pour que ce soit pas plat
-        a=np.array(im).astype(float);m=a[...,3]/255;fl=np.array(Image.fromarray((m*255).astype('u1')).filter(ImageFilter.GaussianBlur(26))).astype(float)/255;yy=np.linspace(0,1,S)[:,None];a[...,:3]*=(1.06-.42*fl**2*(.35+.65*yy))[...,None];im=Image.fromarray(np.clip(a,0,255).astype('u1'),'RGBA')
+        a=np.array(im).astype(float);bd=np.minimum(np.arange(S),np.arange(S)[::-1])[None,:]/70.+(np.array(Image.fromarray((np.random.rand(26,26)*255).astype('u1')).resize((S,S),Image.BICUBIC)).astype(float)/255-.5)*1.3;a[...,3]*=np.clip((bd-.12)*9,0,1);m=a[...,3]/255;fl=np.array(Image.fromarray((m*255).astype('u1')).filter(ImageFilter.GaussianBlur(26))).astype(float)/255;yy=np.linspace(0,1,S)[:,None];a[...,:3]*=(1.06-.42*fl**2*(.35+.65*yy))[...,None];im=Image.fromarray(np.clip(a,0,255).astype('u1'),'RGBA')
         # la couleur bave sous le bord transparent (pas de liseré noir)
         s=im.resize((248,248),Image.LANCZOS);b=np.array(s).astype(float);k=b[...,3:]/255;rgb=b[...,:3]*k
         for r in(1,2,4,8,16):

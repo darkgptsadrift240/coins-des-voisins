@@ -7,7 +7,7 @@ from PIL import Image,ImageDraw
 D=json.load(open('brut.json'));O=json.load(open('sainte_brigitte_osm.json'));cx,cz=json.load(open('cale.json'))
 f=lambda q:(round(cx[0]*(q[1]+71.2)+cx[1]*(q[0]-46.98)+cx[2],1),round(cz[0]*(q[1]+71.2)+cz[1]*(q[0]-46.98)+cz[2],1))
 R_=np.load('relief.npz');X0,Z0,X1,Z1=-4200,-12900,4200,4600
-B=(-3950,3950,-12650,4350);ded=lambda p:B[0]<p[0]<B[1] and B[2]<p[1]<B[3]
+B=(-3950,3950,-12650,4560);ded=lambda p:B[0]<p[0]<B[1] and B[2]<p[1]<B[3]
 demi=lambda g:4.6 if g in('secondary','tertiary') else 2.3 if g=='service' else 3.4
 osm=[];
 for e in O:
