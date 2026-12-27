@@ -20207,7 +20207,9 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  };
 
  // ---------- messages privés : dans leur table à eux, plus dans le paquet partagé ----------
- window.stripSecrets=function(p){const o=secrets0.apply(this,arguments);if(actif())o.messages=[];return o};
+ window.stripSecrets=function(p){const o=secrets0.apply(this,arguments);if(actif()){o.messages=[];
+   // les vieilles empreintes de mots de passe servent plus à rien : elles partent jamais dans le paquet
+   if(Array.isArray(o.users))o.users=o.users.map(u=>{if(!u||typeof u!=="object")return u;const r=Object.assign({},u);for(const c of ["password","pwHash","pwSalt","pwIter","tmpPw"])delete r[c];return r})}return o};
  let enSync=false,encore=false;
  async function messages(){
   if(!actif())return;
