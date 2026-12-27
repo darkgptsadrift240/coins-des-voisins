@@ -5,8 +5,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612271557';
-import {SAISON} from './terrain.js?v=2612271557';
+import {silhouette} from './silhouette.js?v=2612271623';
+import {SAISON} from './terrain.js?v=2612271623';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){

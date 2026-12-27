@@ -1,15 +1,15 @@
 /* Les places où on rentre pour vrai : épicerie, pharmacie, sous-marins, resto, église, caserne, mairie, poste, quincaillerie, motos, galeries.
    On se promène dedans, on ramasse des affaires, on jase au monde, on paye avec les points du jeu (jamais du vrai argent). Bâties quand tu pousses la porte. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612271557';
-import {objet} from './proches.js?v=2612271557';
-import {personne,plusDeGestes} from './foule.js?v=2612271557';
-import {bulle} from './village.js?v=2612271557';
-import {vehicule} from './vehicules.js?v=2612271557';
-import {SALLES,PROD} from './pieces.js?v=2612271557';
-import {DITS} from './dits.js?v=2612271557';
-import {matieres} from './lueur.js?v=2612271557';
-import {rayons} from './rayons.js?v=2612271557';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612271623';
+import {objet} from './proches.js?v=2612271623';
+import {personne,plusDeGestes} from './foule.js?v=2612271623';
+import {bulle} from './village.js?v=2612271623';
+import {vehicule} from './vehicules.js?v=2612271623';
+import {SALLES,PROD} from './pieces.js?v=2612271623';
+import {DITS} from './dits.js?v=2612271623';
+import {matieres} from './lueur.js?v=2612271623';
+import {rayons} from './rayons.js?v=2612271623';
 const NEON=c=>{if(NEON[c])return NEON[c];const q=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.25,roughness:.5});q.name='neon';return NEON[c]=q},CADRE=()=>{if(CADRE.m)return CADRE.m;const q=new THREE.MeshStandardMaterial({color:'#d3d7da',metalness:.4,roughness:.4});q.name='neon';return CADRE.m=q};
 const PI=Math.PI,A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),DX=4290,CLE='chezmoi_frigo';
 export function salles(k){

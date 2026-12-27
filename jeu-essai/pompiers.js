@@ -1,13 +1,13 @@
 /* La caserne 33 pis ses pompiers. Tu fonces dans une pompe à gaz : ça pogne en feu, le camion sort de la caserne avec la sirène, ils débarquent, déroulent le boyau,
    éteignent le feu, te font la leçon, ramassent leurs affaires pis retournent à la caserne. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {vehicule,halo} from './vehicules.js?v=2612271557';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612271557';
-import {saisir} from './prise.js?v=2612271557';
-import {brasier} from './brasier.js?v=2612271557';
-import {tas,matiere as m,jeterTas} from './tas.js?v=2612271557';
-import {un} from './proches.js?v=2612271557';
-import {bulle} from './village.js?v=2612271557';
+import {vehicule,halo} from './vehicules.js?v=2612271623';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612271623';
+import {saisir} from './prise.js?v=2612271623';
+import {brasier} from './brasier.js?v=2612271623';
+import {tas,matiere as m,jeterTas} from './tas.js?v=2612271623';
+import {un} from './proches.js?v=2612271623';
+import {bulle} from './village.js?v=2612271623';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const DITS={jase:['On lave le camion trois fois par semaine. Y brille plus que mon char.','La poutine de la caserne, le jeudi, c’est sacré.','Change les piles de ton avertisseur de fumée. C’est gratis pis ça sauve.','Le plus gros feu qu’on a eu ? Le BBQ à Gaston.','On est prêts en une minute. Moins si y a pas de café sur le feu.'],arrive:['Tout le monde recule ! On s’en occupe.','Le boyau, vite ! Fermez le gaz !'],eteint:['C’est beau, c’est éteint. Y a personne de blessé, c’est ça qui compte.','Feu éteint ! La pompe est finie, par exemple.'],toi:['Toi, la prochaine fois, tu vises la place de stationnement, OK ?','Une pompe à gaz, ça se contourne, mon ami.','On va mettre ça sur ta facture, hein.']};
 export function pompiers(k){
@@ -25,7 +25,7 @@ export function pompiers(k){
  const PLACE=l=>({cam:[...sur(l,-6.2,l.d/2+6.6),l.t],ech:[...sur(l,15.2,l.d/2-3.5),l.t],L:[[-2.7,5.2,-1.2],[-8.9,7.4,1.6],[3.2,3.6,.3],[-3.2,8.4,-1.6]].map(([x,z,c])=>[...sur(l,x,l.d/2+z),l.t+c])});
  function garer(V,x,z,cap){const o={V,x,z,cap,vit:0,gere:true,special:true,arrets:[],q:[],e:'gare'};V.g.position.set(RX+x,.02,z);V.g.rotation.y=cap;V.braquer(0);V.feux(false);V.phares(0,false);scene.add(V.g);circ.tous.push(o);return o}
  const retirer=o=>{const i=circ.tous.indexOf(o);if(i>=0)circ.tous.splice(i,1);o.V.g.removeFromParent()};
- function installer(){const l=caserne(),P=PLACE(l);if(!C.o)C.o=garer(C.cam,...P.cam);if(!C.oe)C.oe=garer(C.ech,...P.ech);C.L.forEach((p,i)=>{poser(p,...P.L[i]);p.I.racine.visible=true;p.t=Math.random()*6;p.ici=true})}
+ function installer(){const l=caserne(),P=PLACE(l);if(!C.o)C.o=garer(C.cam,...P.cam);if(!C.oe)C.oe=garer(C.ech,...P.ech);C.L.forEach((p,i)=>{poser(p,...P.L[i]);p.I.racine.visible=true;p.t=i*.12;p.ici=true})}
  function ranger(){if(!C)return;if(C.o&&!E){retirer(C.o);C.o=null}if(C.oe){retirer(C.oe);C.oe=null}if(!E)for(const p of C.L){p.I.racine.visible=false;p.ici=false}}
  /* ---------- la pompe explose ---------- */
  function cogner(X,Z,cap,fc,v){if(E||!k.lots())return false;const x=X-RX+Math.sin(cap)*1.9*Math.sign(v||1),z=Z+Math.cos(cap)*1.9*Math.sign(v||1);derniere=[+x.toFixed(1),+z.toFixed(1),+fc.toFixed(1)];for(const l of k.lots()){if(!l.pompes)continue;l.pompes.forEach(([a,b],i)=>{if(E||Math.hypot(a-x,b-z)>2.9||l['cass'+(i?-1:1)])return;if(fc<6.2){if(fc>3.2)dire('⛽ Heille ! Doucement avec la pompe !',2500);return}allumer(l,i?-1:1)})}return!!E}
