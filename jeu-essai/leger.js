@@ -1,0 +1,21 @@
+/* Le mode allégé : pour les ordis pis les cellulaires qui ont une petite carte graphique.
+   Même jeu, mêmes places : juste les calculs que l’œil voit presque pas en moins (relief des matières, ombres lues 17 fois, reflets sur du mat).
+   Le signal, c’est le type d’ombre « basic » : il change tout seul la recette de chaque matière. */
+import * as THREE from 'three';
+const MATS=new Set();let file=[],pret=false,R=null,compte=0;
+/* chaque matière passe ici quand elle se fabrique (relief.js) */
+export const inscrire=m=>{if(!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};
+export const NIV_LEGER=3;
+/* avant de créer l’image : la qualité gardée, ou bien ce qu’on devine de la carte graphique */
+export function depart(){let n=null;try{const q=JSON.parse(localStorage.getItem('chezmoi_qualite'));if(q)n=Number.isInteger(q.m)?q.m:q.n|0}catch(e){}const P=new URLSearchParams(location.search);
+ if(n===null){try{const c=document.createElement('canvas').getContext('webgl2'),x=c?.getExtension('WEBGL_debug_renderer_info'),g=x?String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';c?.getExtension('WEBGL_lose_context')?.loseContext();if(/HD Graphics|GMA|Mali-[4GT]?[1-6]\d?\b|Adreno \(TM\) [3-5]\d\d|PowerVR|Radeon\(TM\) R[2-5]/i.test(g)){n=3;localStorage.setItem('chezmoi_qualite',JSON.stringify({m:'auto',n:3}))}}catch(e){}}
+ const a=P.get('aa');return{niveau:n??0,aa:a!==null?a!=='0':(n??0)<NIV_LEGER}}
+export function preparer(rendu,niveau,aa){R=rendu;if(pret)return;pret=true;const C=THREE.ShaderChunk;const remplace=(c,a,b)=>{if(!C[c].includes(a)){console.warn('leger',c);return}C[c]=C[c].replace(a,b)};
+ /* l’ombre : quatre lectures fondues au lieu de dix-sept */remplace('shadowmap_pars_fragment','shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );','vec2 p_=shadowCoord.xy*shadowMapSize-.5,f_=fract(p_),b_=(floor(p_)+.5)/shadowMapSize,t_=1./shadowMapSize;f_=smoothstep(0.,1.,f_);shadow=mix(mix(texture2DCompare(shadowMap,b_,shadowCoord.z),texture2DCompare(shadowMap,b_+vec2(t_.x,0.),shadowCoord.z),f_.x),mix(texture2DCompare(shadowMap,b_+vec2(0.,t_.y),shadowCoord.z),texture2DCompare(shadowMap,b_+t_,shadowCoord.z),f_.x),f_.y);');
+ C.normal_fragment_maps='#ifndef SHADOWMAP_TYPE_BASIC\n'+C.normal_fragment_maps+'\n#endif';
+ /* le brillant : juste sur ce qui brille */remplace('lights_physical_pars_fragment','reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );','#ifdef SHADOWMAP_TYPE_BASIC\nif(material.roughness<.62)\n#endif\nreflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );');
+ /* pas d’anticrénelage : les feuilles se découpent net */if(!aa)C.dithering_fragment+='\n#ifdef DECOUPE\nif(gl_FragColor.a<.18+.60*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;gl_FragColor.a=1.;\n#endif';
+ if(niveau>=NIV_LEGER)R.shadowMap.type=THREE.BasicShadowMap}
+/* la qualité change en jouant : on refait les matières une à la fois, pour pas geler l’image */
+export function niveau(n){if(!R)return;const t=n>=NIV_LEGER?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;if(R.shadowMap.type===t)return;R.shadowMap.type=t;file=[...MATS]}
+export function tour(){if(!file.length||++compte%3)return;let m=null;while(file.length&&!m){const w=file.pop();m=w.deref();if(!m)MATS.delete(w)}if(m)m.needsUpdate=true}

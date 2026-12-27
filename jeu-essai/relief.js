@@ -2,6 +2,7 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
+import {inscrire} from './leger.js?v=2612270032';
 export const REL={on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
@@ -38,7 +39,7 @@ function retoucher(s,m){if(!m||m.plat||/^Background/.test(m.name)||s.vertexShade
  if(!ok)return;s.vertexShader=DECL+v;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
 /* toutes les matières passent par ici, celles d’hier comme celles de demain */
 let branche=false;
-export function brancher(){if(branche)return;branche=true;const P=THREE.Material.prototype,rien=function(){},vide=enrober(rien);function enrober(f){const w=function(s,r){f.call(this,s,r);retoucher(s,this)};w.toString=()=>f.toString()+'/relief';w.f=f;return w}
+export function brancher(){if(branche)return;branche=true;const P=THREE.Material.prototype,rien=function(){},vide=enrober(rien);function enrober(f){const w=function(s,r){inscrire(this);f.call(this,s,r);retoucher(s,this)};w.toString=()=>f.toString()+'/relief';w.f=f;return w}
  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){return this._obc||vide},set(f){if(!f){this._obc=null;return}this._obc=f.f?f:enrober(f)}});
  const cle=P.customProgramCacheKey;P.customProgramCacheKey=function(){return cle.call(this)+(this.plat?'P':'')+(this.relV?'V':'')};
  /* ce qu’on voit ou pas : la boule autour de chaque objet monte aussi */

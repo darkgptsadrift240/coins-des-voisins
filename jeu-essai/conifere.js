@@ -10,7 +10,7 @@ export function saigner(c,garde=1){const W=c.width,H=c.height,g=c.getContext('2d
 /* la lumière vient d’en haut des deux côtés d’une branche */
 /* bord : 1 = net mais lissé (de proche), 2 = la transparence telle quelle (de loin, les brindilles laissent voir au travers) */
 /* la transparence sert juste à adoucir les bords : l’image, elle, reste pleine (sinon le fond de la page passe au travers) */
-export const opaque_=m=>{m.alphaToCoverage=true;m.blending=THREE.CustomBlending;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.ZeroFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;return m};
+export const opaque_=m=>{(m.defines||(m.defines={})).DECOUPE='';m.alphaToCoverage=true;m.blending=THREE.CustomBlending;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.ZeroFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;return m};
 export const deuxFaces=(m,bord=1)=>{m.side=THREE.DoubleSide;opaque_(m);m.alphaTest=bord===2?.10:.22;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0').replace(/normal \*= faceDirection;/,'')).replace('#include <opaque_fragment>',bord===2?'gl_FragColor=vec4(outgoingLight,min(1.,diffuseColor.a*1.25));':'gl_FragColor=vec4(outgoingLight,clamp((diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.0001)+.5,0.,1.));if(gl_FragColor.a<.05)discard;')};m.customProgramCacheKey=()=>'2f'+bord;return m};
 /* le squelette : étages de branches qui retombent ; g=sapin (dense, large) ou épinette (étroite) */
 function arbre(gr,{etages=17,bas=.05,retombe=.5,dense=7,forme=.9}){const R=alea(gr),P=[],N=[],U=[],C=[],I=[],H=(a,b)=>a+R()*(b-a),TP=[],TN=[],TU=[],TI=[];

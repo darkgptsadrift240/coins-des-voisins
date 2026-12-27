@@ -1,9 +1,9 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612270008';
-import {SAISON} from './terrain.js?v=2612270008';
-import {noel} from './saison.js?v=2612270008';
+import {hauteur} from './relief.js?v=2612270032';
+import {SAISON} from './terrain.js?v=2612270032';
+import {noel} from './saison.js?v=2612270032';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -48,10 +48,8 @@ function modeles(){if(MOD)return MOD;const M=MOD={};
  M.basket=modele([[G.c(.05,.07,3.0,7),'#26292e',0,1.5,0],[G.b(1.1,.72,.05),'#eef1f4',0,3.15,.42],[G.b(.46,.34,.055),'#c9402e',0,3.02,.425],[G.b(.38,.26,.06),'#eef1f4',0,3.02,.426],[G.b(.05,.05,.45),'#26292e',0,2.95,.2],[G.t(.23,.018,5,14),'#e06a25',0,2.86,.70,PI/2],[G.c(.22,.14,.36,10,true),'#dfe5ea',0,2.67,.70]]);
  M.banc=modele([[G.b(1.6,.06,.42),'#7b5535',0,.45,0],[G.b(1.6,.36,.05),'#7b5535',0,.74,-.21,-.12],[G.b(.07,.45,.4),'#2b2d31',.7,.22,0],[G.b(.07,.45,.4),'#2b2d31',-.7,.22,0],[G.b(1.5,.08,.36),'#f3f6fb',0,.52,.02]]);
  M.couronne=modele([[G.t(.24,.075,4,10),'#1f4a2c'],[G.b(.16,.10,.06),'#c02222',.07,-.24,.07,0,0,.4],[G.b(.16,.10,.06),'#c02222',-.07,-.24,.07,0,0,-.4],...Array.from({length:7},(_,i)=>[G.o(.032),['#ff5140','#ffd35c','#fff2cf'][i%3],Math.cos(i*.9)*.24,Math.sin(i*.9)*.24,.075,0,0,0,2])]);
- /* le sapin de Noël : seize étages de palmes qui retombent, de la neige au bout, une guirlande qui fait le tour */
- {const P=[[G.c(.05,.085,3.0,7),'#4b3626',0,1.5,0]],pal=(L,w,ep)=>{const g=new THREE.BufferGeometry(),v=[],n=[],ix=[];const S=3;for(let i=0;i<=S;i++){const t=i/S,y=-.42*L*t*t+.10*L*t+ep,b=w*(.35+.65*Math.sin(Math.min(1,t*1.15+.1)*2.6));for(const q of[-1,0,1]){v.push(q*b,y-Math.abs(q)*b*.42,t*L);const m=Math.hypot(q*.45,.9,.35);n.push(q*.45/m,.9/m,.35/m)}}for(let i=0;i<S;i++)for(let q=0;q<2;q++){const a=i*3+q;ix.push(a,a+3,a+1,a+1,a+3,a+4,a,a+1,a+3,a+1,a+4,a+3)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);return g};
-  const V=['#16321f','#1d3f28','#254d31','#17382a'];for(let e=0;e<16;e++){const t=e/15,y=.34+t*2.55,L=(1-t)*1.04+.09,n=Math.round(13-t*7),g=pal(L,L*.17+.03,0),h=pal(L*.86,L*.10+.02,.018);for(let i=0;i<n;i++){const a=i/n*6.283+e*1.1,k=.86+.26*(((i*7+e*13)%10)/10);const q=g.clone().scale(k,k,k);P.push([q,V[(i+e)%4],0,y,0,0,a,0]);if((i+e*3)%3!==0){const u=h.clone().scale(k,k,k);P.push([u,'#e9f0f7',0,y,0,0,a,0])}}}
-  for(let i=0;i<72;i++){const u=i/72,a=i*.62,r=(1.0-u*.93)*1.0+.06;P.push([G.o(.030),['#ff4a3c','#ffd24a','#49c7ff','#6df08a','#ffb14a'][i%5],Math.cos(a)*r,.24+u*2.6-.16*r,Math.sin(a)*r,0,0,0,2])}
+ /* le sapin de Noël : la guirlande pis l’étoile ; l’arbre, c’est un vrai sapin de la forêt (route.js) */
+ {const P=[];for(let i=0;i<72;i++){const u=i/72,a=i*.62,r=((1-u)*.93+.05)*(.88+.16*((i*7%5)/4));P.push([G.o(.030),['#ff4a3c','#ffd24a','#49c7ff','#6df08a','#ffb14a'][i%5],Math.cos(a)*r,.24+u*2.6-.16*r,Math.sin(a)*r,0,0,0,2])}
   for(let i=0;i<5;i++)P.push([G.k(.045,.20,4),'#ffe27a',Math.sin(i*1.2566)*.10,3.12+Math.cos(i*1.2566)*.10,0,0,0,-i*1.2566,1]);P.push([G.o(.055),'#ffe27a',0,3.12,0,0,0,0,1]);M.sapinlum=modele(P)}
  /* le chevreuil en fil de lumières */
  {const P=[],fil=(x1,y1,x2,y2,z=0)=>{const l=Math.hypot(x2-x1,y2-y1);P.push([G.b(.02,l,.02),'#cfd6dd',z,(y1+y2)/2,(x1+x2)/2,Math.atan2(x2-x1,y2-y1)]);const n=Math.max(2,Math.round(l/.13));for(let i=0;i<n;i++){const u=(i+.5)/n;P.push([G.o(.026),'#fff0c4',z,y1+(y2-y1)*u,x1+(x2-x1)*u,0,0,0,1])}};fil(-.5,.75,.42,.78);fil(-.5,1.05,.42,1.1);fil(-.5,.75,-.5,1.05);fil(.42,.78,.62,1.45);fil(.42,1.1,.55,1.5);fil(.55,1.5,.92,1.38);fil(.62,1.45,.92,1.38);for(const s of[.12,-.12]){fil(-.48,.75,-.52,0,s);fil(.40,.78,.42,0,s);fil(.55,1.5,.42,1.98,s);fil(.48,1.74,.62,1.92,s)}M.renne=modele(P)}
@@ -118,7 +116,7 @@ export function village(k){
  /* un paquet qui revole d'un bloc : ses morceaux dans la case, pis sa place dans la grille */
  const fragile_=(d,x,z,r,s,nom,det,aff=[],pl=null)=>{const c={x,z,r,s,nom,det,aff,pl,casse:false,d};for(const o of det)o.fr=1;for(const o of aff)o.fr=1;d.cass.push(c);cass_.mettre(x,z,x,z,c);return c};
  const solide=(x,z,ry,w,d,mm)=>{const o={x,z,s:Math.sin(ry),c:Math.cos(ry),w,d,mm};plein_.mettre(x,z,x,z,o);return o};
- const met=(nom,x,y,z,ry=0,sx=1,sy=1,sz=1,coul='#ffffff',cs=null)=>{if(!NOEL&&NOELS.has(nom))return null;const e=PLEIN[nom],q=y<.5?CASSE[nom]:null,d=cs||caisse(x,z),o=[nom,x,y,z,ry,sx,sy,sz,coul];if(VRAIS.has(nom)){o.fr=1;(d.vrais||(d.vrais=[])).push(o)}const pl=e&&y<.5?solide(x,z,ry,e[0]*sx,e[1]*sz,q?.06:undefined):null;d.det.push(o);if(q)fragile_(d,x,z,q[0]*Math.max(sx,sz),q[1],nom,[o],[],pl);return o};
+ const met=(nom,x,y,z,ry=0,sx=1,sy=1,sz=1,coul='#ffffff',cs=null)=>{if(!NOEL&&NOELS.has(nom))return null;if(nom==='sapinlum')k.noels?.push([x,z,3.22*sy,1.16*sx]);const e=PLEIN[nom],q=y<.5?CASSE[nom]:null,d=cs||caisse(x,z),o=[nom,x,y,z,ry,sx,sy,sz,coul];if(VRAIS.has(nom)){o.fr=1;(d.vrais||(d.vrais=[])).push(o)}const pl=e&&y<.5?solide(x,z,ry,e[0]*sx,e[1]*sz,q?.06:undefined):null;d.det.push(o);if(q)fragile_(d,x,z,q[0]*Math.max(sx,sz),q[1],nom,[o],[],pl);return o};
  const sur=(l,lx,lz)=>{const s=Math.sin(l.t),c=Math.cos(l.t);return[l.x+lx*c+lz*s,l.z-lx*s+lz*c]};
  const chez=(l,nom,lx,y,lz,ry=0,sx=1,sy=1,sz=1,coul)=>{const [x,z]=sur(l,lx,lz),o=met(nom,x,y,z,l.t+ry,sx,sy,sz,coul,caisse(l.x,l.z));/* ce qui tient après la maison reste de niveau avec elle */if(o&&l.niv!==undefined&&Math.abs(lx)<l.w/2+1&&Math.abs(lz)<l.d/2+1.9)o.niv=l.niv;return o};
  /* une affiche : centre, angle, grandeur ; deux = se lit des deux bords */

@@ -1,7 +1,7 @@
 /* Les ombres du soleil en deux morceaux : une nette autour de toi, une grande pour tout ce qu’on voit alentour (arbres, maisons, poteaux).
    La grande est refaite de temps en temps seulement : le décor, lui, bouge pas. */
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2612270008';
+import {REL} from './relief.js?v=2612270032';
 let pose=false;
 /* dans le code des lumières : la 2e lumière n’éclaire pas, elle prête son ombre à la première */
 export function brancherOmbres(){if(pose)return;pose=true;const C=THREE.ShaderChunk,av=C.lights_fragment_begin,i=av.indexOf('for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {'),j=av.indexOf('RE_Direct( directLight',i),k=av.indexOf(';',j)+1;if(i<0||j<0)return;
@@ -24,9 +24,15 @@ ${appel}
 #if NUM_DIR_LIGHT_SHADOWS > 1
 float ombreLoin(vec3 c){vec2 q=abs(c.xy-.5);float b=max(q.x,q.y);if(b>=.498||c.z>1.||directionalLightShadows[1].shadowRadius<=0.)return 1.;c.z+=directionalLightShadows[1].shadowBias;vec2 S=directionalLightShadows[1].shadowMapSize,p=c.xy*S-.5,f=fract(p),b0=(floor(p)+.5)/S,t=1./S;
 /* quatre coins comparés pis fondus, deux fois : un bord doux sans escaliers */
-float s=0.;for(int k=0;k<2;k++){vec2 d=k==0?vec2(0.):vec2(-.7,.6)*t*directionalLightShadows[1].shadowRadius;vec2 pp=(c.xy+d)*S-.5;f=fract(pp);b0=(floor(pp)+.5)/S;
+float s=0.;
+#ifdef SHADOWMAP_TYPE_BASIC
+#define TOURS_ 1
+#else
+#define TOURS_ 2
+#endif
+for(int k=0;k<TOURS_;k++){vec2 d=k==0?vec2(0.):vec2(-.7,.6)*t*directionalLightShadows[1].shadowRadius;vec2 pp=(c.xy+d)*S-.5;f=fract(pp);b0=(floor(pp)+.5)/S;
 s+=mix(mix(texture2DCompare(directionalShadowMap[1],b0,c.z),texture2DCompare(directionalShadowMap[1],b0+vec2(t.x,0.),c.z),f.x),mix(texture2DCompare(directionalShadowMap[1],b0+vec2(0.,t.y),c.z),texture2DCompare(directionalShadowMap[1],b0+t,c.z),f.x),f.y);}
-return mix(s*.5,1.,smoothstep(.40,.495,b));}
+return mix(s/float(TOURS_),1.,smoothstep(.40,.495,b));}
 float ombreDouble(){vec3 c=vDirectionalShadowCoord[0].xyz;vec2 q=abs(c.xy-.5);float b=smoothstep(.42,.49,max(q.x,q.y)),s=1.;if(b<1.)s=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]);
 if(b>0.)s=mix(s,ombreLoin(vDirectionalShadowCoord[1].xyz),b);return s;}
 #endif
