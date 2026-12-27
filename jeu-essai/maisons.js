@@ -1,8 +1,8 @@
 /* Les maisons de Sainte-Brigitte : à leur vraie place, à leur vraie grandeur, avec leur vraie hauteur pis la couleur de leur toit vue du ciel.
    L’année décide du genre : bungalow de brique des années 70, cottage, jumelé récent, chalet… Les façades sont inventées, c’est pas des portraits. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612271814';
-import {uTerrain,SAISON} from './terrain.js?v=2612271814';
+import {hauteur} from './relief.js?v=2612271828';
+import {uTerrain,SAISON} from './terrain.js?v=2612271828';
 const S=512,PI=Math.PI;
 /* ---------- les matières, une par étage dans la même pile ---------- */
 export const M_={clin:0,brique:1,pierre:2,toit:3,beton:4,crepi:5,fen:6,porte:7,garage:8,neige:9,bois:10,tole:11,blanc:12,patio:13,fen2:14,bardeau:15,fenN:16,clinV:17,pierreE:18};const NM=19;
