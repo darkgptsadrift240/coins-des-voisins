@@ -1,12 +1,12 @@
 /* Le garage Chez Ben : tu rentres ton vrai char, il monte sur le lift. Réparer vite fait, laver, peinturer, modifier, pis tu ressors comme neuf. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612271623';
-import {objet} from './proches.js?v=2612271623';
-import {personne,plusDeGestes} from './foule.js?v=2612271623';
-import {bulle} from './village.js?v=2612271623';
-import {brasier} from './brasier.js?v=2612271623';
-import {reglages,FINIS,teinteDe,COULEURS} from './autos.js?v=2612271623';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612271623';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612271642';
+import {objet} from './proches.js?v=2612271642';
+import {personne,plusDeGestes} from './foule.js?v=2612271642';
+import {bulle} from './village.js?v=2612271642';
+import {brasier} from './brasier.js?v=2612271642';
+import {reglages,FINIS,teinteDe,COULEURS} from './autos.js?v=2612271642';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612271642';
 const PI=Math.PI,DX=4080,W=11,D=7.5,H=5.2,LIFT=[0,-.6],BAIE=[-7.4,-.6],A=L=>L[Math.floor(Math.random()*L.length)],sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const PALETTE=['#f4f5f6','#c9ced4','#7d858e','#2b2e34','#0d0e10','#7a0f14','#c1121f','#e63946','#ff5a1f','#ff8c1a','#ffc21a','#f6e24a','#9fd635','#2f9e44','#14532d','#0f766e','#22b8cf','#3b9dff','#1d4ed8','#1e2a78','#5b2bbd','#a93bd1','#ff5fa8','#8a5a35','#d9c29a','#5b6b4a'];
 const DITS={salut:['Salut ! Rentre-la, je la monte sur le lift.','Hé, belle bibitte ! On lui fait quoi ?'],rep:['Ça va être beau. Donne-moi deux minutes.','J’ai vu pire. J’ai vu pas mal pire.'],lave:['On va y décoller le calcium, à elle.'],bye:['Fais-y attention, là !','Bonne route, champion !'],pein:['Ça, c’est une couleur qui a du front !','Pas pire pantoute.']};
@@ -26,7 +26,7 @@ export function atelier(k){
   t.c(m('peint','#c22a22'),.24,.24,.95,8.9,.42,-5.9,18,0,PI/2).b(no,.30,.28,.34,8.9,.80,-5.9).c(no,.09,.09,.06,8.6,.09,-5.7,12,PI/2).c(no,.09,.09,.06,9.2,.09,-5.7,12,PI/2);
   /* la grande porte, les affiches, l’enseigne */for(const x of[-7.4,0]){t.b(al,4.3,.10,.10,x,4.1,D-.06);for(let r=0;r<5;r++){t.b(m('peint','#eef0f2'),4.2,.76,.05,x,.40+r*.80,D-.05);if(r===2||r===3)for(let i=0;i<4;i++)t.b(m('lum','#d6e6f6',{emissiveIntensity:.8}),.86,.50,.03,x-1.5+i*1.0,.42+r*.80,D-.085)}}
   const af=(w,h,f,x,y,z,ry=0,l=.45)=>{const q=toile(Math.round(w*200),Math.round(h*200),f),o=new THREE.MeshStandardMaterial({map:q,roughness:.6,emissive:'#ffffff',emissiveMap:q,emissiveIntensity:l});t.p(o,w,h,x,y,z,ry)};af(5.2,.95,(x,w,h)=>{x.fillStyle='#16181d';x.fillRect(0,0,w,h);ecrit(x,'GARAGE CHEZ BEN',w/2,h*.40,h*.5,'#ffb43b',w-40,'900');ecrit(x,'Mécanique · Peinture · Lave-auto',w/2,h*.80,h*.2,'#fff',w-60,'600')},-.2,4.35,-D+.02,0,.7);af(1.3,1.7,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#ff7a1a');q.addColorStop(1,'#7d1713');x.fillStyle=q;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.beginPath();x.moveTo(w*.1,h*.62);x.quadraticCurveTo(w*.3,h*.42,w*.5,h*.42);x.quadraticCurveTo(w*.78,h*.44,w*.9,h*.62);x.fill();x.fillStyle='#16181d';for(const u of[.28,.74]){x.beginPath();x.arc(w*u,h*.64,w*.085,0,7);x.fill()}ecrit(x,'ÇA GLISSE',w/2,h*.2,h*.12,'#ffe27a',w-20,'900');ecrit(x,'Festival de drift du village',w/2,h*.84,h*.06,'#fff',w-20,'600')},-3.4,2.7,-D+.02);af(1.5,1.0,(x,w,h)=>{x.fillStyle='#f4f0e2';x.fillRect(0,0,w,h);ecrit(x,'TAUX HORAIRE',w/2,h*.2,h*.14,'#b3221c',w-20);['On répare : 1 poutine','Tu regardes : 2 poutines','Tu aides : 4 poutines'].forEach((s,i)=>ecrit(x,s,w/2,h*(.42+i*.19),h*.11,'#222',w-30,'700'))},2.0,2.9,-D+.02);
-  const pose=async(n,x,y,z,ry=0,s=1)=>t.modele(await objet(n),x,y,z,ry,s);await Promise.all([pose('ph_metal_tool_chest',-2.6,0,-D+.55,0,1.05),pose('ph_metal_tool_chest',-1.3,0,-D+.55,0,1.05),pose('ph_tool_cart',3.4,0,1.3,-.5),pose('ph_steel_frame_shelves_03',1.0,0,-D+.35,0),pose('ph_steel_frame_shelves_03',2.1,0,-D+.35,0),pose('ph_boombox',7.2,.99,-D+.45,-.2),pose('ph_spray_paint_bottles',5.0,.99,-D+.5,.3,1.2),pose('ph_spray_paint_bottles',5.5,.99,-D+.4,1.3,1.2),pose('ph_multi_cleaner_bottle',1.0,.52,-D+.35,0),pose('ph_all_purpose_cleaner',1.4,1.03,-D+.35,0),pose('carton',2.1,.52,-D+.35,.1,.8),pose('carton',2.1,1.03,-D+.35,-.1,.7),pose('ph_metal_trash_can',4.2,0,-5.6),pose('extincteur',-W+.3,.9,5.8,PI/2),pose('ph_wall_clock',8.6,3.2,-D+.06,0,1.3)].map(q=>q.catch(()=>{})));
+  const pose=async(n,x,y,z,ry=0,s=1)=>t.modele(await objet(n),x,y,z,ry,s);await Promise.all([pose('ph_metal_tool_chest',-2.6,0,-D+.55,0,1.05),pose('ph_metal_tool_chest',-1.3,0,-D+.55,0,1.05),pose('ph_tool_cart',3.4,0,1.3,-.5),pose('ph_steel_frame_shelves_03',1.0,0,-D+.35,0),pose('ph_steel_frame_shelves_03',2.1,0,-D+.35,0),pose('ph_boombox',7.2,.99,-D+.45,-.2),pose('ph_spray_paint_bottles',5.0,.99,-D+.5,.3,1.2),pose('ph_spray_paint_bottles',5.5,.99,-D+.4,1.3,1.2),pose('ph_multi_cleaner_bottle',1.0,.52,-D+.35,0),pose('ph_all_purpose_cleaner',1.4,1.03,-D+.35,0),pose('carton',2.1,.52,-D+.35,.1,.8),pose('carton',2.1,1.03,-D+.35,-.1,.7),0,pose('extincteur',-W+.3,.9,5.8,PI/2),pose('ph_wall_clock',8.6,3.2,-D+.06,0,1.3)].map(q=>q.catch(()=>{})));
   const r=t.finir({ombre:!k.petit});while(r.children.length)G.add(r.children[0]);etinc=brasier(scene,true);
   try{await plusDeGestes();ben=await personne('chantier');ben.racine.position.set(2.7,0,1.9);ben.racine.rotation.y=-2.3;G.add(ben.racine);ben.jouer('m_idle_neutral_02')}catch(e){console.warn('ben',e)}}
  const charger=()=>pret||(pret=batir().catch(e=>{pret=null;throw e}));
