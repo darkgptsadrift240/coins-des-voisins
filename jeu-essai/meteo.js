@@ -1,6 +1,6 @@
 /* La météo, ordinaire et légère : beau temps, nuageux, neige, pluie, brume. En « auto », tout le monde a le même temps au même moment. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612270320';
+import {SAISON} from './terrain.js?v=2612270422';
 const CLE='chezmoi_meteo',NOMS={auto:'🌦️ Météo : ça change tout seul',beau:'☀️ Beau temps',nuage:'☁️ Nuageux',neige:'🌨️ P’tite neige',pluie:'🌧️ Pluie',brume:'🌫️ Brume légère'};
 /* gris du ciel, brume, neige, pluie, vent */
 const T={beau:[0,0,0,0,.5],nuage:[.50,.05,0,0,.8],neige:[.55,.28,.60,0,.8],pluie:[.68,.26,0,.60,1],brume:[.40,.52,0,0,.2]};

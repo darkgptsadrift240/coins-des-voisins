@@ -1,31 +1,31 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270320';
-import {pylones} from './pylone.js?v=2612270320';
+import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270422';
+import {pylones} from './pylone.js?v=2612270422';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612270320';
-import {village,chargerLoin} from './village.js?v=2612270320';
-import {coniferes} from './conifere.js?v=2612270320';
-import {sentier} from './sentier.js?v=2612270320';
-import {patinoire} from './patinoire.js?v=2612270320';
-import {carteDonnees} from './donnees.js?v=2612270320';
-import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy,trou} from './relief.js?v=2612270320';
-import {cyclable} from './cyclable.js?v=2612270320';
-import {egouts} from './egouts.js?v=2612270320';
-import {fleurir} from './fleurs.js?v=2612270320';
-import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2612270320';
-import {epaves} from './epaves.js?v=2612270320';
-import {batirTerre,bosse} from './solcour.js?v=2612270320';
-import {vieCour} from './cour_vie.js?v=2612270320';
-import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270320';
-import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270320';
-import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270320';
-import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270320';
-import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270320';
-import {chargerArbres} from './arbres.js?v=2612270320';
-import {herbe,brins} from './herbe.js?v=2612270320';
-import {berges} from './berge.js?v=2612270320';
-import {lointain} from './loin.js?v=2612270320';
+import {signaler} from './signalisation.js?v=2612270422';
+import {village,chargerLoin} from './village.js?v=2612270422';
+import {coniferes} from './conifere.js?v=2612270422';
+import {sentier} from './sentier.js?v=2612270422';
+import {patinoire} from './patinoire.js?v=2612270422';
+import {carteDonnees} from './donnees.js?v=2612270422';
+import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy,trou} from './relief.js?v=2612270422';
+import {cyclable} from './cyclable.js?v=2612270422';
+import {egouts} from './egouts.js?v=2612270422';
+import {fleurir} from './fleurs.js?v=2612270422';
+import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2612270422';
+import {epaves} from './epaves.js?v=2612270422';
+import {batirTerre,bosse} from './solcour.js?v=2612270422';
+import {vieCour} from './cour_vie.js?v=2612270422';
+import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270422';
+import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270422';
+import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270422';
+import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270422';
+import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270422';
+import {chargerArbres} from './arbres.js?v=2612270422';
+import {herbe,brins} from './herbe.js?v=2612270422';
+import {berges} from './berge.js?v=2612270422';
+import {lointain} from './loin.js?v=2612270422';
 brancher();
 
 export const RX=7000; /* dans le jeu : x = x de la carte + RX */
@@ -57,7 +57,8 @@ export function route(k){
 
  async function lire(){
   const D=await carteDonnees();await Promise.all([chargerRelief('q/relief.png',D.relief,RX),lireNature(D),preparerMaisons(),chargerLoin()]);preparerRuisseaux(D,RX);
-  const arb=new Uint8Array(await fetch('q/arbres.bin').then(r=>r.arrayBuffer())),GX=42,GZ=88,nb=new Uint16Array(arb.buffer.slice(0,GX*GZ*2)),deb=new Uint32Array(GX*GZ);{let o=GX*GZ*2;for(let i=0;i<deb.length;i++){deb[i]=o;o+=nb[i]*3}}
+  /* jusqu’où va la carte au sud */BOITE.z2=D.bord||4560;
+  const arb=new Uint8Array(await fetch('q/arbres.bin').then(r=>r.arrayBuffer())),GX=42,GZ=D.arbres?.[1]||88,nb=new Uint16Array(arb.buffer.slice(0,GX*GZ*2)),deb=new Uint32Array(GX*GZ);{let o=GX*GZ*2;for(let i=0;i<deb.length;i++){deb[i]=o;o+=nb[i]*3}}
   const inb=([x,z])=>x>BOITE.x1&&x<BOITE.x2&&z>BOITE.z1&&z<BOITE.z2,mouille=(x,z)=>eauA(x,z)<.2||ruisA(x,z)<.5;
 
   /* ---------- les matières ---------- */
