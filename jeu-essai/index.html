@@ -135,6 +135,7 @@ import {proches} from './proches.js';
 import {places} from './places.js';
 import {pompiers} from './pompiers.js';
 import {guide} from './gps.js';
+import {regarder} from './regard.js';
 import {salles} from './salles.js';
 import {atelier} from './atelier.js';
 import {passants} from './passants.js';
@@ -869,7 +870,7 @@ const allerDedans=(x,z,c)=>{dep.arret();voyager(x,z,c);const P=persos.dehors;P.c
 /* l’orgue de l’église : une p’tite pièce composée ici, trois tuyaux par note */
 const orgue_=()=>{const c=pro.sons;if(!c?.orgue)return;c.orgue()};
 const jase_=jasette();
-const salles_=salles({rendu:R,reflet:()=>scenes.dedans.environment,niveau:()=>qual.niveau,jase:jase_,position:()=>persos.dehors.g.position,hiver:()=>SAISON.value<.5,guider:id=>{const q=guide_.places().find(p=>p.s===id);if(q)guide_.aller(q)},scene:scenes.dehors,RX:chemin.X,petit:matchMedia('(max-width:820px)').matches,dire:(...a)=>dire(...a),clac:()=>pro.clac(),ding,noircir,aller:allerDedans,solde:()=>bourse.solde(),depenser:n=>bourse.depenser(n),patron:()=>bourse.estPatron(),mange:()=>gouter_.actif()||char_.actif(),manger:q=>gouter_.prendre(q,true),effet:effets_,sons:()=>pro.sons,orgue:orgue_,monture:i=>{const c=['vttsport','vtt','quad','vttcourse'][i%4];if(!defs[c])return null;const g=new THREE.Group();defs[c].fab(g,[]);return g}});
+const salles_=salles({regarder:r=>regarder(R,scenes.dehors,r,{exclure:persos.dehors.g}),rendu:R,reflet:()=>scenes.dedans.environment,niveau:()=>qual.niveau,jase:jase_,position:()=>persos.dehors.g.position,hiver:()=>SAISON.value<.5,guider:id=>{const q=guide_.places().find(p=>p.s===id);if(q)guide_.aller(q)},scene:scenes.dehors,RX:chemin.X,petit:matchMedia('(max-width:820px)').matches,dire:(...a)=>dire(...a),clac:()=>pro.clac(),ding,noircir,aller:allerDedans,solde:()=>bourse.solde(),depenser:n=>bourse.depenser(n),patron:()=>bourse.estPatron(),mange:()=>gouter_.actif()||char_.actif(),manger:q=>gouter_.prendre(q,true),effet:effets_,sons:()=>pro.sons,orgue:orgue_,monture:i=>{const c=['vttsport','vtt','quad','vttcourse'][i%4];if(!defs[c])return null;const g=new THREE.Group();defs[c].fab(g,[]);return g}});
 const atelier_=atelier({scene:scenes.dehors,RX:chemin.X,petit:matchMedia('(max-width:820px)').matches,toile:R.domElement,dire:(...a)=>dire(...a),ding,noircir,sauver:()=>sauver(),auto:()=>char_.actif()?char_.objet():null,items:()=>items.dehors,placer:(x,z,c)=>{char_.placer(x,z,c);sauver()},options:(...a)=>monG.dans(...a),fermerOptions:()=>monG.horsDe(),son:q=>{const s=pro.sons;if(!s)return;if(q==='cle')s.cle();else if(q==='pschit')s.pschit?.();else{const b=s.boucle(q==='lift'?'hydraulique':'eau');b.vol(q==='lift'?.35:.5);setTimeout(()=>b.fin(),q==='lift'?2600:2300)}}});
 const dedans_=()=>depan_.actif()||salles_.actif()||atelier_.actif();
 {const b=document.createElement('button');b.id='bgaz';const dit=()=>b.textContent=ess_.illimite()?'⛽ Gaz : toujours plein':'⛽ Gaz : jamais à sec';dit();b.onclick=()=>{ess_.illimite(!ess_.illimite());dit();dire(ess_.illimite()?'Ton réservoir reste plein':'L’aiguille baisse un peu, mais tu tombes jamais en panne',3500)};plus.ajouter(b)}
