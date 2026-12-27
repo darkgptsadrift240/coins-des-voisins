@@ -2,8 +2,8 @@
    Photos de matières : Poly Haven (CC0). */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON} from './terrain.js?v=2612270733';
-import {hauteur} from './relief.js?v=2612270733';
+import {SAISON} from './terrain.js?v=2612270805';
+import {hauteur} from './relief.js?v=2612270805';
 const TX=new THREE.TextureLoader(),MA={};
 /* la neige se couche sur ce qui est à plat */
 export function neiger(m,cle,k=1){m.onBeforeCompile=s=>{s.uniforms.uSa=SAISON;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNo;varying vec3 vPo;').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -25,7 +25,7 @@ const FAIRE={/* la passerelle, long sur z, le dessus à zéro */
   for(const s of[-1,1]){b.push(boite(.15,.04,L+.1,s*(W/2-.02),1.15,0),boite(.035,.13,L,s*(W/2-.085),.94,0),boite(.035,.13,L,s*(W/2-.085),.55,0),boite(.035,.10,L,s*(W/2-.085),.16,0))}const nq=Math.max(0,Math.round(L/6)-1);for(let i=1;i<=nq;i++)for(const s of[-1,1])b.push(cyl(.11,2.6,8,s*.6,-1.6,-L/2+L*i/(nq+1)));
   for(const s of[-1,1])b.push(boite(1.9,.34,.42,0,-.20,s*(L/2+.05)));return[['bois',colle(b)]]},
  /* un côté du pont de rue : le dehors est vers +x, la rue vers −x */
- r(w){const L=w*2+5.5,b=[],m=[],k=[];b.push(boite(.42,.92,L,0,-.24,0));b.push(boite(.62,.12,L+.1,0,.27,0));for(const s of[-1,1])b.push(boite(1.7,3.4,1.5,-.62,-2.35,s*(w+1.55)),boite(.40,2.9,3.6,.75,-2.0,s*(w+3.6),0,-s*.62,0));k.push(new THREE.PlaneGeometry(w*2+1.8,3.6).toNonIndexed().rotateY(Math.PI/2).translate(-1.25,-2.4,0),new THREE.PlaneGeometry(1.3,w*2+1.8).toNonIndexed().rotateX(Math.PI/2).translate(-.62,-.71,0));
+ r(w){const L=w*2+5.5,b=[],m=[],k=[];b.push(boite(.42,.92,L,0,-.24,0));b.push(boite(.62,.12,L+.1,0,.27,0));/* le tablier : du béton jusque sous le bord de la rue, pour pas voir le vide entre les deux */b.push(boite(1.75,.20,L-.2,-1.02,-.115,0));for(const s of[-1,1])b.push(boite(1.7,3.4,1.5,-.62,-2.35,s*(w+1.55)),boite(.40,2.9,3.6,.75,-2.0,s*(w+3.6),0,-s*.62,0));k.push(new THREE.PlaneGeometry(w*2+1.8,3.6).toNonIndexed().rotateY(Math.PI/2).translate(-1.25,-2.4,0),new THREE.PlaneGeometry(1.3,w*2+1.8).toNonIndexed().rotateX(Math.PI/2).translate(-.62,-.71,0));
   const Lr=L+7,n=Math.round(Lr/1.9);for(let i=0;i<=n;i++)m.push(boite(.10,1.0,.14,-.52,.38,-Lr/2+i*Lr/n));for(const[y,e]of[[.80,.05],[.70,.085],[.60,.05]])m.push(boite(e,.105,Lr,-.60-e/2,y,0));for(const s of[-1,1])m.push(boite(.10,.34,.30,-.62,.70,s*(Lr/2+.12),0,s*.5,0));return[['beton',colle(b)],['galva',colle(m)],['noir',colle(k)]]},
  /* le ponceau : l’eau sort vers +z */
  t(){const b=[boite(3.3,1.15,.45,0,.28,-.35),boite(3.5,.14,.6,0,.90,-.35)],m=[],k=[];for(const s of[-1,1])b.push(boite(.42,.85,1.5,s*1.72,.08,.25,0,s*.42,0));const P=[];for(let i=0;i<=16;i++)P.push(new THREE.Vector2(.50+.022*(i%2),-.35+i*.06));const l=new THREE.LatheGeometry(P,20).toNonIndexed().rotateX(Math.PI/2).translate(0,.34,.02),l2=new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(q.x-.03,q.y)).reverse(),20).toNonIndexed().rotateX(Math.PI/2).translate(0,.34,.02);m.push(l,l2);k.push(new THREE.CircleGeometry(.5,20).toNonIndexed().translate(0,.34,-.05));return[['pierre',colle(b)],['galva',colle(m)],['noir',colle(k)]]}};

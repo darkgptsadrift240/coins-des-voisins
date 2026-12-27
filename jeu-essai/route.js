@@ -1,35 +1,35 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270733';
-import {pylones} from './pylone.js?v=2612270733';
+import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270805';
+import {pylones} from './pylone.js?v=2612270805';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612270733';
-import {village,chargerLoin} from './village.js?v=2612270733';
-import {coniferes} from './conifere.js?v=2612270733';
-import {sentier} from './sentier.js?v=2612270733';
-import {patinoire} from './patinoire.js?v=2612270733';
-import {carteDonnees} from './donnees.js?v=2612270733';
-import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy,trou} from './relief.js?v=2612270733';
-import {cyclable} from './cyclable.js?v=2612270733';
-import {egouts} from './egouts.js?v=2612270733';
-import {fleurir} from './fleurs.js?v=2612270733';
-import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2612270733';
-import {epaves} from './epaves.js?v=2612270733';
-import {batirTerre,bosse} from './solcour.js?v=2612270733';
-import {vieCour} from './cour_vie.js?v=2612270733';
-import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270733';
-import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270733';
-import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270733';
-import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270733';
-import {menes} from './menes.js?v=2612270733';
-import {tripes} from './tripes.js?v=2612270733';
-import {lieux,preparerLieux} from './lieux.js?v=2612270733';
-import {coinsDuVillage} from './coins.js?v=2612270733';
-import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270733';
-import {chargerArbres} from './arbres.js?v=2612270733';
-import {herbe,brins} from './herbe.js?v=2612270733';
-import {berges} from './berge.js?v=2612270733';
-import {lointain} from './loin.js?v=2612270733';
+import {signaler} from './signalisation.js?v=2612270805';
+import {village,chargerLoin} from './village.js?v=2612270805';
+import {coniferes} from './conifere.js?v=2612270805';
+import {sentier} from './sentier.js?v=2612270805';
+import {patinoire} from './patinoire.js?v=2612270805';
+import {carteDonnees} from './donnees.js?v=2612270805';
+import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy,trou} from './relief.js?v=2612270805';
+import {cyclable} from './cyclable.js?v=2612270805';
+import {egouts} from './egouts.js?v=2612270805';
+import {fleurir} from './fleurs.js?v=2612270805';
+import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2612270805';
+import {epaves} from './epaves.js?v=2612270805';
+import {batirTerre,bosse} from './solcour.js?v=2612270805';
+import {vieCour} from './cour_vie.js?v=2612270805';
+import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270805';
+import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270805';
+import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270805';
+import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270805';
+import {menes} from './menes.js?v=2612270805';
+import {tripes} from './tripes.js?v=2612270805';
+import {lieux,preparerLieux} from './lieux.js?v=2612270805';
+import {coinsDuVillage} from './coins.js?v=2612270805';
+import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270805';
+import {chargerArbres} from './arbres.js?v=2612270805';
+import {herbe,brins} from './herbe.js?v=2612270805';
+import {berges} from './berge.js?v=2612270805';
+import {lointain} from './loin.js?v=2612270805';
 brancher();
 
 export const RX=7000; /* dans le jeu : x = x de la carte + RX */
@@ -224,6 +224,7 @@ export function route(k){
   charger(){return pret||(pret=lire().catch(e=>{pret=null;console.warn('route',e);dire('La route n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
   pret:()=>fini,
   /* on reste sur les rues pis leurs accotements */
+  /* un sentier est un peu plus haut que le bois autour */piste:(x,z)=>fini&&surPiste_(x-RX,z),
   permis(x,z){if(!fini)return false;const lx=x-RX,dn=k.interieur?.()?.permis(lx,z);if(dn===true||dn===false)return dn;const a=pat?.permis(lx,z);if(a===true||a===false)return a;if(vil.plein(lx,z,.25)||k.vehicules?.(lx,z,.22)||CV?.plein(lx,z,.25))return false;const s=sen?.permis(lx,z);if(s===true||s===false)return s;if(lx<BOITE.x1+6||lx>BOITE.x2-6||z<BOITE.z1+6||z>BOITE.z2-6)return false;const p=proche(lx,z,30),cr=trou(lx,z);if(cr>.5&&p&&p.d>.35&&p.d<1.8&&!surPiste_(lx,z)&&!surPont(lx,z))return false;return!!p&&p.d<.9||aPied(lx,z)||portes.some(q=>q.loin&&surSeg(lx,z,q.loin).d<1.6)},
   /* en char : le garage */actionsChar(x,z){if(!fini)return[];const lx=x-RX;{const l=lots.find(l=>l.sorte==='casse');if(l&&Math.hypot(l.x-lx,l.z-z)<24){const s=Math.sin(l.t),c=Math.cos(l.t),dx=lx-l.x,dz=z-l.z,u=dx*c-dz*s-l.w/2,v=dx*s+dz*c;if(u>.8&&u<5.6&&Math.abs(v+l.d*.10)<3.2){const q=t=>()=>k.dire?.(t,4200);return[['☕ Un café',q('☕ « Un grand, deux crèmes ! Attention, c’est chaud. Bonne route ! »')],['🍩 Une douzaine de beignes',q('🍩 « Douze beignes, dont trois à l’érable. Laisses-en pour les autres ! »')],['🥤 Un café glacé',q('🥤 « Un café glacé ! Même en hiver, y a pas de gêne. »')]]}}}const l=lots.find(l=>l.sorte==='garage');if(!l||Math.hypot(l.x-lx,l.z-z)>34)return[];const s=Math.sin(l.t),c=Math.cos(l.t),dx=lx-l.x,dz=z-l.z,u=dx*c-dz*s,v=dx*s+dz*c;if(Math.abs(u)>l.w/2+2||v<l.d/2-1||v>l.d/2+l.prof+2)return[];const[a,b]=vil.sur(l,Math.max(-l.w/2+3,Math.min(l.w/2-3,u)),l.d/2+6.2);return[['🔧 Entrer au garage',()=>k.entrer?.({x:a+RX,z:b,cap:l.t},'garage'),'lance']]},
   actions(x,z){if(!fini)return[];const lx=x-RX,di=k.interieur?.();if(di?.actif())return di.actions(lx,z);if(TRI?.actif())return TRI.actions(lx,z);const L=[...(TRI?.actions(lx,z)||[]),...(LIE?.actions(lx,z)||[]),...(pat?.actions(lx,z)||[]),...(sen?.actions(lx,z)||[]),...(k.extras?.(lx,z)||[])];for(const q of portes)if(Math.hypot(q.x-lx,q.z-z)<2.3)L.push(...q.l);return L},/* où arriver pour visiter une place ; en char, sur la rue la plus proche */
