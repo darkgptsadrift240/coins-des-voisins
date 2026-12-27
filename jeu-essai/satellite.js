@@ -1,17 +1,17 @@
 /* La vue satellite : le vrai jeu, vu du ciel, de 80 m jusqu’à toute la municipalité d’un coup. On glisse, on zoome, on pique une place pis on s’y fait déposer.
    Rues et noms © les contributeurs d’OpenStreetMap. La couche des vrais noms et des chemins privés vit dans la base du site : seul le compte administrateur peut la lire. */
 import * as THREE from 'three';
-import {carteDonnees} from './donnees.js?v=2612270719';
-import {uTerrain} from './terrain.js?v=2612270719';
-import {estPatron} from './bourse.js?v=2612270719';
-import {identite} from './voisins.js?v=2612270719';
+import {carteDonnees} from './donnees.js?v=2612270725';
+import {uTerrain} from './terrain.js?v=2612270725';
+import {estPatron} from './bourse.js?v=2612270725';
+import {identite,sessionFraiche} from './voisins.js?v=2612270725';
 const BAS=80,HAUT=24000,OUV=50,TAN=Math.tan(OUV/2*Math.PI/180);
 /* ---------- la couche de l’administrateur ---------- */
 let secret=null,demande=null,voirS=false;
 /* la clé de la réserve : gardée sur l’appareil de l’administrateur pour marcher sans réseau, effacée si c’est plus son compte */
 const CLEG='guide_cle';export async function cleAdmin(){if(!estPatron()){try{localStorage.removeItem(CLEG)}catch(e){}return null}try{const c=localStorage.getItem(CLEG);if(c)return c}catch(e){}secrets();try{await demande}catch(e){}try{return localStorage.getItem(CLEG)}catch(e){return null}}
-export function secrets(){if(!estPatron())return null;if(secret||demande)return secret;const m=identite();if(!m)return null;let s=null;try{s=JSON.parse(localStorage.getItem('rm_session_v1'))}catch(e){}
- demande=fetch(m.url+'/rest/v1/voisins_state?id=eq.bogue_carte_admin&select=payload',{headers:{apikey:m.cle,Authorization:'Bearer '+(s?.a||m.cle)}}).then(r=>r.ok?r.json():Promise.reject(Error(r.status))).then(l=>{const c=l[0]?.payload?.carte;try{if(l[0]?.payload?.cle)localStorage.setItem(CLEG,l[0].payload.cle)}catch(e){}if(c?.noms)return carteDonnees().then(D=>{/* les tracés sont dans la carte ; la base dit juste lesquels sont privés */const P=[];for(const[L,k]of[[D.sentiers,'s'],[D.rues,'r']])for(const a of[0,1])for(const i of c[k]?.[a]||[])if(L[i])P.push({n:L[i].n,g:L[i].g,p:L[i].p,a:a?'customers':'private'});for(const[n,a,p]of c.reste||[])P.push({n,p,a:a?'private':'customers'});secret={noms:c.noms,prives:P}})}).catch(e=>{console.warn('couche',e);setTimeout(()=>{demande=null},20000)});return null}
+export function secrets(){if(!estPatron())return null;if(secret||demande)return secret;const m=identite();if(!m)return null;/* une session qui dort depuis deux heures se renouvelle d’abord */const jeton=()=>{try{return JSON.parse(localStorage.getItem('rm_session_v1'))?.a}catch(e){return null}};
+ demande=sessionFraiche(m).then(()=>fetch(m.url+'/rest/v1/voisins_state?id=eq.bogue_carte_admin&select=payload',{headers:{apikey:m.cle,Authorization:'Bearer '+(jeton()||m.cle)}})).then(r=>r.ok?r.json():Promise.reject(Error(r.status))).then(l=>{const c=l[0]?.payload?.carte;try{if(l[0]?.payload?.cle)localStorage.setItem(CLEG,l[0].payload.cle)}catch(e){}if(c?.noms)return carteDonnees().then(D=>{/* les tracés sont dans la carte ; la base dit juste lesquels sont privés */const P=[];for(const[L,k]of[[D.sentiers,'s'],[D.rues,'r']])for(const a of[0,1])for(const i of c[k]?.[a]||[])if(L[i])P.push({n:L[i].n,g:L[i].g,p:L[i].p,a:a?'customers':'private'});for(const[n,a,p]of c.reste||[])P.push({n,p,a:a?'private':'customers'});secret={noms:c.noms,prives:P}})}).catch(e=>{console.warn('couche',e);setTimeout(()=>{demande=null},20000)});return null}
 export const secretVu=()=>voirS&&estPatron()?secrets():null;
 export const basculerSecret=()=>{voirS=!voirS;secrets();return voirS};
 export const secretOn=()=>voirS;

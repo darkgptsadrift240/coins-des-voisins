@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612270719';
+import {OX} from './quartier.js?v=2612270725';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -18,6 +18,13 @@ const borne=(v,a,b)=>Math.max(a,Math.min(b,+v||0));
 const texte=(t,n)=>String(t??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
 
 /* qui est connecté sur le site dans ce navigateur ? */
+/* la session du site, renouvelée quand elle achève */
+const sesSite=()=>{try{return JSON.parse(localStorage.getItem('rm_session_v1'))}catch(e){return null}};
+let renouv=null;
+export async function sessionFraiche(moi_){const s=sesSite();if(!s||!moi_||s.exp-Date.now()>90000)return;
+  renouv=renouv||(async()=>{try{const r=await fetch(moi_.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:moi_.cle,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})});
+    if(r.ok){const j=await r.json();localStorage.setItem('rm_session_v1',JSON.stringify({...s,a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000}))}}catch(e){}})().finally(()=>{renouv=null});
+  return renouv}
 export function identite(){try{const e=JSON.parse(localStorage.getItem(CLE_SITE)),moi=e.users.find(u=>u.id===e.currentUserId),url=String(e.config?.supabaseUrl||'').trim().replace(/\/+$/,''),cle=String(e.config?.supabaseKey||'').trim();
   if(!moi||moi.status!=='approved'||moi.realm==='amis'||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!cle)return null;
   const membres=new Map(e.users.filter(u=>u&&u.status==='approved'&&u.realm!=='amis').map(u=>[u.id,texte(u.name,24)||'Voisin']));
@@ -244,12 +251,7 @@ function porte(){let g=null;const p=k.pos();if(k.marche()&&p.x<-400&&k.mode()===
 
 /* ---------- la cour partagée (une rangée à part par personne, jamais la fiche du site) ---------- */
 // quand le site utilise de vrais comptes, le jeu passe avec la même session (et la renouvelle au besoin)
-const sesSite=()=>{try{return JSON.parse(localStorage.getItem('rm_session_v1'))}catch(e){return null}};
-let renouv=null;
-async function jetonFrais(){const s=sesSite();if(!s||s.exp-Date.now()>90000)return;
-  renouv=renouv||(async()=>{try{const r=await fetch(moi.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:moi.cle,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})});
-    if(r.ok){const j=await r.json();localStorage.setItem('rm_session_v1',JSON.stringify({...s,a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000}))}}catch(e){}})().finally(()=>{renouv=null});
-  return renouv}
+const jetonFrais=()=>sessionFraiche(moi);
 const api=()=>moi.url+'/rest/v1/voisins_state',ent=()=>({apikey:moi.cle,Authorization:'Bearer '+(sesSite()?.a||moi.cle)});
 let tPartage=0,enAttente=0;
 function partager(vite){if(!moi||enVisite)return;clearTimeout(enAttente);enAttente=setTimeout(envoyerCour,vite?300:8000)}
