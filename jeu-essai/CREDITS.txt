@@ -92,3 +92,9 @@ Tous ont été modifiés pour le jeu : allégés, remis à l’échelle, texture
 - « Mannequin (1900s) » par Aleksei Moskvin · « sneakers » par abazibiz · « Teddy Bear » par Schmoldt5000 · « BMX Bike » par Erdem Dağdelen · « Basketball Hoop » par paethon · « Lawn Mower Low Poly » par Batuhan13
 Objets, textures de neige, d’asphalte, de planchers et ciel d’hiver (Winter Lake 01) : Poly Haven (polyhaven.com), domaine public (CC0). La rue d’hiver, le stationnement et le plancher de vinyle sont composés à partir de ces photos.
 Montagnes boisées, bacs à roulettes, boîtes à malle, façades, enseignes, intérieurs, feu, fumée, eau, sirène, orgue et GPS : faits maison. Commerces, compagnies, prix et noms : inventés. Pompiers, police, pharmaciens, clients : personnages Microsoft Rocketbox (licence MIT), modifiés.
+
+Véhicules ajoutés, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), modifiés : allégés, recolorés, sans écussons ni plaques, roues, skis et guidons séparés :
+- « American Muscle car » de massive-graphisme, https://sketchfab.com/3d-models/american-muscle-car-35d0e4c2310344f88823d7dbf955af26
+- « 1965 Ford Mustang » de David_Holiday, https://sketchfab.com/3d-models/1965-ford-mustang-7e93cc22b96a4788897a513374ef4486
+- « Quad Bike 3d » de Tech developers, https://sketchfab.com/3d-models/quad-bike-3d-aa9d465112c8419a832f204e0d97fa52
+- « Suzuki Quadzilla 500 ATV » et « Yamaha raptor ATV » de moto man 135, https://sketchfab.com/csharp122705

@@ -1,7 +1,7 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {noel} from './saison.js?v=2612261804';
+import {noel} from './saison.js?v=2612261939';
 const NOEL=noel(),NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -205,7 +205,7 @@ export function village(k){
    afficheL(l,'vitrail',0,7.3,z+.08,0,1.6,2.1);for(const a of[1,-1])for(let q=-P/2+3;q<P/2-2;q+=4.2)afficheL(l,'vitrail',a*(W/2+.09),5,q,a*PI/2,1.15,3.1);for(const [y,r] of[[14.4,5.2]])for(let i=0;i<4;i++){const a=i*PI/2;chez(l,'guirb',Math.sin(a)*2.62,y,P/2+1.6+Math.cos(a)*2.62,a,5)}
    {const [x,z_]=sur(l,W/2+2.4,z+1);if((k.proche(x,z_,30)?.d??9)>1.2)affiche('bienv',x,1.5,z_,l.t,1.9,.95,true)}}
   else if(l.vrai){if(s==='station'){l.zPompe=Math.max(7.2,2.3+l.prof*.5);const z=f+l.zPompe;for(const a of[1,-1]){const[px,pz]=sur(l,a*2.6,z);solide(px,pz,l.t,.62,2.0,.14)}l.pompes=[2.6,-2.6].map(a=>sur(l,a,z));l.tx=7.9;l.tz=Math.min(4.6,l.prof+2.3-l.zPompe-1);const[tx,tz]=sur(l,l.tx,z+l.tz);solide(tx,tz,l.t,1.1,.3,.12)}
-   else if(s!=='caserne'&&l.prof>6.4){const n=Math.floor((w+l.large-2)/2.8);for(let i=0;i<n;i++){const lx=(i+.5-n/2)*2.8;if(Math.abs(lx-(l.pe||0))<2.6||rnd()<(s==='epicerie'?.42:.5))continue;chez(l,au(['berline','vus','vus','pickup']),lx,0,f+2.3+2.7,rnd()<.7?PI:0,1,1,1,au(CHARS))}}
+   else if(s!=='caserne'&&s!=='garage'&&l.prof>6.4){const n=Math.floor((w+l.large-2)/2.8);for(let i=0;i<n;i++){const lx=(i+.5-n/2)*2.8;if(Math.abs(lx-(l.pe||0))<2.6||rnd()<(s==='epicerie'?.42:.5))continue;chez(l,au(['berline','vus','vus','pickup']),lx,0,f+2.3+2.7,rnd()<.7?PI:0,1,1,1,au(CHARS))}}
    chez(l,'bac',w/2+.75,0,-f*.4,PI/2,1.1,1.1,1.1,'#2f7d3a');chez(l,'bac',w/2+.75,0,-f*.4+1,PI/2,1.1,1.1,1.1,'#2563a8')}
   else{const v=s==='resto'?'vresto':s==='epicerie'?'vepic':s==='magasin'?'vmag':null;for(const a of[1,-1])for(const b of[1,-1])chez(l,'b',a*w/2,0,b*f,0,.2,h,.2,blanc);chez(l,'b',0,0,0,0,w+.06,.4,d+.06,'#85898e');
    if(v){for(const a of[1,-1]){const L=Math.min(5.2,w/2-1.4);if(L>1.2)afficheL(l,v,a*(L/2+1.05),1.55,f+.13,0,L,1.75)}const t=au(['#8c2a22','#1f4f3a','#24406e']);chez(l,'b',0,2.62,f+.62,0,w*.92,.10,1.25,t);chez(l,'b',0,2.72,f+.62,0,w*.9,.10,1.2,'#f2f5fa');chez(l,'b',0,2.42,f+1.22,0,w*.92,.22,.05,t);const n=Math.max(3,Math.round(w*.92/1.0));for(let i=0;i<n;i++)chez(l,'guirb',(i-(n-1)/2)*w*.92/n,2.42,f+1.26,0,w*.92/n);if(s==='resto')afficheL(l,'menu',Math.min(w/2-.9,2.6)+.6,1.0,f+1.4,0,1.2,.75),chez(l,'b',Math.min(w/2-.9,2.6)+.6,0,f+1.36,0,.08,1.2,.05,'#6a4c33');chez(l,'couronne',0,1.6,f+.12,0,1.3,1.3,1.3)}

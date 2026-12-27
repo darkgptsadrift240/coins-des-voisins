@@ -2,8 +2,8 @@
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2612261804';
-import {pentures} from './portes.js?v=2612261804';
+import {monter} from './habitacle.js?v=2612261939';
+import {pentures} from './portes.js?v=2612261939';
 
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze 10 branches','Chrome fumé 5 branches','Grillage or','Laque noire 6 branches'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];
@@ -58,11 +58,11 @@ const deg=[];function degrade(rond){if(deg[rond])return deg[rond];const c=docume
 /* jusqu’où la tôle sort sur le côté, pour chaque hauteur pis chaque longueur : une petite carte faite une fois */
 function flancDe(R){if(R.flanc_)return R.flanc_;const P=.02,NY=60,NZ=260,Z0=-2.6,g=new Float32Array(NY*NZ);for(const k of['paint','paint2','capot']){const o=R[k];if(!o)continue;const q=o.attributes.position,I=o.index;for(let t=0;t<I.count;t+=3){const v=[0,1,2].map(j=>I.getX(t+j)),X=v.map(i=>q.getX(i)),Y=v.map(i=>q.getY(i)/P),Z=v.map(i=>(q.getZ(i)-Z0)/P);if(Math.min(...X)<.3)continue;const d=(Y[1]-Y[2])*(Z[0]-Z[2])+(Z[2]-Z[1])*(Y[0]-Y[2]);if(Math.abs(d)<1e-6)continue;for(let a=Math.max(0,Math.floor(Math.min(...Y)));a<=Math.min(NY-1,Math.ceil(Math.max(...Y)));a++)for(let b=Math.max(0,Math.floor(Math.min(...Z)));b<=Math.min(NZ-1,Math.ceil(Math.max(...Z)));b++){const u=((Y[1]-Y[2])*(b-Z[2])+(Z[2]-Z[1])*(a-Y[2]))/d,w=((Y[2]-Y[0])*(b-Z[2])+(Z[0]-Z[2])*(a-Y[2]))/d,s=1-u-w;if(u<-.02||w<-.02||s<-.02)continue;const x=u*X[0]+w*X[1]+s*X[2],i=a*NZ+b;if(x>g[i])g[i]=x}}}
  /* les trous prennent la valeur la plus proche (vers le haut, pis de côté) */return R.flanc_=(y,z,def)=>{const a0=Math.round(y/P),b0=Math.round((z-Z0)/P);for(let r=0;r<9;r++){let m=0;for(const[da,db]of[[r,0],[0,r],[0,-r],[-r,0],[r,r],[r,-r]]){const a=a0+da,b=b0+db;if(a<0||b<0||a>=NY||b>=NZ)continue;m=Math.max(m,g[a*NZ+b])}if(m>.4)return m}return def-.03}}
-export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon}){const [cle,,,fichier,longueur,col1,col2]=char;
+export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){const [cle,,,fichier,longueur,col1,col2]=char;
  const reserve=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.1,4),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.55;reserve.name='reserve';p.add(reserve);let pret=null;
  const habiller=()=>{if(!pret)return;const c=reglage()||{},{u,paint,capotM,verre,caisse,pieces,roues,tuyau}=pret;
-  const hexa=COULEURS[c.c||0]||col1;paint.color.set(hexa);u.col2.value.set(COULEURS[c.c2||0]||col2);u.liv.value=c.li||0;if(pret.bas2)pret.bas2.color.set(COULEURS[c.c2||0]||col2);
-  pret.capot.material=c.ca?capotM:paint;verre.color.set(VITRES[c.v||0]||'#28323d');
+  const hexa=(c.pc?'#'+(c.pc-1).toString(16).padStart(6,'0'):COULEURS[c.c||0])||col1;paint.color.set(hexa);finir?.(paint,c);u.col2.value.set(COULEURS[c.c2||0]||col2);u.liv.value=c.li||0;if(pret.bas2)pret.bas2.color.set(COULEURS[c.c2||0]||col2);
+  pret.capot.material=c.ca?capotM:paint;verre.color.set(VITRES[c.v||0]||'#28323d');verre.transparent=true;verre.opacity=[.50,.76,.94][c.v||0];verre.depthWrite=false;
   const bas=[0,.09,-.055][c.h||0];caisse.position.y=bas;tuyau.visible=!c.ec;
   for(const o of[...pieces.children]){pieces.remove(o);o.traverse(q=>q.geometry?.dispose())}
   const noir=pret.noirM,a=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;pieces.add(o);return o};
