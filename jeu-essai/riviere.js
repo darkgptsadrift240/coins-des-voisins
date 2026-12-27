@@ -2,10 +2,11 @@
    On peut aussi mettre son kayak à l’eau n’importe où au bord de la rivière ou d’un lac. Le courant vient de la carte (q/courant.png) ; la pagaie, le roulis pis l’esquimautage sont calculés ici. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {eauA,courant,SAISON} from './terrain.js?v=2612271423';
-import {trou,dy,pente as cote} from './relief.js?v=2612271423';
-import {viser,bras} from './foule.js?v=2612271423';
-import {surLac} from './bordeau.js?v=2612271423';
+import {eauA,courant,SAISON} from './terrain.js?v=2612271537';
+import {trou,dy,pente as cote} from './relief.js?v=2612271537';
+import {viser,bras} from './foule.js?v=2612271537';
+import {saisir} from './prise.js?v=2612271537';
+import {surLac} from './bordeau.js?v=2612271537';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>v<a?a:v>b?b:v,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),fr=(v,n=1)=>v.toFixed(n).replace('.',',');
 const pente=(x,z)=>{const e=2.5,a=(eauA(x+e,z)-eauA(x-e,z))/(2*e),b=(eauA(x,z+e)-eauA(x,z-e))/(2*e);return[a,b]};
 /* la ligne du milieu de la rivière, du haut jusqu’en bas : calculée d’avance (outils-carte/osm/axe_riviere.py), un point aux 11 m */
@@ -52,5 +53,5 @@ export function riviere(k){
    if(son){const t=son.A.currentTime,n=k.niveauSon?.()??.8;son.g.gain.setTargetAtTime((.05+ra*.42+Math.abs(e.v)*.010)*n,t,.25);son.f.frequency.setTargetAtTime(380+ra*1500,t,.3)}
    /* où on est rendu */const vk=Math.hypot(Math.sin(e.cap)*e.v+cx,Math.cos(e.cap)*e.v+cz)*3.6;if(A&&!e.lac){e.n=proche(A,e.x,e.z,e.n);const r=A.L-A.D[e.n];hud.textContent=`🛶 ${r>950?fr(r/1000)+' km':Math.round(r/10)*10+' m'} avant les chutes · ${Math.round(vk)} km/h${ra>.45?' · 🌊 Rapide !':''}`;if(r<420&&!e.b1){e.b1=1;dire('🌊 T’entends-tu ça ? Les chutes sont pas loin…',3200)}if(r<30){const t=e.chrono,q=A.L-e.d0;const g=Math.round(20+q/60);k.gagner?.(g);const m=t!==undefined?` ${fr(q/1000)} km en ${Math.floor(t/60)} min ${String(Math.round(t%60)).padStart(2,'0')}.`:'';sortir();k.chutes?.(`🏁 T’as descendu la Montmorency !${m} +${g} · Te v’là aux chutes`);return}}else hud.textContent=`🛶 ${Math.round(vk)} km/h`;
    bA.hidden=eauA(e.x,e.z)<-6||e.cha>0},
-  corps(I){if(!e||!I?.os?.L_UpperArm)return;const o=O.o,c=V(),b=V();o.updateMatrixWorld(true);for(const[q,s]of[['L',1],['R',-1]]){c.set(s*.16,.235,.14);o.localToWorld(c);viser(I.os[q+'_Thigh'],I.os[q+'_Calf'],c);c.set(s*.13,.07,.56);o.localToWorld(c);viser(I.os[q+'_Calf'],I.os[q+'_Foot'],c)}for(const[q,s]of[['L',1],['R',-1]]){c.set(s*.34,.005,0);O.P.localToWorld(c);b.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);bras(I,q,c,b)}},
+  corps(I){if(!e||!I?.os?.L_UpperArm)return;const o=O.o,c=V(),b=V();o.updateMatrixWorld(true);for(const[q,s]of[['L',1],['R',-1]]){c.set(s*.16,.235,.14);o.localToWorld(c);viser(I.os[q+'_Thigh'],I.os[q+'_Calf'],c);c.set(s*.13,.07,.56);o.localToWorld(c);viser(I.os[q+'_Calf'],I.os[q+'_Foot'],c)}for(const[q,s]of[['L',1],['R',-1]]){c.set(s*.34,.005,0);O.P.localToWorld(c);b.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);saisir(I,q,c.clone(),new THREE.Vector3(s,0,0).transformDirection(O.P.matrixWorld),b,{ray:.015})}},
   camera(cam,dt){if(!e)return false;const s=Math.sin(e.cap),q=Math.cos(e.cap),l=cam.aspect<.9?6:4.9,y=-trou(e.x,e.z),X=RX+e.x-s*l,Z=e.z-q*l,eau=dy(X,Z)-trou(X-RX,Z),p=V(X,Math.max(y+2.25,eau+1.1),Z);/* pas dans la berge */{const d=eauA(X-RX,Z);if(d>0)p.y=Math.max(p.y,eau+1.7+Math.min(1.6,d*.35))}if(!cp||Math.hypot(cp.x-p.x,cp.z-p.z)>14)cp=p.clone();cp.x+=(p.x-cp.x)*Math.min(1,dt*3.4);cp.z+=(p.z-cp.z)*Math.min(1,dt*3.4);cp.y+=(p.y-cp.y)*Math.min(1,dt*2.4);cam.position.copy(cp);cam.lookAt(RX+e.x+s*2.8,y+.8,e.z+q*2.8);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}return true}}}

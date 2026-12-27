@@ -1,12 +1,13 @@
 /* La pêche à la truite, au bout du quai. On vise, on lance, on attend que ça morde, on ferre, pis on la ramène sans casser la ligne. */
-import {QX,ILE} from './manon.js?v=2612271423';
-import {bibittes} from './bibittes.js?v=2612271423';
+import {QX,ILE} from './manon.js?v=2612271537';
+import {bibittes} from './bibittes.js?v=2612271537';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {truite,ESPECES_T,longueurDe} from './truite.js?v=2612271423';
-import {bras} from './foule.js?v=2612271423';
-import {trouDeGlace} from './bordeau.js?v=2612271423';
-import {dy as relDy} from './relief.js?v=2612271423';
+import {truite,ESPECES_T,longueurDe} from './truite.js?v=2612271537';
+import {bras} from './foule.js?v=2612271537';
+import {saisir,poing} from './prise.js?v=2612271537';
+import {trouDeGlace} from './bordeau.js?v=2612271537';
+import {dy as relDy} from './relief.js?v=2612271537';
 const CLE='chezmoi_peche',V=(x,y,z)=>new THREE.Vector3(x,y,z),EAU=-.42;
 /* les appâts : des noms du coin. aime = ce que chaque truite préfère, heure = le meilleur moment */
 export const APPATS=[['ver','🪱 Ver de terre','Le classique : ça mord souvent, des petites',{mouchetee:1.3,arc:.9,brune:.6},{jour:1.1,soir:1,nuit:.9},.75],['cuillere','🥄 Cuillère Montmo','Brille au soleil, l’arc-en-ciel aime ça',{mouchetee:.9,arc:1.7,brune:.8},{jour:1.35,soir:1,nuit:.45},1],['mouche','🪰 Mouche à Ti-Guy','À la brunante, les mouchetées montent',{mouchetee:1.8,arc:1.1,brune:.7},{jour:.7,soir:1.6,nuit:.8},1.05],['mene','🐟 Méné rouge','Pour les grosses brunes, la nuit',{mouchetee:.6,arc:.8,brune:2.1},{jour:.6,soir:1.1,nuit:1.6},1.35]];
@@ -99,11 +100,11 @@ function maj(dt){if(!obj)return;if(!e&&(site||maison.parent!==k.groupe()))loger(
  const I=k.corps(),yaw=base+(e.ang||0),cx=PIED[0],cz=PIED[1],s=Math.sin(yaw),c=Math.cos(yaw),sw=Math.sin(yaw+maison.rotation.y),cw=Math.cos(yaw+maison.rotation.y),h0=k.sol()-maison.position.y,dedans=e.etape==='combat'?Math.max(-.5,Math.min(.5,(x=>Math.atan2(Math.sin(x),Math.cos(x)))(Math.atan2(cx-e.lx,cz-e.lz)-(base-Math.PI)-(e.ang||0)))):0;
  obj.canne.position.set(cx+s*.34-c*.13,h0+1.08+dy,cz+c*.34+s*.13);const ele=e.lev,ay=yaw+dedans*.7;dir.set(Math.sin(ay)*Math.cos(ele),Math.sin(ele),Math.cos(ay)*Math.cos(ele));obj.canne.quaternion.setFromUnitVectors(V(1,0,0),dir);const gc=site?.glace?.72:1.45;obj.canne.scale.setScalar(gc);
  bout.copy(obj.canne.position).addScaledVector(dir,1.747*gc/1.45);if(e.etape==='perce')obj.canne.visible=obj.fil.visible=obj.leurre.visible=false;
- if(I){const m=G.localToWorld(main.copy(obj.canne.position));if(e.etape==='perce'){/* les deux mains sur la tarière : une en haut, une qui tourne */const t=TG.tariere,a=t.localToWorld(V(0,1.68,0)),b=t.localToWorld(V(.15,1.4,0));bras(I,'L',a,V(-sw*.2+cw*.7,-.6,-cw*.2-sw*.7));bras(I,'R',b,V(-sw*.2-cw*.7,-.6,-cw*.2+sw*.7))}else if(e.etape!=='prise')bras(I,'R',m.clone(),V(-sw*.2-cw*.7,-1,-cw*.2+sw*.7));if(e.etape!=='prise'&&e.etape!=='perce'){const m2=G.localToWorld(obj.canne.position.clone().addScaledVector(dir,.2).add(V(0,-.05,0)));if(e.etape==='combat'&&(tient||touches.a))m2.y+=Math.sin(temps*14)*.035;bras(I,'L',m2,V(-sw*.2+cw*.7,-1,-cw*.2-sw*.7))}}
+ if(I){const m=G.localToWorld(main.copy(obj.canne.position));if(e.etape==='perce'){/* les deux mains sur la tarière : une en haut, une qui tourne */const t=TG.tariere,a=t.localToWorld(V(0,1.68,0)),b=t.localToWorld(V(.15,1.4,0));bras(I,'L',a,V(-sw*.2+cw*.7,-.6,-cw*.2-sw*.7));poing(I,'L',.8);bras(I,'R',b,V(-sw*.2-cw*.7,-.6,-cw*.2+sw*.7));poing(I,'R',.9)}else if(e.etape!=='prise')saisir(I,'R',m.clone(),dir.clone().negate(),V(-sw*.2-cw*.7,-1,-cw*.2+sw*.7),{ray:.012});if(e.etape!=='prise'&&e.etape!=='perce'){const m2=G.localToWorld(obj.canne.position.clone().addScaledVector(dir,.2));if(e.etape==='combat'&&(tient||touches.a))m2.y+=Math.sin(temps*14)*.035;saisir(I,'L',m2,dir.clone().negate(),V(-sw*.2+cw*.7,-1,-cw*.2-sw*.7),{ray:.012,serre:.92})}}
  if(e.etape==='pret'||e.etape==='charge'||e.etape==='perdu'||e.etape==='prise')L.position.set(bout.x+Math.sin(temps*1.3)*.02,bout.y-.55,bout.z+Math.cos(temps)*.02);for(const q of L.children)if(q.name==='flotte')q.visible=e.etape==='attente'||e.etape==='touche'||e.etape==='vol';
  /* le fil : mou quand rien tire, droit quand ça tire */
  {const p=obj.fil.geometry.attributes.position,mou=e.etape==='combat'?.04:e.etape==='attente'||e.etape==='touche'?.45:e.etape==='vol'?.2:0,A=bout,B=L.position;for(let i=0;i<25;i++){const u=i/24;p.setXYZ(i,A.x+(B.x-A.x)*u,A.y+(B.y-A.y)*u-Math.sin(u*Math.PI)*mou*(1-u*.4),A.z+(B.z-A.z)*u)}p.needsUpdate=true}
- if(obj.prise){const o=obj.prise,u=Math.min(1,e.t/.7),q=u*u*(3-2*u);o.position.set(cx+s*.62,h0+.6+dy+q*.62,cz+c*.62);o.rotation.set(0,yaw+Math.PI/2+Math.sin(temps*.8)*.35,Math.sin(temps*7)*.05*(e.t<4?1:.3));o.userData.nager(temps*(e.t<4?17:6),e.t<4?.55:.2);if(I){const L=o.userData.long*.24,ry=o.rotation.y,fx=Math.sin(ry)*L,fz=Math.cos(ry)*L;for(const [q,d] of[['L',1],['R',-1]]){const a=G.localToWorld(V(o.position.x+fx*d,o.position.y-.075-.03*o.userData.long,o.position.z+fz*d)),b=G.localToWorld(V(o.position.x-fx*d,o.position.y-.075-.03*o.userData.long,o.position.z-fz*d)),S=I.os[q+'_UpperArm'].getWorldPosition(V());bras(I,q,S.distanceTo(a)<S.distanceTo(b)?a:b,V(-sw*.3+(q==='L'?cw:-cw)*.6,-1,-cw*.3-(q==='L'?sw:-sw)*.6))}}}}
+ if(obj.prise){const o=obj.prise,u=Math.min(1,e.t/.7),q=u*u*(3-2*u);o.position.set(cx+s*.62,h0+.6+dy+q*.62,cz+c*.62);o.rotation.set(0,yaw+Math.PI/2+Math.sin(temps*.8)*.35,Math.sin(temps*7)*.05*(e.t<4?1:.3));o.userData.nager(temps*(e.t<4?17:6),e.t<4?.55:.2);if(I){const L=o.userData.long*.24,ry=o.rotation.y,fx=Math.sin(ry)*L,fz=Math.cos(ry)*L;for(const [q,d] of[['L',1],['R',-1]]){const a=G.localToWorld(V(o.position.x+fx*d,o.position.y-.075-.03*o.userData.long,o.position.z+fz*d)),b=G.localToWorld(V(o.position.x-fx*d,o.position.y-.075-.03*o.userData.long,o.position.z-fz*d)),S=I.os[q+'_UpperArm'].getWorldPosition(V());poing(I,q,.45);bras(I,q,S.distanceTo(a)<S.distanceTo(b)?a:b,V(-sw*.3+(q==='L'?cw:-cw)*.6,-1,-cw*.3-(q==='L'?sw:-sw)*.6))}}}}
 /* la caméra : derrière l’épaule, pis de face pour la photo de la prise */
 const cv=V(0,0,0),cr=V(0,0,0);let cp=null;
 function camera(cam,dt){if(!e)return false;const G=maison,y=(e.ang||0),s=Math.sin(base+y),c=Math.cos(base+y),pris=e.etape==='prise',port=cam.aspect<.9;

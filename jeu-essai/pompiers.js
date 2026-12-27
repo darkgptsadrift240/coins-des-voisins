@@ -1,12 +1,13 @@
 /* La caserne 33 pis ses pompiers. Tu fonces dans une pompe à gaz : ça pogne en feu, le camion sort de la caserne avec la sirène, ils débarquent, déroulent le boyau,
    éteignent le feu, te font la leçon, ramassent leurs affaires pis retournent à la caserne. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {vehicule,halo} from './vehicules.js?v=2612271423';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612271423';
-import {brasier} from './brasier.js?v=2612271423';
-import {tas,matiere as m,jeterTas} from './tas.js?v=2612271423';
-import {un} from './proches.js?v=2612271423';
-import {bulle} from './village.js?v=2612271423';
+import {vehicule,halo} from './vehicules.js?v=2612271537';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612271537';
+import {saisir} from './prise.js?v=2612271537';
+import {brasier} from './brasier.js?v=2612271537';
+import {tas,matiere as m,jeterTas} from './tas.js?v=2612271537';
+import {un} from './proches.js?v=2612271537';
+import {bulle} from './village.js?v=2612271537';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const DITS={jase:['On lave le camion trois fois par semaine. Y brille plus que mon char.','La poutine de la caserne, le jeudi, c’est sacré.','Change les piles de ton avertisseur de fumée. C’est gratis pis ça sauve.','Le plus gros feu qu’on a eu ? Le BBQ à Gaston.','On est prêts en une minute. Moins si y a pas de café sur le feu.'],arrive:['Tout le monde recule ! On s’en occupe.','Le boyau, vite ! Fermez le gaz !'],eteint:['C’est beau, c’est éteint. Y a personne de blessé, c’est ça qui compte.','Feu éteint ! La pompe est finie, par exemple.'],toi:['Toi, la prochaine fois, tu vises la place de stationnement, OK ?','Une pompe à gaz, ça se contourne, mon ami.','On va mettre ça sur ta facture, hein.']};
 export function pompiers(k){
@@ -73,5 +74,5 @@ export function pompiers(k){
    if(d<190){if(!C)equipe().catch(()=>{});else if(!E&&!C.L[0].ici)installer();else if(E&&!C.oe)C.oe=garer(C.ech,...PLACE(l).ech)}else if(d>260&&C&&(C.oe||!E&&C.o))ranger();
    if(E)scene_(dt);feu?.maj(dt,haut||600);
    if(C&&!E&&C.L[0].ici&&d<150)for(const q of C.L){q.t-=dt;if(q.t<0){q.t=4+Math.random()*7;geste(q,A(['m_idle_neutral_01','m_idle_neutral_02','m_idle_look_around_01','m_gestic_talk_cool','m_gestic_listen_accept_01','m_gestic_laugh_loud']))}}
-   if(C)for(const q of C.L){if(!q.I.racine.visible)continue;if(Math.hypot(p.x-RX-q.x,p.z-q.z)<120)q.I.maj(dt);if(E?.ph==='combat'&&E.lance&&(q.i===1||q.i===3)){const L=q.i===1?E.lance:E.lance2,n=V(Math.sin(q.cap),0,Math.cos(q.cap)),r=V(-n.z,0,n.x);q.I.racine.updateMatrixWorld(true);bras(q.I,'R',L.clone().addScaledVector(n,-.10).add(V(0,-.03,0)),r.clone().multiplyScalar(.6).add(V(0,-1,0)).normalize());bras(q.I,'L',L.clone().addScaledVector(n,.12).add(V(0,-.03,0)),r.clone().multiplyScalar(-.6).add(V(0,-1,0)).normalize())}if(q.b&&T>q.bT){q.b.removeFromParent();q.b.material.map.dispose();q.b=null}}
+   if(C)for(const q of C.L){if(!q.I.racine.visible)continue;if(Math.hypot(p.x-RX-q.x,p.z-q.z)<120)q.I.maj(dt);if(E?.ph==='combat'&&E.lance&&(q.i===1||q.i===3)){const L=q.i===1?E.lance:E.lance2,n=V(Math.sin(q.cap),0,Math.cos(q.cap)),r=V(-n.z,0,n.x);q.I.racine.updateMatrixWorld(true);{const t=n.clone().negate();saisir(q.I,'R',L.clone().addScaledVector(n,-.10),t,r.clone().multiplyScalar(.6).add(V(0,-1,0)).normalize(),{ray:.028,serre:.74});saisir(q.I,'L',L.clone().addScaledVector(n,.12),t,r.clone().multiplyScalar(-.6).add(V(0,-1,0)).normalize(),{ray:.028,serre:.74})}}if(q.b&&T>q.bT){q.b.removeFromParent();q.b.material.map.dispose();q.b=null}}
    for(let i=aReparer.length-1;i>=0;i--){const{e,t0}=aReparer[i],d_=Math.hypot(p.x-e.P.x,p.z-e.P.z);if(d_>45&&T-t0>4||T-t0>40&&d_>9){aReparer.splice(i,1);jeterTas(e.epave);e.rond.map.dispose();e.rond.dispose();delete e.l['cass'+e.s];k.places.refaire(e.l)}}}}}

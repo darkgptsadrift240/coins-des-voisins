@@ -1,11 +1,12 @@
 /* Des p’tites places de Sainte-Brigitte : l’Île Enchanteresse (pas de rampe, pas de quai : tu portes ton canot pis tu t’arranges), les sablières avec leurs tas de gravier.
    Emplacements © les contributeurs d’OpenStreetMap ; les installations sont inventées et faites maison. */
 import * as THREE from 'three';
-import {SAISON,eauA} from './terrain.js?v=2612271423';
-import {matiere,atelier} from './parcs.js?v=2612271423';
-import {bras} from './foule.js?v=2612271423';
-import {pits} from './donnees.js?v=2612271423';
-import {rueMat} from './sol.js?v=2612271423';
+import {SAISON,eauA} from './terrain.js?v=2612271537';
+import {matiere,atelier} from './parcs.js?v=2612271537';
+import {bras} from './foule.js?v=2612271537';
+import {poing} from './prise.js?v=2612271537';
+import {pits} from './donnees.js?v=2612271537';
+import {rueMat} from './sol.js?v=2612271537';
 const PI=Math.PI,GAM=[-150,1955];
 /* un canot : la coque effilée des deux bouts, les plats-bords en frêne, deux bancs, le joug au milieu */
 const LC=4.8,WC=.90,HC=.37,sec=t=>{const e=Math.min(t,1-t);return[Math.max(.012,Math.sin(Math.min(1,e/.46)*PI/2)**.85*WC/2),HC*(1+.52*Math.max(0,1-e/.24)**2),HC*.10*Math.max(0,1-e/.16)**2]};
@@ -31,7 +32,7 @@ export function lieux(k){const {D,RX,groupe}=k;const hiver=SAISON.value<.5;let G
  function lacher(x,z){if(!port)return;const p=k.perso(),c=p.g.rotation.y;port=null;ou={x:x??p.g.position.x-RX+Math.cos(c)*.95,z:z??p.g.position.z-Math.sin(c)*.95,cap:c};poser()}
  function alEau(){const p=k.perso();lacher();const x=p.g.position.x-RX,z=p.g.position.z;ou=depart();poser();k.kayak?.()}
  function maj(dt,x,z){if(!ILE||hiver)return;const d=Math.hypot(x-ILE.m[0],z-ILE.m[1]);if(d>190){if(port)port=null;if(G){G.visible=false;ou=depart();poser()}return}mien();G.visible=true;if(!port)return;if(!k.aPied()){lacher();return}port.t=Math.min(1,port.t+dt*1.7);const p=k.perso().g,u=port.t*port.t*(3-2*port.t),c=p.rotation.y;/* il monte de terre jusqu’aux épaules, à l’envers */G.rotation.order='YXZ';G.rotation.set(-.07*u,c,PI*u);G.position.set(p.position.x-RX+Math.cos(c)*.9*(1-u),p.position.y+u*(1.53+HC)+Math.sin(u*PI)*.12,p.position.z-Math.sin(c)*.9*(1-u))}
- function corps(I){if(!port||port.t<.5||!I?.os?.R_UpperArm)return;const P=k.perso().g,p=P.position,c=P.rotation.y,s=Math.sin(c),q=Math.cos(c);for(const[m,v]of[['L',1],['R',-1]])bras(I,m,new THREE.Vector3(p.x+s*.40+q*v*.41,p.y+1.56,p.z+q*.40-s*v*.41),new THREE.Vector3(q*v*.7,-1,-s*v*.7).normalize())}
+ function corps(I){if(!port||port.t<.5||!I?.os?.R_UpperArm)return;const P=k.perso().g,p=P.position,c=P.rotation.y,s=Math.sin(c),q=Math.cos(c);for(const[m,v]of[['L',1],['R',-1]])poing(I,m,.6),bras(I,m,new THREE.Vector3(p.x+s*.40+q*v*.41,p.y+1.56,p.z+q*.40-s*v*.41),new THREE.Vector3(q*v*.7,-1,-s*v*.7).normalize())}
  /* ---------- les sablières : le chemin des camions, les tas, les grosses roches ---------- */
  const dans=(P,x,z)=>{let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)o=!o}return o},bordP=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i++){const[a,b]=P[i],[c,d]=P[(i+1)%P.length],l=(c-a)**2+(d-b)**2||1,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/l));m=Math.min(m,Math.hypot(a+(c-a)*t-x,b+(d-b)*t-z))}return m};
  function sablieres({coin,maisons}){let n=0;for(const q of pits(D)){const P=q.p;let x=0,z=0,S=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];x+=a[0]/P.length;z+=a[1]/P.length;S+=(a[0]*b[1]-b[0]*a[1])/2}S=Math.abs(S);
