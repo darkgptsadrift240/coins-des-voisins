@@ -1,11 +1,11 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612262010';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe} from './carrosses.js?v=2612262010';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612262020';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe} from './carrosses.js?v=2612262020';
 export {SIMPLES};
 import * as THREE from 'three';
-import {boite,partSon,reparerMoteur} from './boite.js?v=2612262010';
+import {boite,partSon,reparerMoteur} from './boite.js?v=2612262020';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612262010';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612262020';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -137,7 +137,7 @@ const doigt=matchMedia('(pointer: coarse)').matches;
 export function conduite(k){
  const {$,items,persos,dire,choisi,sauver,marche,mode}=k;
  let facil=null,tenue=0,auto=null,v=0,feux=false,eclat=0,vers=null,coup=null,B_=boite(),place_=false,lat=0,rot=0,volant=0,glisse=false,choc=false,boites=[],dim=[1,2],zmAvant=1;
- const barre=document.createElement('div');barre.style.cssText='position:fixed;left:0;right:0;bottom:250px;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:3';barre.className='bauto';document.body.append(barre);{const c=document.createElement('style');c.textContent='body.auto .bauto,body.auto .bprom{bottom:auto!important;top:calc(98px + env(safe-area-inset-top,0px))}body.auto .bprom{top:calc(142px + env(safe-area-inset-top,0px))!important}@media(max-width:600px){body.auto .bauto{top:calc(92px + env(safe-area-inset-top,0px))}body.auto .bprom{top:calc(134px + env(safe-area-inset-top,0px))!important}}';document.head.append(c)}
+ const barre=document.createElement('div');barre.style.cssText='position:fixed;left:0;right:0;bottom:250px;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:3';barre.className='bauto';document.body.append(barre);{const c=document.createElement('style');/* en char, rien au milieu de la vue : les boutons pis les messages se rangent à gauche, en p’tit, pis s’effacent quand ça roule */c.textContent='body.auto .bauto,body.auto .bprom{left:8px!important;right:auto!important;bottom:auto!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;padding:0!important;gap:5px!important;transition:opacity .45s;top:calc(146px + env(safe-area-inset-top,0px))}body.auto .bprom{top:calc(228px + env(safe-area-inset-top,0px))!important}body.auto .bauto button,body.auto .bprom button{font-size:12px!important;padding:6px 10px!important;min-height:0!important;background:#0f1726b8;box-shadow:none}body.auto.roule:not(.touche) .bauto{opacity:0;pointer-events:none}body.auto.roule.touche .bauto{opacity:.5}#haut{transition:opacity .5s}body.auto.roule:not(.touche) #haut:not(:hover):not(.ouvert){opacity:0}body.auto #toast{left:8px!important;transform:none!important;top:calc(304px + env(safe-area-inset-top,0px))!important;max-width:min(236px,42vw)!important;font-size:13px!important;padding:7px 11px!important;text-align:left!important;background:rgba(13,20,34,.72)!important;border-color:#ffffff14!important}@media(max-height:560px){body.auto .bauto{top:96px}body.auto .bprom{top:150px!important}body.auto #toast{top:206px!important}}';document.head.append(c)}
  const bouton=id=>{const b=document.createElement('button');b.id=id;b.style.pointerEvents='auto';b.hidden=true;barre.append(b);return b};
  const bAuto=bouton('bauto'),bDeb=bouton('bdebarquer'),bRoute=bouton('broute'),bCoul=bouton('bcouleur');bCoul.style.marginBottom='0';
  /* la vraie grosseur d’un char, au sommet près (la boîte rapide de three se trompait du double sur les chars dont les morceaux sont penchés). Mesurée une fois, pis gardée. */
@@ -273,7 +273,7 @@ export function conduite(k){
      /* la caisse penche un peu dans les courbes, pis monte sur la neige */
      assiette(dt,THREE.MathUtils.clamp(rot*v*.0042*T_.r,-.045*T_.r,.045*T_.r));
      P.g.position.set(auto.position.x,0,auto.position.z);P.cap=auto.rotation.y;return Math.abs(v)>.05}},
-  maj(){if(auto&&(!marche()||mode()!=='dehors'||!items.dehors.includes(auto)))debarquer();
+  maj(){document.body.classList.toggle('roule',!!auto&&Math.abs(v)>2.2);if(auto&&(!marche()||mode()!=='dehors'||!items.dehors.includes(auto)))debarquer();
    {const h=!(auto&&aideT>0)||!!k.repare?.();if(bRoute.hidden!==h){bRoute.hidden=h;bRoute.textContent=doigt?'↩️ Me remettre sur la route':'↩️ Me remettre sur la route (Espace)'}}
    if(auto){const rp=k.repare?.(),mo=B_.mort()&&Math.abs(v)<.9;{const P=persos.dehors,q=rp?null:siegeDe(auto.userData.cle);P.g.visible=!!rp||!!q;P.monte=q;if(q){const c=auto.rotation.y;P.g.position.set(auto.position.x+Math.sin(c)*q[1],(auto.userData.int?.position.y||0)+q[0]-.84,auto.position.z+Math.cos(c)*q[1]);P.g.rotation.y=c}}bAuto.hidden=false;bDeb.hidden=!mo||!!rp;const t=rp?k.motRep?.()||'…':mo?(doigt?'🔧 Réparer le moteur':'🔧 Réparer le moteur (E)'):doigt?'🚪 Débarquer':'🚪 Débarquer (E)';if(bAuto.textContent!==t)bAuto.textContent=t}
    else{bDeb.hidden=true;const g=marche()&&mode()==='dehors'?proche(persos.dehors.g.position):null;bAuto.hidden=!g;if(g)bAuto.textContent=doigt?'🚗 Embarquer':'🚗 Embarquer (E)'}
