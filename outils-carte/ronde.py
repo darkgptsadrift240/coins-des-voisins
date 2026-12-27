@@ -1,0 +1,27 @@
+# ma ronde : toujours les mêmes points de vue. ronde.py saison [heure] [noms…] → /tmp/ronde_<saison>.jpg (planche) + /tmp/r_<saison>_<nom>.jpg
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+import math,os,base64,io
+from PIL import Image,ImageDraw
+# nom: œil x,z,haut(au-dessus du sol)  regard x,z,haut  champ
+P={'coin':(-6,-4,2.0, 20,16,1.2,55),'plaza':(24,-292,13, 66,-345,1,50),'rue':(-60,-235,1.7, -84,-320,2,55),'foret':(330,-640,1.8, 300,-700,4,60),'eglise':(620,-2806,8, 566,-2885,7,50),'rapides':(1633,-2778,3.2, 1664,-2834,.8,52),
+   'riviere':(76,74,1.7, 0,110,1,55),'air':(420,-2480,62, 590,-2960,0,52),'mont':(1650,-2690,45, 1540,-3000,-5,54),'maisons':(560,-2700,2.2, 610,-2745,2.5,60),'lac':(76,74,20, -60,170,0,55),'ecole':(700,-2950,3, 760,-3010,3,60)}
+async def main():
+    s=sys.argv[1];A=sys.argv[2:];heure=next((a for a in A if a in('jour','soir','nuit')),None);meteo=next((a[6:] for a in A if a.startswith('meteo=')),'beau');N=[a for a in A if a in P] or list(P)
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,int(os.environ.get('PORT','8971')),prep=f"try{{localStorage.setItem('chezmoi_saison','{s}');localStorage.setItem('chezmoi_meteo','{meteo}')}}catch(e){{}}",larg=1280,haut=720);ev=p.evaluate;p.on('pageerror',lambda e:print('ERR',str(e)[:700]))
+        p.on('console',lambda m:m.type in('error','warning') and 'GPU' not in m.text and 'GL Driver' not in m.text and print('C',m.text[:900]))
+        await ev("()=>{__j.R.setAnimationLoop(null);__j.avancer(2,.05)}")
+        if heure:await ev("h=>__j.heure?.choisir?.(h)",heure)
+        await ev("async()=>{await __j.allerRoute('route')}");I=[]
+        for n in N:
+            q=P[n];x,z=q[0],q[1];c=math.atan2(q[3]-x,q[4]-z)
+            await ev("async([x,z,c])=>{const J=__j,X=J.chemin.X;J.voyager(X+x,z,c);J.avancer(2,.05);await J.chemin.preparer(X+x,z);for(let i=0;i<8;i++)J.avancer(1,.05)}",[x,z,c])
+            for i in range(7):
+                await p.wait_for_timeout(100);await ev("()=>{for(let i=0;i<9;i++)__j.avancer(1,.06)}")
+            r=await ev("""([q])=>{const J=__j,R=J.R,X=J.chemin.X;let S=J.persos.dehors.g.parent;while(S.parent)S=S.parent;const P=J.persos.dehors.g,v=P.visible;P.visible=false;const c=J.cam.clone(),o=J.cam.position.clone(),k=J.cam.quaternion.clone();const y=(x,z)=>J.chemin.dy(X+x,z);J.cam.position.set(X+q[0],y(q[0],q[1])+q[2],q[1]);J.cam.lookAt(X+q[3],y(q[3],q[4])+q[5],q[4]);J.cam.fov=q[6];J.cam.near=.15;J.cam.updateProjectionMatrix();J.cam.updateMatrixWorld();R.setPixelRatio(1);R.setSize(1600,900,false);R.shadowMap.needsUpdate=true;R.render(S,J.cam);const t0=performance.now();R.render(S,J.cam);const u=R.domElement.toDataURL('image/png'),i=R.info.render,rr=[i.calls,i.triangles];J.cam.position.copy(o);J.cam.quaternion.copy(k);J.cam.fov=c.fov;J.cam.near=c.near;J.cam.updateProjectionMatrix();P.visible=v;return[u,rr]}""",[list(q)])
+            im=Image.open(io.BytesIO(base64.b64decode(r[0].split(',')[1])));al=im.convert('RGBA').getchannel('A').getextrema();im=im.convert('RGB');im.save(f'/tmp/r_{s}_{n}.jpg',quality=92);d=ImageDraw.Draw(im);d.text((12,10),f'{n} {r[1]}',fill=(255,0,80));I.append(im.resize((1200,675),Image.LANCZOS));print(n,r[1],'alpha',al,flush=True)
+        await b.close()
+    C=2 if len(I)>1 else 1;o=Image.new('RGB',(1200*C,675*((len(I)+C-1)//C)))
+    for i,a in enumerate(I):o.paste(a,((i%C)*1200,(i//C)*675))
+    o.save(f'/tmp/ronde_{s}.jpg',quality=84)
+asyncio.run(main())

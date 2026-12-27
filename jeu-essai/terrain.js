@@ -66,12 +66,12 @@ if(gLoin>0.){float e1=texture2D(uBru,(w+vec2(2.5,0.))*.0031).b-texture2D(uBru,(w
  /* au bord, on voit les roches au fond */vec3 lit=mix(texture2D(uGr,vP*.31+Nw.xz*.10).rgb,texture2D(uGr,vP.yx*.12+Nw.zx*.06).rgb,.45)*vec3(.62,.55,.42)*(uCiel*.8+.12),pf=mix(lit,vec3(.018,.030,.027)*(uCiel+.25),smoothstep(.05,.85,pr));vec3 cw=mix(pf,rfl,clamp(fr+.04,0.,1.));
  float so=max(0.,dot(rf,normalize(uSol)));cw+=uSolC*(pow(so,240.)*2.2+pow(so,30.)*.07)*(1.-.7*uNuit);
  /* l’écume file dans le sens du courant : une direction par carreau de 18 m, quatre carreaux fondus */float fi=0.,nl=clamp(log2(max(1.,vD)*.045),0.,6.);if(ra>.06){vec2 gq=vP/18.-.5,g0=floor(gq),fr2=gq-g0;fr2=fr2*fr2*(3.-2.*fr2);float va=uT*(.55+ra*1.5);for(int q=0;q<4;q++){vec2 of=vec2(float(q&1),float(q>>1)),ce=g0+of+.5;vec2 dq=textureLod(uCour,natUV(ce*18.),0.).rg*255./124.-1.;float lq=length(dq);dq=lq>.25?dq/lq:vec2(0.,1.);vec2 l_=vP-ce*18.,al=vec2(dot(l_,dq),dot(l_,vec2(-dq.y,dq.x)))+ce*7.3;vec2 wq=mix(1.-fr2,fr2,of);
-  fi+=wq.x*wq.y*((textureLod(uOnd,vec2(al.y*.23+a.x*.05,al.x*.085-va*.085),nl).x-.5)*.95+(textureLod(uOnd,vec2(al.y*.61+.3,al.x*.24-va*.24),nl+1.).y-.5)*.85+(textureLod(uOnd,vec2(al.y*1.5,al.x*.7-va*.7),nl+2.2).x-.5)*.5);}fi*=1.25;}
- float mo=smoothstep(.30-ra*.28,.74-ra*.34,fi+b.x*.18)*smoothstep(.10,.5,ra);
+  fi+=wq.x*wq.y*((textureLod(uOnd,vec2(al.y*.21+a.x*.06,al.x*.034-va*.034),nl).x-.5)*.95+(textureLod(uOnd,vec2(al.y*.55+.3+a.y*.05,al.x*.105-va*.105),nl+1.).y-.5)*.85+(textureLod(uOnd,vec2(al.y*1.45,al.x*.36-va*.36),nl+2.2).x-.5)*.65);}fi*=1.25;}
+ float zo=smoothstep(.40,.62,texture2D(uBru,vP*.0195+cd*.02).g*.7+texture2D(uBru,vP*.0063).r*.3),mo=(smoothstep(.26-ra*.24,.92-ra*.34,fi+b.x*.22)*(.35+.65*zo)+.30*smoothstep(.02,.40,fi+a.y*.3)*zo)*smoothstep(.10,.5,ra)*mix(.30,1.,zo);
  cw=mix(cw,uCiel*.72+.16,clamp(mo*.82,0.,.85));
  /* l’hiver : les lacs gèlent au complet, la rivière garde son courant ouvert avec de la glace au bord */if(uSa<.5){float bg=(b2.g-.5)*2.2+(b1.g-.5)*3.,lac=1.-vi;gGlace=max(lac,smoothstep(.55,.15,pr*2.6+bg*.18+ra*.5));float fi2=smoothstep(.485,.5,texture2D(uBru,vP*.021).g)*smoothstep(.515,.5,texture2D(uBru,vP*.021).g);vec3 gl=mix(vec3(.55,.66,.74),vec3(.80,.86,.92),b2.r)*(uCiel*.55+.42);gl=mix(gl,outgoingLight,smoothstep(.36,.60,b1.r*.6+b2.r*.4)*.92+.04);gl=mix(gl,gl*.72,fi2*.5);cw=mix(cw,gl,gGlace);}
  outgoingLight=mix(outgoingLight,cw,gEau);}
 #include <opaque_fragment>`)};
- m.customProgramCacheKey=()=>'terrain13';const poch=rendu&&scene?pochoir(rendu,scene,petit):null;
+ m.customProgramCacheKey=()=>'terrain14';const poch=rendu&&scene?pochoir(rendu,scene,petit):null;
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.castShadow=false;o.name='terrain';o.matrixAutoUpdate=false;groupe.add(o);
  return{mesh:o,maj(dt,x,z){uTerrain.uC.value.set(x,z);uTerrain.uT.value+=dt},masquer(x,z){poch?.(x,z,X)}}}
