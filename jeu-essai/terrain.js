@@ -1,9 +1,9 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
 import * as THREE from 'three';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612262246';
-import {neigeMat,tex} from './sol.js?v=2612262246';
-import {ondes} from './nature.js?v=2612262246';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612262320';
+import {neigeMat,tex} from './sol.js?v=2612262320';
+import {ondes} from './nature.js?v=2612262320';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison')}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -32,6 +32,7 @@ function pochoir(R,scene,petit){const n=petit?512:1024,mk=()=>{const t=new THREE
   for(const[t,e]of[[A,A_],[B,B_]]){c.left=c.bottom=-e;c.right=c.top=e;c.position.set(x+X,200,z);c.lookAt(x+X,0,z);c.updateProjectionMatrix();c.updateMatrixWorld();R.setRenderTarget(t);R.clear();R.render(scene,c)}
   R.setRenderTarget(t0);R.setClearColor(co,al);scene.background=bg;scene.environment=en;scene.fog=fo;scene.overrideMaterial=null;R.shadowMap.autoUpdate=sh;R.shadowMap.needsUpdate=nu;REL.on=on;scene.matrixWorldAutoUpdate=mw;uMasque.uMa.value=A.texture;uMasque.uMb.value=B.texture;uMasque.uMc.value.set(x,z,A_,B_)}}
 const A_=110,B_=430;
+/* ce que le gazon a besoin de savoir : la nature, le pavé, la photo du sol */export const partage=petit=>({uNat:{value:NA.t},uNa:{value:new THREE.Vector4(NA.x0,NA.z0,NA.W,NA.H)},uGr:sols(petit),uMa:uMasque.uMa,uMc:uMasque.uMc});
 export function terrain({petit=false,groupe,X,rendu=null,scene=null}){
  const N=petit?40:56,NIV=6,PAS0=petit?2.5:2,g=new THREE.InstancedBufferGeometry(),P=[],I=[];const H=N/2;for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push(i-H,0,j-H);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;if((i+j)%2)I.push(a,c,b,b,c,d);else I.push(a,c,d,a,d,b)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.setAttribute('aS',new THREE.InstancedBufferAttribute(Float32Array.from({length:NIV},(_,i)=>PAS0*2**i),1));g.instanceCount=NIV;g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));

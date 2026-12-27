@@ -1,5 +1,5 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612262246';
+import {carteDonnees} from './donnees.js?v=2612262320';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -109,7 +109,7 @@ export function carte(k){
  $('pmoi').onclick=()=>{centre=null;zoom=Math.max(zoom,.55);derniere=''};
  const zoomer=f=>{zoom=Math.max(.035,Math.min(2.5,zoom*f));derniere=''};
  $('pplus').onclick=()=>zoomer(1.4);$('pmoins').onclick=()=>zoomer(1/1.4);
- const pts=new Map();let pince=0,tape=null;
+ let dernierT=0;const pts=new Map();let pince=0,tape=null;
  cg.addEventListener('pointerdown',e=>{cg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pince=0;tape=pts.size===1?[e.clientX,e.clientY,performance.now()]:null});
  cg.addEventListener('pointermove',e=>{const av=pts.get(e.pointerId);if(!av||!D)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pince)zoomer(d/pince);pince=d;return}
@@ -121,7 +121,7 @@ export function carte(k){
   /* à chaque image : on ne redessine que si quelque chose a bougé */
   maj(){const p=position(),visible=mode()==='dehors'&&(p.x<40||p.x>3000)&&!document.getElementById('garage')?.offsetParent;
    mini.hidden=!visible||!D||!E;if(mini.hidden&&!grande)return;
-   const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight,k.guide?.version()].join();
+   const t_=performance.now();if(t_-dernierT<90&&!grande)return;dernierT=t_;const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight,k.guide?.version()].join();
    if(cle===derniere)return;derniere=cle;placer();
    nom.textContent=k.nomRue?.(p)||(p.x<-400?(p.z>185?'Av. Sainte-Brigitte':'Rue de l’Écart'):'Chez toi');
    dessinerMini(m,v);if(grande)dessinerPlan(m)},

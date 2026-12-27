@@ -1,13 +1,13 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612262246';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612262246';
-import {bulle} from './village.js?v=2612262246';
+import {tolier} from './cabosse.js?v=2612262320';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612262320';
+import {bulle} from './village.js?v=2612262320';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 export function circulation(k){
- const {scene,RX,dire,petit}=k,MAX=petit?3:6;let voies=null,noeuds=null,L=[],naissance=0,charge=false,T=0,tS=0,ticket=-99,neigeP=null;
+ const {scene,RX,dire,petit}=k,MAX=petit?2:3;let tG_=0,grande_=true;const surGrande=(x,z)=>{let m=1e9,g=false;for(const v of voies)for(let i=0;i<v.p.length;i++){const d=(v.p[i][0]-x)**2+(v.p[i][1]-z)**2;if(d<m){m=d;g=grand(v)}}return g};let voies=null,noeuds=null,L=[],naissance=6,charge=false,T=0,tS=0,ticket=-99,neigeP=null;
  function preparer(){voies=(k.voies()||[]).filter(v=>v.g!=='service'&&v.p.length>5);noeuds=new Map();voies.forEach(v=>v.p.forEach((p,i)=>{const c=cle(p);(noeuds.get(c)||noeuds.set(c,[]).get(c)).push({v,i})}));for(const[c,l]of noeuds)if(l.length<2)noeuds.delete(c);cases_=new Map();for(const v of voies)for(let i=2;i<v.p.length-3;i++){const c=Math.floor(v.p[i][0]/120)+','+Math.floor(v.p[i][1]/120);(cases_.get(c)||cases_.set(c,[]).get(c)).push([v,i])}}
  /* les bouts de rue autour de toi : on pige là-dedans, pas dans toute la ville */let cases_=null;function autour(x,z,r){const o=[];for(let i=Math.floor((x-r)/120);i<=Math.floor((x+r)/120);i++)for(let j=Math.floor((z-r)/120);j<=Math.floor((z+r)/120);j++){const l=cases_.get(i+','+j);if(l)for(const q of l)o.push(q)}return o}
  const grand=v=>v.g==='secondary'||v.g==='tertiary';
@@ -102,7 +102,7 @@ export function circulation(k){
   /* un véhicule qui suit un trajet précis */
   envoyer(V,q,plus={}){const o={V,v:q[0][4],i:0,d:1,q,u:1.2,arrets:[],dec:0,vit:0,x:q[0][0],z:q[0][1],allure:1,bloque:0,choc:0,e:'roule',t:0,fin:true,special:true,...plus};scene.add(V.g);poser(o);L.push(o);return o},
   maj(dt,la){if(!la||!k.voies()){if(L.length)vider();return}if(!voies)preparer();if(!voies.length||dt<=0)return;T+=dt;const moi=toi();
-   const n=L.filter(o=>!o.special).length;if(n<MAX&&!charge&&(naissance-=dt)<0){naissance=n<2?.8:H(3,7);naitre(n<2?{min:70,max:200}:null)}
+   /* un char de temps en temps ; dans les p’tites rues, presque personne */const n=L.filter(o=>!o.special).length,gr=(tG_-=dt)<0?(tG_=1.5,grande_=surGrande(moi.x,moi.z)):grande_;if(n<(gr?MAX:1)&&!charge&&(naissance-=dt)<0){naissance=gr?H(7,18):H(26,60);naitre(null)}
    for(const o of[...L]){if(o.gere){o.V.maj(dt);continue}avancer(o,dt,moi);const d=Math.hypot(o.x-moi.x,o.z-moi.z);if(!o.special&&(d>290||o.fin&&o.u>o.q.length-4&&d>40))enlever(o);else if(!o.special&&o.fin&&o.u>o.q.length-3.2){/* un cul-de-sac : il se vire de bord */const v=o.v,i=o.d>0?v.p.length-2:1;o.d*=-1;o.i=i;o.q=o.q.slice(-3).reverse().map(a=>[...a]);o.u=1;o.fin=false;o.arrets=[];const x0=o.x,z0=o.z;allonger(o);o.px=o.pz=0;poser(o);o.px=x0-o.x;o.pz=z0-o.z;o.pr=Math.PI;poser(o)}}
    majPoudre(dt);
    /* la police : à plus de 110, elle te flashe */if(moi.a&&Math.abs(moi.v)*6.2>112&&T-ticket>45){const p=L.find(o=>o.V.nom==='police'&&!o.gyroAuto&&Math.hypot(o.x-moi.x,o.z-moi.z)<42);if(p){ticket=T;p.V.feux(true);setTimeout(()=>p.V.feux(false),9000);const a=Math.min(15,Math.max(0,k.solde?.()||0));if(a&&!k.patron?.())k.depenser?.(a);k.sirene?.(p,1.6);k.mal?.(4,'🚓 Flashé à '+Math.round(Math.abs(moi.v)*6.2)+' km/h ! Contravention : '+a+' points')}}},

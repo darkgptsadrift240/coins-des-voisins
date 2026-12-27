@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612262246';
+import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612262320';
 const CAP=26,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
 const h_=q=>Math.abs(Math.floor(q[1]*7.3+q[3]*13.7));
 /* nom du décor → [dossier, modèles au choix, distance] */
@@ -35,7 +35,7 @@ export function proches(k){
  return{un,deja,vider(){for(const q of actifs)k.village()?.cacher(q,false);actifs.clear();for(const L of LOT.values())for(const o of L||[])o.count=0;vx=1e9;if(G)G.visible=false},
   nombre:()=>actifs.size,
   maj(dt,la){const vil=k.village();if(!la||!vil){if(G?.visible)this.vider();return}if(!G){G=new THREE.Group();G.name='proches';scene.add(G)}G.visible=true;const p=k.position(),x=p.x-RX,z=p.z;t-=dt;if(t>0&&Math.hypot(x-vx,z-vz)<4)return;if(t>.0&&vx<1e8)return;t=.45;vx=x;vz=z;
-   const F=new Map(),veut=new Set(),L=[];vil.vrais(x,z,petit?34:62,(q,e)=>{const s=SORTES[q[0]];if(s&&e<(s[2]*(petit?.55:1))**2&&k.a(q[0]))L.push([q,e,s])});L.sort((a,b)=>a[1]-b[1]);let autos=0;
-   for(const[q,,s]of L){const v=s[0]==='v';if(v&&++autos>(petit?5:14))continue;const n=s[1][h_(q)%s[1].length],c=s[0]+n,R=LOT.get(c);if(R===undefined){lot(s[0],n);continue}if(!R)continue;const l=F.get(c)||F.set(c,[]).get(c);if(l.length>=CAP)continue;l.push(q);veut.add(q)}
+   const F=new Map(),veut=new Set(),L=[];const nv=k.niveau?.()??0;vil.vrais(x,z,petit?34:[62,52,42,32,26][nv]??42,(q,e)=>{const s=SORTES[q[0]];if(s&&e<(s[2]*(petit?.55:1))**2&&k.a(q[0]))L.push([q,e,s])});L.sort((a,b)=>a[1]-b[1]);let autos=0;
+   for(const[q,,s]of L){const v=s[0]==='v';if(v&&++autos>(petit?4:[9,8,6,4,3][nv]??6))continue;const n=s[1][h_(q)%s[1].length],c=s[0]+n,R=LOT.get(c);if(R===undefined){lot(s[0],n);continue}if(!R)continue;const l=F.get(c)||F.set(c,[]).get(c);if(l.length>=CAP)continue;l.push(q);veut.add(q)}
    for(const q of actifs)if(!veut.has(q))vil.cacher(q,false);for(const q of veut)vil.cacher(q,true);actifs=veut;
    for(const[c,R]of LOT){if(!R)continue;const l=F.get(c)||[];for(const o of R){l.forEach((q,i)=>{M.compose(P.set(RX+q[1],c[0]==='v'?.02:q[2],q[3]),Q.setFromAxisAngle(Y,q[4]),S.setScalar(c[0]==='v'?1:q[6]));o.setMatrixAt(i,M);if(o.userData.peint)o.setColorAt(i,C.set(q[8]))});o.count=l.length;o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}}}}}

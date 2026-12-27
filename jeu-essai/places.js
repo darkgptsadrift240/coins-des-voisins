@@ -1,9 +1,10 @@
 /* Les vraies places du village : commerces avec de vraies façades, stations-service avec leur marquise, la caserne.
    Bâties quand t’arrives proche, défaites quand t’es loin : la carte graphique respire. Noms, enseignes pis prix inventés. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612262246';
-import {objet} from './proches.js?v=2612262246';
-import {neigeMat} from './sol.js?v=2612262246';
+import {PAVE} from './terrain.js?v=2612262320';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612262320';
+import {objet} from './proches.js?v=2612262320';
+import {neigeMat} from './sol.js?v=2612262320';
 const PI=Math.PI;
 let nM=null;const neige=()=>nM||(nM=neigeMat({force:.9,brise:false}));
 const SCR='"Brush Script MT","Segoe Script",cursive';
@@ -66,7 +67,7 @@ export function marquise(l,S,k){const T=tas(),z=l.d/2+(l.zPompe||6.6),bl=m('pein
  totem(T,l.tx??(W/2+2.2),z+(l.tz??3.6),0,S);return T}
 export function places(k){const L=[],V_=new THREE.Vector3();let P=null;const petit=k.petit;
  function ajouter(l,fait,r=170){const o={l,fait,r,g:null,etat:0};L.push(o);return o}
- async function batir(o){o.etat=1;try{const g=await o.fait(o);if(o.etat!==1){g&&jeterTas(g);return}const l=o.l;g.position.set(k.RX+l.x,0,l.z);g.rotation.y=l.t;g.updateMatrixWorld(true);g.traverse(q=>{q.matrixAutoUpdate=false});k.scene.add(g);o.g=g;o.etat=2;o.pret?.(g)}catch(e){console.warn('place',o.l.sorte,e);o.etat=0;o.rate=(o.rate||0)+1;if(o.rate>2)o.etat=9}}
+ async function batir(o){o.etat=1;try{const g=await o.fait(o);if(o.etat!==1){g&&jeterTas(g);return}const l=o.l;g.position.set(k.RX+l.x,0,l.z);g.rotation.y=l.t;g.updateMatrixWorld(true);g.traverse(q=>{q.matrixAutoUpdate=false});/* son terrain compte comme du pavé : ni neige ni gazon au travers */g.traverse(q=>{if(q.isMesh)q.layers.enable(PAVE)});k.scene.add(g);o.g=g;o.etat=2;o.pret?.(g)}catch(e){console.warn('place',o.l.sorte,e);o.etat=0;o.rate=(o.rate||0)+1;if(o.rate>2)o.etat=9}}
  function defaire(o){if(o.g){o.parti?.();jeterTas(o.g);o.g=null}o.etat=0}
  function preparer(){P=k.lots();if(!P)return;for(const l of P){if(!l.vrai)continue;const S=STYLES[l.style||l.sorte];
    if(l.sorte==='caserne'){caserne(l);continue}
