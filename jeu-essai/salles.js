@@ -1,12 +1,12 @@
 /* Les places où on rentre pour vrai : épicerie, pharmacie, sous-marins, resto, église, caserne, mairie, poste, quincaillerie, motos, galeries.
    On se promène dedans, on ramasse des affaires, on jase au monde, on paye avec les points du jeu (jamais du vrai argent). Bâties quand tu pousses la porte. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612270227';
-import {objet} from './proches.js?v=2612270227';
-import {personne,plusDeGestes} from './foule.js?v=2612270227';
-import {bulle} from './village.js?v=2612270227';
-import {vehicule} from './vehicules.js?v=2612270227';
-import {SALLES,PROD} from './pieces.js?v=2612270227';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612270320';
+import {objet} from './proches.js?v=2612270320';
+import {personne,plusDeGestes} from './foule.js?v=2612270320';
+import {bulle} from './village.js?v=2612270320';
+import {vehicule} from './vehicules.js?v=2612270320';
+import {SALLES,PROD} from './pieces.js?v=2612270320';
 const PI=Math.PI,A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),DX=4290,CLE='chezmoi_frigo';
 export function salles(k){
  const {scene,RX,dire}=k,ids=Object.keys(SALLES),X0=RX+DX,zDe=id=>(ids.indexOf(id)-ids.length/2)*90;let S=null,la=false,T=0,occ=false,panier=[],file=[],retour=null,avantL=null,hemi=null;const etats=new Map();
@@ -43,7 +43,7 @@ export function salles(k){
  return{entrer,charger,actif:()=>la,quitter,salle:()=>S,panier:()=>[...panier],prendre,payer,ids,X0,zDe,
   permis(lx,z){if(!la||!S)return null;const x=lx-DX,v=z-S.Z0,{W,D}=S.d;return Math.abs(x)<W-.3&&v>-D+.3&&v<D-.32&&!bloque(x,v,.24)&&!S.gens.some(o=>Math.hypot(o.x-x,o.z-v)<.42)},
   actions(lx,z){if(!la||!S||occ)return[];const x=lx-DX,v=z-S.Z0,L=[];if(Math.hypot(x-S.px,v-S.d.D+.6)<1.45)L.push(['🚪 Sortir',sortir]);let c=false;for(const o of S.gens){const d=Math.hypot(o.x-x,o.z-v);if(o.q.role==='caisse'&&d<(o.q.portee||2.3)){c=true;if(panier.length)L.unshift(['💳 Payer '+total()+' points',payer])}if(d<(o.q.role?o.q.portee||2.3:1.9)){L.push(['💬 '+(o.q.nom?'Jaser avec '+o.q.nom:'Jaser'),()=>{if(!o.q.role)o.cap=Math.atan2(x-o.x,v-o.z);parler(o,A(o.q.dits||['Fait frette, hein ?','Belle journée pareil !']))}]);for(const[t,f]of o.q.extra||[])L.push([t,()=>f(api,o)])}}
-   for(const r of S.d.rayons||[]){const[a,b,e,f]=r.r;if(x>a&&x<b&&v>e&&v<f){for(const q of r.l||[])L.push([PROD[q][0]+' · '+PROD[q][1],()=>prendre(q)]);for(const[t,g]of r.f||[])L.push([t,()=>g(api,S)]);break}}
+   for(const r of S.d.rayons||[]){const[a,b,e,f]=r.r;if(x>a&&x<b&&v>e&&v<f){for(const q of r.l||[])if(PROD[q])L.push([PROD[q][0]+' · '+PROD[q][1],()=>prendre(q)]);for(const[t,g]of r.f||[])L.push([t,()=>g(api,S)]);break}}
    if(panier.length&&!c)L.push(['↩️ Tout remettre',()=>{panier=[];peindre();k.clac?.()}]);return L},
   camera(cam,p){if(!S)return;const{W,D}=S.d,H=S.d.HT||3.4,x0=p.x-X0,z0=p.z-S.Z0,y0=1.5,dx=cam.position.x-p.x,dy=cam.position.y-y0,dz=cam.position.z-p.z,l=Math.hypot(dx,dy,dz)||1,n=Math.ceil(l/.12);let bon=.5;for(let i=1;i<=n;i++){const u=i/n,x=x0+dx*u,z=z0+dz*u,y=y0+dy*u;if(Math.abs(x)>W-.22||z<-D+.22||z>D-.22||y>H-.18||y<.25||S.obst.some(o=>(o[4]??1.2)>y&&x>o[0]-.10&&x<o[1]+.10&&z>o[2]-.10&&z<o[3]+.10)&&u*l>.5)break;bon=u*l}bon=Math.max(.45,bon-.06);if(bon<l-.02){cam.position.set(p.x+dx/l*bon,y0+dy/l*bon+(bon<1.2?(1.2-bon)*.25:0),p.z+dz/l*bon)}},
   maj(dt,p){T+=dt;if(file.length&&!k.mange()){k.manger(file.shift())}if(la&&(Math.abs(p.x-X0)>60||!S||Math.abs(p.z-S.Z0)>45)){quitter();return}if(!la||!S)return;for(const f of S.anim)f(dt,T);

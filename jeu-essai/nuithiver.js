@@ -18,7 +18,7 @@ float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9990,.9994,l)*1.5+pow(max(0.,l),
   const m=moment();actif=m;if(m==='jour'){if(dome)dome.visible=false;scene.background=J.bg;scene.environment=J.env;scene.fog.color.copy(J.fog);soleil.color.copy(J.sc);soleil.intensity=J.si;hemi.color.copy(J.hc);hemi.groundColor.copy(J.hg);hemi.intensity=J.hi}
   else{if(!dome)voute();const o=M[m],u=dome.material.uniforms;u.h.value.set(o.h);u.b.value.set(o.b);u.et.value=o.et;u.au.value=o.au;u.ld.value.set(o.lune[0],o.lune[1],o.lune[2]);u.lc.value.set(o.lune[3]).multiplyScalar(o.lune[4]);dome.visible=true;scene.background=null;scene.environment=null;scene.fog.color.set(o.br);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]}
   soleil.userData.i0=soleil.intensity;for(const f of abonnes)f(m==='jour'?0:M[m].n,m)}
- return{nom:()=>NOMS[choix],moment,get choix(){return choix},abonner(f){abonnes.push(f);if(actif&&actif!=='jour')f(M[actif].n,actif)},
+ return{NOMS,nom:()=>NOMS[choix],moment,get choix(){return choix},abonner(f){abonnes.push(f);if(actif&&actif!=='jour')f(M[actif].n,actif)},
   suivant(){const L=Object.keys(NOMS);this.choisir(L[(L.indexOf(choix)+1)%L.length]);return NOMS[choix]},
   choisir(c){if(!NOMS[c])return;choix=c;try{localStorage.setItem(CLE,c)}catch(e){}if(la)appliquer()},
   /* ici = on est dans une place d'hiver (la cour, la rue, le lac gelé, le village) */

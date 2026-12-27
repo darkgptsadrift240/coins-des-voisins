@@ -1,9 +1,9 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612270227';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612270320';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES} from './autos.js?v=2612270227';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612270227';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js?v=2612270227';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES} from './autos.js?v=2612270320';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612270320';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js?v=2612270320';
 
 export const PLACES_MAX=3;
 const PLACES=[[3.9,5.3],[6.1,5.3],[8.2,5.3],[1.6,5.3],[-1.2,5.6]];
@@ -14,7 +14,7 @@ export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
 
 const OPTIONS=[['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
  ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['b','🔦 Barre de lumières',['Non','Oui'],1],
- ['s','🎿 Skis sur le toit',['Non','Oui'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
+ ['s','🎿 Sur le toit',['Rien','Skis','Planches à neige','Vélo sur son rack'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
 
 function batir(scene){const g=new THREE.Group(),m=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}),boite=(a,b,c,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const clin=m('#f1f0ec'),brun=m('#8c2f2a',{roughness:.6}),noir=m('#2b2d33'),neige=m('#f7faff',{roughness:.95}),W=3.7,D=3.5,H=2.35;

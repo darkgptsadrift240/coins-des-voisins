@@ -1,12 +1,12 @@
 /* La caserne 33 pis ses pompiers. Tu fonces dans une pompe à gaz : ça pogne en feu, le camion sort de la caserne avec la sirène, ils débarquent, déroulent le boyau,
    éteignent le feu, te font la leçon, ramassent leurs affaires pis retournent à la caserne. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {vehicule,halo} from './vehicules.js?v=2612270227';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612270227';
-import {brasier} from './brasier.js?v=2612270227';
-import {tas,matiere as m,jeterTas} from './tas.js?v=2612270227';
-import {un} from './proches.js?v=2612270227';
-import {bulle} from './village.js?v=2612270227';
+import {vehicule,halo} from './vehicules.js?v=2612270320';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612270320';
+import {brasier} from './brasier.js?v=2612270320';
+import {tas,matiere as m,jeterTas} from './tas.js?v=2612270320';
+import {un} from './proches.js?v=2612270320';
+import {bulle} from './village.js?v=2612270320';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const DITS={jase:['On lave le camion trois fois par semaine. Y brille plus que mon char.','La poutine de la caserne, le jeudi, c’est sacré.','Change les piles de ton avertisseur de fumée. C’est gratis pis ça sauve.','Le plus gros feu qu’on a eu ? Le BBQ à Gaston.','On est prêts en une minute. Moins si y a pas de café sur le feu.'],arrive:['Tout le monde recule ! On s’en occupe.','Le boyau, vite ! Fermez le gaz !'],eteint:['C’est beau, c’est éteint. Y a personne de blessé, c’est ça qui compte.','Feu éteint ! La pompe est finie, par exemple.'],toi:['Toi, la prochaine fois, tu vises la place de stationnement, OK ?','Une pompe à gaz, ça se contourne, mon ami.','On va mettre ça sur ta facture, hein.']};
 export function pompiers(k){

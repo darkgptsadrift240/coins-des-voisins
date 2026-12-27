@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 const MATS=new Set();let file=[],pret=false,R=null,compte=0;
 /* chaque matière passe ici quand elle se fabrique (relief.js) */
-export const inscrire=m=>{if(!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};
+export const inscrire=m=>{if(m&&!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};
 export const NIV_LEGER=3;
 export const enLeger=()=>R?.shadowMap.type===THREE.BasicShadowMap;
 /* la première fois, la carte graphique doit fabriquer chaque matière : on la laisse faire en arrière, sans geler l’ordi. Après, c’est gardé. */

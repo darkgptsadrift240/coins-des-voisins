@@ -1,8 +1,8 @@
 /* Le chemin des poteaux : de Sainte-Brigitte à Beauport par la ligne électrique. Du relief pour vrai, de la bouette, un gué, un p’tit pont, une côte à pic, des roches, pis un winch pour s’en sortir. Tout est inventé pis fait maison. */
 import * as THREE from 'three';
-import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612270227';
-import {soudeur,deuxCotes} from './souder.js?v=2612270227';
-import {personne} from './foule.js?v=2612270227';
+import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612270320';
+import {soudeur,deuxCotes} from './souder.js?v=2612270320';
+import {personne} from './foule.js?v=2612270320';
 export const TX=13200;export const surTrail=x=>x>=11400&&x<15000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const FIN=930,LARG=33,ZG=318,CLE='chezmoi_trail';
@@ -31,7 +31,7 @@ const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch(e){re
 /* ---------- bâtir ---------- */
 function terrain(){const zs=[],xs=[],pz=petit?2.6:1.5;for(let z=-60;z<=1010;z+=pz)zs.push(z);{const n=petit?34:58;for(let i=0;i<=n;i++){const u=i/n*2-1;xs.push(u*(.30+.70*Math.abs(u)**1.7)*132)}}const P=[],U=[],M=[],B=[],I=[],C=xs.length;for(const z of zs)for(const x0 of xs){/* plus serré autour du sentier */const x=x0+axe(borne(z,0,980))*(1-lisse(24,60,Math.abs(x0))),y=sol0(x,z),d=dtr(x,z),[m]=boue(x,z);P.push(x,y,z);U.push(x/1.9,z/1.9);const eau=1-lisse(EAUG+.1,EAUG+.9,y);M.push(Math.max((1-lisse(1.5,3.4,d+.5*Math.sin(z*.7)))*.93,Math.abs(z-ZG)<22?eau:0,lisse(476,484,z)*(1-lisse(526,540,z))*(1-lisse(4,9,d)),lisse(648,656,z)*(1-lisse(688,698,z))*(1-lisse(6,12,d)),z<34?1-lisse(6,10,Math.hypot(x-axe(14),(z-14)*.6)):0));B.push(m)}
  for(let a=0;a<zs.length-1;a++)for(let b=0;b<C-1;b++){const q=a*C+b;I.push(q,q+C,q+1,q+1,q+C,q+C+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('mel',new THREE.Float32BufferAttribute(M,1));g.setAttribute('bou',new THREE.Float32BufferAttribute(B,1));g.setIndex(I);g.computeVertexNormals();
- const m=matSol(EAUG),av=m.onBeforeCompile;m.onBeforeCompile=s=>{av(s);s.vertexShader=s.vertexShader.replace('attribute float mel;','attribute float mel;attribute float bou;varying float vB;').replace('vMel=mel;','vMel=mel;vB=bou;');
+ const m=matSol(EAUG),av=m.onBeforeCompile;m.onBeforeCompile=s=>{av.call(m,s);s.vertexShader=s.vertexShader.replace('attribute float mel;','attribute float mel;attribute float bou;varying float vB;').replace('vMel=mel;','vMel=mel;vB=bou;');
   s.fragmentShader=s.fragmentShader.replace('varying float vMel;','varying float vMel;varying float vB;float gB;').replace('diffuseColor.rgb*=mix(he,gg,vG);','float bn=bz(vMonde.xz*1.6)*.55+bz(vMonde.xz*5.3)*.3+bz(vMonde.xz*13.)*.15;gB=smoothstep(.30,.62,vB+(bn-.5)*.45);diffuseColor.rgb*=mix(he,gg*mix(vec3(1.),vec3(.78,.62,.46),.75),vG);vec3 bo=mix(vec3(.055,.034,.019),vec3(.17,.108,.062),bn);diffuseColor.rgb=mix(diffuseColor.rgb,bo,gB);')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(.12,.62,smoothstep(.38,.62,bz(vMonde.xz*1.1+3.)*.6+bz(vMonde.xz*3.7)*.4)),gB);')
   .replace('normal=normalize(mix(nAv,normal,vG));','normal=normalize(mix(nAv,normal,vG*(1.-gB)));{float hh=gB*(bz(vMonde.xz*2.3)*.09+bz(vMonde.xz*7.)*.035);vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2));}')};

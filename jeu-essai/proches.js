@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612270227';
+import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612270320';
 const CAP=26,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
 const h_=q=>Math.abs(Math.floor(q[1]*7.3+q[3]*13.7));
 /* nom du décor → [dossier, modèles au choix, distance] */

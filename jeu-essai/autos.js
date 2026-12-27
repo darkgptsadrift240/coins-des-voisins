@@ -1,11 +1,12 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612270227';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe} from './carrosses.js?v=2612270227';
+import {surToit} from './toit.js?v=2612270320';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612270320';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe} from './carrosses.js?v=2612270320';
 export {SIMPLES};
 import * as THREE from 'three';
-import {boite,partSon,reparerMoteur} from './boite.js?v=2612270227';
+import {boite,partSon,reparerMoteur} from './boite.js?v=2612270320';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612270227';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612270320';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -42,7 +43,7 @@ export const reglages={};
 /* la peinture au choix : pc = n’importe quelle couleur (+1), pf = le fini */
 export const FINIS=['Lustré','Métallique','Mat','Satiné','Perle','Chrome'],teinteDe=c=>c?.pc?'#'+(c.pc-1).toString(16).padStart(6,'0'):COULEURS[c?.c||0];
 export function finir(m,c){if(!m)return;const b=m.userData.fini0||(m.userData.fini0={r:m.roughness,k:m.metalness,e:m.envMapIntensity??1,c:m.clearcoat??0,s:m.sheen??0,rm:m.roughnessMap||null,mm:m.metalnessMap||null}),f=[null,[.30,.62,1.35,1],[.94,.02,.55,0],[.52,.22,.85,.2],[.22,.38,1.6,1],[.05,1,1.9,1]][c?.pf||0],a=!!m.roughnessMap;if(f){m.roughness=f[0];m.metalness=f[1];m.envMapIntensity=f[2];if('clearcoat'in m){m.clearcoat=f[3];m.clearcoatRoughness=.05}m.roughnessMap=m.metalnessMap=null;if('sheen'in m&&c.pf===4){m.sheen=1;m.sheenRoughness=.3;m.sheenColor?.set('#bfe0ff')}else if('sheen'in m)m.sheen=b.s}else{m.roughness=b.r;m.metalness=b.k;m.envMapIntensity=b.e;if('clearcoat'in m)m.clearcoat=b.c;if('sheen'in m)m.sheen=b.s;m.roughnessMap=b.rm;m.metalnessMap=b.mm}if(a!==!!m.roughnessMap)m.needsUpdate=true}
-export const MAXI={pc:16777216,pf:5,c:10,r:4,v:2,n:5,h:2,p:1,b:1,s:1,a:1,d:4,o:1,m:2,x:2,...Object.fromEntries([...KIT,...REGLES].map(([k,,v])=>[k,v?v.length-1:10]))};
+export const MAXI={pc:16777216,pf:5,c:10,r:4,v:2,n:5,h:2,p:1,b:1,s:3,a:1,d:4,o:1,m:2,x:2,...Object.fromEntries([...KIT,...REGLES].map(([k,,v])=>[k,v?v.length-1:10]))};
 export function nettoyer(o){const r={};if(o&&typeof o==='object')for(const cle of Object.keys(o)){if(!VEHICULES.has(cle)||!o[cle])continue;const c={};for(const k in MAXI){const v=o[cle][k];if(Number.isInteger(v)&&v>0&&v<=MAXI[k])c[k]=v}r[cle]=c}return r}
 export function poserReglages(o){for(const k in reglages)delete reglages[k];Object.assign(reglages,nettoyer(o))}
 
@@ -76,8 +77,8 @@ function accessoires(a,c,I){const {L,H_,larg,toitY,toitZ,profil,nez,genre}=I,noi
   for(const {x,pts} of profil){const pos=[],idx=[];let prec=null;pts.forEach(pt=>{if(!pt){prec=null;return}const n=pos.length/3;pos.push(x-.07,pt[1]+.012,pt[0],x+.07,pt[1]+.012,pt[0]);if(prec!==null&&Math.abs(prec.y-pt[1])<.2)idx.push(prec.n,n,prec.n+1,prec.n+1,n,n+1);prec={n,y:pt[1]}});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();mettre(a,g,m,0,0,0)}}
  if(c.b){bloc(a,larg*.62,.06,.12,noir,0,toit+.09,toitZ+L*.07);const feu=mat_('#ffffff',{emissive:'#fff6d8',emissiveIntensity:2});for(let i=0;i<5;i++)bloc(a,larg*.09,.07,.05,feu,(i-2)*larg*.12,toit+.13,toitZ+L*.07+.05)}
- if(c.s){for(const z of[-.22,.02])bloc(a,larg*.66,.05,.07,noir,0,toit+.05,toitZ+z);[['#c4141c',-.22],['#c4141c',-.1],['#1457c8',.1],['#1457c8',.22]].forEach(([col,x])=>{const m=mat_(col,{roughness:.3});bloc(a,.085,.025,1.55,m,x,toit+.1,toitZ-.1);const bout=bloc(a,.085,.025,.2,m,x,toit+.135,toitZ+.75);bout.rotation.x=-.5})}
- if(c.a){const vert=mat_('#1f5c33',{roughness:.95}),y=toit+(c.s?.36:.22);for(const [r,h,z] of[[.3,.55,.32],[.25,.5,0],[.18,.45,-.3]]){const o=mettre(a,new THREE.ConeGeometry(r,h,11),vert,0,y,toitZ-.1-z);o.rotation.x=-Math.PI/2}
+ if(c.s){const g=surToit(c.s,{larg,y:toit+.005,z:toitZ-.05});a.add(g)}
+ if(c.a){const vert=mat_('#1f5c33',{roughness:.95}),y=toit+(c.s===3?1.28:c.s?.50:.22);for(const [r,h,z] of[[.3,.55,.32],[.25,.5,0],[.18,.45,-.3]]){const o=mettre(a,new THREE.ConeGeometry(r,h,11),vert,0,y,toitZ-.1-z);o.rotation.x=-Math.PI/2}
   const tronc=mettre(a,new THREE.CylinderGeometry(.05,.05,.3,8),mat_('#5a3d26'),0,y,toitZ-.1-.72);tronc.rotation.x=Math.PI/2;bloc(a,larg*.8,.015,.03,mat_('#d8b26a'),0,y+.17,toitZ-.1)}
  if(c.o){const bois=mat_('#6b4526',{roughness:.9});for(const i of[-1,1]){const base=new THREE.Vector3(i*larg*.5,toitY*.86,toitZ+L*.1),bout=(p,q,r)=>{const d=q.clone().sub(p),o=mettre(a,new THREE.CylinderGeometry(r*.6,r,d.length(),7),bois,0,0,0);o.position.copy(p).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
    const h=base.clone().add(new THREE.Vector3(i*.22,.45,-.05));bout(base,h,.04);bout(h,h.clone().add(new THREE.Vector3(i*.2,.22,.02)),.028);bout(h,h.clone().add(new THREE.Vector3(-i*.02,.3,0)),.028);bout(base.clone().lerp(h,.55),base.clone().lerp(h,.55).add(new THREE.Vector3(i*.05,.14,.2)),.022)}
@@ -100,7 +101,7 @@ function construire(p,cle,caisse,long){const reserve=new THREE.Mesh(new THREE.Bo
   const gros=c.p?1.3:1,monte=[0,.17,-.07][c.h||0];let rayon=0;
   for(const {o,y0,r,m0} of roues){o.scale.setScalar(gros);o.position.y=y0+r*(gros-1);rayon=Math.max(rayon,r*e);const m=o.material,g=MAGS[c.r||0];m.color.set(g?g[0]:m0.color);m.metalness=g?g[1]:m0.metalness;m.roughness=g?g[2]:m0.roughness}
   const dy=monte+rayon*(gros-1);haut.position.y=dy/e;acc.position.y=dy;pret.cab.position.y=dy;pret.ou?.vitres();
-  for(const o of[...acc.children]){acc.remove(o);o.geometry.dispose()}
+  for(const o of[...acc.children]){acc.remove(o);o.traverse(m=>m.geometry?.dispose())}
   accessoires(acc,c,I);neon(p,I.larg,I.L,c.n||0)};
  p.userData.habiller=habiller;
  lesChars().then(({parts,caisses})=>{const moi=caisses[caisse]||Object.values(caisses)[0],miens=parts.filter(x=>caisses[x.auto]===moi);
