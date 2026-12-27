@@ -2,12 +2,14 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {inscrire} from './leger.js?v=2612270100';
+import {inscrire} from './leger.js?v=2612270115';
 export const REL={on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
 /* hauteur en mètres, dans le repère de la carte */
 export function hauteur(x,z){const R=REL;if(!R.H)return 0;let u=(x-R.x0)/R.pas,v=(z-R.z0)/R.pas;u=u<0?0:u>R.NX-1.001?R.NX-1.001:u;v=v<0?0:v>R.NZ-1.001?R.NZ-1.001:v;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*R.NX+i,H=R.H;return(H[k]*(1-f)+H[k+1]*f)*(1-g)+(H[k+R.NX]*(1-f)+H[k+R.NX+1]*f)*g}
+/* autour des ponts, le terrain est creusé pour laisser passer l’eau : de combien, en mètres */
+export function trou(x,z){const R=REL,K=R.creux;if(!K)return 0;const u=(x-R.x0)/R.pas,v=(z-R.z0)/R.pas,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>R.NX-3||j>R.NZ-3)return 0;const n=R.NX,k=(j-1)*n+i-1;let q=0;for(let b=0;b<4;b++){const o=k+b*n;q|=K[o]|K[o+1]|K[o+2]|K[o+3]}if(!q)return 0;/* le vrai fond, en courbe douce : la même que la carte graphique */const B=t=>[(1-t)**3/6,(4-6*t*t+3*t*t*t)/6,(1+3*t+3*t*t-3*t*t*t)/6,t*t*t/6],a=B(u-i),c=B(v-j),H=R.H;let s=0;for(let b=0;b<4;b++)for(let d=0;d<4;d++){const o=k+b*n+d;s+=c[b]*a[d]*(H[o]-K[o]/10)}return Math.max(0,hauteur(x,z)-s)}
 /* de combien c’est plus haut que toi ; x dans le repère du jeu */
 export const dy=(x,z)=>REL.on&&x>3000?hauteur(x-REL.X,z)-REL.h0:0;
 export const pente=(x,z,dx,dz,l=2)=>REL.H?(hauteur(x+dx*l,z+dz*l)-hauteur(x-dx*l,z-dz*l))/(2*l):0;

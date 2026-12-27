@@ -2,7 +2,8 @@
    L’hiver, la neige tient dessus ; le bas reste mouillé. */
 import * as THREE from 'three';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON,eauA,courant} from './terrain.js?v=2612270100';
+import {SAISON,eauA,courant} from './terrain.js?v=2612270115';
+import {trou} from './relief.js?v=2612270115';
 const alea=g=>()=>(g=(g*48271)%2147483647)/2147483647;
 function caillou(gr,det){const R=alea(gr);let g=new THREE.IcosahedronGeometry(1,det);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-3);const p=g.attributes.position,s=gr*7.31,pl=[];/* quelques faces cassées, le reste usé par l’eau */for(let i=0;i<4;i++){const v=new THREE.Vector3(R()-.5,R()*.8-.1,R()-.5).normalize();pl.push([v,.66+R()*.2])}const v=new THREE.Vector3();
  for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j);let b=1+.15*Math.sin(v.x*3.1+s)*Math.sin(v.y*2.7+s*2)+.09*Math.sin(v.z*5.3+s*.7)+.035*Math.sin(v.x*11+v.z*9+s);v.multiplyScalar(b);for(const[n,d]of pl){const e=v.dot(n);if(e>d)v.addScaledVector(n,(d-e)*.82)}p.setXYZ(j,v.x,v.y*.68+.16,v.z)}g.computeVertexNormals();return g}
@@ -24,6 +25,6 @@ export function berges(){if(!G)G={R:[[1,2],[2,2],[3,2],[4,1],[5,1]].map(([g,d])=
     /* les aulnes */if(e>1.5&&e<7&&rnd()<.34)aulne(X+H(-3,3),Z+H(-3,3),H(1.7,3.6))}
    /* un cap de roche, placé à la main */for(const a of c.rochers||[]){vu=true;R[a[4]||0].push([a[0],a[1],a[2],a[3],(a[5]||0),0,1.15,a[6]||.8,-a[2]*.28]);troncs.mettre(a[0],a[1],a[0],a[1],{x:a[0],z:a[1]})}
    if(!vu)return;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),g=new THREE.Group();g.name='berge';
-   R.forEach((L,v)=>{if(!L.length)return;const o=new THREE.InstancedMesh(G.R[v],G.m,L.length);L.forEach((a,i)=>o.setMatrixAt(i,M.compose(P.set(a[0],a[8],a[1]),Q.setFromEuler(E.set(a[4],a[3],a[5])),S.set(a[2]*a[6],a[2]*a[7],a[2]))));o.computeBoundingSphere();o.castShadow=v<3&&!petit;o.receiveShadow=true;g.add(o)});
-   B.forEach((L,v)=>{if(!L.length)return;const o=new THREE.InstancedMesh(G.B[v],G.b,L.length);L.forEach((a,i)=>o.setMatrixAt(i,M.compose(P.set(a[0],.02,a[1]),Q.setFromEuler(E.set(0,a[3],0)),S.setScalar(a[2]))));o.computeBoundingSphere();o.castShadow=!petit;o.receiveShadow=true;g.add(o)});
+   R.forEach((L,v)=>{if(!L.length)return;const o=new THREE.InstancedMesh(G.R[v],G.m,L.length);L.forEach((a,i)=>o.setMatrixAt(i,M.compose(P.set(a[0],a[8]-trou(a[0],a[1]),a[1]),Q.setFromEuler(E.set(a[4],a[3],a[5])),S.set(a[2]*a[6],a[2]*a[7],a[2]))));o.computeBoundingSphere();o.castShadow=v<3&&!petit;o.receiveShadow=true;g.add(o)});
+   B.forEach((L,v)=>{if(!L.length)return;const o=new THREE.InstancedMesh(G.B[v],G.b,L.length);L.forEach((a,i)=>o.setMatrixAt(i,M.compose(P.set(a[0],.02-trou(a[0],a[1]),a[1]),Q.setFromEuler(E.set(0,a[3],0)),S.setScalar(a[2]))));o.computeBoundingSphere();o.castShadow=!petit;o.receiveShadow=true;g.add(o)});
    if(g.children.length){c.g.add(g);c.berge=g}}}}

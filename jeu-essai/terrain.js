@@ -1,10 +1,10 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2612270100';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612270100';
-import {neigeMat,tex} from './sol.js?v=2612270100';
-import {ondes} from './nature.js?v=2612270100';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2612270115';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612270115';
+import {neigeMat,tex} from './sol.js?v=2612270115';
+import {ondes} from './nature.js?v=2612270115';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison')}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -42,7 +42,7 @@ export function terrain({petit=false,groupe,X,rendu=null,scene=null}){
   s.vertexShader=DECL+s.vertexShader.replace('#include <common>','#include <common>\nattribute float aS;varying vec2 vP;varying float vD;\n'+COMMUN)
    .replace('#include <beginnormal_vertex>',`float gs=aS;vec2 gc=floor(uC/(gs*2.)+.5)*gs*2.,gw=gc+position.xz*gs,cf=floor(uC/gs+.5)*gs;
 vec2 nu=(gw-uRe.xy+4.)/(uRe.zw*8.);vec4 nn=textureLod(uNor,nu,0.);vec3 objectNormal=normalize(vec3(nn.x*2.-1.,.92,nn.y*2.-1.));vP=gw;`)
-   .replace('#include <begin_vertex>',`float dd=distance(gw,uC);vD=dd;vec3 na0=textureLod(uNat,natUV(gw),0.).rgb;float hh=relH(gw+vec2(uRelA.z,0.))-nn.z*25.5;
+   .replace('#include <begin_vertex>',`float dd=distance(gw,uC);vD=dd;vec3 na0=textureLod(uNat,natUV(gw),0.).rgb;float hh=relH(gw+vec2(uRelA.z,0.));{/* sous les ponts, le vrai fond, en courbe douce */vec2 g_=(gw-uRe.xy)/8.,f_=fract(g_);ivec2 i_=ivec2(floor(g_))-1;float q_=0.,s_=0.;if(i_.x>=0&&i_.y>=0&&i_.x<int(uRe.z)-4&&i_.y<int(uRe.w)-4){vec2 o_=1.-f_,a0=o_*o_*o_/6.,a1=(4.-6.*f_*f_+3.*f_*f_*f_)/6.,a3=f_*f_*f_/6.,a2=1.-a0-a1-a3;vec4 wx=vec4(a0.x,a1.x,a2.x,a3.x),wy=vec4(a0.y,a1.y,a2.y,a3.y);for(int b=0;b<4;b++)for(int d=0;d<4;d++)q_+=texelFetch(uNor,i_+ivec2(d,b),0).z;if(q_>0.){for(int b=0;b<4;b++)for(int d=0;d<4;d++){ivec2 e_=i_+ivec2(d,b);s_+=wy[b]*wx[d]*(texelFetch(uRel,e_,0).r-texelFetch(uNor,e_,0).z*25.5);}hh=min(hh,s_);}}}
 /* au loin, la forêt a sa vraie hauteur : c’est elle qui fait la ligne d’horizon */float fo=na0.b*31.9*smoothstep(250.,430.,dd)*(.62+.52*textureLod(uBru,gw*.0131,0.).b);
 float cr=max(abs(gw.x-cf.x),abs(gw.y-cf.y)),bi=${H.toFixed(1)}*gs*.5-gs*1.02;float creux=aS>${(PAS0*1.01).toFixed(2)}&&cr<bi?3.+gs*2.:0.;
 vec3 transformed=vec3(gw.x,hh+fo-uRelA.y-.03-dd*.0021-creux,gw.y);`);
@@ -83,6 +83,6 @@ if(gLoin>0.){float e1=TL(uBru,(w+vec2(2.5,0.))*.0031,.0031).b-TL(uBru,(w-vec2(2.
  /* l’hiver : les lacs gèlent au complet, la rivière garde son courant ouvert avec de la glace au bord */if(uSa<.5){float bg=(b2.g-.5)*2.2+(b1.g-.5)*3.,lac=1.-vi;gGlace=max(lac,smoothstep(.55,.15,pr*2.6+bg*.18+ra*.5));float fi2=smoothstep(.485,.5,TL(uBru,vP*.021,.021).g)*smoothstep(.515,.5,TL(uBru,vP*.021,.021).g);vec3 gl=mix(vec3(.55,.66,.74),vec3(.80,.86,.92),b2.r)*(uCiel*.55+.42);gl=mix(gl,outgoingLight,smoothstep(.36,.60,b1.r*.6+b2.r*.4)*.92+.04);gl=mix(gl,gl*.72,fi2*.5);cw=mix(cw,gl,gGlace);}
  outgoingLight=mix(outgoingLight,cw,gEau);}
 #include <opaque_fragment>`)};
- m.customProgramCacheKey=()=>'terrain20';const poch=rendu&&scene?pochoir(rendu,scene,petit):null;
+ m.customProgramCacheKey=()=>'terrain22';const poch=rendu&&scene?pochoir(rendu,scene,petit):null;
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.castShadow=false;o.name='terrain';o.matrixAutoUpdate=false;groupe.add(o);
  return{mesh:o,maj(dt,x,z){uTerrain.uC.value.set(x,z);uTerrain.uT.value+=dt},masquer(x,z){poch?.(x,z,X)}}}
