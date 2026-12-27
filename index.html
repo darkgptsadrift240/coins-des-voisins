@@ -20142,9 +20142,11 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   }catch(e){dire("📶 Pas de connexion pour l’instant.");return false}
   finally{occupe=false}
  }
+ // les messages privés s’en vont de l’appareil ; ils restent dans la base et reviennent à la prochaine connexion
+ function viderPrive(tout){state.messages=tout?[]:(state.messages||[]).filter(m=>!m._srv);try{garderEtat();renderAll()}catch(e){}}
  function sortir(pourquoi){
   if(!state.currentUserId)return;
-  state.currentUserId=null;state.isAdminSession=false;
+  viderPrive(false);state.currentUserId=null;state.isAdminSession=false;
   try{saveState();renderAll()}catch(e){}
   if(pourquoi)dire(pourquoi);
  }
@@ -20173,7 +20175,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  document.addEventListener("click",e=>{
   if(!actif()||!e.target.closest)return;
   if(e.target.closest(".fp-link")){e.preventDefault();e.stopImmediatePropagation();dire("Mot de passe oublié : parles-en à l’administrateur, il va t’en donner un temporaire.");return}
-  if(e.target.closest("#logout-btn"))setTimeout(()=>garder(null),3000);
+  if(e.target.closest("#logout-btn"))setTimeout(async()=>{/* le dernier envoi est parti : la session se ferme pour vrai, pis rien de privé reste sur l’appareil */const s=ses();garder(null);viderPrive(true);if(s)try{await auth("logout?scope=local",undefined,"POST",s.a)}catch(e){}},3000);
   const rm=e.target.closest(".remove-user-btn");if(rm)statut(rm.dataset.userId,"bloque");
  },true);
 
