@@ -1,9 +1,9 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612262047';
+import {moteurMort,reparerMoteur} from './boite.js';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES} from './autos.js?v=2612262047';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612262047';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js?v=2612262047';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES} from './autos.js';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange} from './bourse.js';
 
 export const PLACES_MAX=3;
 const PLACES=[[3.9,5.3],[6.1,5.3],[8.2,5.3],[1.6,5.3],[-1.2,5.6]];

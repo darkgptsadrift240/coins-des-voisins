@@ -1,10 +1,10 @@
 /* La caméra pis les branches : on ne passe plus à travers les maisons ni les arbres. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612262047';
-import {ARBRES} from './realisme.js?v=2612262047';
-import {obstacles} from './ville.js?v=2612262047';
+import {OX} from './quartier.js';
+import {ARBRES} from './realisme.js';
+import {obstacles} from './ville.js';
 
-export function solides({boites,lots,pente=()=>0,RX=5000}){
+export function solides({boites,lots,pente=()=>0,RX=7000}){
 /* les maisons de la rue : des cases pleines calculées d'avance */
 let rueVox=null,demande=false;const GX=-75,GZ=-70,C=.4,W=413,H=775;
 function charger(){if(demande)return;demande=true;fetch('q/vox.bin').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>{const d=new DataView(b),m=new Map();for(let i=0;i+6<=b.byteLength;i+=6)m.set(d.getUint32(i,true),d.getUint16(i+4,true));rueVox=m}).catch(e=>{demande=false;console.warn('volumes',e)})}
