@@ -32,7 +32,7 @@ if(rR.x>3000.)relDy=relH(rR)-uRelA.y;}
 mvPosition=modelViewMatrix*mvPosition;mvPosition.xyz+=viewMatrix[1].xyz*relDy;
 gl_Position=projectionMatrix*mvPosition;
 `;
-function retoucher(s,m){if(m.plat||/^Background/.test(m.name))return;/* le ciel, lui, monte pas avec les côtes */let v=s.vertexShader,ok=false;
+function retoucher(s,m){if(!m||m.plat||/^Background/.test(m.name)||s.vertexShader.includes('float relH('))return;/* pas deux fois *//* le ciel, lui, monte pas avec les côtes */let v=s.vertexShader,ok=false;
  if(v.includes('#include <project_vertex>')){v=v.replace('#include <project_vertex>',PROJ(m.relV));ok=true;if(v.includes('#include <worldpos_vertex>'))v=v.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0\nworldPosition.y+=relDy;\n#endif')}
  else if(v.includes('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );')){/* les images qui font face */v=v.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );','vec4 mvPosition=modelViewMatrix*vec4(0.,0.,0.,1.);if(uRelA.x>.5&&modelMatrix[3].x>3000.)mvPosition.xyz+=viewMatrix[1].xyz*(relH(modelMatrix[3].xz)-uRelA.y);');ok=true}
  if(!ok)return;s.vertexShader=DECL+v;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
