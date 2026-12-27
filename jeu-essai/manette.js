@@ -1,6 +1,6 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {manetteDirecte} from './hid.js?v=2612271343';
+import {manetteDirecte} from './hid.js?v=2612271423';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -106,7 +106,7 @@ function tour(t){requestAnimationFrame(tour);const dt=Math.min((t-dernier)/1000,
   if(Math.abs(dir)>.02||etat.gaz>.02||etat.frein>.02||etat.main||etat.rx)bouge=t;etat.actif=t-bouge<4000;for(const a of['a','r','g','d','frein'])mettre(a,0);mettre('arriere',etat.arriere);
   for(const [a] of CHAR){if(['gauche','droite','gaz','frein','main','arriere','nitro'].includes(a))continue;const v=valeur(p,source(p,a))>.5;if(v&&!avSrc[a])FAIRE[a]?.();avSrc[a]=v}
   if(k.analog)k.analog.x=k.analog.y=0;return}
- etat.actif=false;avSrc={};for(const [a] of ACTIONS){const i=choix.bouton[a];if(i>=0&&!MARCHE.includes(a)&&neuf[i]&&!(jeu&&[0,7].includes(i)))FAIRE[a]()}
+ etat.actif=false;avSrc={};if(!k.sport?.(neuf,appuye))for(const [a] of ACTIONS){const i=choix.bouton[a];if(i>=0&&!MARCHE.includes(a)&&neuf[i]&&!(jeu&&[0,7].includes(i)))FAIRE[a]()}
  const x=p.axes[0]||0,y=p.axes[1]||0,pied=!!k.analog&&k.pied()&&marche()&&!jeu,pousse=pied&&Math.hypot(x,y)>.2;if(k.analog){k.analog.x=pousse?x:0;k.analog.y=pousse?y:0}
  /* kayak pis pêche : le bâton, R2 ou ✕ pour ramer ou lancer */
  const veut=pied?{}:{a:y<-.4||jeu&&(appuye[7]||appuye[0]),r:y>.4||jeu&&appuye[6],g:x<-.35,d:x>.35};
