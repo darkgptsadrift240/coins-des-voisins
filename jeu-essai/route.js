@@ -57,7 +57,8 @@ export function route(k){
 
  async function lire(){
   const D=await carteDonnees();await Promise.all([chargerRelief('q/relief.png',D.relief,RX),lireNature(D),preparerMaisons(),chargerLoin()]);preparerRuisseaux(D,RX);
-  const arb=new Uint8Array(await fetch('q/arbres.bin').then(r=>r.arrayBuffer())),GX=42,GZ=88,nb=new Uint16Array(arb.buffer.slice(0,GX*GZ*2)),deb=new Uint32Array(GX*GZ);{let o=GX*GZ*2;for(let i=0;i<deb.length;i++){deb[i]=o;o+=nb[i]*3}}
+  /* jusqu’où va la carte au sud */BOITE.z2=D.bord||4560;
+  const arb=new Uint8Array(await fetch('q/arbres.bin').then(r=>r.arrayBuffer())),GX=42,GZ=D.arbres?.[1]||88,nb=new Uint16Array(arb.buffer.slice(0,GX*GZ*2)),deb=new Uint32Array(GX*GZ);{let o=GX*GZ*2;for(let i=0;i<deb.length;i++){deb[i]=o;o+=nb[i]*3}}
   const inb=([x,z])=>x>BOITE.x1&&x<BOITE.x2&&z>BOITE.z1&&z<BOITE.z2,mouille=(x,z)=>eauA(x,z)<.2||ruisA(x,z)<.5;
 
   /* ---------- les matières ---------- */
