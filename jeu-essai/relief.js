@@ -2,8 +2,8 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {inscrire} from './leger.js?v=2612270521';
-import {uClarte} from './clarte.js?v=2612270521';
+import {inscrire} from './leger.js?v=2612270537';
+import {uClarte} from './clarte.js?v=2612270537';
 export const REL={on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
@@ -16,10 +16,16 @@ export const dy=(x,z)=>REL.on&&x>3000?hauteur(x-REL.X,z)-REL.h0:0;
 export const pente=(x,z,dx,dz,l=2)=>REL.H?(hauteur(x+dx*l,z+dz*l)-hauteur(x-dx*l,z-dz*l))/(2*l):0;
 /* à chaque image, avant de dessiner */
 export function suivre(la,x,z){const on=la&&REL.pret&&x-REL.X<REL.bord;REL.on=on;if(on)REL.h0=hauteur(x-REL.X,z);U.uRelA.value.set(on?1:0,REL.h0,REL.X,0)}
-export const DECL=`
+let lisse_=false;export const lisse=v=>{lisse_=v};
+export const DECL={toString(){return(lisse_?'\n#define REL_LISSE\n':'')+DECL_}};
+const DECL_=`
 uniform highp sampler2D uRel;uniform highp vec4 uRelA;uniform highp vec4 uRelB;
+#ifdef REL_LISSE
+float relH(vec2 p){return textureLod(uRel,((p-vec2(uRelA.z,0.)-uRelB.xy)*uRelB.z+.5)/vec2(textureSize(uRel,0)),0.).r;}
+#else
 float relH(vec2 p){ivec2 n=textureSize(uRel,0);vec2 g=clamp((p-vec2(uRelA.z,0.)-uRelB.xy)*uRelB.z,vec2(0.),vec2(n)-1.001),f=floor(g),t=g-f;ivec2 i=ivec2(f);
 return mix(mix(texelFetch(uRel,i,0).r,texelFetch(uRel,i+ivec2(1,0),0).r,t.x),mix(texelFetch(uRel,i+ivec2(0,1),0).r,texelFetch(uRel,i+ivec2(1,1),0).r,t.x),t.y);}
+#endif
 `;
 const PROJ=v=>`vec4 mvPosition=vec4(transformed,1.);float relDy=0.;
 #ifdef USE_BATCHING
@@ -55,6 +61,6 @@ export async function charger(url,[NX,NZ,x0,z0,pas,base,ech],X){if(REL.pret)retu
 /* un terrain de commerce : bien à plat, avec un talus doux autour */
 export function aplanir(l,av,cote=3){const R=REL,s=Math.sin(l.t),c=Math.cos(l.t),y=l.niv,L=l.d+av,cz=(av)/2,mx=Math.hypot(l.w/2+cote,L/2+3)+26;for(let j=Math.max(0,Math.floor((l.z-mx-R.z0)/R.pas));j<=Math.min(R.NZ-1,(l.z+mx-R.z0)/R.pas);j++)for(let i=Math.max(0,Math.floor((l.x-mx-R.x0)/R.pas));i<=Math.min(R.NX-1,(l.x+mx-R.x0)/R.pas);i++){const dx=i*R.pas+R.x0-l.x,dz=j*R.pas+R.z0-l.z,u=Math.abs(dx*c-dz*s)-l.w/2-cote,v=Math.abs(dx*s+dz*c-cz)-L/2-2,e=Math.hypot(Math.max(0,u),Math.max(0,v))-R.pas*.95;const k=e<=0?1:e<17?1-e/17:0;if(k>0){const q=k*k*(3-2*k),n=j*R.NX+i;R.H[n]=R.H[n]*(1-q)+y*q}}}
 /* quand tout est placé : on l’envoie à la carte graphique */
-export function finirRelief(){const{H,NX,NZ,x0,z0,pas,creux:K}=REL;if(REL.pret)return;const t=new THREE.DataTexture(H,NX,NZ,THREE.RedFormat,THREE.FloatType);t.internalFormat='R32F';t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;REL.tex=U.uRel.value=t;U.uRelB.value.set(x0,z0,1/pas,0);
+export function finirRelief(){const{H,NX,NZ,x0,z0,pas,creux:K}=REL;if(REL.pret)return;const t=new THREE.DataTexture(H,NX,NZ,THREE.RedFormat,THREE.FloatType);t.internalFormat='R32F';/* la carte graphique fait la moyenne elle-même : une lecture par point au lieu de quatre */t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;REL.tex=U.uRel.value=t;U.uRelB.value.set(x0,z0,1/pas,0);
  /* la lumière sur les montagnes */const N=new Uint8Array(NX*NZ*4);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,a=H[j*NX+Math.max(0,i-1)],b=H[j*NX+Math.min(NX-1,i+1)],d=H[Math.max(0,j-1)*NX+i],e=H[Math.min(NZ-1,j+1)*NX+i],nx=(a-b)/(2*pas),nz=(d-e)/(2*pas),l=1/Math.hypot(nx,1,nz);N[k*4]=(nx*l*.5+.5)*255;N[k*4+1]=(nz*l*.5+.5)*255;N[k*4+2]=K[k];N[k*4+3]=255}
  const n=new THREE.DataTexture(N,NX,NZ,THREE.RGBAFormat);n.minFilter=THREE.LinearMipmapLinearFilter;n.magFilter=THREE.LinearFilter;n.generateMipmaps=true;n.needsUpdate=true;REL.normales=n;REL.pret=true}

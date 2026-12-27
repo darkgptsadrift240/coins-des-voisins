@@ -1,8 +1,8 @@
 /* Le vrai sol d’hiver : asphalte mouillée dans les traces, neige tapée entre les deux, bancs de neige ronds.
    Textures tirées de photos libres (Poly Haven, CC0), mélangées pis usées à la main. */
 import * as THREE from 'three';
-import {SAISON,bruit} from './terrain.js?v=2612270521';
-import {uMeteo} from './meteo.js?v=2612270521';
+import {SAISON,bruit} from './terrain.js?v=2612270537';
+import {uMeteo} from './meteo.js?v=2612270537';
 const TL=new THREE.TextureLoader(),T=new Map();
 export function tex(f,couleur=true,ani=8){if(T.has(f))return T.get(f);const t=TL.load('m/sol/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ani;if(couleur)t.colorSpace=THREE.SRGBColorSpace;T.set(f,t);return t}
 /* casse la répétition : on lit la photo deux fois, à deux grosseurs pis deux angles, mélangées par un bruit lent */
@@ -25,7 +25,13 @@ export function rueMat(n){const q=SORTE[n]||SORTE.petite,f=x=>x.toFixed(2),hi=SA
 uniform sampler2D uFi,uAsp,uNe,uNn,uBr,uFe;uniform float uMou;varying vec2 vSol;float rBr=0.,rEau=0.,rNe=0.;`).replace('#include <map_fragment>',`{
 vec2 w=vSol;vec4 b1=texture2D(uBr,w*.0113),b2=texture2D(uBr,w*.067),b3=texture2D(uBr,w*.43);
 /* où on est dans la rue, en mètres : x en travers, y en long */${q.L?`float x=(vUv.x-.5)*${f(q.L)},y=vUv.y*${f(q.L*2)},bd=${f(q.L/2)}-abs(x);`:'float x=w.x,y=w.y,bd=4.;'}
-/* le grain : la vraie photo, à deux grosseurs pis deux angles */vec3 g1=texture2D(uAsp,w*.62).rgb,g2=texture2D(uAsp,mat2(.8,.6,-.6,.8)*w*.19+.37).rgb;float gr=dot(g1,vec3(.333))*.62+dot(g2,vec3(.333))*.38;
+float lo_=.5*log2(max(max(dot(dFdx(w),dFdx(w)),dot(dFdy(w),dFdy(w))),1e-10))+8.;/* le grain : la vraie photo, à deux grosseurs pis deux angles */vec3 g1=texture2D(uAsp,w*.62).rgb;float gr;
+#ifdef SHADOWMAP_TYPE_BASIC
+gr=mix(g1.g,b2.g*.13+.055,.35);
+#else
+vec3 g2=texture2D(uAsp,mat2(.8,.6,-.6,.8)*w*.19+.37).rgb;gr=dot(g1,vec3(.333))*.62+dot(g2,vec3(.333))*.38;
+#endif
+
 /* vieux gris pâle, plus foncé par grands bouts, jamais par taches */float age=smoothstep(.30,.72,b1.r*.65+b1.g*.35);vec3 as=vec3(.205,.203,.200)*mix(.80,1.16,age)*(.42+4.1*gr)*(.94+.12*b2.g);
 ${q.L&&q.ma===0?`/* là où les roues passent : poli, un peu plus foncé ; l’huile au milieu de la voie */float vo=${q.L>7?`abs(x)-${f(q.L/4)}`:'abs(x)-1.55'},ro=exp(-pow((abs(vo)-.74)/.30,2.)),hu=exp(-vo*vo*7.);as*=1.-.11*ro*(.6+.6*b2.r)-.13*hu*smoothstep(.35,.7,b2.b*.5+b1.b*.5);`:''}
 ${q.vie?`/* fissures, goudron, rapiéçages */vec3 fi=texture2D(uFi,${q.L?`vec2(vUv.x,y/32.)`:'w/vec2(8.,32.)'}).rgb;float us=smoothstep(.30,.62,b1.b*.7+b1.r*.3)*${f(q.vie)},pc=smoothstep(.25,.45,fi.b)*step(.40,b1.g);as=mix(as,as*mix(vec3(.42,.42,.43),vec3(.66,.655,.65),smoothstep(.95,.65,fi.b)),pc*.9*${f(q.vie)});float ou=smoothstep(.18,.60,fi.r)*us,go=smoothstep(.22,.50,fi.g)*(.35+.65*us)*${f(q.vie)};as*=1.-.72*ou;as=mix(as,vec3(.026,.026,.028)*(.8+1.4*gr),go*.93);rBr=go*.42;`:''}
@@ -35,13 +41,13 @@ ${q.L&&q.ma===0?`/* le bord s’effrite, pis l’accotement de gravier */{float 
 #if SA!=0
 /* le gazon mange un peu le bord */if(bd<.05+.24*b3.g*b2.r*1.6)discard;
 #endif
-float ac=smoothstep(.10,-.06,e);vec3 gv=mix(vec3(.255,.232,.195),vec3(.16,.148,.128),b3.a)*(.60+.8*texture2D(uBr,w*1.7).a);
+float ac=smoothstep(.10,-.06,e);vec3 gv=vec3(0.);if(ac>0.)gv=mix(vec3(.255,.232,.195),vec3(.16,.148,.128),b3.a)*(.60+.8*textureLod(uBr,w*1.7,lo_+.77).a);
 #if SA==1
 /* le sable de tout l’hiver, au bord pis au milieu */float sb=smoothstep(1.7,.2,bd+b2.r*1.1-.5)*.8+exp(-x*x*9.)*.5;as=mix(as,vec3(.30,.255,.185)*(.7+.6*b3.a),clamp(sb*smoothstep(.30,.62,b2.b*.5+b3.g*.5),0.,.85));
 #endif
 as=mix(as,gv,ac);rBr*=1.-ac;
 #if SA==3
-/* les feuilles s’empilent au bord */float fe=smoothstep(1.35,.0,bd+(b2.g-.5)*1.6+(b3.g-.5)*.7)*.95;as=mix(as,texture2D(uFe,w*.42).rgb*1.05,clamp(fe,0.,1.)*smoothstep(.34,.50,b3.g*.5+b2.b*.3+.18));
+/* les feuilles s’empilent au bord */float fe=smoothstep(1.35,.0,bd+(b2.g-.5)*1.6+(b3.g-.5)*.7)*.95;if(fe>.01)as=mix(as,textureLod(uFe,w*.42,lo_+.25).rgb*1.05,clamp(fe,0.,1.)*smoothstep(.34,.50,b3.g*.5+b2.b*.3+.18));
 #endif
 }`:''}
 #if SA==0
@@ -62,7 +68,7 @@ diffuseColor.rgb*=as;}`).replace('#include <roughnessmap_fragment>','float rough
 vec3 nn=texture2D(uNn,vSol*.29).xyz*2.-1.;nw+=vec3(nn.x,0.,-nn.y)*.55*rNe*pr;
 #endif
 normal=normalize(normal+(viewMatrix*vec4(nw,0.)).xyz);}}
-#endif`)};m.customProgramCacheKey=()=>'rue4'+n;return m}
+#endif`)};m.customProgramCacheKey=()=>'rue5'+n;return m}
 /* ce qu’on empile par case : des rubans avec leur texture dans le sens de la rue */
 export function rubans(){const L=new Map();const de=n=>L.get(n)||L.set(n,{p:[],u:[],i:[]}).get(n);
  return{/* un quadrilatère : a,b à gauche, d,c à droite ; v0,v1 le long */quad(n,a,b,c,d,v0,v1,u0=0,u1=1){const q=de(n),k=q.p.length/3;q.p.push(...a,...b,...c,...d);q.u.push(u0,v0,u0,v1,u1,v1,u1,v0);q.i.push(k,k+1,k+2,k,k+2,k+3)},
