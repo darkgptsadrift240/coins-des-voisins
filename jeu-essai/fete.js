@@ -1,9 +1,9 @@
 /* La fête au bord de l’eau : les noms au-dessus des têtes, jaser avec le monde, l’expo d’autos pis le gros show de DJ. */
 import * as THREE from 'three';
-import {STYLES as GENRES} from './styles.js?v=2612271719';
-import {show as leShow} from './show.js?v=2612271719';
-import {scenePsy,ECRAN} from './scene.js?v=2612271719';
-import {decors,DECORS} from './decors.js?v=2612271719';
+import {STYLES as GENRES} from './styles.js?v=2612271814';
+import {show as leShow} from './show.js?v=2612271814';
+import {scenePsy,ECRAN} from './scene.js?v=2612271814';
+import {decors,DECORS} from './decors.js?v=2612271814';
 const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* des surnoms inventés, dans l’ordre des places */
 const NOMS=['DJ Sirop','Miss Pétard','Ti-Loup','Cocotte','Gros Bras','Frisette','Ti-Coune','Zaza','Bobby Boucane','La Grande Lou','Monsieur Gazon','Mémé Disco','Le Cousin'];
@@ -83,7 +83,7 @@ function batirShow(){SC=scenePsy({G,DJ,RX,petit,toile,haut,obst,dire,k});SC.bati
   c=mix(c,vec3(1.),d);/* les petits points de l’écran DEL */vec2 g=fract(u*vec2(168.,72.))-.5;c*=.72+.42*smoothstep(.55,.15,length(g));gl_FragColor=vec4(c*j,1.);\n#include <colorspace_fragment>\n}`});
  dos=met(new THREE.BoxGeometry(ECRAN.w+.26,ECRAN.h+.24,.16),noir,X,ECRAN.y,Z+.11);const e=ecranM=new THREE.Mesh(new THREE.PlaneGeometry(ECRAN.w,ECRAN.h),ecran);e.position.set(X,ECRAN.y,Z);e.rotation.y=Math.PI;G.add(e);
  /* la structure d’alu */for(const s of[-1,1]){met(new THREE.BoxGeometry(.24,5.5,.24),alu,X+s*4.0,2.75,Z);obst.push([X+s*3.95,Z,.35])}met(new THREE.BoxGeometry(8.24,.24,.24),alu,X,5.38,Z);for(let i=-3;i<=3;i++)obst.push([X+i*1.1,Z+.1,.6]);
- /* les phares qui bougent */const n=petit?4:8,cg=new THREE.ConeGeometry(.85,9,18,1,true).translate(0,-4.5,0);for(let i=0;i<n;i++){const g=new THREE.Group();g.position.set(X-3.5+7*i/(n-1),5.2,Z-.12);G.add(g);met(new THREE.SphereGeometry(.13,12,9),noir,0,0,0,g,false);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color()},f:{value:.2}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=-position.y/9.;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float f;varying float y;varying vec3 n,v;void main(){gl_FragColor=vec4(c,f*pow(1.-y,1.3)*pow(abs(dot(n,v)),1.7));}'}),o=new THREE.Mesh(cg,m);o.renderOrder=4;g.add(o);phares.push({g,m,i:i/(n-1)*2-1,k:i})}
+ /* les phares qui bougent */const n=petit?4:8,cg=new THREE.ConeGeometry(.85,9,18,1,true).translate(0,-4.5,0);for(let i=0;i<n;i++){const g=new THREE.Group();g.position.set(X-3.5+7*i/(n-1),5.2,Z-.12);G.add(g);met(new THREE.SphereGeometry(.13,12,9),noir,0,0,0,g,false);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color()},f:{value:.2}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=-position.y/9.;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float f;varying float y;varying vec3 n,v;void main(){gl_FragColor=vec4(c,f*pow(max(0.,1.-y),1.3)*pow(abs(dot(n,v)),1.7));}'}),o=new THREE.Mesh(cg,m);o.renderOrder=4;g.add(o);phares.push({g,m,i:i/(n-1)*2-1,k:i})}
  LS=leShow({G,X,Z,RX,petit});
  /* la projection sur le plancher pis le gazon autour */sol_=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},b:{value:0},m:{value:0},f:{value:1}},vertexShader:'varying vec2 u;void main(){u=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float t,b,m,f;vec3 hs(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}
   void main(){float r=length(u),a=atan(u.y,u.x),v=smoothstep(8.5,3.,r);vec3 c=vec3(0.);

@@ -1,7 +1,7 @@
 /* Les ombres du soleil en deux morceaux : une nette autour de toi, une grande pour tout ce qu’on voit alentour (arbres, maisons, poteaux).
    La grande est refaite de temps en temps seulement : le décor, lui, bouge pas. */
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2612271719';
+import {REL} from './relief.js?v=2612271814';
 let pose=false;
 /* dans le code des lumières : la 2e lumière n’éclaire pas, elle prête son ombre à la première */
 export function brancherOmbres(){if(pose)return;pose=true;const C=THREE.ShaderChunk,av=C.lights_fragment_begin,i=av.indexOf('for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {'),j=av.indexOf('RE_Direct( directLight',i),k=av.indexOf(';',j)+1;if(i<0||j<0)return;
@@ -51,6 +51,6 @@ export function ombres({scene,soleil,petit,racine,leger,sol}){brancherOmbres();
  const gf=L.shadow.getFrustum.bind(L.shadow);L.shadow.getFrustum=()=>{const f=gf();return{intersectsObject:o=>fixe(o)&&f.intersectsObject(o)}};
  const gs=soleil.shadow.getFrustum.bind(soleil.shadow);soleil.shadow.getFrustum=()=>{const f=gs();return leger?.()&&actif&&faite?{intersectsObject:o=>!fixe(o)&&f.intersectsObject(o)}:f};
  const um=L.shadow.updateMatrices.bind(L.shadow);L.shadow.updateMatrices=l=>{um(l);M0.copy(L.shadow.matrix);h0=REL.on?REL.h0:sol?.()||0;faite=true;L.shadow.radius=1.2};
- return{L,refaire(){demande=true},
+ return{L,refaire(){demande=true},/* Ultra : la grande ombre deux fois plus fine */finesse(u){const n=u&&!petit?4096:T;if(L.shadow.mapSize.x===n)return;L.shadow.mapSize.setScalar(n);L.shadow.map?.dispose();L.shadow.map=null;demande=true;t=9},
   /* c : où tu es ; dir : vers le soleil */maj(dt,c,dir,la){di.set(dir[0],dir[1],dir[2]).normalize();if(!la){L.shadow.radius=0;actif=false;return}t+=dt;const d=Math.hypot(c.x-ce.x,c.z-ce.z);if(!actif||d>PO*.13||demande&&t>.7||t>9){actif=true;t=0;demande=false;/* calé sur la grille de l’ombre : elle grouille pas */const pas=PO*2/T*8;ce.set(Math.round(c.x/pas)*pas,0,Math.round(c.z/pas)*pas);L.target.position.copy(ce);L.position.copy(ce).addScaledVector(di,230);L.updateMatrixWorld();L.target.updateMatrixWorld();L.shadow.needsUpdate=true}
    L.shadow.radius=faite?1.2:0;/* le relief se mesure à partir de toi : on corrige l’ombre déjà faite */if(faite){const h=REL.on?REL.h0:sol?.()||0;Tr.makeTranslation(0,h-h0,0);L.shadow.matrix.multiplyMatrices(M0,Tr)}void M}}}

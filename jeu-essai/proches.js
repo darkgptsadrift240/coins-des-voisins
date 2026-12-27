@@ -1,9 +1,10 @@
 /* Les vraies affaires proches de toi : les autos stationnées, les bacs, les bornes-fontaines, les bancs…
    De loin, le décor cuit suffit ; de proche, le modèle détaillé prend sa place. Des copies : un seul dessin par sorte, même s’il y en a vingt. */
+import {HAUT} from './haut.js?v=2612271814';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612271719';
+import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612271814';
 const CAP=26,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
 const h_=q=>Math.abs(Math.floor(q[1]*7.3+q[3]*13.7));
 /* nom du décor → [dossier, modèles au choix, distance] */
@@ -48,7 +49,7 @@ export function proches(k){
  return{un,deja,vider(){for(const q of actifs)k.village()?.cacher(q,false);actifs.clear();for(const L of LOT.values())for(const o of L||[])o.count=0;for(const o of VU?.I.values()||[])o.count=0;if(OL)OL.count=0;vx=1e9;if(G)G.visible=false},
   nombre:()=>actifs.size,
   maj(dt,la){const vil=k.village();if(!la||!vil){if(G?.visible)this.vider();return}if(!G){G=new THREE.Group();G.name='proches';scene.add(G);chargerVues().then(V=>{if(!V)return;VU={V,I:new Map()};for(const[n,f]of V.F){const o=new THREE.InstancedMesh(f.g,V.mat,CL);o.name='chars-loin';o.setColorAt(0,C.set('#fff'));o.count=0;o.castShadow=!petit;o.receiveShadow=true;o.frustumCulled=false;G.add(o);VU.I.set(n,o)}OL=new THREE.InstancedMesh(geoOmbre(1,1),matOmbre(),CL*4);OL.count=0;OL.frustumCulled=false;OL.renderOrder=-1;G.add(OL);vx=1e9})}G.visible=true;const p=k.position(),x=p.x-RX,z=p.z;t-=dt;if(t>0&&Math.hypot(x-vx,z-vz)<4)return;if(t>.0&&vx<1e8)return;t=.45;vx=x;vz=z;
-   const F=new Map(),veut=new Set(),L=[];const nv=k.niveau?.()??0,R1=petit?34:[62,52,42,32,26][nv]??42,R2=VU?petit?75:[170,150,125,100,75][nv]??110:R1,W=new Map();vil.vrais(x,z,R2,(q,e)=>{const s=SORTES[q[0]];if(s&&(s[0]==='v'||e<Math.min(R1,s[2]*(petit?.55:1))**2)&&k.a(q[0]))L.push([q,e,s])});L.sort((a,b)=>a[1]-b[1]);let autos=0;
+   const F=new Map(),veut=new Set(),L=[];const nv=k.niveau?.()??0,R1=petit?34:HAUT.on?90:[62,52,42,32,26][nv]??42,R2=VU?petit?75:HAUT.on?260:[170,150,125,100,75][nv]??110:R1,W=new Map();vil.vrais(x,z,R2,(q,e)=>{const s=SORTES[q[0]];if(s&&(s[0]==='v'||e<Math.min(R1,s[2]*(petit?.55:1))**2)&&k.a(q[0]))L.push([q,e,s])});L.sort((a,b)=>a[1]-b[1]);let autos=0;
    /* le char un peu plus loin : sa coque avec sa vraie image */const loin=(q,n)=>{if(!VU?.I.has(n))return;const l=W.get(n)||W.set(n,[]).get(n);if(l.length>=CL)return;l.push(q);veut.add(q)};
    for(const[q,e,s]of L){const v=s[0]==='v',n=s[1][h_(q)%s[1].length],c=s[0]+n;if(v&&(e>Math.min(R1,s[2]*(petit?.55:1))**2||++autos>(petit?4:[9,8,6,4,3][nv]??6))){loin(q,n);continue}const R=LOT.get(c);if(R===undefined){lot(s[0],n);if(v)loin(q,n);continue}if(!R){if(v)loin(q,n);continue}const l=F.get(c)||F.set(c,[]).get(c);if(l.length>=CAP)continue;l.push(q);veut.add(q)}
    for(const q of actifs)if(!veut.has(q))vil.cacher(q,false);for(const q of veut)vil.cacher(q,true);actifs=veut;

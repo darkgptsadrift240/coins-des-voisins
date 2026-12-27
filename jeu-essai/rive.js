@@ -1,24 +1,24 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612271719';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612271719';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612271719';
-import {ecouter as entendre,graphe} from './basse.js?v=2612271719';
-import {bar} from './bar.js?v=2612271719';
-import {chute} from './chute.js?v=2612271719';
-import {feux} from './feux.js?v=2612271719';
-import {epluchette} from './epluchette.js?v=2612271719';
-import {kermesse} from './kermesse.js?v=2612271719';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612271814';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612271814';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612271814';
+import {ecouter as entendre,graphe} from './basse.js?v=2612271814';
+import {bar} from './bar.js?v=2612271814';
+import {chute} from './chute.js?v=2612271814';
+import {feux} from './feux.js?v=2612271814';
+import {epluchette} from './epluchette.js?v=2612271814';
+import {kermesse} from './kermesse.js?v=2612271814';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612271719';
-import {dansLaMain} from './prise.js?v=2612271719';
-import {fete} from './fete.js?v=2612271719';
-import {vie,porter,epi,serrer} from './vie.js?v=2612271719';
-import {tatou,LIEU} from './tatou.js?v=2612271719';
-import {festival} from './festival.js?v=2612271719';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612271719';
-import {pagayer} from './pagayer.js?v=2612271719';
-import {tableEchecs} from './tableechecs.js?v=2612271719';
+import {plusDeGestes,personne} from './foule.js?v=2612271814';
+import {dansLaMain} from './prise.js?v=2612271814';
+import {fete} from './fete.js?v=2612271814';
+import {vie,porter,epi,serrer} from './vie.js?v=2612271814';
+import {tatou,LIEU} from './tatou.js?v=2612271814';
+import {festival} from './festival.js?v=2612271814';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612271814';
+import {pagayer} from './pagayer.js?v=2612271814';
+import {tableEchecs} from './tableechecs.js?v=2612271814';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -30,7 +30,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612271719';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612271814';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -149,7 +149,7 @@ function piste(){/* des planches de bois, pis des carreaux de lumière au milieu
  /* les spots de couleur sur un pied */
  lampes.disco=[];for(const[i,c]of[[-1,'#ff2f9a'],[1,'#2f7bff']]){const x=X+i*4.45,z=Z-1.0;met(new THREE.CylinderGeometry(.025,.03,2.7,8),gris,x,1.35,z);met(new THREE.BoxGeometry(.9,.05,.05),gris,x,2.7,z);obst.push([x,z,.25]);const tetes=[-.32,0,.32].map((d,n)=>{const o=met(new THREE.CylinderGeometry(.07,.09,.16,12),noir,x+d,2.6,z-.06);o.rotation.x=1.1;const v=met(new THREE.CircleGeometry(.075,16),new THREE.MeshBasicMaterial({color:c}),x+d,2.555,z-.155,G,false);v.rotation.set(Math.PI+.45,0,0);return v});
   const l=new THREE.PointLight(c,14,11,1.7);l.position.set(x-i*1.2,2.4,z-2.2);G.add(l);
-  const f=new THREE.Mesh(new THREE.ConeGeometry(.75,4.4,20,1,true).translate(0,-2.2,0),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c)},f:{value:.2}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=-position.y/4.4;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float f;varying float y;varying vec3 n,v;void main(){gl_FragColor=vec4(c,f*pow(1.-y,1.6)*pow(abs(dot(n,v)),1.4));}'}));f.position.set(x,2.55,z-.1);f.renderOrder=4;G.add(f);lampes.disco.push({l,f,tetes,i})}
+  const f=new THREE.Mesh(new THREE.ConeGeometry(.75,4.4,20,1,true).translate(0,-2.2,0),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c)},f:{value:.2}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=-position.y/4.4;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float f;varying float y;varying vec3 n,v;void main(){gl_FragColor=vec4(c,f*pow(max(0.,1.-y),1.6)*pow(abs(dot(n,v)),1.4));}'}));f.position.set(x,2.55,z-.1);f.renderOrder=4;G.add(f);lampes.disco.push({l,f,tetes,i})}
  obst.push([X-.9,Z,.55],[X,Z,.55],[X+.9,Z,.55])}
 
 /* ---------- la bouffe, la glacière, le stationnement, le quai ---------- */
