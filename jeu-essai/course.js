@@ -7,7 +7,7 @@ const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],
 export function options(o){const r={...OPTIONS};if(o&&typeof o==='object'){for(const c in LIMITES)if(Number.isFinite(+o[c]))r[c]=Math.round(borne(+o[c],...LIMITES[c]));if(['course','essai','drift','tandem'].includes(o.mode))r.mode=o.mode;if(['essais','dernier','premier'].includes(o.grille))r.grille=o.grille;if(['libre','limite','egal'].includes(o.pp))r.pp=o.pp;if(GOMMES[o.gomme])r.gomme=o.gomme}return r}
 /* les points de performance : plus le char est fort, léger, turbo pis collé, plus ça monte */
 const BASE={glisse:415,panda:385,rotor:435,turbo:450,auto:460,coupe:430};
-export const pp=(cle,r={},p={},gomme='m')=>Math.round((BASE[cle]||340)+(r.m||0)*34+(r.pu||0)*26+(r.po||0)*15+(p.t||0)*24+(p.c||0)*3+(r.ap||0)*7+(r.fr||0)*8+({1:6,2:-6}[r.pn]||0)+{t:14,m:0,d:-10,g:-22}[gomme]);
+export const pp=(cle,r={},p={},gomme='m')=>Math.round((BASE[cle]||340)+(r.m||0)*34+(r.pu||0)*26+(r.po||0)*15+(p.t||0)*24+(p.c||0)*3+((p.a||0)+(p.l||0)+(p.i||0)+(p.k||0)+(p.t?p.e||0:0))*7+(p.w||0)*8+(p.g||0)*4+(p.f||0)*5+(p.u||0)*5+(p.q||0)*10+(p.z||0)*5+(r.ap||0)*7+(r.fr||0)*8+({1:6,2:-6}[r.pn]||0)+{t:14,m:0,d:-10,g:-22}[gomme]);
 /* le facteur qui met tout le monde égal, ou qui tient ceux qui dépassent la limite */
 export const reglePP=(o,mien)=>o.pp==='egal'?borne(1+(500-mien)/900,.78,1.18):o.pp==='limite'&&mien>o.ppmax?borne(1-(mien-o.ppmax)/700,.7,1):1;
 /* les setups tout faits : [clé, nom, explication, réglages, gomme] */

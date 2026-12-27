@@ -1,9 +1,9 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612270905';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612270905';
-import {bulle} from './village.js?v=2612270905';
+import {tolier} from './cabosse.js?v=2612271112';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612271112';
+import {bulle} from './village.js?v=2612271112';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 export function circulation(k){
@@ -42,7 +42,7 @@ export function circulation(k){
  function enlever(o){o.V.tole?.neuf();o.V.ote();o.b?.material.map.dispose();o.bac?.();const i=L.indexOf(o);if(i>=0)L.splice(i,1)}
  function vider(){for(const o of[...L])enlever(o);if(neigeP)neigeP.visible=false}
  /* mon char ou moi : ce qu’ils voient de nous autres */
- function toi(){const p=k.position(),a=k.enAuto(),d=a?k.dim():[.35,.35];return{x:p.x-RX,z:p.z,l:Math.max(...d),w:d[0],v:k.vitesse(),a}}
+ function toi(){const p=k.position(),a=k.enAuto(),d=a?k.dim():[.35,.35];return{x:p.x-RX,z:p.z,l:Math.max(...d),w:d[0],v:k.vitesse(),a,vol:!!k.enVol?.()}}
  /* la vitesse permise pour pas rentrer dans une affaire en avant */
  function devant(o,x,z,r,vx=0,vz=0){const s=Math.sin(o.cap),c=Math.cos(o.cap),dx=x-o.x,dz=z-o.z,f=dx*s+dz*c,la=Math.abs(dx*c-dz*s);if(f<0||f>34||la>1.05+Math.min(1.3,r))return 99;const reste=f-o.V.L/2-r-2.2;return reste<=0?0:Math.sqrt(2*3.6*reste)+Math.max(0,vx*s+vz*c)*.6}
  /* se ranger pour une urgence : le centre de l’auto va à ça du milieu de la rue, le reste du chemin est à elle */
@@ -85,7 +85,7 @@ export function circulation(k){
   /* le contrecoup */if(o.vy!==undefined&&o.vy!==null){o.vy-=9.8*dt;o.py=(o.py||0)+o.vy*dt;if(o.py<=0){o.py=0;o.vy=o.vy<-.8?-o.vy*.3:0}for(const[p,w]of[['rx','wx'],['rz','wz']]){o[w]=(o[w]||0)+(-(o[p]||0)*150-(o[w]||0)*8)*dt;o[p]=(o[p]||0)+o[w]*dt}if(!o.vy&&!o.py&&Math.abs(o.rx)+Math.abs(o.rz)+Math.abs(o.wx)+Math.abs(o.wz)<.02){o.vy=null;o.rx=o.rz=0}poser(o)}
   if(o.kr){o.pr=Math.max(-1.1,Math.min(1.1,(o.pr||0)+o.kr*dt));o.kr*=Math.exp(-dt*3.2);if(Math.abs(o.kr)<.02)o.kr=0;poser(o)}else if(o.pr){o.pr*=o.vit>.5?Math.exp(-dt*1.5):1;if(Math.abs(o.pr)<.004)o.pr=0}
   /* poussé par le choc, il revient tranquillement dans sa voie */if(o.kv){o.px=(o.px||0)+o.kv[0]*dt;o.pz=(o.pz||0)+o.kv[1]*dt;const f=Math.exp(-dt*3.4);o.kv[0]*=f;o.kv[1]*=f;if(Math.hypot(...o.kv)<.05)o.kv=null;poser(o)}else if(o.px||o.pz){const f=o.vit>.5?Math.exp(-dt*.9):1;o.px*=f;o.pz*=f;if(Math.hypot(o.px,o.pz)<.02)o.px=o.pz=0}
-  let coup_=false;if(!moi.a){const[m,pr]=pieton(o,moi);if(m<max){max=m;if(m<.5)gene='toi'}coup_=m<.5;if(pr<1.1)o.vit=Math.min(o.vit,.4);if(pr<.55)o.vit=0}
+  let coup_=false;if(moi.vol||o.chauf&&k.abord?.());else if(!moi.a){const[m,pr]=pieton(o,moi);if(m<max){max=m;if(m<.5)gene='toi'}coup_=m<.5;if(pr<1.1)o.vit=Math.min(o.vit,.4);if(pr<.55)o.vit=0}
   else if(!(o.passe>T)){const m=devant(o,moi.x,moi.z,moi.l,Math.sin(k.cap())*moi.v,Math.cos(k.cap())*moi.v);if(m<max){max=m;if(m<.5)gene='toi'}}
   if(o.choc>0){o.choc-=dt;max=0}
   if(o.arret){max=Math.min(max,o.arret(dt,o))}else if(o.special&&o.fin){/* rendu au bout de son trajet, il s’arrête là */const r=(o.q.length-1.6-o.u)*4;max=Math.min(max,r<=0?0:Math.sqrt(2*3*r))}
@@ -106,10 +106,11 @@ export function circulation(k){
  function majPoudre(dt){if(!neigeP?.visible)return;const U=neigeP.userData,a=neigeP.geometry.attributes.position;let v=0;for(let i=0;i<U.n;i++){if(U.vie[i]<=0)continue;U.vie[i]-=dt*.9;v++;U.v[i*3+1]-=6*dt;const y=a.getY(i)+U.v[i*3+1]*dt;if(U.vie[i]<=0||y<0){U.vie[i]=0;a.setY(i,-50)}else a.setXYZ(i,a.getX(i)+U.v[i*3]*dt,y,a.getZ(i)+U.v[i*3+2]*dt)}a.needsUpdate=true;if(!v)neigeP.visible=false}
  return{get tous(){return L},plein,/* mon char vient de cogner, à cette vitesse, dans cette direction */heurt(cap,f,px,pz){for(const o of L)if(o.vu>T-.2){o.coup=f;o.coupCap=cap;o.coupP=px===undefined?null:[px-RX,pz]}},vider,naitre,ajouter,sur,parler,enlever,preparer(){if(!voies&&k.voies())preparer();return!!voies},
   /* le plus court chemin entre deux places, par les rues : pour les pompiers */
-  trajet(x1,z1,x2,z2){if(!this.preparer())return null;const pres=(x,z)=>{let m=null;for(const v of voies)for(let i=0;i<v.p.length;i++){const d=(v.p[i][0]-x)**2+(v.p[i][1]-z)**2;if(!m||d<m.d)m={v,i,d}}return m},a=pres(x1,z1),b=pres(x2,z2),id=(v,i)=>v.id*4096+i,G=new Map([[id(a.v,a.i),0]]),P=new Map(),vus=new Set(),tas=[[0,a.v,a.i]];
+  trajet(x1,z1,x2,z2,o={}){if(!this.preparer())return null;/* o.v : la rue où je suis ; o.cap : par où je regarde, on part pas de reculons ; o.av : le point d’en arrière */const pres=(x,z,W=voies)=>{let m=null;for(const v of W)for(let i=0;i<v.p.length;i++){const d=(v.p[i][0]-x)**2+(v.p[i][1]-z)**2;if(!m||d<m.d)m={v,i,d}}return m},a=pres(x1,z1,o.v&&voies.includes(o.v)?[o.v]:voies),b=pres(x2,z2),id=(v,i)=>v.id*4096+i,G=new Map([[id(a.v,a.i),0]]),P=new Map(),vus=new Set(),tas=[[0,a.v,a.i]];if(o.cap!==undefined){const p=a.v.p,s=Math.sin(o.cap),c=Math.cos(o.cap);for(const d of[1,-1]){const n=p[a.i+d];if(n&&(n[0]-p[a.i][0])*s+(n[1]-p[a.i][1])*c<0)vus.add(id(a.v,a.i+d))}if(o.av)for(const q of noeuds.get(cle(o.av))||[])vus.add(id(q.v,q.i));vus.delete(id(b.v,b.i))}
    const met=e=>{let j=tas.length;tas.push(e);while(j){const p=j-1>>1;if(tas[p][0]<=e[0])break;tas[j]=tas[p];j=p}tas[j]=e},ote=()=>{const t=tas[0],e=tas.pop();if(tas.length){let j=0;for(;;){let q=2*j+1;if(q>=tas.length)break;if(q+1<tas.length&&tas[q+1][0]<tas[q][0])q++;if(tas[q][0]>=e[0])break;tas[j]=tas[q];j=q}tas[j]=e}return t};
    while(tas.length){const[g,v,i]=ote(),c=id(v,i);if(vus.has(c))continue;vus.add(c);if(v===b.v&&i===b.i)break;const vo=[];if(v.p[i+1])vo.push([v,i+1,Math.hypot(v.p[i+1][0]-v.p[i][0],v.p[i+1][1]-v.p[i][1])]);if(v.p[i-1])vo.push([v,i-1,Math.hypot(v.p[i-1][0]-v.p[i][0],v.p[i-1][1]-v.p[i][1])]);for(const q of noeuds.get(cle(v.p[i]))||[])if(q.v!==v)vo.push([q.v,q.i,.01]);for(const[w,j,l]of vo){const n=g+l*(grand(w)?1:1.25),cc=id(w,j);if(n<(G.get(cc)??1e9)){G.set(cc,n);P.set(cc,[v,i]);met([n,w,j])}}}
    const R_=[];let c=[b.v,b.i];if(!P.has(id(...c))&&!(a.v===b.v&&a.i===b.i))return null;while(c){const p=c[0].p[c[1]];const d=R_.at(-1);if(!d||Math.hypot(d[0]-p[0],d[1]-p[1])>.5)R_.push([p[0],p[1],c[0].hw,grand(c[0])?1:0,c[0]]);c=P.get(id(...c))}return R_.reverse()},
+  /* les stops d’un trajet : une p’tite rue qui arrive sur une grande */stops(q){const S=[];for(let i=3;i<q.length-2;i++){const l=noeuds.get(cle(q[i]));if(!l||q[i][3])continue;if(l.some(w=>w.v!==q[i][4]&&grand(w.v)))S.push({n:i,t:0,fait:false})}return S},retirer:o=>{const i=L.indexOf(o);if(i>=0)L.splice(i,1);o.V.g.removeFromParent();o.b?.removeFromParent();o.b=null},replacer:poser,
   /* un véhicule qui suit un trajet précis */
   envoyer(V,q,plus={}){const o={V,v:q[0][4],i:0,d:1,q,u:1.2,arrets:[],dec:0,vit:0,x:q[0][0],z:q[0][1],allure:1,bloque:0,choc:0,e:'roule',t:0,fin:true,special:true,...plus};/* un char arrêté pile dans la sortie : y s’en va, sinon les deux restent pris un dans l’autre */for(const p of L.slice())if(!p.special&&Math.hypot(p.x-o.x,p.z-o.z)<(p.V.L+V.L)/2+.6)enlever(p);scene.add(V.g);poser(o);L.push(o);return o},
   maj(dt,la){if(!la||!k.voies()){if(L.length)vider();return}if(!voies)preparer();if(!voies.length||dt<=0)return;T+=dt;const moi=toi();{/* à pied : ma vitesse, un peu lissée */const f=Math.min(1,dt*8),a=pas_&&!moi.a&&Math.hypot(moi.x-pas_.x,moi.z-pas_.z)<3?[(moi.x-pas_.x)/dt,(moi.z-pas_.z)/dt]:[0,0];pvx+=(a[0]-pvx)*f;pvz+=(a[1]-pvz)*f;moi.vx=pvx;moi.vz=pvz;pas_={x:moi.x,z:moi.z}}
