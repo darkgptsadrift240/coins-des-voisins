@@ -1,5 +1,6 @@
 /* Le gazon, le foin, les fleurs pis les fougères autour de toi : des cartes faites avec de vraies plantes scannées (Poly Haven, CC0).
    Un carré de 6 m à la fois, toujours les mêmes plantes à la même place. Un seul coup de pinceau pour tout. */
+import {HAUT} from './haut.js';
 import * as THREE from 'three';
 import {REL} from './relief.js';
 import {opaque_} from './conifere.js';
@@ -39,10 +40,10 @@ export function herbe({groupe,petit,permis}){const s=SAISON.value,PAS=6,N=petit?
    g.instanceCount=TOT;o.visible=dens>0},
   /* tout d’un coup, quand on arrive */remplir(x,z){this.maj(0,x,z);while(file.length){const[k,a,b]=file.pop();semer(k,a,b)}A.clearUpdateRanges();B.clearUpdateRanges();A.needsUpdate=B.needsUpdate=true}}}
 /* les brins : un vrai p’tit triangle par brin, tout calculé par la carte graphique (rien à envoyer), couleur prise dans la photo du sol */
-export function brins({groupe,petit}){const s=SAISON.value;if(!s)return{maj(){},niveau(){}};const PS=1.5,M=petit?7:13,NB=petit?170:420,P=[],B=[];let q=11;const R=()=>(q=q*48271%2147483647)/2147483647;
+export function brins({groupe,petit}){const s=SAISON.value;if(!s)return{maj(){},niveau(){}};const PS=1.5,M=petit?7:13,MU=petit?7:23,NB=petit?170:420,P=[],B=[];let q=11;const R=()=>(q=q*48271%2147483647)/2147483647;
  for(let i=0;i<NB;i++){const x=R()-.5,z=R()-.5,a=R()*6.283,h=R(),v=R();for(const k of[-1,1,0]){P.push(x,z,k);B.push(a,h,v)}}
  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));g.setAttribute('aB',new THREE.Float32BufferAttribute(B,3));
- const C=[];for(let i=0;i<M;i++)for(let j=0;j<M;j++)C.push([i-(M-1)/2,j-(M-1)/2]);C.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));const nC=C.filter(c=>Math.hypot(...c)<=M/2+.2);g.setAttribute('aC',new THREE.InstancedBufferAttribute(Float32Array.from(nC.flat()),2));g.instanceCount=nC.length;
+ const C=[];for(let i=0;i<MU;i++)for(let j=0;j<MU;j++)C.push([i-(MU-1)/2,j-(MU-1)/2]);C.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));const nU=C.filter(c=>Math.hypot(...c)<=MU/2+.2),nC=nU.filter(c=>Math.hypot(...c)<=M/2+.2);g.setAttribute('aC',new THREE.InstancedBufferAttribute(Float32Array.from(nU.flat()),2));g.instanceCount=nC.length;
  const U={uT:{value:0},uJ:{value:new THREE.Vector2()},uR:{value:M/2*PS-.4},...partage(petit)},m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});m.name='brins';
  m.onBeforeCompile=S=>{Object.assign(S.uniforms,U);S.vertexShader=S.vertexShader.replace('#include <common>',`#include <common>
 attribute vec3 aB;attribute vec2 aC;uniform float uT,uR;uniform vec2 uJ;uniform sampler2D uNat,uMa;uniform vec4 uNa,uMc;uniform highp sampler2DArray uGr;varying vec3 vC;float hb(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`)
@@ -55,4 +56,4 @@ vec3 transformed=vec3(p0.x+pe.x*position.z*la+pl.x*ti,ha*ti-.045,p0.y+pe.y*posit
 vec3 c1=textureLod(uGr,vec3(p0*.40,1.),2.).rgb,c3=textureLod(uGr,vec3(p0*.32,3.),2.).rgb*mix(vec3(.72,1.05,.55),vec3(1.05,1.,.85),hc);vC=mix(c3,c1,to)*(.70+.95*ti)*(.78+.44*aB.z)*${['1.','vec3(1.12,1.,.86)','vec3(1.02,1.10,.92)','vec3(1.22,1.,.80)'][s]};`);
   S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;').replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0').replace(/normal \*= faceDirection;/,''))};m.customProgramCacheKey=()=>'brins'+s+(petit?1:0);
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.name='brins';o.matrixAutoUpdate=false;o.updateMatrix();groupe.add(o);
- return{objet:o,maj(dt,x,z){U.uT.value+=dt;U.uJ.value.set(x,z)},/* moins loin quand l’ordi force */niveau(n){const k=[1,.62,.30,0,0][n]??1;g.instanceCount=Math.round(nC.length*k);U.uR.value=Math.max(1,(M/2*PS-.4)*Math.sqrt(k));o.visible=k>0}}}
+ return{objet:o,maj(dt,x,z){U.uT.value+=dt;U.uJ.value.set(x,z)},/* moins loin quand l’ordi force */niveau(n){if(HAUT.on&&!petit){g.instanceCount=nU.length;U.uR.value=MU/2*PS-.4;o.visible=true;return}const k=[1,.62,.30,0,0][n]??1;g.instanceCount=Math.round(nC.length*k);U.uR.value=Math.max(1,(M/2*PS-.4)*Math.sqrt(k));o.visible=k>0}}}

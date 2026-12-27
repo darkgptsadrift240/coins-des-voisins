@@ -1,0 +1,26 @@
+# Ultra : s’allume, dessine sans erreur, s’éteint propre, pis lâche tout seul sur un ordi trop faible
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,9312,prep="localStorage.setItem('chezmoi_saison','2');localStorage.setItem('chezmoi_heure','jour');localStorage.setItem('chezmoi_qualite',JSON.stringify({m:0,n:0}))",larg=900,haut=520);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]));p.on('console',lambda m:er.append(m.text[:300]) if m.type=='error' and '404' not in m.text and 'Failed' not in m.text else None)
+        await ev("()=>{const J=__j;J.R.setAnimationLoop(null);window.SC=()=>{let s=J.persos.dehors.g.parent;while(s.parent)s=s.parent;return s};window.IMG=()=>{J.montrer();const c=document.createElement('canvas');c.width=90;c.height=52;const x=c.getContext('2d');x.drawImage(J.R.domElement,0,0,90,52);const D=x.getImageData(0,0,90,52).data;let s=0;for(let i=0;i<D.length;i+=4)s+=D[i]+D[i+1]+D[i+2];return s/(90*52*3)};window.EMP=()=>{let n=0,d=0;SC().traverse(o=>{if(o.name==='doublure')d++;for(const m of[].concat(o.material||[]))if(m.userData?.av)n++});return[n,d]};window.__f=0;J.allerRoute('route').then(()=>window.__f=1)}")
+        await p.wait_for_function("()=>{__j.avancer(1,.05);return window.__f}",polling=400,timeout=240000)
+        await ev("()=>{const l=__j.chemin.lots().find(l=>l.sorte==='epicerie');__j.voyager(__j.chemin.X+l.x+20,l.z+24,l.t+Math.PI);__j.avancer(20,.05)}")
+        for _ in range(12):await p.wait_for_timeout(300);await ev("()=>__j.avancer(3,.05)")
+        a=await ev("()=>{__j.R.shadowMap.needsUpdate=true;return IMG()}");av=await ev("()=>[__j.R.info.programs.length,EMP(),__j.ombres.L.shadow.mapSize.x]")
+        await ev("()=>{__j.qual.choisir('ultra');__j.montrer()}");await p.wait_for_function("()=>!!__j.ultra",polling=200,timeout=30000)
+        u=await ev("()=>{__j.avancer(6,.05);__j.R.shadowMap.needsUpdate=true;for(let i=0;i<4;i++)__j.montrer();return[IMG(),__j.ultra.etat.pret,EMP(),__j.ombres.L.shadow.mapSize.x]}")
+        ok('Ultra dessine',u[1] and 20<u[0]<235,u);ok('même clarté à peu près',abs(u[0]-a)<45,(a,u[0]));ok('le pavage a sa doublure',u[2][1]>0,u[2]);ok('grande ombre plus fine',u[3]==4096,u[3])
+        e=await ev("()=>{const g=__j.R.getContext();return g.getError()}");ok('aucune erreur de la carte',e==0,e)
+        s=await ev("()=>{const J=__j;const P=J.R.info.programs.filter(p=>p.diagnostics&&!p.diagnostics.runnable);return P.length}");ok('tous les programmes compilent',s==0,s)
+        await ev("()=>{__j.qual.choisir(0);__j.montrer();__j.avancer(6,.05);__j.montrer()}");f=await ev("()=>[!!__j.ultra,EMP(),__j.ombres.L.shadow.mapSize.x,IMG()]");ok('éteint propre',not f[0] and f[1]==[0,0] and f[2]==av[2],f);ok('l’image revient pareille',abs(f[3]-a)<6,(a,f[3]))
+        # en dedans, pis à la rivière
+        await ev("()=>{__j.qual.choisir('ultra');__j.montrer()}");await p.wait_for_function("()=>!!__j.ultra",polling=200,timeout=30000)
+        await ev("async()=>{await __j.allerRive('x');__j.bord.choisirMoment('nuit');__j.avancer(10,.05)}");r=await ev("()=>{for(let i=0;i<4;i++)__j.montrer();return[IMG(),EMP()]}");ok('party à la rivière en Ultra',5<r[0]<200 and r[1][0]>0,r)
+        c=await ev("()=>{const c=document.createElement('canvas');c.width=450;c.height=260;const x=c.getContext('2d');let m=0;for(let k=0;k<6;k++){__j.avancer(4,.05);__j.montrer();x.drawImage(__j.R.domElement,0,0,450,260);const D=x.getImageData(0,0,450,260).data;let n=0;for(let i=0;i<D.length;i+=4)if(D[i]>250&&D[i+1]>250&&D[i+2]>250)n++;m=Math.max(m,n/(450*260))}return m}");ok('pas de taches blanches',c<.03,c)
+        await ev("async()=>{await __j.retourMaison();__j.avancer(4,.05);__j.montrer()}")
+        t=await ev("()=>{const q=__j.qual;for(let i=0;i<400&&q.ultra;i++)q.image(80);return[q.mode,q.nom()]}");ok('lâche tout seul si ça force',t[0]=='auto',t)
+        n=await ev("()=>{const q=__j.qual,o=[];for(let i=0;i<6;i++){q.suivant();o.push(String(q.mode))}__j.montrer();return o}");ok('le bouton passe partout',set(n)=={'auto','ultra','0','1','2','3'},n)
+        g=await ev("()=>{__j.qual.choisir('ultra');const q=JSON.parse(localStorage.getItem('chezmoi_qualite'));__j.qual.choisir('auto');return q.m}");ok('gardé en mémoire',g=='ultra',g)
+        ok('aucune erreur',not er,er[:4]);print(f'{sum(B)}/{len(B)}');await b.close()
+asyncio.run(main())
