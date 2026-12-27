@@ -1,6 +1,6 @@
 /* Le vieux loader de la cour, style années 80 : articulé dans le milieu, moteur en arrière, cage au-dessus du chauffeur, pis des grandes fourches. Dessiné par nous, sans marque. */
 import * as THREE from 'three';
-import {atelier} from './parcs.js?v=2612271537';
+import {atelier} from './parcs.js?v=2612271557';
 const PI=Math.PI,JA='#c98f12',NO='#23272b',GR='#3a4046';
 /* un profil (z,y) épaissi en largeur, avec un p’tit chanfrein */
 const profil=(A,c,P,l,x=0,b=.03)=>{const s=new THREE.Shape();P.forEach(([z,y],i)=>i?s.lineTo(z,y):s.moveTo(z,y));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:l-2*b,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:1,curveSegments:6}).translate(0,0,-(l-2*b)/2).rotateY(-PI/2);return A.met('plast',g.translate(x,0,0),c)};
