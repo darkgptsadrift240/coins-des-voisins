@@ -1,27 +1,27 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270048';
-import {pylones} from './pylone.js?v=2612270048';
+import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270100';
+import {pylones} from './pylone.js?v=2612270100';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612270048';
-import {village,chargerLoin} from './village.js?v=2612270048';
-import {coniferes} from './conifere.js?v=2612270048';
-import {sentier} from './sentier.js?v=2612270048';
-import {patinoire} from './patinoire.js?v=2612270048';
-import {carteDonnees} from './donnees.js?v=2612270048';
-import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy} from './relief.js?v=2612270048';
-import {cyclable} from './cyclable.js?v=2612270048';
-import {egouts} from './egouts.js?v=2612270048';
-import {fleurir} from './fleurs.js?v=2612270048';
-import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270048';
-import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270048';
-import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270048';
-import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270048';
-import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270048';
-import {chargerArbres} from './arbres.js?v=2612270048';
-import {herbe,brins} from './herbe.js?v=2612270048';
-import {berges} from './berge.js?v=2612270048';
-import {lointain} from './loin.js?v=2612270048';
+import {signaler} from './signalisation.js?v=2612270100';
+import {village,chargerLoin} from './village.js?v=2612270100';
+import {coniferes} from './conifere.js?v=2612270100';
+import {sentier} from './sentier.js?v=2612270100';
+import {patinoire} from './patinoire.js?v=2612270100';
+import {carteDonnees} from './donnees.js?v=2612270100';
+import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy} from './relief.js?v=2612270100';
+import {cyclable} from './cyclable.js?v=2612270100';
+import {egouts} from './egouts.js?v=2612270100';
+import {fleurir} from './fleurs.js?v=2612270100';
+import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270100';
+import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270100';
+import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270100';
+import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270100';
+import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270100';
+import {chargerArbres} from './arbres.js?v=2612270100';
+import {herbe,brins} from './herbe.js?v=2612270100';
+import {berges} from './berge.js?v=2612270100';
+import {lointain} from './loin.js?v=2612270100';
 brancher();
 
 export const RX=7000; /* dans le jeu : x = x de la carte + RX */

@@ -2,9 +2,9 @@
    Emplacements © les contributeurs d’OpenStreetMap. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {matieres,boite,neiger} from './ponts.js?v=2612270048';
-import {lacA} from './ruisseaux.js?v=2612270048';
-import {SAISON} from './terrain.js?v=2612270048';
+import {matieres,boite,neiger} from './ponts.js?v=2612270100';
+import {lacA} from './ruisseaux.js?v=2612270100';
+import {SAISON} from './terrain.js?v=2612270100';
 const PI=Math.PI;let MB=null;
 function mats(){if(MB)return MB;const M=matieres(),std=(c,r=.5,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o}),tx=(f,s)=>{const t=new THREE.TextureLoader().load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(s,s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
  const c=document.createElement('canvas');c.width=c.height=64;{const x=c.getContext('2d');x.clearRect(0,0,64,64);x.strokeStyle='#c9ced2';x.lineWidth=5;for(let i=-64;i<=64;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.moveTo(i+64,0);x.lineTo(i,64);x.stroke()}}const gr=new THREE.CanvasTexture(c);gr.wrapS=gr.wrapT=THREE.RepeatWrapping;gr.colorSpace=THREE.SRGBColorSpace;gr.anisotropy=8;
