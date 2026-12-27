@@ -1,5 +1,6 @@
 /* Les gens qui bougent : personnages Microsoft Rocketbox allégés (licence MIT, LICENCE_Rocketbox.txt). Chargés seulement quand on en a besoin. */
 import * as THREE from 'three';
+import {poing} from './prise.js';
 const D='m/gens/',modeles={};let gestes=null;
 const lireTete=b=>{const n=new DataView(b).getUint32(0,true);return[JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),4+n]};
 const al=n=>n+(-n&3);
@@ -33,7 +34,7 @@ export async function personne(nom,{ombre=true}={}){const[M,G]=await Promise.all
   /* pas=1 : à chaque image ; plus loin, on espace */
   maj(dt,pas=0){if(!g)return false;t+=dt*vite;attente+=dt;if(av){av.t=(av.t+dt*av.vite)%av.g.d;f=Math.min(1,f+dt/df)}
    if(t>=g.d){if(fini){const s=fini;fini=null;I.jouer(s,{depuis:Math.random()*3});return false}t%=g.d}
-   if(attente<pas)return false;attente=0;if(av&&f<1){poser(av.g,av.t,1);poser(g,t,f*f*(3-2*f))}else{av=null;poser(g,t,1)}return true},
+   if(attente<pas)return false;attente=0;if(av&&f<1){poser(av.g,av.t,1);poser(g,t,f*f*(3-2*f))}else{av=null;poser(g,t,1)}if(I.prise)for(const c in I.prise)poing(I,c,I.prise[c]);return true},
   enlever(){racine.removeFromParent();mesh.skeleton.dispose()}};
  return I}
 export const GENS=['fs2','fflam','f4','fchef','bucheron','m1','m18','m20','f2','f13','f17','f1','f3','f5','f8','f12','fp','m2','m5','m8','m12','m16','jardin','chantier'];

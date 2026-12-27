@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js';
 import {personne,viser,bras} from './foule.js';
+import {saisir} from './prise.js';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 /* la veste de flottaison, attachée au dos */
@@ -42,7 +43,7 @@ function animer(o,dt,force,virage=0){const u=o.userData;u.force+=(force-u.force)
   I.maj(dt);for(const c of['L','R']){const T=I.os[c+'_Thigh'],G=I.os[c+'_Calf'];if(!T)continue;/* les jambes allongées dans le kayak */T.quaternion.multiply(qx.setFromAxisAngle(v1.set(0,0,1),0));}
   const S=I.os.Spine1;S.quaternion.multiply(qx.setFromAxisAngle(v1.set(1,0,0),tourne*.32));
   P.position.set(-Math.sin(u.virage)*.04,.40+Math.abs(cotee)*.035*a,z+.44);P.rotation.set(0,tourne,roule,'YXZ');P.updateMatrixWorld(true);o.updateMatrixWorld(true);
-  jambes(o,I,z);for(const [c,s] of[['L',1],['R',-1]]){cible.set(s*.34,.005,0);P.localToWorld(cible);bas.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);bras(I,c,cible,bas)}})}
+  jambes(o,I,z);for(const [c,s] of[['L',1],['R',-1]]){cible.set(s*.34,.005,0);P.localToWorld(cible);bas.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);saisir(I,c,cible.clone(),new THREE.Vector3(s,0,0).transformDirection(P.matrixWorld),bas,{ray:.015})}})}
 function jambes(o,I,z){for(const [c,s] of[['L',1],['R',-1]]){const T=I.os[c+'_Thigh'],G=I.os[c+'_Calf'],F=I.os[c+'_Foot'];cible.set(s*.17,.235,z+.44);o.localToWorld(cible);viser(T,G,cible);cible.set(s*.14,.06,z+.86);o.localToWorld(cible);viser(G,F,cible)}}
 
 /* ---------- la vallée ---------- */

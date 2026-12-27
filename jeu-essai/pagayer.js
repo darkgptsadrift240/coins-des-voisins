@@ -1,6 +1,7 @@
 /* Le kayak devant le party : la même rivière, le même monde, la même musique. On se promène, on pêche assis dedans, pis on accoste au quai. */
 import * as THREE from 'three';
 import {viser,bras} from './foule.js';
+import {saisir} from './prise.js';
 import {QX,FIN,ILE,COIN_P} from './manon.js';
 import {crete,rives,courant,H as HAUTEUR} from './chute.js';
 import {devant,DEPART,chrono} from './devant.js';
@@ -53,7 +54,7 @@ const V_=devant({G,k,el,foule:(q,C)=>c.passe(C)}),A=compagnon({G,RX,k,gens:c.gen
 function garer(){if(e)return;prendre(0);gare=[QUAI[0],QUAI[1]-.3,Math.PI*.98];obj.o.visible=true;obj.o.position.set(gare[0],EAU,gare[1]);obj.o.rotation.set(0,gare[2],0);obj.P.position.set(0,.2,.5);obj.P.rotation.set(0,.5,.06)}
 /* le kayak d’un voisin, pis ses mains sur la pagaie */
 const pourVoisin=coul=>{const n=c.kayak(coul),p=c.pagaie(2.15),b=new THREE.Box3().setFromObject(p),s=b.getSize(V()),P=new THREE.Group(),o=new THREE.Group();if(s.z>s.x)p.rotation.y=Math.PI/2;P.add(p);n.position.y=-.13;P.position.set(0,.40,.12);o.add(n,P);return o};
-function poser(I,cap,p){if(!I?.os?.L_UpperArm)return;const s=Math.sin(cap),q=Math.cos(cap),d=V(q,0,-s);for(const[m,v]of[['L',1],['R',-1]])bras(I,m,V(p.x+s*.46+d.x*v*.34,p.y+.335+.43,p.z+q*.46+d.z*v*.34),V(-s*.2+d.x*v*.6,-1,-q*.2+d.z*v*.6))}
+function poser(I,cap,p){if(!I?.os?.L_UpperArm)return;const s=Math.sin(cap),q=Math.cos(cap),d=V(q,0,-s);for(const[m,v]of[['L',1],['R',-1]])saisir(I,m,V(p.x+s*.46+d.x*v*.34,p.y+.335+.43,p.z+q*.46+d.z*v*.34),d.clone().multiplyScalar(v),V(-s*.2+d.x*v*.6,-1,-q*.2+d.z*v*.6),{ray:.015})}
 return{partir,garer,deux:()=>A.charger(),get compagnon(){return A},get course(){return V_},pourVoisin,poser,actif:()=>!!e,etat:()=>e&&{...e},peche:()=>peche,sortirDe,gare:()=>gare,hauteur:()=>e?.ch?e.ch.h??ASSISE:ASSISE,tombe:()=>!!e?.ch,/* pour les essais */aller(x,z,cap){if(e){e.x=x;e.z=z;if(cap!==undefined)e.cap=cap;e.cam=null;e.auto=null;placer()}},
  maj(dt){T+=dt;for(const r of ronds){r.t+=dt;const u=r.t/1.7;r.r.visible=u<1;if(u<1){r.r.scale.setScalar((.1+u*1.4)*r.f);r.r.material.opacity=(1-u)*.45}}
   A.maj(dt);if(!e||!V_.C||V_.C.fini)V_.maj(dt,e);
@@ -66,5 +67,5 @@ return{partir,garer,deux:()=>A.charger(),get compagnon(){return A},get course(){
   if(e.duo)A.ramer(o,obj.P2,dt,e.ph,peche?0:e.f,peche?0:e.vir)},
  /* le corps : les jambes allongées dans la coque, les mains sur la pagaie */
  corps(I){if(!e||!I)return;const o=obj.o,z=siege();o.updateMatrixWorld(true);for(const[q,s]of[['L',1],['R',-1]]){const T_=I.os[q+'_Thigh'],G_=I.os[q+'_Calf'],F=I.os[q+'_Foot'];cible.set(s*.16,.235,z+.46);o.localToWorld(cible);viser(T_,G_,cible);cible.set(s*.13,.07,z+.88);o.localToWorld(cible);viser(G_,F,cible)}
-  if(peche)return;for(const[q,s]of[['L',1],['R',-1]]){cible.set(s*.34,.005,0);obj.P.localToWorld(cible);bas.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);bras(I,q,cible,bas)}},
+  if(peche)return;for(const[q,s]of[['L',1],['R',-1]]){cible.set(s*.34,.005,0);obj.P.localToWorld(cible);bas.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);saisir(I,q,cible.clone(),V(s,0,0).transformDirection(obj.P.matrixWorld),bas,{ray:.015})}},
  camera(cam,dt){if(e?.fov0!==undefined&&!e.ch){cam.fov=e.fov0;delete e.fov0;cam.updateProjectionMatrix()}if(!e||peche)return false;if(e.ch)return filmer(cam);const g=G.position.y,s=Math.sin(e.cap),q=Math.cos(e.cap),l=(cam.aspect<.9?6:4.9)+(e.duo?.9:0),P=V(RX+e.x-s*l,EAU+g+2.25,e.z-q*l);if(P.z>-8.5)P.y+=(P.z+8.5)*.25;if(!e.cam||e.cam.distanceTo(P)>12)e.cam=P.clone();e.cam.lerp(P,Math.min(1,dt*3.2));cam.position.copy(e.cam);e.oeil=(e.oeil||0)+((e.show&&e.arr?1:0)-(e.oeil||0))*Math.min(1,dt*1.1);cam.lookAt(RX+(e.x+s*2.6)*(1-e.oeil)+SCENE[0]*e.oeil,(EAU+g+.85)*(1-e.oeil)+(g+2.3)*e.oeil,(e.z+q*2.6)*(1-e.oeil)+SCENE[1]*e.oeil);return true}}}

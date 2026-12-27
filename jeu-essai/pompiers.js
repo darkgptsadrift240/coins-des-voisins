@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {vehicule,halo} from './vehicules.js';
 import {personne,plusDeGestes,bras} from './foule.js';
+import {saisir} from './prise.js';
 import {brasier} from './brasier.js';
 import {tas,matiere as m,jeterTas} from './tas.js';
 import {un} from './proches.js';
@@ -73,5 +74,5 @@ export function pompiers(k){
    if(d<190){if(!C)equipe().catch(()=>{});else if(!E&&!C.L[0].ici)installer();else if(E&&!C.oe)C.oe=garer(C.ech,...PLACE(l).ech)}else if(d>260&&C&&(C.oe||!E&&C.o))ranger();
    if(E)scene_(dt);feu?.maj(dt,haut||600);
    if(C&&!E&&C.L[0].ici&&d<150)for(const q of C.L){q.t-=dt;if(q.t<0){q.t=4+Math.random()*7;geste(q,A(['m_idle_neutral_01','m_idle_neutral_02','m_idle_look_around_01','m_gestic_talk_cool','m_gestic_listen_accept_01','m_gestic_laugh_loud']))}}
-   if(C)for(const q of C.L){if(!q.I.racine.visible)continue;if(Math.hypot(p.x-RX-q.x,p.z-q.z)<120)q.I.maj(dt);if(E?.ph==='combat'&&E.lance&&(q.i===1||q.i===3)){const L=q.i===1?E.lance:E.lance2,n=V(Math.sin(q.cap),0,Math.cos(q.cap)),r=V(-n.z,0,n.x);q.I.racine.updateMatrixWorld(true);bras(q.I,'R',L.clone().addScaledVector(n,-.10).add(V(0,-.03,0)),r.clone().multiplyScalar(.6).add(V(0,-1,0)).normalize());bras(q.I,'L',L.clone().addScaledVector(n,.12).add(V(0,-.03,0)),r.clone().multiplyScalar(-.6).add(V(0,-1,0)).normalize())}if(q.b&&T>q.bT){q.b.removeFromParent();q.b.material.map.dispose();q.b=null}}
+   if(C)for(const q of C.L){if(!q.I.racine.visible)continue;if(Math.hypot(p.x-RX-q.x,p.z-q.z)<120)q.I.maj(dt);if(E?.ph==='combat'&&E.lance&&(q.i===1||q.i===3)){const L=q.i===1?E.lance:E.lance2,n=V(Math.sin(q.cap),0,Math.cos(q.cap)),r=V(-n.z,0,n.x);q.I.racine.updateMatrixWorld(true);{const t=n.clone().negate();saisir(q.I,'R',L.clone().addScaledVector(n,-.10),t,r.clone().multiplyScalar(.6).add(V(0,-1,0)).normalize(),{ray:.028,serre:.74});saisir(q.I,'L',L.clone().addScaledVector(n,.12),t,r.clone().multiplyScalar(-.6).add(V(0,-1,0)).normalize(),{ray:.028,serre:.74})}}if(q.b&&T>q.bT){q.b.removeFromParent();q.b.material.map.dispose();q.b=null}}
    for(let i=aReparer.length-1;i>=0;i--){const{e,t0}=aReparer[i],d_=Math.hypot(p.x-e.P.x,p.z-e.P.z);if(d_>45&&T-t0>4||T-t0>40&&d_>9){aReparer.splice(i,1);jeterTas(e.epave);e.rond.map.dispose();e.rond.dispose();delete e.l['cass'+e.s];k.places.refaire(e.l)}}}}}

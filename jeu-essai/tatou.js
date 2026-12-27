@@ -1,6 +1,7 @@
 /* La boutique à tatou au bord de l’eau : tu rentres pour vrai, Ruby t’attend, pis tu repars avec de l’encre. */
 import * as THREE from 'three';
 import {personne,bras,viser} from './foule.js';
+import {poing} from './prise.js';
 import {MOTIFS,motif,manche,zone,decalquer,encrer,encreImages} from './encre.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),HAUT=V(0,1,0),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
 export const LIEU=[7.6,16.4],LW=3,LD=2.45;const PORTE=[-.05,1.15],SOL=.16,MUR=2.75,SIEGE=[-.55,.35];
@@ -76,7 +77,7 @@ function corps(I){const s=seance;if(!s?.pret||!I)return;const f=V(0,0,-1),d=V(1,
   const A=I.os[q+'_Forearm'],a=A.getWorldPosition(V()),b=I.os[q+'_Hand'].getWorldPosition(V()),ax=b.clone().sub(a).normalize(),n=h.dev.clone().applyQuaternion(A.getWorldQuaternion(qa)).multiplyScalar(s.tatou.f?-1:1);n.addScaledVector(ax,-n.dot(ax)).normalize();const but=HAUT.clone().addScaledVector(d,s.s*.25).addScaledVector(f,.35);but.addScaledVector(ax,-but.dot(ax)).normalize();const an=Math.atan2(ax.dot(n.clone().cross(but)),n.dot(but));qa.setFromAxisAngle(ax,an).multiply(A.getWorldQuaternion(qb));A.parent.getWorldQuaternion(qb).invert();A.quaternion.copy(qb.multiply(qa));A.updateMatrixWorld(true);const u=MOTIFS.find(x=>x.id===s.tatou.m)?.tour?.8:.42;ou.lerpVectors(a,b,u).addScaledVector(but,h.r/100*1.02);s.n=but;s.ax=ax}
  else{const a=I.os[(z==='r'?'R':'L')+'_Calf'].getWorldPosition(V()),b=I.os[(z==='r'?'R':'L')+'_Foot'].getWorldPosition(V());ou.lerpVectors(a,b,.36).addScaledVector(d,s.s*h.r/100);s.n=d.clone().multiplyScalar(s.s);s.ax=b.clone().sub(a).normalize()}
  /* Ruby */const R=ruby,ca=R.racine.rotation.y,rf=V(Math.sin(ca),0,Math.cos(ca)),rd=V(-Math.cos(ca),0,Math.sin(ca)),tr=s.n.clone().cross(s.ax).normalize(),au=s.t>0&&s.t<s.d?1:0,P=ou.clone().addScaledVector(s.ax,.022*Math.sin(T*1.9)).addScaledVector(tr,.018*Math.sin(T*2.7)).addScaledVector(s.n,au?.002+.003*Math.abs(Math.sin(T*40)):.10),dir=s.n.clone().addScaledVector(rf,-.75).addScaledVector(rd,.35).addScaledVector(HAUT,.3).normalize();
- bras(R,'R',P.clone().addScaledVector(dir,.135).addScaledVector(rf,-.055).addScaledVector(rd,.02),V(0,-1,0).addScaledVector(rd,.6));bras(R,'L',ou.clone().addScaledVector(s.ax,.09).addScaledVector(s.n,.035).addScaledVector(rf,-.07),V(0,-1,0).addScaledVector(rd,-.6));
+ poing(R,'R',.82);poing(R,'L',.14);bras(R,'R',P.clone().addScaledVector(dir,.135).addScaledVector(rf,-.055).addScaledVector(rd,.02),V(0,-1,0).addScaledVector(rd,.6));bras(R,'L',ou.clone().addScaledVector(s.ax,.09).addScaledVector(s.n,.035).addScaledVector(rf,-.07),V(0,-1,0).addScaledVector(rd,-.6));
  const o=machine;qa.setFromUnitVectors(HAUT,dir);o.parent.updateWorldMatrix(true,false);const M1=new THREE.Matrix4().compose(P,qa,V(1,1,1)).premultiply(o.parent.matrixWorld.clone().invert());M1.decompose(o.position,o.quaternion,o.scale);
  viser(R.os.Neck,R.os.Head,R.os.Neck.getWorldPosition(V()).addScaledVector(HAUT,.9).addScaledVector(rf,.62))}
 return{get la(){return dedans},get seance(){return seance},get ruby(){return ruby},choix:ch,commencer,ouvrir,finir,

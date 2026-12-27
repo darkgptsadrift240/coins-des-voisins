@@ -11,6 +11,7 @@ import {epluchette} from './epluchette.js';
 import {kermesse} from './kermesse.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {plusDeGestes,personne} from './foule.js';
+import {dansLaMain} from './prise.js';
 import {fete} from './fete.js';
 import {vie,porter,epi,serrer} from './vie.js';
 import {tatou,LIEU} from './tatou.js';
@@ -191,7 +192,7 @@ const PLACES=()=>{const s=(i,d)=>{const[a,r]=SIEGES_B[i],x=FEU[0]+Math.sin(a)*r+
  ['jardin',12.95,1.35,1.9,['m_idle_neutral_01','m_idle_neutral_02']],['f5',...s(1,.1),['f_sit_chair_breathe_01'],{assis:1}],['m2',4.1,1.9,1.4,['m_claphands_01','m_dancing_cool']],['f4',4.4,3.6,1.9,['f_dancing_cool','f_dancing_affective'],{nom:'Braise'}],['m18',5.75,3.9,-1.7,['m_dancing_neutral','m_dancing_cool'],{nom:'Le Beau Marc'}]];return L.slice(0,petit?8:L.length)};
 async function peupler(){let place=-1;try{await plusDeGestes()}catch(e){}for(const[n,x,z,cap,gestes,o={}]of PLACES()){place++;let I;try{I=await personne(n)}catch(e){continue}
   const surPiste=x>3.3&&x<10.3&&z>-1.7&&z<4.5?.11:0;I.racine.position.set(x,haut(x,z)+(o.assis?-.05:surPiste),z);I.racine.rotation.y=cap;G.add(I.racine);I.gestes=gestes;I.prochain=8+rnd()*14;I.assis=!!o.assis;I.jouer(gestes[0],{depuis:rnd()*5,vitesse:H(.92,1.06)});I.maj(.001);
-  if(o.biere){const b=lampes.biere.clone();b.scale.setScalar(100);b.position.set(9.5,3.4,1.2);b.rotation.set(Math.PI/2,0,0);I.os.R_Hand.add(b);I.biere=b}
+  if(o.biere){const b=lampes.biere.clone();dansLaMain(I,'R',b,{ray:.030,haut:.075});I.biere=b}
   I.place=place;if(o.nom)I.surnom=o.nom;I.danseur=/dancing/.test(gestes[0])&&o.y===undefined;I.maison=[x,z,cap];I.base=gestes;gens.push(I);if(!o.assis)obst.push([x,z,.36])}}
 /* ---------- danser : le style vient de ta musique ---------- */
 const H_=horloge();let stCle='club',tStyle=0,monDuo=null;const DUOS=[{n:['f17','m8'],c:[7.0,.9]},{n:['f12','m12'],c:[9.0,2.9]},{n:['f4','m18'],c:[4.9,3.1]}];

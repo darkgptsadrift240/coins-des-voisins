@@ -1,6 +1,7 @@
 /* À deux en kayak : l’autre rame avec toi, débarque avec toi au quai, t’attend sur la plage, pis s’en va danser. */
 import * as THREE from 'three';
 import {personne,plusDeGestes,viser,bras} from './foule.js';
+import {saisir} from './prise.js';
 import {gilet} from './kayak.js';
 import {QX} from './manon.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),qx=new THREE.Quaternion(),AXE=V(1,0,0),cible=V(),bas=V();
@@ -24,7 +25,7 @@ return{charger,get I(){return I},etat:()=>et,ou:()=>I&&[I.racine.position.x,I.ra
  ranger(){if(I){sortirDesGens();I.racine.removeFromParent();et=''}},
  /* sa pagaie P est accrochée au kayak o */
  ramer(o,P,dt,phase,force,vir){if(!I||et!=='kayak')return;I.maj(dt);const a=.12+Math.min(1,force)*.88,c=Math.sin(phase-.12),to=Math.cos(phase-.12)*.55*a,z=PLACE_AV;I.os.Spine1.quaternion.multiply(qx.setFromAxisAngle(AXE,to*.32));P.position.set(-Math.sin(vir)*.04,.40+Math.abs(c)*.035*a,z+.44);P.rotation.set(0,to,c*.62*a+vir*.42,'YXZ');o.updateMatrixWorld(true);
-  for(const[q,s]of[['L',1],['R',-1]]){cible.set(s*.17,.235,z+.44);o.localToWorld(cible);viser(I.os[q+'_Thigh'],I.os[q+'_Calf'],cible);cible.set(s*.14,.06,z+.86);o.localToWorld(cible);viser(I.os[q+'_Calf'],I.os[q+'_Foot'],cible);cible.set(s*.34,.005,0);P.localToWorld(cible);bas.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);bras(I,q,cible,bas)}},
+  for(const[q,s]of[['L',1],['R',-1]]){cible.set(s*.17,.235,z+.44);o.localToWorld(cible);viser(I.os[q+'_Thigh'],I.os[q+'_Calf'],cible);cible.set(s*.14,.06,z+.86);o.localToWorld(cible);viser(I.os[q+'_Calf'],I.os[q+'_Foot'],cible);cible.set(s*.34,.005,0);P.localToWorld(cible);bas.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);saisir(I,q,cible.clone(),new THREE.Vector3(s,0,0).transformDirection(P.matrixWorld),bas,{ray:.015})}},
  debarquer(mot){if(!I||et!=='kayak')return;G.add(I.racine);I.racine.position.set(QX+.1,sol(QX,-10.6),-10.6);cap=Math.PI;I.racine.rotation.set(0,cap,0);I.gestes=[f()+'idle_breathe_01'];I.base=I.gestes;I.prochain=1e9;I.occupe=true;I.libre=true;I.place=I.place??5;gens().push(I);if(!I.etiq)nommer([I]);I.jouer(f()+'cheer_01',{fondu:.2,unefois:f()+'idle_breathe_01'});dit(I,mot||'On l’a eu ! Bien ramé !');et='fete';t=0;arret=0},
  maj(dt){if(!I||!et||et==='kayak'||et==='danse')return;t+=dt;const p=k.position(),q=I.racine.position,d=Math.hypot(p.x-RX-q.x,p.z-q.z),face=a=>{cap+=angle(a-cap)*Math.min(1,dt*5)};
   if(et==='fete'){if(t>3.6){et='quai';L=[[QX,-7.4],[QX+1.5,-6.0]];arret=0}}

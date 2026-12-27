@@ -6,6 +6,7 @@ import {atelier} from './parcs.js';
 import {grueHaut,battant,chaine} from './coupieces.js';
 import {bosse} from './solcour.js';
 import {personne,plusDeGestes,manteau,bras} from './foule.js';
+import {saisir} from './prise.js';
 const PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),liss=u=>u*u*(3-2*u);
 /* une boucle aux coins ronds, un point aux 25 cm */
 function arrondir(P,r){const O=[],n=P.length;for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u),lv=Math.hypot(...v);for(let k=0;k<=8;k++){const t=k/8,p=[b[0]+u[0]/lu*r,b[1]+u[1]/lu*r],q=[b[0]+v[0]/lv*r,b[1]+v[1]/lv*r];O.push([(1-t)**2*p[0]+2*t*(1-t)*b[0]+t*t*q[0],(1-t)**2*p[1]+2*t*(1-t)*b[1]+t*t*q[1]])}}O.push(O[0]);return tasser(O)}
@@ -30,7 +31,7 @@ function conduire(q,scene,RX,k){const D=q.loader,B=arrondir(D.boucle,D.r),n=B.le
    else if(etat==='monte'){hB=b.y+.36;if(Math.abs(h-hB)<.02&&t>.5){etat='recule';t=0}}
    else if(etat==='recule'){const but_=L-b.arc.length*.25+.1,reste=s-but_;vb=-Math.min(1.15,Math.sqrt(Math.max(0,2*.7*reste))+.04);if(s<L-2.4)hB=tenu?1.75:.45;if(reste<.04){vb=0;if(t>1){dernier=b;choisir();etat='roule';t=0}}}
    if(pres)vb=0;v+=Math.max(-1.6*dt,Math.min(1.1*dt,vb-v));if(vb===0&&Math.abs(v)<.04)v=0;const ds=v*dt;s=Math.max(3.2,Math.min(L,s+ds));h+=Math.max(-.55*dt,Math.min(.62*dt,hB-h));LL.lever(h);const[x1,z1]=point(s),[x2,z2]=point(s-2.9);LL.placer(RX+x1,z1,RX+x2,z2,ds,(x,z)=>bosse(x-RX,z));
-   if(chauffeur&&d<60){chauffeur.maj(dt,d>30?.1:0);if(d<34){LL.AR.updateWorldMatrix(true,true);const vire=angle(LL.AV.rotation.y-LL.AR.rotation.y)*2.2,bas=new THREE.Vector3(0,-1,0);for(const c of['L','R']){const a=(c==='L'?PI*.86:PI*.14)-vire*.5;X.set(Math.cos(a)*.19*-1,0,Math.sin(a)*.19).applyAxisAngle(new THREE.Vector3(1,0,0),-.55).add(LL.volant);bras(chauffeur,c,LL.AR.localToWorld(X.clone()),bas)}}}}}}
+   if(chauffeur&&d<60){chauffeur.maj(dt,d>30?.1:0);if(d<34){LL.AR.updateWorldMatrix(true,true);const vire=angle(LL.AV.rotation.y-LL.AR.rotation.y)*2.2,bas=new THREE.Vector3(0,-1,0);for(const c of['L','R']){const a=(c==='L'?PI*.86:PI*.14)-vire*.5;X.set(Math.cos(a)*.19*-1,0,Math.sin(a)*.19).applyAxisAngle(new THREE.Vector3(1,0,0),-.55).add(LL.volant);{const t=new THREE.Vector3(Math.sin(a),0,Math.cos(a)).applyAxisAngle(new THREE.Vector3(1,0,0),-.55).transformDirection(LL.AR.matrixWorld);if(t.y>0)t.negate();saisir(chauffeur,c,LL.AR.localToWorld(X.clone()),t,bas,{ray:.014,serre:.9})}}}}}}}
 /* ---------- le monde ---------- */
 const cle=()=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#b9bec3',metalness:.6,roughness:.35}),a=new THREE.Mesh(new THREE.BoxGeometry(2.4,24,1.0),m),b=new THREE.Mesh(new THREE.TorusGeometry(2.4,1.0,6,12,4.6),m);b.position.y=13;g.add(a,b);return g};
 async function ouvrier(q,p0,o){const I=await personne(o.n);await plusDeGestes();if(o.mt)manteau(I,o.mt,o.tu||null);I.racine.position.set(p0[0],0,p0[1]);return I}

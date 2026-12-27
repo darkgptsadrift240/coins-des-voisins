@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {soudeur} from './souder.js';
 import {buche,matBuches} from './feu.js';
 import {personne,bras} from './foule.js';
+import {saisir,poing} from './prise.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const TABLE_E=[15.0,.95],CHAUDRON=[12.1,-4.75],CERCLE=[15.1,-3.1];
 const BALLES=[0,1,2,3,4,5].map(i=>{const a=-.90+i*.86;return[CERCLE[0]+Math.sin(a)*2.05,CERCLE[1]+Math.cos(a)*2.05,a]});/* la place du joueur : la balle 3 */const MOI=3;
@@ -62,7 +63,7 @@ function epiMain(){const g=new THREE.Group(),[E,mj]=lampes.epi,j=new THREE.Mesh(
 const a1=V(),a2=V(),a3=V();
 /* les deux mains sur l’épi ; u = où on est rendu dans l’épluchage */
 function tenir(I,o,cap,base,u,tire){const s=Math.sin(cap),q=Math.cos(cap),d=V(-q,0,s);const c=a1.set(base.x+s*.34,base.y+.72,base.z+q*.34);o.position.copy(G.worldToLocal(a2.copy(c)));o.rotation.set(.55,cap+.35,.55,'YXZ');o.userData.peler(u);const g=tire*tire*(3-2*tire);
- bras(I,'L',a3.copy(c).addScaledVector(d,-.045).add(a2.set(0,-.07,0)),V(-d.x*.5,-1,-d.z*.5));bras(I,'R',a3.copy(c).addScaledVector(d,.05+.16*g).add(a2.set(s*.05*g,.07-.20*g,q*.05*g)),V(d.x*.7,-1,d.z*.7))}
+ saisir(I,'L',a3.copy(c).addScaledVector(d,-.045).clone(),d.clone().negate(),V(-d.x*.5,-1,-d.z*.5),{ray:.026,serre:.74});poing(I,'R',.85);bras(I,'R',a3.copy(c).addScaledVector(d,.05+.16*g).add(a2.set(s*.05*g,.07-.20*g,q*.05*g)),V(d.x*.7,-1,d.z*.7))}
 function voler(x,y,z,n,cap){const F=feuilles.userData;for(let i=0;i<n;i++){const o=F.L[F.i=(F.i+1)%F.L.length];o.t=1.5;o.p.set(x,y,z);o.v.set((Math.random()-.5)*1.6+Math.sin(cap)*.8,1.2+Math.random(),(Math.random()-.5)*1.6+Math.cos(cap)*.8);o.r=Math.random()*6}}
 /* ---------- le concours ---------- */
 const st=document.createElement('style');st.textContent=`#eplu[hidden]{display:none!important}#eplu{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;width:min(430px,calc(100vw - 16px));box-sizing:border-box;background:#17210ff2;border:1px solid #ffd84a55;border-radius:16px;padding:12px 14px;color:#fbffe9;text-align:center;font-size:14px}#eplu b{font-size:17px;color:#ffd84a}#eplu .r{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}#eplu .r span{width:66px;text-align:left}#eplu .r i{flex:1;height:11px;border-radius:6px;background:#ffffff1f;overflow:hidden}#eplu .r i u{display:block;height:100%;width:0;background:#ffd84a;border-radius:6px}#eplu .r+.r i u{background:#9ad05a}#eplu .gros{width:100%;font-size:19px;font-weight:900;padding:15px;margin-top:7px;background:#4f8a2a}#eplu .f{margin-top:7px;font-size:13px;padding:8px 14px}body.epluche #ract,body.epluche #rbar,body.epluche .bprom,body.epluche #joy,body.epluche .pad,body.epluche #bcourir{visibility:hidden!important}`;document.head.append(st);
