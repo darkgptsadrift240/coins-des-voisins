@@ -1,7 +1,7 @@
 /* Le hors-piste partout sur la carte : les côtes qui tirent pour vrai, la terre molle du bois, les trous de bouette (les mêmes que tu vois au sol), pis le winch pour s’en sortir. */
 import * as THREE from 'three';
-import {SAISON,bois,tondu,sable,bruit} from './terrain.js?v=2612271112';
-import {hauteur,pente,REL} from './relief.js?v=2612271112';
+import {SAISON,bois,tondu,sable,bruit} from './terrain.js?v=2612271205';
+import {hauteur,pente,REL} from './relief.js?v=2612271205';
 const borne=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=borne((x-a)/(b-a));return x*x*(3-2*x)},PI=Math.PI;
 /* ce que chaque véhicule est capable de faire dans le mou */
 export const capable=c=>/^trail/.test(c)?.95:/^cote/.test(c)?.92:({toutterrain:.78,quad:.85,vtt:.88,vttsport:.70,vttcourse:.66,motoneige:.80,motosport:.55,camion:.58,vus:.50,gratte:.46,remorqueuse:.42})[c]??0;
