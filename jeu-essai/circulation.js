@@ -1,9 +1,9 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612270422';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612270422';
-import {bulle} from './village.js?v=2612270422';
+import {tolier} from './cabosse.js?v=2612270521';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612270521';
+import {bulle} from './village.js?v=2612270521';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 export function circulation(k){
@@ -111,7 +111,7 @@ export function circulation(k){
    while(tas.length){const[g,v,i]=ote(),c=id(v,i);if(vus.has(c))continue;vus.add(c);if(v===b.v&&i===b.i)break;const vo=[];if(v.p[i+1])vo.push([v,i+1,Math.hypot(v.p[i+1][0]-v.p[i][0],v.p[i+1][1]-v.p[i][1])]);if(v.p[i-1])vo.push([v,i-1,Math.hypot(v.p[i-1][0]-v.p[i][0],v.p[i-1][1]-v.p[i][1])]);for(const q of noeuds.get(cle(v.p[i]))||[])if(q.v!==v)vo.push([q.v,q.i,.01]);for(const[w,j,l]of vo){const n=g+l*(grand(w)?1:1.25),cc=id(w,j);if(n<(G.get(cc)??1e9)){G.set(cc,n);P.set(cc,[v,i]);met([n,w,j])}}}
    const R_=[];let c=[b.v,b.i];if(!P.has(id(...c))&&!(a.v===b.v&&a.i===b.i))return null;while(c){const p=c[0].p[c[1]];const d=R_.at(-1);if(!d||Math.hypot(d[0]-p[0],d[1]-p[1])>.5)R_.push([p[0],p[1],c[0].hw,grand(c[0])?1:0,c[0]]);c=P.get(id(...c))}return R_.reverse()},
   /* un véhicule qui suit un trajet précis */
-  envoyer(V,q,plus={}){const o={V,v:q[0][4],i:0,d:1,q,u:1.2,arrets:[],dec:0,vit:0,x:q[0][0],z:q[0][1],allure:1,bloque:0,choc:0,e:'roule',t:0,fin:true,special:true,...plus};scene.add(V.g);poser(o);L.push(o);return o},
+  envoyer(V,q,plus={}){const o={V,v:q[0][4],i:0,d:1,q,u:1.2,arrets:[],dec:0,vit:0,x:q[0][0],z:q[0][1],allure:1,bloque:0,choc:0,e:'roule',t:0,fin:true,special:true,...plus};/* un char arrêté pile dans la sortie : y s’en va, sinon les deux restent pris un dans l’autre */for(const p of L.slice())if(!p.special&&Math.hypot(p.x-o.x,p.z-o.z)<(p.V.L+V.L)/2+.6)enlever(p);scene.add(V.g);poser(o);L.push(o);return o},
   maj(dt,la){if(!la||!k.voies()){if(L.length)vider();return}if(!voies)preparer();if(!voies.length||dt<=0)return;T+=dt;const moi=toi();{/* à pied : ma vitesse, un peu lissée */const f=Math.min(1,dt*8),a=pas_&&!moi.a&&Math.hypot(moi.x-pas_.x,moi.z-pas_.z)<3?[(moi.x-pas_.x)/dt,(moi.z-pas_.z)/dt]:[0,0];pvx+=(a[0]-pvx)*f;pvz+=(a[1]-pvz)*f;moi.vx=pvx;moi.vz=pvz;pas_={x:moi.x,z:moi.z}}
    /* un char de temps en temps ; dans les p’tites rues, presque personne */const n=L.filter(o=>!o.special).length,gr=(tG_-=dt)<0?(tG_=1.5,grande_=surGrande(moi.x,moi.z)):grande_;if(n<(gr?MAX:1)&&!charge&&(naissance-=dt)<0){naissance=gr?H(7,18):H(26,60);naitre(null)}
    /* les urgences : par où elles s’en viennent, 90 m d’avance */for(const a of L)if(a.gyroAuto){if((a.tV=(a.tV||0)-dt)<0){a.tV=.2;a.voie_=!a.gere&&(a.vit>.5||a.gene&&a.gene!=='toi')?Array.from({length:18},(_,i)=>sur(a,-9+i*5.8)):null}if(moi.a&&a.voie_&&T-(a.dit||-99)>25&&Math.hypot(a.x-moi.x,a.z-moi.z)<60&&a.voie_.some(P=>(P[0]-moi.x)**2+(P[1]-moi.z)**2<36)){a.dit=T;dire('🚨 Une urgence s’en vient : tasse-toi à droite pis laisse-la passer',4500)}}

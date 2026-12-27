@@ -1,12 +1,12 @@
 /* Les places où on rentre pour vrai : épicerie, pharmacie, sous-marins, resto, église, caserne, mairie, poste, quincaillerie, motos, galeries.
    On se promène dedans, on ramasse des affaires, on jase au monde, on paye avec les points du jeu (jamais du vrai argent). Bâties quand tu pousses la porte. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612270422';
-import {objet} from './proches.js?v=2612270422';
-import {personne,plusDeGestes} from './foule.js?v=2612270422';
-import {bulle} from './village.js?v=2612270422';
-import {vehicule} from './vehicules.js?v=2612270422';
-import {SALLES,PROD} from './pieces.js?v=2612270422';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612270521';
+import {objet} from './proches.js?v=2612270521';
+import {personne,plusDeGestes} from './foule.js?v=2612270521';
+import {bulle} from './village.js?v=2612270521';
+import {vehicule} from './vehicules.js?v=2612270521';
+import {SALLES,PROD} from './pieces.js?v=2612270521';
 const PI=Math.PI,A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),DX=4290,CLE='chezmoi_frigo';
 export function salles(k){
  const {scene,RX,dire}=k,ids=Object.keys(SALLES),X0=RX+DX,zDe=id=>(ids.indexOf(id)-ids.length/2)*90;let S=null,la=false,T=0,occ=false,panier=[],file=[],retour=null,avantL=null,hemi=null;const etats=new Map();
