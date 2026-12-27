@@ -1,6 +1,7 @@
 /* Se déplacer comme dans un vrai jeu : manette ronde sous le pouce (par rapport à la caméra), départs en douceur,
    pis « touche où tu veux aller » avec un chemin qui contourne les murs. */
 import * as THREE from 'three';
+import {cadence} from './marche.js';
 
 export function deplacement(k){
 const {persos,mode,marche,libre,scenes,court}=k;
@@ -85,7 +86,7 @@ function avancer(dt,essai,regard){
   /* la caméra suit mollo quand tu avances ; elle ne fait pas demi-tour quand tu reviens vers elle */
   if(va){const e=ecart(P.cap,P.yaw);P.yaw+=e*Math.min(1,dt*(trajet?1.8:1.3)*Math.max(0,Math.cos(e)+.25))}
   avant=[p.x,p.z];
-  if(va){phase+=dt*(vit>3?12:8.5*Math.max(.55,Math.min(1.1,vit/2.1)))}
+  if(va){phase+=dt*cadence(Math.max(.4,vit))}
   return va}
 return{chercher,avancer,aller,stopper,analog,tactile,pousse,enChemin:()=>!!trajet,allure:()=>vit,phase:()=>phase,arret(){vit=0;stopper()},
   maj(){marque.material.opacity=.55+.4*Math.abs(Math.sin(performance.now()/220));if(trajet&&trajet.m!==mode())stopper()}};
