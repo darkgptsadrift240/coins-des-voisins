@@ -1,7 +1,7 @@
 /* Les arbres du village, à partir de vraies photos de branches pis d’écorces (ez-tree, licence MIT).
    De proche : du vrai 3D, feuille par feuille. De loin : une image par arbre, prise sous 12 angles, éclairée selon le soleil. */
 import * as THREE from 'three';
-import {deuxFaces,opaque_} from './conifere.js';
+import {deuxFaces,opaque_,efface} from './conifere.js';
 import {relU} from './relief.js';
 const M='m/arbres/',TL=new THREE.TextureLoader();
 export const uArbre={uVers:{value:new THREE.Vector3(-.58,.58,.58)},uVent:{value:0}};
@@ -36,7 +36,7 @@ export async function chargerArbres(s,petit=false){if(D)return D;const h=s===0?1
  const L=matLoin(vu,no,s),carte=new THREE.BufferGeometry();carte.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));carte.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));carte.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));carte.setIndex([0,1,2,0,2,3]);
  const bois=(t,n,k)=>{const m=new THREE.MeshStandardMaterial({map:t,normalMap:petit?null:n,vertexColors:true,roughness:.92,envMapIntensity:.7});m.name='branches';return s===0?neigeDessus(m,'ecorceneige'+k):m};
  const matF=deuxFaces(new THREE.MeshStandardMaterial({map:fe,vertexColors:true,roughness:.78,envMapIntensity:.55}),s?1:2);matF.name='feuilles';if(s)matF.color.setScalar(1.62);
- return D={s,F,matBois:[bois(e0,e0n,0),bois(e0,e0n,0),bois(e1,e1n,1)],matF,palme:pa,ecorceC:e2,loin:L.m,ombre:L.o,
+ efface(matF);return D={s,F,matBois:[bois(e0,e0n,0),bois(e0,e0n,0),bois(e1,e1n,1)].map(efface),matF,palme:pa,ecorceC:e2,loin:L.m,ombre:L.o,
   /* tous les arbres d’un coin en un seul coup de pinceau ; L : [x,z,…], e(a) = espèce 0-5, pose(a,i,m) remplit la matrice */
   portraits(L_,e,pose){const g=carte.clone(),E=new Float32Array(L_.length),o=new THREE.InstancedMesh(g,L.m,L_.length),m=new THREE.Matrix4();L_.forEach((a,i)=>{E[i]=e(a);pose(a,i,m);o.setMatrixAt(i,m)});g.setAttribute('esp',new THREE.InstancedBufferAttribute(E,1));g.setAttribute('cache',new THREE.InstancedBufferAttribute(new Float32Array(L_.length),1));o.customDepthMaterial=L.o;o.castShadow=true;o.receiveShadow=false;o.name='arbres';
    /* la boule autour du coin, à la main : l’image d’un arbre dépasse sa carte */const b=new THREE.Box3(),v=new THREE.Vector3();let mx=0;L_.forEach((a,i)=>{o.getMatrixAt(i,m);v.setFromMatrixPosition(m);b.expandByPoint(v);mx=Math.max(mx,m.elements[5])});o.boundingSphere=b.getBoundingSphere(new THREE.Sphere());o.boundingSphere.center.y+=mx/2;o.boundingSphere.radius+=mx*.7;return o}}}

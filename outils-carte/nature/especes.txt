@@ -1,0 +1,252 @@
+# groupe ; fr|latin|obs|milieux|saisons|marques|fait
+>o
+Grand pic|Dryocopus pileatus|22|F|0123|I|Le plus gros pic du Québec. Ses trous rectangulaires dans les troncs, c’est pour trouver des fourmis charpentières.
+Pic mineur|Dryobates pubescens|22|FV|0123|I|Le plus petit pic d’ici. Il vient aux mangeoires tout l’hiver.
+Pic chevelu|Leuconotopicus villosus|16|FV|0123|I|Pareil au pic mineur, mais plus gros, avec un bec presque aussi long que sa tête.
+Pic flamboyant|Colaptes auratus|11|PV|123|I|Un pic qui mange par terre : il fouille les fourmilières.
+Pic maculé|Sphyrapicus varius|7|F|123|O|Il perce des rangées de p’tits trous bien droites pour boire la sève. Les colibris en profitent après.
+Pic à dos noir|Picoides arcticus|3|FS|0123|I|Il adore les conifères brûlés ou morts, pleins de larves.
+Geai bleu|Cyanocitta cristata|21|FV|0123|O|Il imite le cri de la buse. Il cache des glands et en oublie : ça plante des chênes.
+Mésange à tête noire|Poecile atricapillus|17|FV|0123|O|Elle cache des graines partout et se rappelle où. Par grand froid, elle baisse sa température la nuit pour économiser.
+Canard colvert|Anas platyrhynchos|24|E|123|O|Le mâle a la tête verte. Il mange la tête en bas, la queue en l’air.
+Bernache du Canada|Branta canadensis|14|EP|13|H|Elle passe en grands V au printemps et à l’automne.
+Oie des neiges|Anser caerulescens|6|P|13|H|Des centaines de milliers s’arrêtent chaque année le long du fleuve, tout près.
+Harle bièvre|Mergus merganser|28|E|123|P|Un canard pêcheur au bec en dents de scie, parfait pour tenir une truite.|?
+Harle couronné|Lophodytes cucullatus|24|EH|123|P||?
+Garrot à œil d’or|Bucephala clangula|23|E|0123|C||?
+Canard branchu|Aix sponsa|1|EH|123|O|Il niche dans des trous d’arbres. Les petits sautent en bas à un jour de vie.
+Canard noir|Anas rubripes|2|EH|123|O|
+Plongeon imbrin|Gavia immer|3|E|123|P|Le huard du dollar. Son chant porte à des kilomètres sur les lacs.
+Grand héron|Ardea herodias|10|EH|123|P|Il pêche sans bouger, puis frappe d’un coup. Plus d’un mètre de haut.
+Héron vert|Butorides virescens|2|EH|12|P|
+Cormoran à aigrettes|Nannopterum auritum|9|E|123|P|Il fait sécher ses ailes ouvertes après avoir plongé.
+Martin-pêcheur d’Amérique|Megaceryle alcyon|4|E|123|P|Il niche dans un tunnel creusé dans la berge.
+Chevalier grivelé|Actitis macularius|5|E|12|I|Il se dandine sans arrêt sur les roches de la rivière.
+Balbuzard pêcheur|Pandion haliaetus|15|E|123|P|Il plonge les pattes en avant et repart avec le poisson placé dans le sens du vent.|?
+Pygargue à tête blanche|Haliaeetus leucocephalus|1|E|0123|P!|Son envergure dépasse deux mètres. La tête devient blanche vers cinq ans.
+Aigle royal|Aquila chrysaetos|1|SF|13|C!|Il passe en migration le long des montagnes.
+Faucon pèlerin|Falco peregrinus|1|S|123|C!|L’animal le plus rapide au monde : plus de 300 km/h en piqué.
+Buse à queue rousse|Buteo jamaicensis|3|PF|123|C|La grosse buse qui tourne au-dessus des champs. Son cri sert d’« aigle » dans bien des films.
+Petite buse|Buteo platypterus|6|F|12|C|
+Urubu à tête rouge|Cathartes aura|6|PS|123|C|Le ménage de la nature : il mange juste des bêtes mortes, qu’il trouve à l’odeur.
+Chouette rayée|Strix varia|4|F|0123|C|Celle qui demande « Who cooks for you ? » la nuit dans le bois.
+Grand-duc d’Amérique|Bubo virginianus|7|F|0123|C|Il est capable de prendre une mouffette : il a presque pas d’odorat.
+Chouette lapone|Strix nebulosa|15|FP|0|C|Une visiteuse du nord, certains hivers. Énorme, mais surtout faite de plumes.
+Nyctale de Tengmalm|Aegolius funereus|2|FS|0123|C|
+Colibri à gorge rubis|Archilochus colubris|14|VF|12|N|Environ 3 grammes, à peu près 50 battements d’ailes par seconde. Il traverse le golfe du Mexique pour revenir.
+Merle d’Amérique|Turdus migratorius|13|VP|123|O|Il penche la tête pour voir les vers, pas pour les écouter.
+Bruant à gorge blanche|Zonotrichia albicollis|13|F|123|O|Le fameux « Cache ton cul, Frédéric, Frédéric ».
+Junco ardoisé|Junco hyemalis|12|FV|0123|G|
+Chardonneret jaune|Spinus tristis|11|PV|123|G|Le mâle est jaune vif l’été et brun l’hiver.
+Gros-bec errant|Hesperiphona vespertina|11|FV|0123|G|
+Sizerin flammé|Acanthis flammea|7|PV|0|G|Il descend du nord l’hiver, en bandes, quand les graines de bouleau manquent.
+Durbec des sapins|Pinicola enucleator|6|F|0|G|
+Tarin des pins|Spinus pinus|5|F|0123|G|
+Cardinal rouge|Cardinalis cardinalis|5|V|0123|G|Il est monté du sud avec les mangeoires. La femelle chante aussi.
+Jaseur d’Amérique|Bombycilla cedrorum|5|FP|123|O|Il vit en gang et se passe les fruits de bec en bec.
+Corneille d’Amérique|Corvus brachyrhynchos|9|PV|0123|O|Elle reconnaît les visages et s’en souvient des années.
+Grand corbeau|Corvus corax|5|SF|0123|O|Plus gros que la corneille, la queue en losange, et une voix de bois creux.
+Tourterelle triste|Zenaida macroura|7|V|0123|G|
+Quiscale bronzé|Quiscalus quiscula|9|V|123|O|
+Carouge à épaulettes|Agelaius phoeniceus|4|H|123|O|Un des premiers revenus au printemps, dans les quenouilles.
+Sittelle à poitrine rousse|Sitta canadensis|6|F|0123|O|Elle descend les troncs la tête en bas.
+Gélinotte huppée|Bonasa umbellus|4|F|0123|H|Le « bruit de tracteur » dans le bois au printemps, c’est le mâle qui tambourine avec ses ailes.
+Tétras du Canada|Canachites canadensis|2|FS|0123|H|Il mange des aiguilles d’épinette tout l’hiver.
+Dindon sauvage|Meleagris gallopavo|14|PF|0123|O|Il remonte vers le nord depuis une vingtaine d’années.|?
+Grive solitaire|Catharus guttatus|4|F|123|O|Un des plus beaux chants de la forêt, une flûte à la brunante.
+Grive à dos olive|Catharus ustulatus|18|FS|12|O||?
+Paruline à croupion jaune|Setophaga coronata|8|F|123|I|
+Paruline à tête cendrée|Setophaga magnolia|5|F|12|I|
+Paruline du Canada|Cardellina canadensis|4|FH|12|I!|
+Paruline flamboyante|Setophaga ruticilla|2|F|12|I|
+Viréo aux yeux rouges|Vireo olivaceus|4|F|12|I|Il peut répéter son chant plus de 10 000 fois dans une journée.
+Troglodyte des forêts|Nannus hiemalis|4|F|123|I|Dix grammes, mais un chant incroyablement long.
+Roitelet à couronne dorée|Regulus satrapa|2|F|0123|I|Il passe l’hiver ici et pèse à peine 6 grammes.
+Merlebleu de l’Est|Sialia sialis|2|P|12|I|Les nichoirs posés par le monde l’ont aidé à revenir.
+Moucherolle phébi|Sayornis phoebe|2|VE|12|I|Il niche sous les ponts et les galeries.
+Hirondelle bicolore|Tachycineta bicolor|1|PE|12|I|
+Hirondelle de rivage|Riparia riparia|1|E|12|I!|Elle creuse son nid dans les berges et les sablières : faut pas y toucher l’été.
+Bécasse d’Amérique|Scolopax minor|2|HP|12|I|Au printemps, le mâle monte en spirale dans le ciel à la brunante.
+Mésangeai du Canada|Perisoreus canadensis|96|FS|0123|O|Le geai gris. Il vient voler ton lunch et colle sa réserve aux arbres avec sa salive.|?
+Bec-croisé bifascié|Loxia leucoptera|45|F|0123|G|Son bec croisé ouvre les cocottes d’épinette. Il peut nicher en plein hiver.|?
+Mésange à tête brune|Poecile hudsonicus|22|FS|0123|O||?
+>m
+Écureuil roux|Tamiasciurus hudsonicus|26|FV|0123|O|Il défend son tas de cocottes toute l’année. C’est lui qui te chicane dans le bois.
+Écureuil gris|Sciurus carolinensis|18|V|0123|O|
+Tamia rayé|Tamias striatus|16|FV|123|O|Le suisse. Il dort par bouts tout l’hiver, à côté de son garde-manger.
+Grand polatouche|Glaucomys sabrinus|3|F|0123|O|L’écureuil volant. Il plane la nuit, sur des dizaines de mètres.
+Porc-épic d’Amérique|Erethizon dorsatum|27|F|0123|H|Environ 30 000 piquants. Il les lance pas : ils se détachent au contact.
+Cerf de Virginie|Odocoileus virginianus|18|FP|0123|H|Le chevreuil. L’hiver, il se tient en groupe dans un « ravage » où la neige est tapée.
+Orignal|Alces alces|1|FH|0123|H|Le plus gros cervidé au monde. L’été, il mange des plantes sous l’eau.
+Ours noir|Ursus americanus|3|FS|123|O|Il hiverne de la fin de l’automne au printemps. Garde tes poubelles fermées et laisse-lui de la place.
+Renard roux|Vulpes vulpes|12|FP|0123|O|Il entend une souris sous la neige et plonge dessus la tête la première.
+Raton laveur|Procyon lotor|13|VE|123|O|
+Mouffette rayée|Mephitis mephitis|5|V|123|O|Elle tape des pattes avant d’arroser : c’est ta dernière chance.
+Lièvre d’Amérique|Lepus americanus|10|F|0123|H|Blanc l’hiver, brun l’été. Ses grosses pattes sont des raquettes.
+Marmotte commune|Marmota monax|13|PV|12|H|Le siffleux. Son cœur ralentit à quelques battements par minute l’hiver.
+Castor du Canada|Castor canadensis|58|EH|0123|H|Le plus gros rongeur d’ici. Ses barrages créent des étangs dont plein d’espèces profitent.|?
+Rat musqué|Ondatra zibethicus|4|EH|0123|O|
+Vison d’Amérique|Neogale vison|3|E|0123|C|
+Loutre de rivière|Lontra canadensis|1|E|0123|P|Elle glisse sur le ventre dans la neige pour se déplacer.
+Martre d’Amérique|Martes americana|2|FS|0123|C|Une chasseuse des vieilles forêts, aussi à l’aise dans les arbres qu’à terre.
+Hermine|Mustela richardsonii|1|FP|0123|C|Toute blanche l’hiver, sauf le bout de la queue, qui reste noir.
+Pékan|Pekania pennanti|1|F|0123|C|Un des rares animaux capables de chasser le porc-épic.|?
+Lynx du Canada|Lynx canadensis|5|FS|0123|C|Il vit surtout de lièvres : quand y a moins de lièvres, y a moins de lynx.|?
+Coyote|Canis latrans|5|FP|0123|O||?
+Loup gris|Canis lupus|3|FS|0123|C|Discret et rare près du monde. On l’entend plus qu’on le voit.|?
+Murin brun|Myotis lucifugus|2|EF|12|I!|La petite chauve-souris brune. En voie de disparition au Canada à cause du syndrome du museau blanc. Dérange jamais une grotte l’hiver.
+Condylure à nez étoilé|Condylura cristata|1|HE|0123|I|Une taupe au nez en étoile, avec 22 tentacules qui touchent tout à une vitesse folle.
+Taupe à queue velue|Parascalops breweri|7|F|0123|I|
+Grande musaraigne|Blarina brevicauda|6|F|0123|I|Un des rares mammifères venimeux : sa salive paralyse les insectes.
+Souris sylvestre|Peromyscus maniculatus|2|FV|0123|O|
+>p
+Omble de fontaine|Salvelinus fontinalis|4|E|0123|C|La truite mouchetée. Elle a besoin d’eau froide, propre et pleine d’oxygène.
+Truite arc-en-ciel|Oncorhynchus mykiss|1|E|0123|CX|Originaire de l’Ouest, ensemencée pour la pêche.
+Meunier noir|Catostomus commersonii|1|E|0123|O|La carpe à cochon des pêcheurs. Il aspire sa nourriture au fond.
+Achigan à petite bouche|Micropterus dolomieu|2|E|0123|C|
+Perchaude|Perca flavescens|1|E|0123|C|
+Barbotte brune|Ameiurus nebulosus|1|E|0123|O|Elle goûte avec tout son corps : la peau est pleine de papilles.
+Ouitouche|Semotilus corporalis|8|E|0123|O||?
+Grand brochet|Esox lucius|5|E|0123|C||?
+>b
+Crapaud d’Amérique|Anaxyrus americanus|52|FV|12|I|Il donne pas de verrues. Un seul en mange des milliers, des insectes, dans son été.
+Salamandre cendrée|Plethodon cinereus|36|F|123|I|Elle a pas de poumons : elle respire par la peau, sous les bûches humides.
+Grenouille verte|Lithobates clamitans|34|EH|12|I|Son cri ressemble à une corde de banjo.
+Grenouille des bois|Lithobates sylvaticus|26|FH|123|I|Elle gèle l’hiver, le cœur arrêté, et dégèle au printemps.
+Grenouille du Nord|Lithobates septentrionalis|21|E|12|I|Elle sent le vison quand on la prend.
+Rainette crucifère|Pseudacris crucifer|20|HF|12|I|Le concert des soirs d’avril et de mai. À peine deux à trois centimètres.
+Salamandre à deux lignes|Eurycea bislineata|8|E|123|I|
+Triton vert|Notophthalmus viridescens|7|HF|123|C|Jeune, il est orange vif et vit dans le bois. Adulte, il retourne à l’eau.
+Salamandre maculée|Ambystoma maculatum|3|FH|12|I|Noire avec des points jaunes. Elle sort la nuit, sous la pluie, au dégel.
+Salamandre sombre du Nord|Desmognathus fuscus|2|E|123|I!|Elle vit au bord des petits ruisseaux propres.
+Ouaouaron|Lithobates catesbeianus|3|EH|12|C|La plus grosse grenouille d’Amérique du Nord.
+>r
+Couleuvre rayée|Thamnophis sirtalis|42|PFV|123|C|Aucun serpent d’ici est dangereux. Celle-là mange des vers et des grenouilles.
+Couleuvre à ventre rouge|Storeria occipitomaculata|8|F|123|C|Grosse comme un crayon, elle mange des limaces. Une amie du jardin.
+Tortue peinte|Chrysemys picta|9|EH|123|O!|Elle passe l’hiver au fond de l’étang, presque sans oxygène.|?
+Tortue serpentine|Chelydra serpentina|2|EH|123|O!|Elle a l’air préhistorique. Si elle traverse la rue, aide-la dans le sens où elle va.|?
+>i
+Monarque|Danaus plexippus|27|P|23|H!|Il pond juste sur l’asclépiade, et l’automne il s’envole jusqu’au Mexique.
+Papillon lune|Actias luna|24|F|12|H|Un géant vert pâle. L’adulte mange pas : il a pas de bouche et vit environ une semaine.
+Polyphème d’Amérique|Antheraea polyphemus|12|F|12|H|Ses gros yeux dessinés font peur aux oiseaux.
+Anisote de l’érable|Dryocampa rubicunda|29|F|2|H|Rose et jaune, comme un bonbon.
+Papillon tigré du Canada|Papilio canadensis|25|FV|12|N|
+Amiral|Limenitis arthemis|28|F|2|N|
+Vice-roi|Limenitis archippus|22|PH|2|N|Il ressemble au monarque en plus petit, et les oiseaux les évitent tous les deux.
+Morio|Nymphalis antiopa|12|F|123|H|Il hiverne adulte sous l’écorce. C’est souvent le premier papillon du printemps.
+Isia isabelle|Pyrrharctia isabella|30|PV|123|H|La chenille à poils brune et noire. Elle gèle au complet l’hiver et repart au printemps.
+Sphinx colibri|Hemaris thysbe|12|VP|2|N|Un papillon qui vole sur place comme un colibri.
+Spongieuse|Lymantria dispar|15|F|2|HX|Sa chenille peut dépouiller des arbres au complet.
+Livrée des forêts|Malacosoma disstria|16|F|12|H|
+Bourdon tricolore|Bombus ternarius|27|PV|12|N|Il se réchauffe en vibrant et travaille même quand il fait frais.
+Bourdon fébrile|Bombus impatiens|13|PV|123|N|
+Lampyride à bordure orange|Photinus corruscus|39|F|12|C|Une luciole de jour : l’adulte s’allume pas.
+Æschne des pénombres|Aeshna umbrosa|77|EF|23|I|L’espèce la plus observée autour de Sainte-Brigitte. Elle chasse les maringouins jusqu’à la noirceur.
+Sympétrum tardif|Sympetrum vicinum|60|E|3|I|La dernière libellule de l’année, parfois jusqu’en novembre.
+Libellule lydienne|Plathemis lydia|33|EH|2|I|
+Hagénie|Hagenius brevistylus|41|E|2|I|Une libellule géante qui mange d’autres libellules.
+Caloptéryx bistré|Calopteryx maculata|30|E|12|I|Le corps vert métallique et les ailes noires, au-dessus des ruisseaux.
+Agrion vertical|Ischnura verticalis|52|EH|12|I|
+Cicindèle à six points|Cicindela sexguttata|19|F|12|C|Verte et brillante, elle court tellement vite qu’elle voit plus où elle va.
+Cicindèle commune|Cicindela repanda|20|E|12|C|
+Coccinelle asiatique|Harmonia axyridis|39|V|0123|CX|Celle qui rentre dans les maisons l’automne.
+Coccinelle à sept points|Coccinella septempunctata|14|P|12|CX|
+Nécrophore à dos rond|Nicrophorus orbicollis|15|F|2|C|Un croque-mort : il enterre les petites bêtes mortes pour nourrir ses petits.
+Longicorne noir|Monochamus scutellatus|14|F|2|H|Sa larve gruge le bois des conifères affaiblis. Des fois, on l’entend.
+Chrysomèle de l’asclépiade|Labidomera clivicollis|26|P|2|H|
+Guêpe svelte du Nord|Polistes fuscatus|16|V|123|C|Elle reconnaît les faces de ses voisines.
+Punaise américaine|Leptoglossus occidentalis|14|V|0123|HX|Elle rentre l’automne pour se chauffer. Elle pique pas, elle sent juste fort.
+Criquet birayé|Melanoplus bivittatus|19|P|23|H|
+>a
+Épeire marbrée|Araneus marmoreus|11|F|23|C|
+Épeire diadème|Araneus diadematus|5|V|23|CX|Elle refait souvent sa toile au complet et mange l’ancienne.
+Misumène variable|Misumena vatia|14|P|2|C|Une araignée-crabe qui change de couleur, blanche ou jaune, selon la fleur.
+Dolomède|Dolomedes scriptus|10|E|12|C|Elle marche sur l’eau et peut attraper un méné.
+Saltique arlequin|Salticus scenicus|10|V|123|C|La p’tite zébrée sur les murs. Elle saute sur ses proies.
+Tique à pattes noires|Ixodes scapularis|1|FP|123|C|Celle de la maladie de Lyme. Après le bois, regarde ta peau comme il faut.
+>t
+Sapin baumier|Abies balsamea|33|FS|0123||Le sapin de Noël. Ses bulles de résine sont la fameuse gomme de sapin.
+Érable à sucre|Acer saccharum|19|F|0123||Il faut à peu près 40 litres d’eau pour faire un litre de sirop.
+Érable rouge|Acer rubrum|19|FH|0123||Rouge au printemps par ses fleurs, rouge à l’automne par ses feuilles.
+Érable de Pennsylvanie|Acer pensylvanicum|20|F|0123||Le bois barré, à cause de son écorce rayée verte.
+Hêtre à grandes feuilles|Fagus grandifolia|31|F|0123||L’ours vient manger ses faînes et laisse des traces de griffes sur l’écorce.
+Bouleau jaune|Betula alleghaniensis|12|F|0123||Le merisier, l’arbre emblème du Québec. Ses rameaux sentent le thé des bois.
+Bouleau à papier|Betula papyrifera|10|F|0123||Les Premières Nations en font des canots depuis très longtemps.
+Pin blanc|Pinus strobus|8|F|0123||Cinq aiguilles par paquet, comme les cinq lettres de « blanc ».
+Thuya occidental|Thuja occidentalis|8|FHV|0123||Le cèdre des haies. Dans une falaise, il peut dépasser 1 000 ans.
+Peuplier faux-tremble|Populus tremuloides|8|F|0123||Ses feuilles tremblent au moindre vent. Des boisés entiers sont un seul et même arbre.
+Peuplier à grandes dents|Populus grandidentata|6|F|0123||
+Peuplier baumier|Populus balsamifera|5|FE|0123||
+Mélèze laricin|Larix laricina|10|H|0123||Le seul conifère d’ici qui perd ses aiguilles l’automne.
+Pruche du Canada|Tsuga canadensis|4|F|0123||
+Chêne rouge|Quercus rubra|4|F|0123||
+Érable à épis|Acer spicatum|18|F|0123||
+Cerisier de Pennsylvanie|Prunus pensylvanica|4|PF|0123||Le petit merisier. Il pousse le premier après un feu ou une coupe.
+Noisetier à long bec|Corylus cornuta|11|F|123||
+Aulne blanc|Alnus incana|4|EH|0123||Ses racines fabriquent de l’engrais avec l’air.
+Vinaigrier|Rhus typhina|6|PV|0123||
+Sureau rouge|Sambucus racemosa|25|FP|123||Ses fruits rouges sont pour les oiseaux, pas pour nous : ils rendent malade.
+>v
+Trille rouge|Trillium erectum|34|F|1||Il sent la viande passée : ça attire les mouches qui le pollinisent.
+Trille ondulé|Trillium undulatum|50|F|1||Le trille peut prendre une dizaine d’années avant sa première fleur. Laisse-le là.
+Clintonie boréale|Clintonia borealis|58|F|12||La plante la plus observée du coin.
+Quatre-temps|Cornus canadensis|38|F|12||Sa fleur s’ouvre en moins d’une demi-milliseconde : une des plantes les plus rapides.
+Sabot de la Vierge|Cypripedium acaule|27|F|12||Une orchidée. Transplantée, elle meurt presque toujours : elle a besoin de son champignon.
+Érythrone d’Amérique|Erythronium americanum|24|F|1||L’ail doux. Elle fleurit vite, avant que les arbres mettent leurs feuilles.
+Monotrope uniflore|Monotropa uniflora|28|F|2||La plante fantôme. Toute blanche, sans chlorophylle : elle vit sur un champignon.
+Viorne bois-d’orignal|Viburnum lantanoides|39|F|123||
+Maïanthème du Canada|Maianthemum canadense|38|F|12||
+Tussilage|Tussilago farfara|29|PE|1|X|La première fleur jaune du printemps, avant même ses feuilles.
+Pain-de-perdrix|Mitchella repens|21|F|0123||
+Savoyane|Coptis trifolia|14|FH|123||Ses racines jaune or lui ont donné son autre nom, le coptide.
+Sanguinaire du Canada|Sanguinaria canadensis|5|F|1|!|Sa sève est rouge comme du sang.
+Dentaire à deux feuilles|Cardamine diphylla|4|F|1|!|Le carcajou. Trop cueilli, il est maintenant protégé.
+Actée rouge|Actaea rubra|24|F|12||Ses beaux fruits rouges sont du poison.
+Vérâtre vert|Veratrum viride|13|H|12||Très toxique. Au printemps, on peut le mêler avec l’ail des bois : méfie-toi.
+Asclépiade commune|Asclepias syriaca|15|P|2||La maison du monarque. Coupe-la après l’été.
+Épilobe à feuilles étroites|Chamaenerion angustifolium|14|P|2||La première à pousser après un feu.
+Balsamine du Cap|Impatiens capensis|18|EH|2||Touche une capsule mûre : elle explose.
+Bleuet fausse-myrtille|Vaccinium myrtilloides|7|PFS|23||
+Kalmia à feuilles étroites|Kalmia angustifolia|14|HS|12||Toxique pour les moutons et les chèvres.
+Thé du Labrador|Rhododendron groenlandicum|6|HS|0123||
+Rossolis à feuilles rondes|Drosera rotundifolia|7|H|2||Une plante carnivore : ses gouttes collantes attrapent des moustiques.
+Iris versicolore|Iris versicolor|6|EH|12||L’emblème floral du Québec.
+Populage des marais|Caltha palustris|4|H|1||
+Campanule fausse-raiponce|Campanula rapunculoides|7|V|2|X|
+Renouée du Japon|Reynoutria japonica|16|EV|123|X|Une envahisseuse : un petit bout de racine suffit pour repartir. Ne la coupe pas au bord de l’eau.
+Salicaire commune|Lythrum salicaria|11|H|2|X|
+Marguerite blanche|Leucanthemum vulgare|5|P|2|X|
+Pissenlit|Taraxacum officinale|4|VP|123|X|Un des premiers repas des abeilles au printemps.
+Molène vulgaire|Verbascum thapsus|11|P|12|X|
+Framboisier|Rubus idaeus|10|PF|123||
+Fraisier des champs|Fragaria virginiana|10|P|12||
+Actée à gros pédicelles|Actaea pachypoda|10|F|2||Des fruits blancs avec un point noir, comme des yeux de poupée. Du poison aussi.
+>f
+Onoclée sensible|Onoclea sensibilis|19|H|123||
+Fougère-à-l’autruche|Matteuccia struthiopteris|10|EF|12|!|Celle des têtes de violon. La cueillette est limitée par la loi pour la protéger.
+Dryoptère intermédiaire|Dryopteris intermedia|24|F|0123||
+Osmonde cannelle|Osmundastrum cinnamomeum|8|H|123||
+Fougère-aigle|Pteridium aquilinum|9|PF|123||
+Prêle des champs|Equisetum arvense|9|PE|123||Ses ancêtres étaient grands comme des arbres, avant les dinosaures.
+Lycopode brillant|Huperzia lucidula|9|F|0123||
+Hylocomie brillante|Hylocomium splendens|9|F|0123||Une mousse à étages : un étage par année.
+Hypne plumeuse|Ptilium crista-castrensis|6|FS|0123||
+Sphaigne hérissée|Sphagnum squarrosum|10|H|0123||La sphaigne retient jusqu’à une vingtaine de fois son poids en eau.
+>c
+Tramète versicolore|Trametes versicolor|16|F|0123||La queue de dinde, sur les troncs morts.
+Amanite tue-mouches|Amanita muscaria|9|F|23||Rouge ou jaune avec des points blancs. Toxique.
+Polypore du bouleau|Fomitopsis betulina|11|F|0123||Il pousse juste sur le bouleau. Ötzi, l’homme des glaces, en traînait sur lui.
+Chaga|Inonotus obliquus|7|F|0123||Une croûte noire comme du charbon sur les bouleaux.
+Amadouvier|Fomes fomentarius|3|F|0123||On s’en servait pour garder le feu en vie en voyage.
+Hydne corail|Hericium coralloides|8|F|23||
+Dermatose des russules|Hypomyces lactifluorum|7|F|23||Un champignon orange qui en avale un autre.
+Coprin chevelu|Coprinus comatus|6|PV|23||Il se liquéfie en encre noire en quelques heures.
+Cordyceps militaire|Cordyceps militaris|5|F|23||Il pousse sur une chenille ou une chrysalide enterrée.
+Vesse-de-loup en poire|Apioperdon pyriforme|12|F|3||
+Bolet indigotier|Gyroporus cyanescens|16|F|23||Coupé, il vire au bleu en quelques secondes.
+Lobaire pulmonaire|Lobaria pulmonaria|8|F|0123||Un lichen des vieilles forêts où l’air est propre.
+Clavaire en fuseau|Clavulinopsis fusiformis|16|F|23||
+>l
+Escargot des haies|Cepaea hortensis|16|V|123|H|
+Limace à manteau|Philomycus flexuolaris|6|F|123|H|
+Mulette perlière de l’Est|Margaritifera margaritifera|1|E|0123||Une moule de rivière qui peut vivre plus de 100 ans. Ses larves voyagent sur les branchies de la truite.

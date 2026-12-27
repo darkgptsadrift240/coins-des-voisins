@@ -1,0 +1,18 @@
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8893,larg=1200,haut=680);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:500]));n=[0]
+        async def photo(q=''): await ev("()=>{__j.montrer()}");await p.screenshot(path=f'/home/claude/drift/t21_{n[0]}.jpg',type='jpeg',quality=88);n[0]+=1
+        await p.route('**/clip-leger_3.mp4',lambda r:r.fulfill(path='/tmp/clip_test.webm',content_type='video/webm'))
+        await ev("()=>__j.allerRive('x')");await p.wait_for_function("()=>__j.bord.manon?.perso",timeout=60000);await ev("()=>{__j.R.setAnimationLoop(null);__j.bord.choisirMoment('soir');const P=__j.persos.dehors;P.g.position.set(2400-19.4+1.2,0,4.4);__j.avancer(10,.05);__j.bord.echecs.ouvrir();const E=__j.bord.echecs;E.niveau(0);E.neuve('w');__j.avancer(20,.05);E.toucher(52);E.toucher(36)}")
+        await p.wait_for_function("()=>__j.bord.echecs.etat().hist>=3");await ev("()=>{__j.bord.echecs.toucher(62);__j.avancer(20,.05)}");await photo()
+        r=await ev("()=>{const c=[...document.querySelectorAll('#ech .pl button')],s=i=>getComputedStyle(c[i]);return[s(0).backgroundColor!==s(1).backgroundColor,s(0).color!==s(63).color]}");ok('cases et couleurs différentes',r==[True,True],r)
+        await ev("()=>{__j.bord.echecs.fermer();const M=__j.bord.musique;M.poste={n:'Poste d’essai du Québec',u:'https://exemple.test/a',s:'dance'};M.veut=true;M.son={paused:false,src:'x',volume:.5,pause(){},play(){return Promise.resolve()},addEventListener(){}};const f=window.fetch;window.fetch=async u=>{if(!String(u).includes('exemple.test'))return f(u);const mi=64,t=\"StreamTitle='Les Voisins – Une bien belle chanson qui a un très long titre';\",n=Math.ceil(t.length*1.1/16),by=new TextEncoder().encode(t),a=new Uint8Array(mi+1+n*16);a[mi]=n;a.set(by,mi+1);return new Response(a,{headers:{'icy-metaint':''+mi}})};const P=__j.persos.dehors;P.g.position.set(2400+6.8,0,-1);P.cap=P.yaw=0;__j.avancer(80,.05)}");await p.wait_for_timeout(1500);await ev("()=>__j.avancer(40,.05)");await photo();r=await ev("()=>document.getElementById('onde').getBoundingClientRect().width");ok('titre assez large',r>150,r)
+        # deux kayaks de voisins : visibles, assis, pis chacun sa place
+        r=await ev("""async()=>{const K=__j.bord.pagaye;const P=await fetch('x').catch(()=>0);window.VO=[];return K.pourVoisin('#1fb36b').children.length}""");ok('kayak de voisin',r==2,r)
+        # maringouins
+        await ev("()=>{const P=__j.persos.dehors;P.g.position.set(2400-12.2,0,-12);__j.avancer(5,.05)}");await ev("()=>[...document.querySelectorAll('#ract button')].find(b=>/Pêcher/.test(b.textContent)).click()");await p.wait_for_timeout(600);r=await ev("()=>{let vu=0,cache=0;for(let i=0;i<900;i++){__j.avancer(1,.05);const h=document.getElementById('pectas').hidden;if(!h)vu++;else if(vu)cache++;if(vu>30)break}return vu}");ok('les maringouins arrivent',r>30,r);await photo()
+        await ev("()=>{const c=__j.cam;const I=__j.persos.dehors.reel;const h=I.os.Head.getWorldPosition(new c.position.constructor());c.clearViewOffset();c.position.set(h.x-.9,h.y+.05,h.z+.9);c.lookAt(h);c.fov=38;c.updateProjectionMatrix();__j.R.render(__j.persos.dehors.g.parent,c)}");await p.screenshot(path=f'/home/claude/drift/t21_{n[0]}.jpg',type='jpeg',quality=90);n[0]+=1
+        r=await ev("()=>{document.getElementById('pectas').click();__j.avancer(60,.05);return document.getElementById('pectas').hidden}");ok('tassés d’une tape',r,r)
+        ok('aucune erreur',not er,er[:4]);print(f'{sum(B)}/{len(B)}');await b.close()
+asyncio.run(main())

@@ -115,3 +115,7 @@ Ruisseaux, sentiers, parcs, terrains de sport : © les contributeurs d'OpenStree
 Cours à scrap, vieux loader, grange, presse, remorques, dépôt du coin : faits sur mesure pour « Chez moi ». Contours des terrains : © les contributeurs d’OpenStreetMap. Noms de commerces inventés.
 
 Sons des échappements : réponses impulsionnelles tirées de « engine-sim », Copyright 2022 AngeTheGreat (Ange Yaghi), licence MIT (texte complet : LICENCE_engine-sim.txt). Raccourcies et ramenées à 32 kHz ; moteurs, backfires et pneus calculés maison.
+
+Guide de la nature : liste d’espèces bâtie à partir des observations publiques de iNaturalist (inaturalist.org) autour de Sainte-Brigitte-de-Laval ; textes des fiches écrits pour « Chez moi ». Articles et photos affichés en direct : Wikipédia et Wikimedia Commons, licence CC BY-SA 4.0 (le lien vers l’article et l’auteur est dans chaque fiche).
+Analyse de photo sur l’appareil : modèles « AIY Vision Classifier » oiseaux, insectes et plantes de Google, licence Apache 2.0 ; moteur TensorFlow.js TFLite (@tensorflow/tfjs-tflite), licence Apache 2.0 (texte complet : ia/LICENCE-Apache-2.0.txt).
+Carte du guide, sentiers, rues et lacs : © les contributeurs d’OpenStreetMap (ODbL). Relief et hauteur du bois : gouvernement du Québec, CC BY 4.0.

@@ -1,0 +1,35 @@
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+exec(open('/home/claude/drift/vue.py').read())
+import math
+PH='img' in sys.argv
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8967,larg=1100,haut=640);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:400]));p.on('console',lambda m:print('C',m.text[:300],flush=True) if m.type in('error','warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text and '404' not in m.text else None)
+        await ev("()=>{__j.voyager(3,11.5,0);__j.ajouter('glisse');window.G=__j.items.dehors.at(-1);G.position.set(6,0,11.5);__j.choisir(null)}");await p.wait_for_timeout(3500)
+        await ev("()=>{__j.char_.prendre(G);__j.avancer(2,.03)}");await ev("()=>__j.allerRoute('route')");await p.wait_for_function("()=>{__j.avancer(1,.05);return __j.persos.dehors.g.position.x>3000}",polling=300,timeout=120000)
+        l=await ev("()=>{const l=__j.chemin.lots().find(l=>l.sorte==='garage');return l?{x:l.x,z:l.z,t:l.t,d:l.d,w:l.w,prof:l.prof}:null}");ok('le garage est au village',l,l);X=lambda u,v:(7000+l['x']+u*math.cos(l['t'])+v*math.sin(l['t']),l['z']-u*math.sin(l['t'])+v*math.cos(l['t']))
+        await ev("([x,z,c])=>{__j.char_.placer(x,z,c);__j.avancer(20,.05)}",[*X(0,l['d']/2+6),l['t']+math.pi]);await p.wait_for_timeout(1500);await ev("()=>__j.avancer(20,.05)")
+        if PH: q=X(9,l['d']/2+17);c=X(-1,l['d']/2);await vue(p,[q[0],2.6,q[1]],[c[0],2.4,c[1]],'/tmp/a_dehors.jpg')
+        a=await ev("()=>[...document.querySelectorAll('#vact button')].map(b=>b.textContent)");ok('le bouton paraît devant les portes','🔧 Entrer au garage' in a,a)
+        await ev("()=>{const u=G.userData.int.userData.usure;u.cogner(.6,1,.9);u.cogner(-.6,-1,.8);for(let i=0;i<30;i++)u.salir(.03)}")
+        await ev("()=>[...document.querySelectorAll('#vact button')].find(b=>b.textContent.includes('garage')).click()");await p.wait_for_function("()=>__j.atelier.actif()",timeout=45000);await p.wait_for_timeout(1500)
+        t=await ev("()=>document.getElementById('atel').innerText");ok('il voit l’état du char','bosse' in t and 'sale' in t,t)
+        await ev("()=>__j.avancer(90,.05)");h=await ev("()=>[__j.atelier.hauteur(),G.position.y,G.position.x-7000]");ok('le char monte sur le lift',h[0]>1 and abs(h[1]-h[0])<.05,h)
+        await ev("()=>__j.montrer()");
+        if PH: await p.screenshot(path='/tmp/a_lift.jpg',type='jpeg',quality=82)
+        await p.click('#apei');await p.click('[data-c="#1d4ed8"]');await p.wait_for_timeout(200);await p.click('[data-fini="1"]');r=await ev("()=>{const R=JSON.parse(JSON.stringify(__j.reglages.glisse||{}));let m=null;G.traverse(o=>{if(!m&&o.isMesh&&o.material.color?.getHexString()==='1d4ed8')m=o.material});return[R,m&&m.metalness]}");ok('peinture au choix, métallique',r[0].get('pc')==0x1d4ed8+1 and r[0].get('pf')==1 and r[1] and r[1]>.5,r)
+        await ev("()=>{__j.avancer(4,.05);__j.montrer()}")
+        if PH: await p.screenshot(path='/tmp/a_peinture.jpg',type='jpeg',quality=82)
+        n=await ev("()=>document.querySelectorAll('#atel .opts button').length");ok('les bandes sont là',n>=2,n)
+        await ev("()=>{const i=document.getElementById('acoul');i.value='#ff00aa';i.dispatchEvent(new Event('change'))}");r=await ev("()=>__j.reglages.glisse.pc");ok('n’importe quelle couleur',r==0xff00aa+1,r)
+        await ev("()=>[...document.querySelectorAll('#atel button')].find(b=>b.textContent.includes('Retour')).click()");await p.click('#amod');n=await ev("()=>document.querySelectorAll('#atel .opts button').length");ok('toutes les modifs sont là',n>12,n)
+        await ev("()=>[...document.querySelectorAll('#atel button')].find(b=>b.textContent.includes('Retour')).click()");await p.click('#arep');await ev("()=>__j.avancer(30,.05)");
+        if PH: await ev("()=>__j.montrer()");await p.screenshot(path='/tmp/a_repare.jpg',type='jpeg',quality=82)
+        await ev("()=>__j.avancer(60,.05)");u=await ev("()=>G.userData.int.userData.usure.etat()");ok('réparé vite fait',len(u['d'])==0 and not await ev("()=>!!__j.atelier.job"),u)
+        await ev("()=>{const u=G.userData.int.userData.usure;for(let i=0;i<30;i++)u.salir(.03)}");await p.click('#alav');await ev("()=>__j.avancer(110,.05)")
+        if PH: await ev("()=>__j.montrer()");await p.screenshot(path='/tmp/a_lave.jpg',type='jpeg',quality=82)
+        await ev("()=>__j.avancer(150,.05)");u=await ev("()=>G.userData.int.userData.usure.etat()");ok('lavé',u['s']==0 and not await ev("()=>!!__j.atelier.job"),u)
+        await ev("()=>{G.userData.int.userData.usure.cogner(.6,1,.9)}");await p.click('#asor');await p.wait_for_timeout(1200);await ev("()=>__j.avancer(6,.05)");r=await ev("()=>[__j.atelier.actif(),G.position.x-7000,G.position.y,G.position.z,G.userData.int.userData.usure.etat().d.length,__j.char_.actif()]");ok('il ressort devant, comme neuf',not r[0] and math.hypot(r[1]-l['x'],r[3]-l['z'])<20 and r[2]==0 and r[4]==0 and r[5],r)
+        r=await ev("()=>{const p=__j.persos.dehors.g.position,a=[p.x,p.z];__j.touches.a=1;__j.avancer(40,.05);__j.touches.a=0;return Math.hypot(p.x-a[0],p.z-a[1])}");ok('pis il roule',r>4,r)
+        ok('aucune erreur',not er,er[:4]);print(sum(B),'/',len(B));await b.close()
+asyncio.run(main())

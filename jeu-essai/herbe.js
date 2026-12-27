@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {REL} from './relief.js';
 import {opaque_} from './conifere.js';
-import {SAISON,tondu,bois,partage} from './terrain.js';
+import {SAISON,tondu,bois,sable,partage} from './terrain.js';
 /* [x, y, largeur, hauteur dans la planche ; largeur, hauteur en mètres] */
 const T=[[0, 0, 1024, 64, 1.2, 0.075], [0, 64, 1024, 64, 1.2, 0.075], [0, 128, 1024, 64, 1.2, 0.075], [0, 192, 1024, 64, 1.2, 0.075], [1024, 0, 1024, 256, 1.6, 0.4], [0, 256, 1024, 256, 1.6, 0.4], [1024, 256, 1024, 256, 1.6, 0.4], [0, 512, 256, 256, 0.268, 0.268], [256, 512, 256, 256, 0.227, 0.227], [512, 512, 256, 256, 0.267, 0.267], [768, 512, 256, 256, 0.287, 0.287], [1024, 512, 256, 256, 1.029, 1.029], [1280, 512, 256, 256, 0.909, 0.909], [1536, 512, 256, 256, 0.638, 0.638], [1792, 512, 256, 256, 0.303, 0.303], [0, 768, 256, 256, 1.757, 1.757], [256, 768, 256, 256, 1.567, 1.567], [512, 768, 256, 256, 2.376, 2.376], [768, 768, 256, 256, 1.278, 1.278], [1024, 768, 256, 256, 0.607, 0.607], [1280, 768, 256, 256, 0.808, 0.808], [1536, 768, 256, 256, 1.351, 1.351], [1792, 768, 256, 256, 0.222, 0.222]];
 const HAUTE=[4,5,6],FLEUR=[7,8,9,10],FOUG=[11,12,13],HERBE=[14,22],ARB=[15,16,17,18,19],SEC=[20,21];
@@ -30,7 +30,7 @@ export function herbe({groupe,petit,permis}){const s=SAISON.value,PAS=6,N=petit?
     else if(to>.2){if(s===0)continue;t=u<.045&&s<3?choix(FLEUR,v):u<.075?choix(HERBE,v):-1;if(FLEUR.includes(t))e*=.62}
     else if(s===0){t=u<.30?choix(HAUTE,v):u<.33?choix(ARB,v):-1;e*=1.05;if(ARB.includes(t))e*=.6}
     else{t=u<.86?choix(HAUTE,v):u<.93&&s<3?choix(FLEUR,v):u<.955?choix(ARB,v):choix(HERBE,v);if(ARB.includes(t))e*=.6;else if(t>3&&t<7)e*=1.1+.5*h2(x*.11,z*.13)}
-    if(t<0||!permis(x,z,t)||trou(x,z))continue;a[n*4]=x;a[n*4+1]=z;a[n*4+2]=u*43.7;a[n*4+3]=e;b[n*2]=t;b[n*2+1]=h2(x*.37,z*.41)*.6+v*.4;n++}
+    if(t<0||sable(x,z)>.45&&h2(x*7.1,z*1.3)>.10||!permis(x,z,t)||trou(x,z))continue;a[n*4]=x;a[n*4+1]=z;a[n*4+2]=u*43.7;a[n*4+3]=e;b[n*2]=t;b[n*2+1]=h2(x*.37,z*.41)*.6+v*.4;n++}
   for(;n<fin;n++){a[n*4]=0;a[n*4+1]=-1e6;a[n*4+3]=0}
   A.addUpdateRange(k*CAP*4,CAP*4);B.addUpdateRange(k*CAP*2,CAP*2);A.needsUpdate=B.needsUpdate=true}
  return{objet:o,densite(d){dens=d},
@@ -47,8 +47,8 @@ export function brins({groupe,petit}){const s=SAISON.value;if(!s)return{maj(){},
  m.onBeforeCompile=S=>{Object.assign(S.uniforms,U);S.vertexShader=S.vertexShader.replace('#include <common>',`#include <common>
 attribute vec3 aB;attribute vec2 aC;uniform float uT,uR;uniform vec2 uJ;uniform sampler2D uNat,uMa;uniform vec4 uNa,uMc;uniform highp sampler2DArray uGr;varying vec3 vC;float hb(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`)
   .replace('#include <begin_vertex>',`vec2 ce=floor(uJ/${PS.toFixed(2)})+aC;float hc=hb(ce),ro=floor(hc*4.)*1.5707963;vec2 lo=mat2(cos(ro),sin(ro),-sin(ro),cos(ro))*position.xy,p0=(ce+.5+lo)*${PS.toFixed(2)};
-vec3 nt=textureLod(uNat,(p0-uNa.xy)/(uNa.zw*8.),0.).rgb;float bo=nt.b*31.9,to=smoothstep(-1.5,1.5,(nt.g*255.-128.)*.5),de=(nt.r*255.-128.)*.5;vec2 mq=p0-uMc.xy;vec4 pv4=uMc.z>1.?textureLod(uMa,vec2(mq.x,-mq.y)/uMc.z*.5+.5,0.):vec4(0.);float pv=pv4.r,pe_=pv4.g;
-float d_=distance(p0,uJ),ok=(1.-smoothstep(1.6,3.2,bo))*step(.7,de)*(1.-step(.25,pv))*(1.-step(.40,pe_))*(1.-smoothstep(uR*.62,uR,d_));
+vec4 nt=textureLod(uNat,(p0-uNa.xy)/(uNa.zw*8.),0.);float bo=nt.b*31.9,to=smoothstep(-1.5,1.5,(nt.g*255.-128.)*.5),de=(nt.r*255.-128.)*.5;vec2 mq=p0-uMc.xy;vec4 pv4=uMc.z>1.?textureLod(uMa,vec2(mq.x,-mq.y)/uMc.z*.5+.5,0.):vec4(0.);float pv=pv4.r,pe_=pv4.g;
+float d_=distance(p0,uJ),ok=(1.-smoothstep(.25,.50,nt.a))*(1.-smoothstep(1.6,3.2,bo))*step(.7,de)*(1.-step(.25,pv))*(1.-step(.40,pe_))*(1.-smoothstep(uR*.62,uR,d_));
 float ha=mix(.20+.30*aB.y*aB.y,.040+.045*aB.y,to)*(.8+.4*hc)*ok,la=mix(.0075,.0050,to)*(1.+d_*.16)*step(.004,ha);float ti=1.-abs(position.z),ve=sin(uT*1.9+p0.x*.45+p0.y*.31)*.5+sin(uT*3.7+p0.x*1.3)*.25;
 vec2 di=vec2(cos(aB.x),sin(aB.x)),pe=vec2(-di.y,di.x);vec2 pl=di*ha*(.25+.55*aB.z)+vec2(.8,.6)*ve*ha*.22;
 vec3 transformed=vec3(p0.x+pe.x*position.z*la+pl.x*ti,ha*ti-.045,p0.y+pe.y*position.z*la+pl.y*ti);
