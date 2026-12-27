@@ -1,9 +1,9 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612271701';
-import {SAISON} from './terrain.js?v=2612271701';
-import {noel} from './saison.js?v=2612271701';
+import {hauteur} from './relief.js?v=2612271719';
+import {SAISON} from './terrain.js?v=2612271719';
+import {noel} from './saison.js?v=2612271719';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -273,7 +273,7 @@ export function village(k){
   const m1=vent(new THREE.MeshStandardMaterial({map:A.t,side:THREE.FrontSide})),m2=vent(new THREE.MeshStandardMaterial({map:A.t,side:THREE.BackSide}));m2.customProgramCacheKey=()=>'drapdos';m1.customProgramCacheKey=()=>'drapface';drap=new THREE.Group();for(const [x,y,z] of drapeaux)for(const [G_,m] of[[g,m1],[arr,m2]]){const o=new THREE.Mesh(G_,m);o.position.set(x,y,z);o.rotation.y=.5;drap.add(o)}groupe.add(drap)}
 
  /* n : 0 = jour, 1 = pleine nuit */function nuit(n,mo){if(monts)for(const m of monts.children)mo==='soir'?m.material.color.set('#a193a6'):m.material.color.setScalar(1).lerp(C_.set('#1c2740'),n*.93);if(halo){halo.visible=n>0;halo.material.opacity=.62*n}if(matA)matA.emissiveIntensity=.32+.28*n;if(fumee)fumee.material.color.set('#dfe5ee').lerp(C_.set('#5a6580'),n)}
- return{maison:autour,nuit,casser,solide,cacher,prendreBac,bacs:(x,z)=>cass_.pres(x,z,16).filter(c=>c.nom==='bac'&&c.d.g&&!c.casse),/* les morceaux qui ont un vrai modèle, autour */vrais(x,z,r,f){for(const d of CASES.values()){if(!d.g||!d.vrais||Math.abs(d.x-x)>r+130||Math.abs(d.z-z)>r+130)continue;for(const q of d.vrais){if(q.pris||!q.ou)continue;const e=(q[1]-x)**2+(q[3]-z)**2;if(e<r*r)f(q,e)}}},cassables:()=>[...CASES.values()].flatMap(d=>d.cass),plein:(x,z,M=0)=>plein_.pres(x,z,8).some(o=>{if(o.mort)return false;const m=Math.min(M,o.mm??M),dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+m&&Math.abs(dx*o.s+dz*o.c)<o.d+m}),reserver,batir(){batir();lesDrapeaux()},poteau,arret,met,affiche,panneau,caisse,sur,places,fil,rect,uT,
+ return{maison:autour,nuit,/* un rond de lumière de plus, avant de bâtir */halo:(x,z,s=1,froid=0)=>halos.push([x,z,s,froid]),casser,solide,cacher,prendreBac,bacs:(x,z)=>cass_.pres(x,z,16).filter(c=>c.nom==='bac'&&c.d.g&&!c.casse),/* les morceaux qui ont un vrai modèle, autour */vrais(x,z,r,f){for(const d of CASES.values()){if(!d.g||!d.vrais||Math.abs(d.x-x)>r+130||Math.abs(d.z-z)>r+130)continue;for(const q of d.vrais){if(q.pris||!q.ou)continue;const e=(q[1]-x)**2+(q[3]-z)**2;if(e<r*r)f(q,e)}}},cassables:()=>[...CASES.values()].flatMap(d=>d.cass),plein:(x,z,M=0)=>plein_.pres(x,z,8).some(o=>{if(o.mort)return false;const m=Math.min(M,o.mm??M),dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+m&&Math.abs(dx*o.s+dz*o.c)<o.d+m}),reserver,batir(){batir();lesDrapeaux()},poteau,arret,met,affiche,panneau,caisse,sur,places,fil,rect,uT,
   /* à chaque image ; x,z dans le repère de la carte ; oeil = la caméra */
   maj(dt,x,z,oeil,la){if(monts)monts.visible=false;if(!la)return;uT.value+=dt;
    if(oeil){monts.position.set(oeil.position.x,0,oeil.position.z)}

@@ -1,9 +1,9 @@
 /* Le gazon, le foin, les fleurs pis les fougères autour de toi : des cartes faites avec de vraies plantes scannées (Poly Haven, CC0).
    Un carré de 6 m à la fois, toujours les mêmes plantes à la même place. Un seul coup de pinceau pour tout. */
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2612271701';
-import {opaque_} from './conifere.js?v=2612271701';
-import {SAISON,tondu,bois,sable,partage} from './terrain.js?v=2612271701';
+import {REL} from './relief.js?v=2612271719';
+import {opaque_} from './conifere.js?v=2612271719';
+import {SAISON,tondu,bois,sable,partage} from './terrain.js?v=2612271719';
 /* [x, y, largeur, hauteur dans la planche ; largeur, hauteur en mètres] */
 const T=[[0, 0, 1024, 64, 1.2, 0.075], [0, 64, 1024, 64, 1.2, 0.075], [0, 128, 1024, 64, 1.2, 0.075], [0, 192, 1024, 64, 1.2, 0.075], [1024, 0, 1024, 256, 1.6, 0.4], [0, 256, 1024, 256, 1.6, 0.4], [1024, 256, 1024, 256, 1.6, 0.4], [0, 512, 256, 256, 0.268, 0.268], [256, 512, 256, 256, 0.227, 0.227], [512, 512, 256, 256, 0.267, 0.267], [768, 512, 256, 256, 0.287, 0.287], [1024, 512, 256, 256, 1.029, 1.029], [1280, 512, 256, 256, 0.909, 0.909], [1536, 512, 256, 256, 0.638, 0.638], [1792, 512, 256, 256, 0.303, 0.303], [0, 768, 256, 256, 1.757, 1.757], [256, 768, 256, 256, 1.567, 1.567], [512, 768, 256, 256, 2.376, 2.376], [768, 768, 256, 256, 1.278, 1.278], [1024, 768, 256, 256, 0.607, 0.607], [1280, 768, 256, 256, 0.808, 0.808], [1536, 768, 256, 256, 1.351, 1.351], [1792, 768, 256, 256, 0.222, 0.222]];
 const HAUTE=[4,5,6],FLEUR=[7,8,9,10],FOUG=[11,12,13],HERBE=[14,22],ARB=[15,16,17,18,19],SEC=[20,21];
@@ -20,14 +20,14 @@ export function herbe({groupe,petit,permis}){const s=SAISON.value,PAS=6,N=petit?
  m.onBeforeCompile=S=>{Object.assign(S.uniforms,U);S.vertexShader=S.vertexShader.replace('#include <common>',`#include <common>\nattribute vec4 aP;attribute vec2 aT;uniform float uT,uR;uniform vec2 uJ;uniform vec4 uK[${T.length}];uniform vec2 uD[${T.length}];varying vec3 vH;`)
    .replace('#include <uv_vertex>','int ty=int(aT.x+.5);vMapUv=uK[ty].xy+vec2(position.x+.5,position.y*.985+.008)*uK[ty].zw;')
    .replace('#include <begin_vertex>','float ho=smoothstep(uR,uR*.70,distance(aP.xy,uJ)),an=aP.z+position.z;vec2 di=uD[ty]*aP.w;if(ty>19&&ty<22&&position.z>.5)di=vec2(0.);float ve=sin(uT*1.7+aP.x*.31+aP.y*.23)*.6+sin(uT*3.1+aP.x*.9)*.4;vec3 transformed=vec3(aP.x+cos(an)*position.x*di.x,position.y*di.y*ho-.012,aP.y-sin(an)*position.x*di.x);transformed.xz+=vec2(.8,.6)*ve*position.y*position.y*min(.07,di.y*.13);vH=vec3(position.y,aT.y,aT.x);');
-  S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vH;').replace('#include <map_fragment>',`#include <map_fragment>\n${teinte}if(vH.z>6.5&&vH.z<10.5)k=mix(k,vec3(1.1),.7);${s?'':'if(vH.z>14.5&&vH.z<19.5){float g_=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=vec3(1.45,1.12,.80)*(g_*.9+.045);}if(vH.z>19.5&&vH.z<21.5)diffuseColor.rgb=diffuseColor.rgb*1.6+vec3(.05,.042,.035);'}diffuseColor.rgb*=k*mix(vH.z<3.5?.72:.55,1.12,smoothstep(0.,.55,vH.x));`).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0').replace(/normal \*= faceDirection;/,'')).replace('#include <opaque_fragment>','gl_FragColor=vec4(outgoingLight,min(1.,diffuseColor.a*1.5));')};m.customProgramCacheKey=()=>'herbe'+s;
+  S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vH;').replace('#include <map_fragment>',`#include <map_fragment>\n${teinte}if(vH.z>6.5&&vH.z<10.5)k=mix(k,vec3(1.1),.7);${s?'':'if(vH.z>14.5&&vH.z<19.5){float g_=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=vec3(1.45,1.12,.80)*(g_*.9+.045);}if(vH.z>19.5&&vH.z<21.5)diffuseColor.rgb=diffuseColor.rgb*1.6+vec3(.05,.042,.035);'}diffuseColor.rgb*=k*(vH.z>6.5&&vH.z<10.5?mix(vec3(2.1,2.9,1.5),vec3(1.7),smoothstep(.05,.40,vH.x)):vec3(mix(vH.z<3.5?.95:.55,vH.z<3.5?1.30:1.12,smoothstep(0.,.55,vH.x))));`).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0').replace(/normal \*= faceDirection;/,'')).replace('#include <opaque_fragment>','gl_FragColor=vec4(outgoingLight,min(1.,diffuseColor.a*1.5));')};m.customProgramCacheKey=()=>'herbe3'+s;
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.name='herbe';o.matrixAutoUpdate=false;o.updateMatrix();groupe.add(o);
  const cases=new Array(N*N).fill(null),file=[];let ix=1e9,iz=1e9,dens=1;
  const choix=(L,r)=>L[Math.floor(r*L.length)%L.length];
  function semer(k,i,j){cases[k]=i+','+j;const a=A.array,b=B.array;let n=k*CAP;const fin=n+CAP;for(let q=0;q<CAP;q++){const r=h2(i*7.3+q*1.7,j*3.1+q),r2=h2(i*1.9+q*5.3,j*9.7-q),x=(i+r)*PAS,z=(j+r2)*PAS,u=h2(x*3.7,z*5.1),v=h2(z*2.3,x*8.9);
     const W=bois(x,z),to=tondu(x,z);let t=-1,e=.8+.45*v;
     if(W>2.6){t=s===0?(u<.022?choix(ARB,v):u<.04?choix(SEC,v):-1):u<.085?choix(FOUG,v):u<.125?choix(ARB,v):u<.155?choix(SEC,v):u<.23?choix(HERBE,v):u<.30?choix(HAUTE,v):-1;if(ARB.includes(t))e*=.62}
-    else if(to>.2){if(s===0)continue;t=u<.045&&s<3?choix(FLEUR,v):u<.075?choix(HERBE,v):-1;if(FLEUR.includes(t))e*=.62}
+    else if(to>.2){if(s===0)continue;t=u<.034&&s<3?choix(FLEUR,v):/* un gazon tondu, ça a pas de grosses touffes foncées */-1;if(FLEUR.includes(t))e*=.50}
     else if(s===0){t=u<.30?choix(HAUTE,v):u<.33?choix(ARB,v):-1;e*=1.05;if(ARB.includes(t))e*=.6}
     else{t=u<.86?choix(HAUTE,v):u<.93&&s<3?choix(FLEUR,v):u<.955?choix(ARB,v):choix(HERBE,v);if(ARB.includes(t))e*=.6;else if(t>3&&t<7)e*=1.1+.5*h2(x*.11,z*.13)}
     if(t<0||sable(x,z)>.45&&h2(x*7.1,z*1.3)>.10||!permis(x,z,t)||trou(x,z))continue;a[n*4]=x;a[n*4+1]=z;a[n*4+2]=u*43.7;a[n*4+3]=e;b[n*2]=t;b[n*2+1]=h2(x*.37,z*.41)*.6+v*.4;n++}
