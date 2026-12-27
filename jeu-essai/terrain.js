@@ -1,11 +1,12 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2612270537';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612270537';
-import {neigeMat,tex} from './sol.js?v=2612270537';
-import {ondes} from './nature.js?v=2612270537';
-import {avantImage} from './clarte.js?v=2612270537';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2612270559';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612270559';
+import {neigeMat,tex} from './sol.js?v=2612270559';
+import {pits} from './donnees.js?v=2612270559';
+import {ondes} from './nature.js?v=2612270559';
+import {avantImage} from './clarte.js?v=2612270559';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison')}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -16,8 +17,10 @@ const lireImage=async(url,W,H)=>{const im=await new Promise((o,n)=>{const i=new 
 const lu=(k,x,z)=>{const N=NA;let u=(x-N.x0)/N.pas-.5,v=(z-N.z0)/N.pas-.5;u=Math.max(0,Math.min(N.W-1.001,u));v=Math.max(0,Math.min(N.H-1.001,v));const i=u|0,j=v|0,f=u-i,g=v-j,q=(j*N.W+i)*4+k,D=N.d,w=N.W*4;return(D[q]*(1-f)+D[q+4]*f)*(1-g)+(D[q+w]*(1-f)+D[q+w+4]*f)*g};
 /* distance au bord de l’eau en mètres (négatif = dans l’eau) */export const eauA=(x,z)=>{if(!NA.d)return 99;const l=lacA(x,z);return l!==null?l:(lu(0,x,z)-128)/2};
 export const tondu=(x,z)=>NA.d?(lu(1,x,z)-128)/2:99;/* hauteur du bois, en mètres */export const bois=(x,z)=>NA.d?lu(2,x,z)/8:0;
+/* les sablières : peintes dans le quatrième canal, une fois au chargement */const sable=(x,z)=>NA.d?lu(3,x,z)/255:0;export {sable};
+function peindreSable(D){const N=NA,d=N.d;for(let i=3;i<d.length;i+=4)d[i]=0;for(const q of pits(D)){const P=q.p.map(p=>[(p[0]-N.x0)/N.pas,(p[1]-N.z0)/N.pas]),a=Math.max(0,Math.floor(Math.min(...P.map(p=>p[0])))-1),b=Math.min(N.W-1,Math.ceil(Math.max(...P.map(p=>p[0])))+1),c=Math.max(0,Math.floor(Math.min(...P.map(p=>p[1])))-1),e=Math.min(N.H-1,Math.ceil(Math.max(...P.map(p=>p[1])))+1);if(b<=a||e<=c)continue;const k=document.createElement('canvas');k.width=b-a;k.height=e-c;const g=k.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0]-a,p[1]-c):g.moveTo(p[0]-a,p[1]-c));g.fill();const m=g.getImageData(0,0,b-a,e-c).data;for(let j=0;j<e-c;j++)for(let i=0;i<b-a;i++){const v=m[(j*(b-a)+i)*4+3];if(v)d[((j+c)*N.W+i+a)*4+3]=v}}}
 export const boisPixel=(i,j)=>i<0||j<0||i>=NA.W||j>=NA.H?0:NA.d[(j*NA.W+i)*4+2]/8;export const nature=()=>NA;
-export async function lireNature(D){if(NA.d)return;const[W,H,x0,z0,pas]=D.nature;Object.assign(NA,{W,H,x0,z0,pas});const[d,c]=await Promise.all([lireImage('q/nature.png',W,H),lireImage('q/courant.png',W,H)]);NA.d=d;NA.c=c;
+export async function lireNature(D){if(NA.d)return;const[W,H,x0,z0,pas]=D.nature;Object.assign(NA,{W,H,x0,z0,pas});const[d,c]=await Promise.all([lireImage('q/nature.png',W,H),lireImage('q/courant.png',W,H)]);NA.d=d;NA.c=c;peindreSable(D);
  const t=(a,mip)=>{const q=new THREE.DataTexture(new Uint8Array(a.buffer),W,H,THREE.RGBAFormat);q.magFilter=THREE.LinearFilter;q.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;q.generateMipmaps=mip;q.anisotropy=4;q.needsUpdate=true;return q};NA.t=t(d,false);NA.tc=t(c,false)}
 /* le courant : [sens x, sens z, rapides 0-1] */export const courant=(x,z)=>{const N=NA;if(!N.c)return[0,1,0];const i=Math.max(0,Math.min(N.W-1,Math.round((x-N.x0)/N.pas-.5))),j=Math.max(0,Math.min(N.H-1,Math.round((z-N.z0)/N.pas-.5))),k=(j*N.W+i)*4;return[N.c[k]/124-1,N.c[k+1]/124-1,N.c[k+2]/240]};
 /* le bruit doux, une seule fois */let tB=null;export function bruit(){if(tB)return tB;const S=256,a=new Uint8Array(S*S*4);let g=77;const r=()=>(g=(g*16807)%2147483647)/2147483647,G=[];for(const n of[8,16,32,64])G.push([n,Float32Array.from({length:n*n},r)]);const l=(n,A,x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,h=y-j,u=f*f*(3-2*f),v=h*h*(3-2*h),q=(a,b)=>A[((b%n+n)%n)*n+(a%n+n)%n];return(q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4,v=G.map(([n,A])=>l(n,A,x*n/S,y*n/S));a[k]=(v[0]*.5+v[1]*.3+v[2]*.2)*255;a[k+1]=(v[1]*.4+v[2]*.35+v[3]*.25)*255;a[k+2]=v[3]*255;a[k+3]=r()*255}tB=new THREE.DataTexture(a,S,S);tB.wrapS=tB.wrapT=THREE.RepeatWrapping;tB.magFilter=THREE.LinearFilter;tB.minFilter=THREE.LinearMipmapLinearFilter;tB.generateMipmaps=true;tB.needsUpdate=true;return tB}
@@ -55,7 +58,7 @@ vec3 onde(vec2 u,vec2 d,float k){float f=fract(uT*.42),h=fract(uT*.42+.5);vec3 a
 #ifndef LOIN
 {vec2 mq=vP-uMc.xy;float mm=max(abs(mq.x),abs(mq.y));if(uMc.z>1.){if(mm<uMc.z-1.){vec2 mu=vec2(mq.x,-mq.y)/uMc.z*.5+.5;float q=.36/uMc.z*.5;if(min(min(textureLod(uMa,mu+vec2(q,q),0.).r,textureLod(uMa,mu-vec2(q,q),0.).r),min(textureLod(uMa,mu+vec2(q,-q),0.).r,textureLod(uMa,mu+vec2(-q,q),0.).r))>.5)discard;}else if(mm<uMc.w-2.){if(textureLod(uMb,vec2(mq.x,-mq.y)/uMc.w*.5+.5,0.).r>.62)discard;}}}
 #endif
-vec2 w=vP;gX=dFdx(vP);gY=dFdy(vP);{float a_=.5*log2(max(dot(gX,gX),1e-12)),b_=.5*log2(max(dot(gY,gY),1e-12));gL=max(a_,b_);gLn=max(gL-1.5,min(a_,b_));}vec4 b1=texture2D(uBru,w*.0117),b2=texture2D(uBru,w*.071),b3=texture2D(uBru,w*.0031);vec3 na=texture2D(uNat,natUV(w)).rgb;
+vec2 w=vP;gX=dFdx(vP);gY=dFdy(vP);{float a_=.5*log2(max(dot(gX,gX),1e-12)),b_=.5*log2(max(dot(gY,gY),1e-12));gL=max(a_,b_);gLn=max(gL-1.5,min(a_,b_));}vec4 b1=texture2D(uBru,w*.0117),b2=texture2D(uBru,w*.071),b3=texture2D(uBru,w*.0031);vec4 na=texture2D(uNat,natUV(w));
 
 #ifdef EAU
 /* les ruisseaux pis le p’tit lac, dans le pochoir */{vec2 q_=w-uMc.xy;float m_=max(abs(q_.x),abs(q_.y));vec4 ms=vec4(0.);if(uMc.z>1.){if(m_<uMc.z-2.)ms=textureLod(uMa,vec2(q_.x,-q_.y)/uMc.z*.5+.5,0.);else if(m_<uMc.w-4.)ms=textureLod(uMb,vec2(q_.x,-q_.y)/uMc.w*.5+.5,0.);}float dN=(na.r*255.-128.)/2.,dF=(.52-ms.g)/.12,kF=smoothstep(.012,.035,ms.g),la_=1.-step(.08,ms.b+ms.a);gFin=kF;gRu=kF*(1.-la_)*step(dF,dN);gDe=mix(dN,la_>.5?dF:min(dF,dN),kF);if(gRu>.5){vec2 v_=(ms.ba-.55)/.45;gCo=v_/max(length(v_),.001);}}
@@ -74,6 +77,7 @@ ne=mix(texture2D(map,su).rgb,texture2D(map,sv).rgb,me)*(.93+.12*b3.r);
  {vec3 hp=mix(pH*mix(vec3(.72,1.05,.55),vec3(1.05,1.,.85),smoothstep(.42,.70,b1.g)),pG,clamp(to,0.,1.))*(.66+.52*n1)*(.82+.36*b1.r);hp*=mix(vec3(1.),vec3(1.28,.98,.78),au_*.55+pr_*.5);he=mix(he,hp,.86);}
  vec3 so=mix(vec3(.115,.085,.052),vec3(.215,.165,.10),n1)*(.70+.35*n2+.35*n3);so=mix(so,vec3(.10,.17,.05),smoothstep(.50,.72,b1.r)*.6*(1.-au_));so=mix(so,mix(vec3(.34,.17,.065),vec3(.46,.31,.11),n3),au_*.62*smoothstep(.25,.6,n2+.2));so=mix(so,pB*(.60+.62*n1)*(.85+.3*b1.r),.88);
  vec3 ete=mix(he,so,smoothstep(2.5,8.,bo));
+ /* le sable pis le gravier des sablières : deux tons, des coulées, des traces de machines, du foin qui repousse sur le bord */float ps_=na.a>.01?smoothstep(.40,.60,na.a+(b2.g-.5)*.55+(b1.r-.5)*.35):0.;if(ps_>.004){vec3 g1=TL_uGr(vec3(w*.33,0.),.33).rgb,g2=TL_uGr(vec3(w.yx*.12+.31,0.),.12).rgb;float lg=dot(mix(g1,g2,mz),vec3(.33)),fi=texture2D(uBru,(mat2(.96,.28,-.28,.96)*w)*vec2(.21,.0043)).b,gr_=smoothstep(.42,.62,b1.g*.6+b2.r*.5-.05);vec3 sc=mix(vec3(.66,.53,.36),vec3(.47,.44,.40),gr_)*(.30+1.05*lg)*(.76+.40*b1.r);sc*=1.-.13*smoothstep(.50,.78,fi)*smoothstep(.40,.65,b1.b);sc=mix(sc,sc*vec3(.72,.66,.60),smoothstep(.56,.76,b3.g)*.7);ete=mix(ete,sc,ps_*(1.-.75*smoothstep(.70,.80,b2.r*.6+b1.g*.5)*smoothstep(1.,.55,na.a+(b1.r-.5)*.4)));}
  /* la forêt au loin */ne=ete;if(gLoin>0.){float t1=b3.b,t2=TL_uBru(mat2(.8,.6,-.6,.8)*w*.0052+.37,.0052).b,cn=smoothstep(-.30,.30,smoothstep(.25,.75,b1.r*.55+TL_uBru(w*.0009,.0009).r*.6-.05)*.95-.05-t1*.80+.22*t2);vec3 fe=mix(vec3(.085,.150,.040),vec3(.165,.235,.070),t2);if(pr_>.5)fe=mix(vec3(.20,.19,.10),vec3(.27,.30,.12),t2);if(au_>.5)fe=mix(mix(vec3(.34,.115,.045),vec3(.42,.235,.065),t2),vec3(.42,.33,.10),smoothstep(.40,.70,t1));fe=mix(fe,vec3(.035,.075,.040),cn*.92)*(.62+.72*t1);
  ne=mix(ete,fe,gLoin);}}
 /* au-delà des vraies rues, leur tracé reste visible */if(vD>330.){float ru=textureLod(uRu,natUV(w),0.).r*smoothstep(330.,420.,vD);ne=mix(ne,uSa<.5?vec3(.40,.42,.45):vec3(.20,.20,.205),ru*.85);}

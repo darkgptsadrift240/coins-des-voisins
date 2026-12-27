@@ -2,8 +2,8 @@
    L’hiver, la neige tient dessus ; le bas reste mouillé. */
 import * as THREE from 'three';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON,eauA,courant} from './terrain.js?v=2612270537';
-import {trou} from './relief.js?v=2612270537';
+import {SAISON,eauA,courant} from './terrain.js?v=2612270559';
+import {trou} from './relief.js?v=2612270559';
 const alea=g=>()=>(g=(g*48271)%2147483647)/2147483647;
 function caillou(gr,det){const R=alea(gr);let g=new THREE.IcosahedronGeometry(1,det);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-3);const p=g.attributes.position,s=gr*7.31,pl=[];/* quelques faces cassées, le reste usé par l’eau */for(let i=0;i<4;i++){const v=new THREE.Vector3(R()-.5,R()*.8-.1,R()-.5).normalize();pl.push([v,.66+R()*.2])}const v=new THREE.Vector3();
  for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j);let b=1+.15*Math.sin(v.x*3.1+s)*Math.sin(v.y*2.7+s*2)+.09*Math.sin(v.z*5.3+s*.7)+.035*Math.sin(v.x*11+v.z*9+s);v.multiplyScalar(b);for(const[n,d]of pl){const e=v.dot(n);if(e>d)v.addScaledVector(n,(d-e)*.82)}p.setXYZ(j,v.x,v.y*.68+.16,v.z)}g.computeVertexNormals();return g}

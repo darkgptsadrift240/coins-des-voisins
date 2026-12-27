@@ -11,7 +11,7 @@ const bordDe=(P,x,z)=>{let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){cons
 /* le p’tit lac au complet : prend la place de la carte grossière ; null = ailleurs */
 export function lacA(x,z){for(const l of lacs){if(x<l.x1||x>l.x2||z<l.z1||z>l.z2)continue;let d=1e9,k=dans(l.P[0],x,z);for(let i=0;i<l.P.length;i++){d=Math.min(d,bordDe(l.P[i],x,z));if(i&&dans(l.P[i],x,z))k=false}if(d<13||k)return k?-d:d}return null}
 /* sur le tablier d’un pont ? */
-const tabliers=[];export const surPont=(x,z,m=0)=>tabliers.some(o=>{const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.s+dz*o.c)<o.L/2+m&&Math.abs(dx*o.c-dz*o.s)<o.w/2+m});
+const tabliers=[];export const ajouterTablier=o=>{tabliers.push(o)};export const surPont=(x,z,m=0)=>tabliers.some(o=>{const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.s+dz*o.c)<o.L/2+m&&Math.abs(dx*o.c-dz*o.s)<o.w/2+m});
 export function preparerRuisseaux(D,X){if(scene)return;scene=new THREE.Scene();scene.matrixAutoUpdate=false;const P=[],A=[],I=[];
  for(const r of D.ruisseaux){const p=r.p,w=r.w||.85,E=w+4;for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l,o=P.length/3;for(const s of[-1,0,1]){P.push(p[i][0]+X-dz*s*E,0,p[i][1]+dx*s*E);A.push(s?4:-w,dx,dz)}if(i<p.length-1){I.push(o,o+1,o+3,o+1,o+4,o+3,o+1,o+2,o+4,o+2,o+5,o+4);
    const q=p[i+1],vx=q[0]-p[i][0],vz=q[1]-p[i][1],s=[p[i][0],p[i][1],vx,vz,vx*vx+vz*vz||1,w],m=w+5;for(let a=Math.floor((Math.min(p[i][0],q[0])-m)/C);a<=Math.floor((Math.max(p[i][0],q[0])+m)/C);a++)for(let b=Math.floor((Math.min(p[i][1],q[1])-m)/C);b<=Math.floor((Math.max(p[i][1],q[1])+m)/C);b++){const k=cle(a,b);(cases.get(k)||cases.set(k,[]).get(k)).push(s)}}}}

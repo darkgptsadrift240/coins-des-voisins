@@ -1,5 +1,5 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612270537';
+import {carteDonnees} from './donnees.js?v=2612270559';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -91,6 +91,7 @@ export function carte(k){
   if(zoom>.3){const vus=[];const parLong=D.parLong||(D.parLong=[...D.rues].filter(r=>r.n).sort((a,b)=>b.p.length-a.p.length));
    for(const rue of parLong){if(vus.some(v=>v===rue.n))continue;vus.push(rue.n);const i=Math.max(1,rue.p.length>>1),a=rue.p[i-1],b=rue.p[i];let an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const [x,y]=P((a[0]+b[0])/2,(a[1]+b[1])/2);if(x<0||y<0||x>w||y>h)continue;g.save();g.translate(x,y);g.rotate(an);ecrire(rue.n,0,0,11,'#38404c');g.restore()}
    if(zoom>.5){const vu=new Set();for(const r of D.sentiers){if(!r.n||vu.has(r.n))continue;const m_=r.p[r.p.length>>1],[x,y]=P(m_[0],m_[1]);if(x<0||y<0||x>w||y>h)continue;vu.add(r.n);ecrire(r.n,x,y,10,'#7a5a34')}}}
+  /* le nom des lacs */if(zoom>.10)for(const q of D.noms||[]){const[x,y]=P(q.x,q.z);if(x>0&&y>0&&x<w&&y<h)ecrire(q.n,x,y,zoom>.3?13:11,'#1f6ea8')}
   {const B=[];for(const [t,x,z] of reperes()){const [px,py]=P(x,z);if(px<-60||py<-20||px>w+60||py>h+20)continue;g.font='600 12.5px system-ui';let l=g.measureText(t).width/2+4,q=t;/* si ça se pile dessus, on garde juste l’icône */const pile=()=>B.some(b=>Math.abs(b[0]-px)<b[2]+l&&Math.abs(b[1]-py)<15);if(pile()){q=t.split(' ')[0];l=9}B.push([px,py,l]);ecrire(q,px,py,q===t?12.5:15,'#7a2f66')}}
   {const e=k.guide?.epingle();if(e)pin(g,...P(e.x,e.z),13)}
   fleche(g,...P(m.x,m.z),Math.atan2(m.dz,m.dx)+Math.PI/2,11);

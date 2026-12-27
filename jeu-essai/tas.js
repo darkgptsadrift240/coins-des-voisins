@@ -1,7 +1,7 @@
 /* Un tas de morceaux par matière : on empile des boîtes pis des panneaux avec des textures à la vraie échelle (en mètres), pis ça sort en un seul objet par matière. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {tex} from './sol.js?v=2612270537';
+import {tex} from './sol.js?v=2612270559';
 const TL=new THREE.TextureLoader(),MM=new Map();
 /* une matière réutilisée partout : [photo, relief, grandeur en mètres, options] */
 const CAT={brique:['../brique.jpg','../brique_b.jpg',2.2,{roughness:.9,bump:1}],beton:['beton.jpg','beton_n.jpg',2.6,{roughness:.88}],toit:['toit.jpg','toit_n.jpg',2.2,{roughness:.9}],stat:['stat.jpg','stat_n.jpg',6,{roughness:1,r:'stat_r.jpg'}],lino:['lino.jpg','lino_n.jpg',2.4,{roughness:.42}],lamine:['lamine.jpg','lamine_n.jpg',2.2,{roughness:.45}],ceram:['ceram.jpg','ceram_n.jpg',1.5,{roughness:.28}],vinyle:['vinyle.jpg','vinyle_n.jpg',2.4,{roughness:.24}],granit:['granit.jpg','granit_n.jpg',2.2,{roughness:.30}],marbre:['marbre.jpg','marbre_n.jpg',2.4,{roughness:.22}],parquet:['parquet.jpg','parquet_n.jpg',2.0,{roughness:.42}]};
