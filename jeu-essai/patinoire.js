@@ -1,13 +1,14 @@
 /* La patinoire du village : du hockey de fond de cour. Tu chausses tes patins, tu joues avec le monde du coin. Tout le monde est inventé. */
+import {SAISON} from './terrain.js?v=2612262347';
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2612262320';
-import {bulle} from './village.js?v=2612262320';
+import {bras} from './foule.js?v=2612262347';
+import {bulle} from './village.js?v=2612262347';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),H=(a,b)=>a+Math.random()*(b-a),A=L=>L[Math.random()*L.length|0];
 export const HL=13,HW=7;const GL=10.9,BUT=.95,RC=3.4;/* demi-longueur, demi-largeur, ligne des buts, demi-but, coin rond */
 const PORTE=8.6;/* la p'tite porte, côté rue */
 const DITS={but:['Ça compte !','Quel beau but !','En plein dans l’filet !','Woooh ! Lui, y l’a pas vu passer.'],arret:['Pas aujourd’hui !','Je l’ai !','Bel essai !'],vole:['Merci pour la rondelle !','Envoye, patine !','Oups, c’est à moi.']};
 export function patinoire(k){
- const {vil,groupe,RX,petit,scene}=k,L=vil.places.patin;if(!L)return null;
+ const {vil,groupe,RX,petit,scene}=k,L=vil.places.patin;/* l’été, y a plus de glace */if(!L||SAISON.value)return null;
  const C=Math.cos(L.t),S=Math.sin(L.t),w=(u,v)=>[L.x+u*C+v*S,L.z-u*S+v*C],loc=(x,z)=>{const a=x-L.x,b=z-L.z;return[a*C-b*S,a*S+b*C]},cap=(du,dv)=>Math.atan2(du*C+dv*S,-du*S+dv*C);
  /* ---------- la glace, les bandes, les buts, la cabane ---------- */
  const cs=vil.caisse(L.x,L.z),met=(nom,u,y,v,ry,sx,sy,sz,c)=>{const [x,z]=w(u,v);vil.met(nom,x,y,z,L.t+ry,sx,sy,sz,c,cs)};
