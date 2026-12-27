@@ -65,7 +65,7 @@ export function carte(k){
  function fleche(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-t);g.lineTo(t*.7,t*.8);g.lineTo(0,t*.4);g.lineTo(-t*.7,t*.8);g.closePath();g.fillStyle='#1e6fe0';g.strokeStyle='#fff';g.lineWidth=t*.28;g.stroke();g.fill();g.restore()}
 
  function dessinerMini(m,vers){
-  const g=cm.getContext('2d'),W=cm.width,ech=1.25,tourne=-Math.PI/2-Math.atan2(vers.dz,vers.dx);
+  const g=cm.getContext('2d'),W=cm.width,ech=k.vite?.()>14?.82:k.vite?.()>7?1.02:1.25,tourne=-Math.PI/2-Math.atan2(vers.dz,vers.dx);
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#eef1ee';g.fillRect(0,0,W,W);
   g.translate(W/2,W/2);g.rotate(tourne);g.scale(ech,ech);g.translate(-m.x,-m.z);fond(g,ech);chemin(g,ech);const e_=k.guide?.epingle(),M_=e_&&g.getTransform().transformPoint(new DOMPoint(e_.x,e_.z));
   g.setTransform(1,0,0,1,0,0);

@@ -1,9 +1,9 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612261939';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612261939';
-import {bulle} from './village.js?v=2612261939';
+import {tolier} from './cabosse.js?v=2612262010';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612262010';
+import {bulle} from './village.js?v=2612262010';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 export function circulation(k){
@@ -43,6 +43,14 @@ export function circulation(k){
  function toi(){const p=k.position(),a=k.enAuto(),d=a?k.dim():[.35,.35];return{x:p.x-RX,z:p.z,l:Math.max(...d),w:d[0],v:k.vitesse(),a}}
  /* la vitesse permise pour pas rentrer dans une affaire en avant */
  function devant(o,x,z,r,vx=0,vz=0){const s=Math.sin(o.cap),c=Math.cos(o.cap),dx=x-o.x,dz=z-o.z,f=dx*s+dz*c,la=Math.abs(dx*c-dz*s);if(f<0||f>34||la>1.05+Math.min(1.3,r))return 99;const reste=f-o.V.L/2-r-2.2;return reste<=0?0:Math.sqrt(2*3.6*reste)+Math.max(0,vx*s+vz*c)*.6}
+ /* qui passe en premier : les urgences, la grand-rue, celui qui roule déjà, pis sinon le plus vieux */let no=0;const prio=o=>(o.gyroAuto?100:0)+(o.gere?60:0)+(o.special?30:0)+(o.q[Math.min(o.q.length-1,Math.floor(o.u)+1)]?.[3]?10:0)+(o.vit>1.2?4:0)-(o.no??=++no)*.001;
+ /* le point (x,z) est-il dans la caisse de a, rendue à (ax,az,cap) ? */const dansCaisse=(x,z,a,ax,az,cap,M)=>{const dx=x-ax,dz=z-az,s=Math.sin(cap),c=Math.cos(cap);return Math.abs(dx*c-dz*s)<a.V.l/2+M&&Math.abs(dx*s+dz*c)<a.V.L/2+M};
+ /* jusqu’où je peux avancer sans rentrer dans personne : chaque bout de mon chemin contre où les autres sont, pis où ils s’en vont */
+ function chemin(o){const pr=L.filter(a=>a!==o&&Math.abs(a.x-o.x)<44&&Math.abs(a.z-o.z)<44);if(!pr.length)return{v:99};const M=o.V.l/2*.86,F=o.V.L/2,moiP=prio(o);let best={v:99};
+  for(let i=0;i<9;i++){const d=F+.6+i*1.9,P=sur(o,d),t=i*1.9/Math.max(3,o.vit);for(const a of pr){let ici=dansCaisse(P[0],P[1],a,a.x,a.z,a.cap,M);/* s’il est déjà en arrière de mon nez pis qu’il me suit, c’est à lui de freiner */
+    if(!ici&&!a.gere&&a.vit>.6&&prio(a)>moiP&&t>.1){const Q=sur(a,a.vit*t);ici=dansCaisse(P[0],P[1],a,Q[0],Q[1],a.cap,M+.35)}
+    if(ici){const reste=i*1.9-.9,suit=Math.cos(a.cap-o.cap)>.6?a.vit*.75:0,v=reste<=0?0:Math.sqrt(2*4.2*reste)+suit;if(v<best.v)best={v,a}}}if(best.v<99)break}
+  return best}
  /* est-ce qu’un véhicule est là ? (coordonnées de la carte) ; pour les murs de ton char pis de tes pieds */
  function plein(x,z,M=.12){for(const o of L){if(o.passe>T)continue;const dx=x-o.x,dz=z-o.z,R=o.V.L/2+1;if(dx>R||dx<-R||dz>R||dz<-R)continue;const s=Math.sin(o.cap),c=Math.cos(o.cap);if(Math.abs(dx*c-dz*s)<o.V.l*.42+M&&Math.abs(dx*s+dz*c)<o.V.L/2+M){o.vu=T;return true}}return false}
  /* ---------- les vidanges : il arrête aux bacs, il les vide, il repart ---------- */
@@ -59,21 +67,26 @@ export function circulation(k){
   while(o.arrets.length&&(o.arrets[0].n<o.u-1))o.arrets.shift();
   /* les lumières */if(!o.gyroAuto)for(const n of k.feux?.()||[]){const dx=o.x-n.x,dz=o.z-n.z;if(dx*dx+dz*dz>2600)continue;for(const b of n.b){const al=dx*b.dx+dz*b.dz,la=dx*b.dz-dz*b.dx;if(Math.abs(la)<b.hw+1.2&&-(s*b.dx+c*b.dz)>.6&&al>b.e){const e=k.etatFeux()[b.phase],reste=al-b.e-o.V.L/2-.6;if(e!==2&&reste>-1.6&&!(e===1&&reste<o.vit*.9))max=Math.min(max,reste<=.2?0:Math.sqrt(2*3*reste))}}}
   /* les enfants d’abord */{const l=k.limite?.(o.x+RX,o.z,s*Math.max(1,o.vit),c*Math.max(1,o.vit),o.V.L/2)??99;if(l<98)max=Math.min(max,l<.8?0:l)}
-  /* les autres, pis toi */let gene=null;for(const a of L){if(a===o)continue;const m=devant(o,a.x,a.z,a.V.L*.42,Math.sin(a.cap)*a.vit,Math.cos(a.cap)*a.vit);if(m<max){max=m;if(m<.5)gene=a}}
+  /* les autres, pis toi */let gene=null;{const m=chemin(o);if(m.v<max){max=m.v;if(m.v<.6)gene=m.a}}
+  /* une urgence s’en vient : on se tasse à droite pis on ralentit */if(!o.gyroAuto&&!o.gere){let u=false;for(const a of L)if(a.gyroAuto&&a!==o){const dx=o.x-a.x,dz=o.z-a.z;if(Math.hypot(dx,dz)<46&&dx*Math.sin(a.cap)+dz*Math.cos(a.cap)>-6)u=true}o.tasse=u;if(u)max=Math.min(max,o.vit>2?2.4:1.2)}
+ for(const a of L){if(a===o)continue;const m=devant(o,a.x,a.z,a.V.L*.42,Math.sin(a.cap)*a.vit,Math.cos(a.cap)*a.vit);if(m<max){max=m;if(m<.5)gene=a}}
   /* deux chars pognés ensemble : après un p’tit moment, on se passe au travers jusqu’à être dépris */if(moi.a){const d=Math.hypot(o.x-moi.x,o.z-moi.z),pr=(o.V.L/2+moi.l)*.86;if(o.passe>T){if(d<pr)o.passe=Math.max(o.passe,T+.35)}else if(o.vu>T-.12){o.colle=(o.colle||0)+dt;if(o.colle>.75){o.passe=T+1.6;o.colle=0}}else o.colle=Math.max(0,(o.colle||0)-dt)}
   /* le contrecoup */if(o.vy!==undefined&&o.vy!==null){o.vy-=9.8*dt;o.py=(o.py||0)+o.vy*dt;if(o.py<=0){o.py=0;o.vy=o.vy<-.8?-o.vy*.3:0}for(const[p,w]of[['rx','wx'],['rz','wz']]){o[w]=(o[w]||0)+(-(o[p]||0)*150-(o[w]||0)*8)*dt;o[p]=(o[p]||0)+o[w]*dt}if(!o.vy&&!o.py&&Math.abs(o.rx)+Math.abs(o.rz)+Math.abs(o.wx)+Math.abs(o.wz)<.02){o.vy=null;o.rx=o.rz=0}poser(o)}
   if(o.kr){o.pr=Math.max(-1.1,Math.min(1.1,(o.pr||0)+o.kr*dt));o.kr*=Math.exp(-dt*3.2);if(Math.abs(o.kr)<.02)o.kr=0;poser(o)}else if(o.pr){o.pr*=o.vit>.5?Math.exp(-dt*1.5):1;if(Math.abs(o.pr)<.004)o.pr=0}
   /* poussé par le choc, il revient tranquillement dans sa voie */if(o.kv){o.px=(o.px||0)+o.kv[0]*dt;o.pz=(o.pz||0)+o.kv[1]*dt;const f=Math.exp(-dt*3.4);o.kv[0]*=f;o.kv[1]*=f;if(Math.hypot(...o.kv)<.05)o.kv=null;poser(o)}else if(o.px||o.pz){const f=o.vit>.5?Math.exp(-dt*.9):1;o.px*=f;o.pz*=f;if(Math.hypot(o.px,o.pz)<.02)o.px=o.pz=0}
   if(!(o.passe>T)){const m=devant(o,moi.x,moi.z,moi.l,Math.sin(k.cap())*moi.v,Math.cos(k.cap())*moi.v);if(m<max){max=m;if(m<.5)gene='toi'}}
   if(o.choc>0){o.choc-=dt;max=0}
-  if(o.arret){max=Math.min(max,o.arret(dt,o))}
+  if(o.arret){max=Math.min(max,o.arret(dt,o))}else if(o.special&&o.fin){/* rendu au bout de son trajet, il s’arrête là */const r=(o.q.length-1.6-o.u)*4;max=Math.min(max,r<=0?0:Math.sqrt(2*3*r))}
   if(o.V.nom==='vidanges')max=Math.min(max,vidanges(o,dt));
   if(o.V.nom==='autobus'&&ec&&!o.gyroAuto){const d=Math.hypot(ec.x-o.x,ec.z-o.z);if(o.e==='roule'&&d<16&&!o.fait){o.e='ecole';o.t=9;o.V.feux(true);o.fait=true}if(o.e==='ecole'){max=0;if((o.t-=dt)<0){o.e='roule';o.V.feux(false)}}}
   /* pris derrière une affaire qui bouge pas : un p’tit coup de klaxon, pis il contourne */if(gene&&o.vit<.4&&o.e==='roule'){o.bloque+=dt;if(gene==='toi'&&o.bloque>4&&!o.jase){o.jase=true;parler(o,A(DITS.attend));k.klaxon?.(o)}}else if(o.vit>1){o.bloque=Math.max(0,o.bloque-dt*2);if(!o.bloque)o.jase=false}
-  const contourne=o.bloque>6.5&&!L.some(a=>a!==o&&Math.hypot(a.x-o.x,a.z-o.z)<30&&Math.cos(a.cap-o.cap)<-.3);if(contourne)o.ct=5;o.ct=Math.max(0,(o.ct||0)-dt);const veut=o.ct>0?-4.1:0;o.dec+=(veut-o.dec)*Math.min(1,dt*1.1);if(o.ct>0&&o.dec<-2.4)max=Math.max(max,2.6);
+  const contourne=o.bloque>6.5&&!L.some(a=>a!==o&&Math.hypot(a.x-o.x,a.z-o.z)<30&&Math.cos(a.cap-o.cap)<-.3);if(contourne)o.ct=5;o.ct=Math.max(0,(o.ct||0)-dt);const veut=o.ct>0?-4.1:o.tasse?.95:0;o.dec+=(veut-o.dec)*Math.min(1,dt*1.1);if(o.ct>0&&o.dec<-2.4)max=Math.max(max,2.6);
+  /* nez à nez, coincés tous les deux : le moins pressé recule */o.gene=gene;if(gene&&gene!=='toi'&&gene.gene===o&&o.vit<.2&&gene.vit<.2&&prio(o)<prio(gene)){o.recul=(o.recul||0)+dt;if(o.recul>1.6){const A=sur(o,-(o.V.L/2+1.4));if(!L.some(a=>a!==o&&dansCaisse(A[0],A[1],a,a.x,a.z,a.cap,1))&&o.u>1.6){const n=sur(o,-1.3*dt);o.u=Math.max(1.2,n[2]);poser(o);o.V.tourner(-1.3*dt)}if(o.recul>5.5)o.recul=0}return finir(o,dt,moi,true,max)}else o.recul=0;
   const f=max<o.vit;o.vit+=Math.max(-(f?7.5:0)*dt,Math.min(2.5*dt*(o.auto?1.25:o.gyroAuto?1.5:.85),max-o.vit));if(o.vit<.03&&max<.05)o.vit=0;
   const d=o.vit*dt;if(d>0){const n=sur(o,d);o.u=n[2];const dc=poser(o);o.V.tourner(d);o.br=(o.br||0)+(Math.max(-.55,Math.min(.55,dc/Math.max(.001,d)*o.V.L*.55))-(o.br||0))*Math.min(1,dt*6);o.V.braquer(o.br)}
-  if(o.u>40){const w=Math.floor(o.u)-8;o.q.splice(0,w);o.u-=w;for(const a of o.arrets)a.n-=w}allonger(o);
+  if(o.u>40&&o.u<o.q.length){const w=Math.floor(o.u)-8;o.q.splice(0,w);o.u-=w;for(const a of o.arrets)a.n-=w}allonger(o);
+  finir(o,dt,moi,f,max)}
+ function finir(o,dt,moi,f,max){const s=Math.sin(o.cap),c=Math.cos(o.cap);
   o.V.phares(k.nuit(),f&&max<o.vit+.5&&o.vit>.2||o.vit===0);o.V.maj(dt);
   if(o.b&&T>o.bT){o.b.removeFromParent();o.b.material.map.dispose();o.b=null}
   /* tu viens de rentrer dedans */if((o.coup>2.4||o.vu===T&&Math.abs(moi.v)>2.4)&&moi.a&&!(o.choc>0)&&T-(o.dernier||-99)>5){o.dernier=T;o.choc=o.gyroAuto?.6:3.0;{const f=Math.min(5.5,Math.max(o.coup||0,Math.abs(moi.v))*.42)*(o.auto?1:.4),dx=o.x-moi.x,dz=o.z-moi.z,l=Math.hypot(dx,dz)||1,c=o.coupCap??k.cap();o.kv=[(dx/l*.5+Math.sin(c)*.5)*f,(dz/l*.5+Math.cos(c)*.5)*f];/* sa tôle rentre, il saute pis il pivote */const P_=o.coupP||[o.x-dx/l*o.V.l*.5,o.z-dz/l*o.V.l*.5],s_=Math.sin(o.cap),c_=Math.cos(o.cap),ex=P_[0]-o.x,ez=P_[1]-o.z,lx=ex*c_-ez*s_,lz=ex*s_+ez*c_,F=Math.min(1,Math.max(o.coup||0,Math.abs(moi.v))/14),dx_=Math.sin(c)*c_-Math.cos(c)*s_,dz_=Math.sin(c)*s_+Math.cos(c)*c_;(o.V.tole||(o.V.tole=tolier(o.V.g))).cogner(new THREE.Vector3(Math.max(-o.V.l/2,Math.min(o.V.l/2,lx)),.55,Math.max(-o.V.L/2,Math.min(o.V.L/2,lz))),new THREE.Vector3(dx_,-.1,dz_),F);o.kr=(lz*dx_-lx*dz_)*F*(o.auto?1.5:.35);o.vy=(.6+2.2*F)*(o.auto?1:.35);o.wz=dx_*F*3.2;o.wx=dz_*F*2.2;o.coup=0}o.V.feux(o.V.gyro()||!o.auto);parler(o,A(DITS.choc));k.mal?.(3,'💥 T’as accroché un char');k.klaxon?.(o)}
@@ -88,7 +101,7 @@ export function circulation(k){
   envoyer(V,q,plus={}){const o={V,v:q[0][4],i:0,d:1,q,u:1.2,arrets:[],dec:0,vit:0,x:q[0][0],z:q[0][1],allure:1,bloque:0,choc:0,e:'roule',t:0,fin:true,special:true,...plus};scene.add(V.g);poser(o);L.push(o);return o},
   maj(dt,la){if(!la||!k.voies()){if(L.length)vider();return}if(!voies)preparer();if(!voies.length||dt<=0)return;T+=dt;const moi=toi();
    const n=L.filter(o=>!o.special).length;if(n<MAX&&!charge&&(naissance-=dt)<0){naissance=n<2?.8:H(3,7);naitre(n<2?{min:70,max:200}:null)}
-   for(const o of[...L]){if(o.gere){o.V.maj(dt);continue}avancer(o,dt,moi);const d=Math.hypot(o.x-moi.x,o.z-moi.z);if(!o.special&&(d>290||o.fin&&o.u>o.q.length-4&&d>40))enlever(o);else if(!o.special&&o.fin&&o.u>o.q.length-3.2){/* un cul-de-sac : il se vire de bord */const v=o.v,i=o.d>0?v.p.length-2:1;o.d*=-1;o.i=i;o.q=o.q.slice(-3).reverse().map(a=>[...a]);o.u=1;o.fin=false;o.arrets=[];allonger(o)}}
+   for(const o of[...L]){if(o.gere){o.V.maj(dt);continue}avancer(o,dt,moi);const d=Math.hypot(o.x-moi.x,o.z-moi.z);if(!o.special&&(d>290||o.fin&&o.u>o.q.length-4&&d>40))enlever(o);else if(!o.special&&o.fin&&o.u>o.q.length-3.2){/* un cul-de-sac : il se vire de bord */const v=o.v,i=o.d>0?v.p.length-2:1;o.d*=-1;o.i=i;o.q=o.q.slice(-3).reverse().map(a=>[...a]);o.u=1;o.fin=false;o.arrets=[];const x0=o.x,z0=o.z;allonger(o);o.px=o.pz=0;poser(o);o.px=x0-o.x;o.pz=z0-o.z;o.pr=Math.PI;poser(o)}}
    majPoudre(dt);
    /* la police : à plus de 110, elle te flashe */if(moi.a&&Math.abs(moi.v)*6.2>112&&T-ticket>45){const p=L.find(o=>o.V.nom==='police'&&!o.gyroAuto&&Math.hypot(o.x-moi.x,o.z-moi.z)<42);if(p){ticket=T;p.V.feux(true);setTimeout(()=>p.V.feux(false),9000);const a=Math.min(15,Math.max(0,k.solde?.()||0));if(a&&!k.patron?.())k.depenser?.(a);k.sirene?.(p,1.6);k.mal?.(4,'🚓 Flashé à '+Math.round(Math.abs(moi.v)*6.2)+' km/h ! Contravention : '+a+' points')}}},
   etat:()=>L.map(o=>[o.V.nom,+o.x.toFixed(1),+o.z.toFixed(1),+o.vit.toFixed(1),o.e])}}
