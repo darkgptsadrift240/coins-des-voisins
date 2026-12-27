@@ -1,0 +1,1 @@
+cd /home/claude/drift; for t in "$@"; do f=t$t.py; [ "$t" = fumee ] && f=fumee.py; echo "=== $t"; timeout 560 python3 $f 2>&1 | grep -v "HTTP/1\|code 404\|^C \|^CON" | grep "CHEC\|ERR\|Error\|^[0-9]* / \|^[0-9]*/" | cut -c1-420; done; echo FINI

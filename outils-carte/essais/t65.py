@@ -13,7 +13,7 @@ async def main():
             await ev("()=>__j.avancer(4,.05)");await p.wait_for_timeout(150)
         r=None
         for i in range(12):
-            r=await ev("async()=>{const c=__j.circ;c.preparer();let o=c.tous.find(o=>o.auto);if(!o)o=await c.naitre({min:20,max:400,nom:'pickup'});if(!o)return null;window.O_=o;__j.avancer(6,.05);const X=7000;const s=Math.sin(o.cap),k=Math.cos(o.cap);__j.voyager(X+o.x-s*(o.V.L/2+9),o.z-k*(o.V.L/2+9),o.cap);return[o.x,o.z,o.cap]}")
+            r=await ev("async()=>{const c=__j.circ;c.preparer();let o=c.tous.find(o=>o.auto);if(!o)o=await c.naitre({min:20,max:200,nom:'pickup'});if(!o)return null;window.O_=o;__j.avancer(6,.05);const X=7000;const s=Math.sin(o.cap),k=Math.cos(o.cap);__j.voyager(X+o.x-s*(o.V.L/2+9),o.z-k*(o.V.L/2+9),o.cap);return[o.x,o.z,o.cap]}")
             if r:break
             await ev("()=>__j.avancer(20,.05)");await p.wait_for_timeout(400)
         dit(r,'un pick-up dans la rue')

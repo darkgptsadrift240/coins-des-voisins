@@ -1,0 +1,2 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {getBounds} from '@gltf-transform/functions';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);for(const f of process.argv.slice(2)){const q=await io.read(f);const b=getBounds(q.getRoot().listScenes()[0]);console.log(f.split('/').pop(),b.min.map(v=>v.toFixed(2)),b.max.map(v=>v.toFixed(2)),q.getRoot().listMaterials().map(m=>m.getName()+m.getBaseColorTexture()?.getSize()))}

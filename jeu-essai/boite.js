@@ -29,6 +29,8 @@ export function boite(){
   sauter(){M.mort[cle]=1;garder();chaud=1;saute=true},reparer(){reparerMoteur(cle);chaud=0;tr=RALENTI;r=1},chauffer(v){chaud=v},
   /* la force aux roues en manuelle : rien au rupteur, pas grand-chose trop bas */
   couple(v,ref){const p=Math.abs(v)/(ref*RAPPORTS[r]);return p>=1.005||passe>0?0:FORCE[r]*(.45+1.1*p-.65*p*p)},
+  /* la même chose pour la vraie physique : la force par unité de puissance dans ce rapport-là */
+  tire(v,ref){const p=Math.abs(v)/(ref*RAPPORTS[r]);return p>=1.005||passe>0?0:(1.95-.95*p)/(ref*RAPPORTS[r])},
   /* trop vite pour le rapport : le moteur retient */
   retient(v,ref){const p=Math.abs(v)/(ref*RAPPORTS[r]);return p>1.01?Math.min(9,(p-1)*26):0},
   /* v : la vitesse ; ref : la pointe du char ; max : ce qu'il peut faire ici ; gaz, frein 0-1 ; sport : sur la piste ; gl : à quel point ça glisse ; sur place : les gaz pis le frein à bras */
