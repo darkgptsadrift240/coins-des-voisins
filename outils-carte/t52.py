@@ -1,0 +1,43 @@
+# la course de kayak passe devant le party, pis à deux on débarque à deux
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+import base64
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8897,larg=1180,haut=660);ev=p.evaluate;er=[];p.on('pageerror',lambda e:(er.append(str(e)[:400]),print('ERR',str(e)[:400])))
+        async def prend(f):open(f,'wb').write(base64.b64decode((await ev("()=>{__j.montrer();return document.querySelector('canvas').toDataURL('image/jpeg',.88)}")).split(',')[1]))
+        await ev("()=>{__j.R.setAnimationLoop(null);localStorage.removeItem('chezmoi_kayak')}")
+        # à partir de chez nous, sans avoir jamais ouvert le party
+        await ev("()=>{__j.rame.accueil(2);document.getElementById('kpartir').click()}")
+        await p.wait_for_function("()=>{__j.avancer(1,.05);return __j.rame.actif()}",timeout=90000,polling=300)
+        ok('le party est prêt avant de partir',await ev("()=>!!__j.bord.groupe()"))
+        r=await ev("()=>{__j.avancer(80,.05);const a=__j.rame.axe;__j.rame.placer(a[262].x,a[262].z,0);__j.touches.a=1;__j.avancer(60,.05);__j.montrer();return __j.rame.etat()}");await p.screenshot(path='/tmp/k0.jpg',type='jpeg',quality=86)
+        await ev("()=>{const a=__j.rame.axe;__j.rame.placer(a[289].x,a[289].z,0);__j.avancer(24,.05)}")
+        await p.wait_for_function("()=>{if(!__j.bord.pagaye?.actif())__j.avancer(1,.05);return __j.bord.pagaye?.actif()}",timeout=90000,polling=200)
+        r=await ev("()=>{const e=__j.bord.pagaye.etat(),C=__j.bord.pagaye.course.C;return[e.duo,e.v,C.t,C.nb,C.manq,__j.rame.actif(),document.body.classList.contains('kayak'),__j.bord.pagaye.compagnon.etat()]}")
+        ok('on ressort devant le party, à deux, le chrono continue',r[0]==1 and r[1]>2.5 and r[2]>3 and r[3]==19 and not r[5] and not r[6] and r[7]=='kayak',r)
+        await p.wait_for_timeout(600);await ev("()=>__j.avancer(16,.05)");await prend('/tmp/k1.jpg')
+        P0=await ev("()=>{const C=__j.bord.pagaye.course.C;return[C.portes,C.manq]}")
+        rob="""n=>{const K=__j.bord.pagaye,T=K.course.trajet,t=__j.touches;let im=0;while(im++<n&&K.course.C&&!K.course.C.fini){const e=K.etat(),q=T[K.course.C.n];if(!q)break;const d=Math.hypot(q.x-e.x,q.z-e.z),o=Math.min(2.2,d*.3),a=Math.atan2(q.x-q.dx*o-e.x,q.z-q.dz*o-e.z)-e.cap,x=Math.atan2(Math.sin(a),Math.cos(a));t.a=Math.abs(x)<1.1?1:0;t.g=x>.07?1:0;t.d=x<-.07?1:0;__j.avancer(1,.05);if(K.course.C&&K.course.C.n>=__arr)break}t.a=t.g=t.d=t.r=0;const C=K.course.C;return[im,C&&C.n,C&&C.portes,C&&C.manq,C&&C.t,C&&C.fini]}"""
+        await ev("()=>{window.__arr=3}");r=await ev(rob,600);await ev("()=>{__j.touches.a=1;__j.avancer(14,.05);__j.touches.a=0}");await prend('/tmp/k2.jpg');await p.screenshot(path='/tmp/k2b.jpg',type='jpeg',quality=86)
+        ok('les trois premières portes',r[1]==3 and r[2]==P0[0]+3 and r[3]==P0[1],(P0,r))
+        await ev("()=>{window.__arr=4}");r=await ev(rob,400);await ev("()=>{const c=__j.cam;__j.montrer();const g=__j.bord.groupe().position.y;c.position.set(2400+1.5,g+2.2,-8.6);c.lookAt(2400+7,g+.9,-30);c.updateMatrixWorld();__j.R.render(__j.persos.dehors.g.parent,c)}");await p.screenshot(path='/tmp/k3.jpg',type='jpeg',quality=86)
+        await ev("()=>{window.__arr=9}");r=await ev(rob,900);await prend('/tmp/k4.jpg')
+        await ev("()=>{window.__arr=99}");r=await ev(rob,1500);ok('le tour de l’île pis l’arrivée devant la scène',r[5] and r[2]>=P0[0]+9 and r[3]<=P0[1]+1,(P0,r))
+        r=await ev("()=>[localStorage.getItem('chezmoi_kayak'),__j.rame.stat(),document.getElementById('kchr').hidden]");ok('le record est gardé',r[1]>20 and r[2],r);await prend('/tmp/k5.jpg');await p.screenshot(path='/tmp/k5b.jpg',type='jpeg',quality=86)
+        r=await ev("()=>{let i=0;for(;i<1400&&__j.bord.pagaye.actif();i++)__j.avancer(1,.05);const q=__j.persos.dehors.g.position;return[i*.05,q.x-2400,q.z,__j.bord.pagaye.compagnon.ou(),__j.bord.pagaye.compagnon.etat()]}")
+        ok('le kayak rentre tout seul, on débarque à deux',r[0]<45 and abs(r[1]+12.2)<.1 and r[4]=='fete' and abs(r[3][0]+12.1)<.1 and r[3][1]<-9,r)
+        await ev("()=>__j.avancer(14,.05)");await prend('/tmp/k6.jpg');await p.screenshot(path='/tmp/k6b.jpg',type='jpeg',quality=86)
+        r=await ev("()=>{const L=[];let av='';for(let i=0;i<2600;i++){__j.avancer(1,.05);const c=__j.bord.pagaye.compagnon,e=c.etat();if(e!==av){av=e;L.push([e,+(i*.05).toFixed(1),...c.ou().map(v=>+v.toFixed(1))]);if(e==='attend'){const P=__j.persos.dehors;P.g.position.set(2400-12.2,0,-7.6)}}if(e==='danse')break}return L}")
+        ok('l’autre marche jusqu’à la plage, t’attend, pis s’en va danser',[x[0] for x in r]==['fete','quai','attend','bye','va','danse'] and r[-1][2]>3.2,r)
+        await ev("()=>{const I=__j.bord.pagaye.compagnon.I;__j.avancer(30,.05);__j.montrer();const c=__j.cam,q=I.racine.position,g=__j.bord.groupe().position.y;c.position.set(2400+q.x+1.6,g+1.7,q.z-2.0);c.lookAt(2400+q.x,g+1.1,q.z);c.updateMatrixWorld();__j.R.render(__j.persos.dehors.g.parent,c)}");await p.screenshot(path='/tmp/k7.jpg',type='jpeg',quality=86)
+        # la balade tout seul, pis sauter des portes
+        await ev("()=>{__j.rame.places(1);__j.rame.partir('balade');__j.avancer(4,.05);const a=__j.rame.axe;__j.rame.placer(a[289].x,a[289].z,0);__j.touches.a=1;__j.avancer(24,.05);__j.touches.a=0}")
+        await p.wait_for_function("()=>{if(!__j.bord.pagaye?.actif())__j.avancer(1,.05);return __j.bord.pagaye?.actif()}",timeout=30000,polling=200)
+        r=await ev("()=>{const K=__j.bord.pagaye,a=K.etat();let i=0;for(;i<1200&&K.actif();i++)__j.avancer(1,.05);return[a.duo,!!K.course.C,i*.05,__j.persos.dehors.g.position.z,K.compagnon.etat()]}");ok('la balade tout seul rentre toute seule au quai',r[0]==0 and not r[1] and r[2]<60 and abs(r[3]+12)<.2,r)
+        await ev("()=>{__j.rame.partir('course');__j.avancer(70,.05);const a=__j.rame.axe;__j.rame.placer(a[289].x,a[289].z,0);__j.touches.a=1;__j.avancer(24,.05);__j.touches.a=0}")
+        await p.wait_for_function("()=>{if(!__j.bord.pagaye?.actif())__j.avancer(1,.05);return __j.bord.pagaye?.actif()}",timeout=30000,polling=200)
+        r=await ev("()=>{const K=__j.bord.pagaye;const p0=K.course.C.portes,m0=K.course.C.manq;K.aller(6,-22,Math.PI/2);__j.touches.a=1;__j.avancer(40,.05);const n=K.course.C.n;K.aller(-26,-30,Math.PI/2);__j.avancer(30,.05);__j.touches.a=0;const C=K.course.C;return[n,C.n,C.portes-p0,C.manq-m0]}");ok('couper au plus court compte pas',r[0]<=1 and r[1]==2 and r[2]==1 and r[3]==1,r)
+        await ev("()=>document.getElementById('kchrlache').click()");r=await ev("()=>{__j.avancer(4,.05);return[__j.bord.pagaye.actif(),document.body.classList.contains('kcourse'),!!__j.bord.pagaye.course.C]}");ok('lâcher la course : on reste sur l’eau, tranquille',r==[True,False,False],r)
+        await ev("()=>{__j.retourMaison();__j.avancer(6,.05)}");ok('chez nous, tout est propre',await ev("()=>!__j.bord.pagaye.actif()&&!document.body.classList.contains('pagaie')&&!document.body.classList.contains('kcourse')"))
+        ok('aucune erreur',not er,er[:4]);print(f'{sum(B)} / {len(B)}');await b.close()
+asyncio.run(main())

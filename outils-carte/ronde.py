@@ -6,13 +6,13 @@ from PIL import Image,ImageDraw
 P={'coin':(-6,-4,2.0, 20,16,1.2,55),'plaza':(24,-292,13, 66,-345,1,50),'rue':(-60,-235,1.7, -84,-320,2,55),'foret':(330,-640,1.8, 300,-700,4,60),'eglise':(620,-2806,8, 566,-2885,7,50),'rapides':(1633,-2778,3.2, 1664,-2834,.8,52),
    'riviere':(76,74,1.7, 0,110,1,55),'air':(420,-2480,62, 590,-2960,0,52),'mont':(1650,-2690,45, 1540,-3000,-5,54),'maisons':(560,-2700,2.2, 610,-2745,2.5,60),'lac':(76,74,20, -60,170,0,55),'ecole':(700,-2950,3, 760,-3010,3,60)}
 async def main():
-    s=sys.argv[1];A=sys.argv[2:];heure=next((a for a in A if a in('jour','soir','nuit')),None);meteo=next((a[6:] for a in A if a.startswith('meteo=')),'beau');N=[a for a in A if a in P] or list(P)
+    s=sys.argv[1];A=sys.argv[2:];heure=next((a for a in A if a in('jour','soir','nuit')),None);meteo=next((a[6:] for a in A if a.startswith('meteo=')),'beau');N=[a for a in A if a in P] or list(P);niv=next((int(a[4:]) for a in A if a.startswith('niv=')),0)
     async with async_playwright() as pw:
-        b,p=await ouvrir(pw,int(os.environ.get('PORT','8971')),prep=f"try{{localStorage.setItem('chezmoi_saison','{s}');localStorage.setItem('chezmoi_meteo','{meteo}')}}catch(e){{}}",larg=1280,haut=720);ev=p.evaluate;p.on('pageerror',lambda e:print('ERR',str(e)[:700]))
+        b,p=await ouvrir(pw,int(os.environ.get('PORT','8971')),prep=f"try{{localStorage.setItem('chezmoi_saison','{s}');localStorage.setItem('chezmoi_qualite',JSON.stringify({{m:{niv},n:{niv}}}));localStorage.setItem('chezmoi_meteo','{meteo}')}}catch(e){{}}",larg=1280,haut=720);ev=p.evaluate;p.on('pageerror',lambda e:print('ERR',str(e)[:700]))
         p.on('console',lambda m:m.type in('error','warning') and 'GPU' not in m.text and 'GL Driver' not in m.text and print('C',m.text[:900]))
         await ev("()=>{__j.R.setAnimationLoop(null);__j.avancer(2,.05)}")
         if heure:await ev("h=>__j.heure?.choisir?.(h)",heure)
-        await ev("async()=>{await __j.allerRoute('route')}");I=[]
+        await ev("async()=>{await __j.allerRoute('route')}");await p.wait_for_timeout(2500);I=[]
         for n in N:
             q=P[n];x,z=q[0],q[1];c=math.atan2(q[3]-x,q[4]-z)
             await ev("async([x,z,c])=>{const J=__j,X=J.chemin.X;J.voyager(X+x,z,c);J.avancer(2,.05);await J.chemin.preparer(X+x,z);for(let i=0;i<8;i++)J.avancer(1,.05)}",[x,z,c])

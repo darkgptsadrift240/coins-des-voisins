@@ -1,0 +1,8 @@
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8921);ev=p.evaluate
+        r=await ev("""()=>{const o={};for(const [c] of __j.pistes.CIRCUITS){const r=__j.pistes.batir(c),t=r.t,P=t.p,n=t.n;const dedans=(x,z)=>{let k=false;for(let i=0,j=n-1;i<n;j=i++){const a=P[i],b=P[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)k=!k}return k};const dmin=(x,z)=>{let m=1e9;for(let i=0;i<n;i+=2){const d=Math.hypot(P[i].x-x,P[i].z-z);if(d<m)m=d}for(const e of t.extra)for(const q of[e[0],e[1]])m=Math.min(m,Math.hypot(q.x-x,q.z-z)-2);return m};let best=[];const[c0,s]=t.boite;for(let x=c0.x-s.x/2;x<c0.x+s.x/2;x+=4)for(let z=c0.z-s.z/2;z<c0.z+s.z/2;z+=4)if(dedans(x,z))best.push([+(dmin(x,z)-t.large/2).toFixed(1),Math.round(x),Math.round(z)]);best.sort((a,b)=>b[0]-a[0]);const S=t.puits.s,W=t.large/2;const i=0,px=P[0].x+t.d[0].z*S*(W+30),pz=P[0].z-t.d[0].x*S*(W+30);/* profondeur libre derrière les garages */const prof=[];for(const j of[-36,-30,-20,-10,0,10,20,24]){const q=(j+n)%n;let d=20;for(;d<110;d+=2){const x=P[q].x+t.d[q].z*S*(W+d),z=P[q].z-t.d[q].x*S*(W+d);if(dmin(x,z)<W+15&&d>30&&Math.abs(dmin(x,z)-(W+d))>4)break}prof.push(d)}const trib=[];for(let j=-40;j<=40;j+=8){const q=(j+n)%n;let d=16;for(;d<70;d+=2){const x=P[q].x-t.d[q].z*S*(W+d),z=P[q].z+t.d[q].x*S*(W+d);if(dmin(x,z)<W+d-4)break}trib.push(d)}o[c]={L:Math.round(t.L),n,W,S,taille:[Math.round(s.x),Math.round(s.z)],milieu:best.slice(0,1),pitsDedans:dedans(px,pz),prof,trib,extra:t.extra.length}}return o}""")
+        for k,v in r.items():print(k,v)
+        await b.close()
+asyncio.run(main())

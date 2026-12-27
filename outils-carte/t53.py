@@ -1,0 +1,29 @@
+# arriver dans la rue (pas dans le banc), 240 au village, les deux cadrans, les troncs qu'on enjambe
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8873,larg=1280,haut=720);ev=p.evaluate;er=[];p.on('pageerror',lambda e:(er.append(str(e)[:300]),print('ERR',str(e)[:300])))
+        async def photo(f):await ev("()=>__j.montrer()");await p.screenshot(path=f,type='jpeg',quality=86)
+        await ev("()=>{__j.R.setAnimationLoop(null);__j.voyager(3,11.5,0);__j.ajouter('panda');window.G=__j.items.dehors.at(-1);__j.choisir(null)}");await p.wait_for_function("()=>!G.userData.int.getObjectByName('reserve')",timeout=60000)
+        NEI="()=>{const p=__j.persos.dehors.g.position;let h=0,dur=0;for(let a=0;a<16;a++)for(const r of[0,.5,1,1.5]){const x=p.x+Math.sin(a*.3927)*r,z=p.z+Math.cos(a*.3927)*r;h=Math.max(h,__j.rue.neige(x,z));if(!__j.rue.permisAuto(x,z))dur++}return[p.x,p.z,h,dur]}"
+        await ev("()=>__j.rue.charger()");await p.wait_for_function("()=>{if(!__j.rue.pret())return false;for(let x=-640;x<-625;x+=.2)if(__j.rue.neige(x,170)>0)return true;return false}",timeout=60000,polling=300)
+        # à pied : du party à la rue
+        await ev("()=>__j.allerRive('x')");await p.wait_for_function("()=>{__j.avancer(1,.05);return __j.bord.la()}",timeout=60000,polling=300);await ev("()=>__j.remonterRue()");await ev("()=>__j.avancer(6,.05)");r=await ev(NEI);ok('sortir du party à pied : dans la rue',r[2]<.03 and r[3]==0 and r[0]<-600,r);await photo('/tmp/c0.jpg')
+        # en char : du party, pis du village
+        await ev("()=>{__j.char_.prendre(G);__j.avancer(3,.05);return __j.allerRive('x')}");await ev("()=>__j.avancer(6,.05)");await ev("()=>__j.remonterRue()");await ev("()=>__j.avancer(6,.05)");r=await ev(NEI);ok('sortir du party en char : dans la rue',r[2]<.03 and r[3]==0,r)
+        r=await ev("()=>{const a=G.position.clone();__j.touches.a=1;let h=0;for(let i=0;i<34;i++){__j.avancer(1,.05);h=Math.max(h,__j.char_.neige())}__j.touches.a=0;return[Math.hypot(G.position.x-a.x,G.position.z-a.z),h]}");ok('on part droit dans la rue',r[0]>5 and r[1]<.05,r)
+        await ev("()=>__j.allerRoute('route','x')");await p.wait_for_function("()=>{__j.avancer(1,.05);return __j.chemin.pret()&&G.position.x>3000}",timeout=90000,polling=300)
+        await ev("()=>__j.allerRoute('rue','x')");await ev("()=>__j.avancer(6,.05)");r=await ev(NEI);ok('revenir du village : dans la rue de l’Écart',r[2]<.03 and r[3]==0 and r[1]>170,r);await photo('/tmp/c1.jpg')
+        r=await ev("()=>{const a=G.position.clone();__j.touches.a=1;let h=0;for(let i=0;i<40;i++){__j.avancer(1,.05);h=Math.max(h,__j.char_.neige())}__j.touches.a=0;return[Math.hypot(G.position.x-a.x,G.position.z-a.z),h,G.position.z-a.z]}");ok('on descend la rue sans pogner le banc',r[0]>6 and r[1]<.05 and r[2]<0,r)
+        # la vitesse au village : la plus longue ligne droite
+        await ev("()=>__j.allerRoute('route','x')");await ev("()=>__j.avancer(6,.05)")
+        r=await ev("""()=>{const C=__j.char_,X=__j.chemin.X;let best=[0];const D=[[-153,-300],[0,-1200],[300,-2300]];let m=0,arr=null;/* on roule en l'air : on mesure juste la pointe, replacé au même point */const p0=G.position.clone(),c0=G.rotation.y;for(let i=0;i<330;i++){__j.touches.a=1;__j.avancer(1,.04);const k=C.tableau().kmh;if(k>m)m=k;if(G.position.distanceTo(p0)>28){G.position.copy(p0);G.rotation.y=c0;__j.persos.dehors.g.position.set(p0.x,0,p0.z)}}__j.montrer();return[m,C.tableau().rapport,C.tableau().tours,__j.tabl.etat()]}""");ok('au village : 240 km/h',232<r[0]<246 and r[2]<.93,r);await p.screenshot(path='/tmp/c2.jpg',type='jpeg',quality=88);await ev("()=>{__j.touches.a=0}")
+        # le check engine
+        r=await ev("()=>{const M=__j.char_.moteur;const a=__j.char_.tableau().chaud;M.chauffer(.86);__j.touches.a=1;__j.avancer(1,.04);__j.montrer();const t=__j.char_.tableau();__j.touches.a=0;return[a,t.chaud]}");ok('le moteur est sur le bord de sauter',r[1]>.78,r);await ev("()=>{__j.ess.mettre('panda',.07);for(let i=0;i<60;i++){__j.char_.moteur.chauffer(.86);__j.avancer(1,.04)}}");await p.screenshot(path='/tmp/c3.jpg',type='jpeg',quality=88);r=await ev("()=>__j.tabl.etat()");ok('l’aiguille à gaz descend, la température monte',.3<r['gz']<.5 and r['te']>.8,r)
+        # les troncs
+        await ev("()=>{__j.char_.moteur.chauffer(0);__j.ess.mettre('panda',1);return __j.allerRive('x')}");await ev("()=>{__j.avancer(4,.05);__j.char_.debarquer();__j.avancer(6,.05);const P=__j.persos.dehors;P.g.position.set(2400+11.2,0,13.5);P.cap=P.yaw=Math.PI/2;__j.avancer(6,.05)}")
+        r=await ev("()=>{const P=__j.persos.dehors,L=[];__j.touches.a=1;let m=0;const g0=__j.bord.groupe().position.y;for(let i=0;i<60;i++){__j.avancer(1,.04);m=Math.max(m,g0-__j.bord.groupe().position.y);if(P.g.position.x>2400+12.3&&!window.PH){window.PH=1;L.push(m)}if(P.g.position.x>2400+13.6)break}__j.touches.a=0;return[P.g.position.x-2400,P.g.position.z,m]}");ok('on passe par-dessus le tronc',r[0]>13.3 and .18<r[2]<.5,r)
+        await ev("()=>{const P=__j.persos.dehors;P.g.position.set(2400+12.4,0,13.5);__j.avancer(14,.04);__j.montrer();const c=__j.cam,g=__j.bord.groupe().position.y;c.position.set(2400+9.2,g+1.7,11.2);c.lookAt(2400+12.6,g+.5,14.2);c.updateMatrixWorld();__j.R.render(P.g.parent,c)}");await p.screenshot(path='/tmp/c4.jpg',type='jpeg',quality=86)
+        await ev("()=>{const P=__j.persos.dehors;__j.montrer();const c=__j.cam,g=__j.bord.groupe().position.y;c.position.set(2400+7.5,g+2.6,9.0);c.lookAt(2400+13,g+.4,17);c.updateMatrixWorld();__j.R.render(P.g.parent,c)}");await p.screenshot(path='/tmp/c5.jpg',type='jpeg',quality=86)
+        ok('aucune erreur',not er,er[:4]);print(f'{sum(B)} / {len(B)}');await b.close()
+asyncio.run(main())

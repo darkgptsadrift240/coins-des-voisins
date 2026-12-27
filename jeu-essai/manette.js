@@ -66,7 +66,7 @@ function lireBrut(){if(bloquee)return null;try{return[...(navigator.getGamepads?
 const bval=b=>typeof b==='object'?Math.max(b.value||0,b.pressed?1:0):+b||0;
 /* une gâchette peut être un bouton ou un axe qui dort à −1 : on part toujours de sa position de repos */
 function valeur(p,s){if(!s)return 0;if(s[0]==='b')return bval(p.buttons[+s.slice(1)]||0);if(s[0]==='h'){const [i,v]=s.slice(1).split(':'),x=p.axes[+i];return x!==undefined&&Math.abs(x-v)<.18?1:0}
- const i=+s.slice(1,-1),v=p.axes[i];if(v===undefined)return 0;let z=repos?.[i]??0;if(Math.abs(z)<.4)z=0;const bout=s.at(-1)==='+'?1:-1;return Math.max(0,Math.min(1,(v-z)/(bout-z||1)))}
+ const i=+s.slice(1,-1),v=p.axes[i];if(v===undefined)return 0;/* un bâton dort toujours au centre : on se fie pas à où il était quand la manette s’est branchée (il pouvait être poussé). Juste une gâchette dort au bout */let z=p.mapping==='standard'?0:repos?.[i]??0;z=Math.abs(z)>.9?Math.sign(z):0;const bout=s.at(-1)==='+'?1:-1;return Math.max(0,Math.min(1,(v-z)/(bout-z||1)))}
 const source=(p,a)=>{const m=choix.pads[propre(p.id)];return m&&a in m?m[a]:CHAR.find(x=>x[0]===a)[2]};
 const zone=(v,z)=>v<z?0:Math.min(1,(v-z)/(1-z-.03));
 /* vibre : fort, fin, durée ; plusieurs navigateurs l’offrent pas */

@@ -1,0 +1,18 @@
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+exec(open('/home/claude/drift/vue.py').read())
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8974,larg=1280,haut=720);ev=p.evaluate;p.on('pageerror',lambda e:print('ERR',str(e)[:600]));p.on('console',lambda m:m.type in('error','warning') and 'GPU' not in m.text and 'GL Driver' not in m.text and print('C',m.text[:500]))
+        await ev("()=>{__j.R.setAnimationLoop(null)}")
+        await ev("async()=>{const J=__j;J.voyager(3.4,11.2,0);J.ajouter('coupe');const g=J.items.dehors.at(-1);await new Promise(r=>setTimeout(r,2000));J.avancer(3,.05);J.char_.prendre(g);await J.allerRoute('route');J.avancer(4,.05)}")
+        await p.wait_for_timeout(800)
+        r=await ev("()=>{const J=__j;J.touches.a=1;const L=[];for(let i=0;i<200;i++){J.avancer(1,.05);if(i%25===0){const o=J.char_.objet();L.push([+J.char_.vitesse().toFixed(1),Math.round(o.position.x-7000),Math.round(o.position.z)])}}J.touches.a=0;return L}");print('conduite',r)
+        t=await ev("()=>{const J=__j;const t=performance.now();for(let i=0;i<60;i++)J.avancer(1,.016);return(performance.now()-t)/60}");print('ms/image (logiciel)',round(t,1))
+        R=await ev("()=>{const i=__j.R.info.render;return [i.calls,i.triangles,__j.chemin.etat()]}");print(R)
+        await p.screenshot(path='/tmp/c1.jpg',type='jpeg',quality=80)
+        await ev("()=>{document.getElementById('mini').click()}");await p.wait_for_timeout(700);await ev("()=>__j.avancer(1,.02)");await p.screenshot(path='/tmp/c2.jpg',type='jpeg',quality=80)
+        await p.fill('#plan .places input','perce');await p.wait_for_timeout(300);print(await ev("()=>[...document.querySelectorAll('#plan .places button')].map(b=>b.textContent).slice(0,8)"))
+        await p.keyboard.press('Enter');await p.wait_for_timeout(500);print(await ev("()=>[...document.querySelectorAll('#gpsc button')].map(b=>b.textContent)"));await p.click('#gpsgo');await p.wait_for_timeout(500);await ev("()=>{__j.avancer(20,.05)}");print(await ev("()=>{const r=__j.guide.route();return r&&[r.length,r[0],r.at(-1)]}"))
+        await p.screenshot(path='/tmp/c3.jpg',type='jpeg',quality=80)
+        await b.close()
+asyncio.run(main())

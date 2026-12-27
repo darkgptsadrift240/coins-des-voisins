@@ -140,7 +140,7 @@ export function village(k){
    const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G_.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G_.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G_.setIndex(I);d.aff.forEach((q,i)=>{if(q.fr)q.ou=[G_,i]});const o=new THREE.Mesh(G_,matA);g.add(o)}
   for(const c of d.cass){c.casse=false;if(c.pl)c.pl.mort=false}
   if(d.fils.length){const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.Float32BufferAttribute(d.fils,3));g.add(new THREE.LineSegments(G_,matF))}
-  g.traverse(o=>{o.matrixAutoUpdate=false});groupe.add(g)}
+  g.traverse(o=>{o.matrixAutoUpdate=false});groupe.add(g);/* ça bouge pas : placé une fois pour toutes */g.updateWorldMatrix(true,true);g.matrixWorldAutoUpdate=false}
  /* cacher un morceau cuit pendant que le vrai modèle prend sa place, pis le remettre après */
  function cacher(q,v){if(!q.ou||!!q.cache===v)return false;for(const L of[0,1]){const w=q.ou[L];if(!w)continue;const[G_,a,,b,m]=w,I=G_.index;if(v){(q.sauve||(q.sauve=[]))[L]=I.array.slice(b,b+m);I.array.fill(a,b,b+m)}else if(q.sauve?.[L])I.array.set(q.sauve[L],b);I.addUpdateRange?.(b,m);I.needsUpdate=true}q.cache=v;if(!v)q.sauve=null;return true}
  /* les bacs que le camion à vidanges peut vider */const partis=[];
@@ -192,7 +192,7 @@ export function village(k){
   if(rnd()<.22)pose('corde',cote*(w/2+.75),-f*.2,PI/2);
   if(!E||E.L-E.hw<4)return;const dx=Math.sin(E.a),dz=Math.cos(E.a),au_=(e,cx=0)=>[E.x+dx*e+dz*cx,E.z+dz*e-dx*cx],C=caisse(l.x,l.z),ch=()=>au(['berline','berline','vus','vus','pickup']),long=E.L-E.hw;
   if(HIVER_&&rnd()<.16&&long>8){const [x,z]=au_(4.2);met('tempo',x,0,z,E.a,1,1,1,undefined,C);const [a,b_]=au_(3.6);met(ch(),a,0,b_,E.a+(rnd()<.5?PI:0),.98,.98,.98,au(CHARS),C)}
-  else if(rnd()<.74&&long>5.8){const [x,z]=au_(H(3.0,4.0));met(ch(),x,0,z,E.a+(rnd()<.6?PI:0),1,1,1,au(CHARS),C);if(long>13&&rnd()<.4){const [a,b_]=au_(9.2);met(ch(),a,0,b_,E.a+(rnd()<.5?PI:0),1,1,1,au(CHARS),C)}}
+  else if(rnd()<.46&&long>5.8){const [x,z]=au_(H(3.0,4.0));met(ch(),x,0,z,E.a+(rnd()<.6?PI:0),1,1,1,au(CHARS),C);if(long>13&&rnd()<.2){const [a,b_]=au_(9.2);met(ch(),a,0,b_,E.a+(rnd()<.5?PI:0),1,1,1,au(CHARS),C)}}
   if(rnd()<.07&&long>7){const [x,z]=au_(1.4,1.95*(E.ox<0?1:-1));met('basket',x,0,z,E.a,1,1,1,undefined,C)}
   if(rnd()<.62){const [x,z]=au_(long-1.3,2.0);if((k.proche(x,z,20)?.d??9)>.35)met('boite',x,0,z,E.a,1,1,1,au(['#23262b','#7a2c22','#1f3a5c','#d9dcda']),C)}
   if(rnd()<.24){const [x,z]=au_(long-1.4,-2.0);if((k.proche(x,z,20)?.d??9)>.35)met('bac',x,0,z,E.a+H(-.2,.2),1,1,1,au(['#2563a8','#2f7d3a','#6b4a2c']),C)}}

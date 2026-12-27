@@ -1,0 +1,16 @@
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+PIL="""window.PILOTE=(max,seuil)=>{const J=__j,P=J.pistes,T=P.T;let t=0,sort=0,mal=0,ch=0,drift=0;for(;t<max;t+=.04){const e=P.etat(),D=J.char_.derive(),V=D.vit,g=G.position,j=(e.av+Math.round(2.4+V*.2))%T.n,x=P.X()+T.p[j].x+T.d[j].z*T.o[j]*.7,z=T.p[j].z-T.d[j].x*T.o[j]*.7,th=V>2?Math.atan2(D.vx,D.vz):G.rotation.y;let c=Math.atan2(x-g.x,z-g.z)-th;c=Math.atan2(Math.sin(c),Math.cos(c));let v=1e9;for(let q=2;q<14;q+=2)v=Math.min(v,Math.sqrt(T.vm[(e.av+q)%T.n]**2+q*T.pas*8));J.touches.a=V<v*seuil?1:0;J.touches.r=V>v*1.1*seuil?1:0;J.touches.g=c>.045;J.touches.d=c<-.045;J.avancer(1,.04);const q=T.proche(g.x-P.X(),g.z);if(!q||q.d>T.large/2+1.2)sort+=.04;if(![g.x,g.z,P.etat().prog,...P.autos.map(a=>a.x+a.z)].every(Number.isFinite))mal++;if(P.jeu.fini)break}J.touches.a=J.touches.r=J.touches.g=J.touches.d=0;return{t:+t.toFixed(0),fini:P.jeu.fini,sort:+sort.toFixed(1),mal,prog:P.etat().prog|0,L:T.L|0,autos:P.autos.map(a=>a.s|0),pen:P.jeu.pen,pneu:+(P.E.pneus.reduce((a,b)=>a+b)/4).toFixed(3),txt:document.getElementById('cirf').innerText.slice(0,120)}};0"""
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,8884,larg=1280,haut=720);ev=p.evaluate;n=[0]
+        async def photo():
+            await ev("()=>{__j.montrer()}");await p.screenshot(path=f'/home/claude/drift/im{n[0]}.jpg',type='jpeg',quality=85);n[0]+=1
+        await ev("()=>{__j.ajouter('glisse');window.G=__j.items.dehors.at(-1);__j.choisir(null)}");await p.wait_for_function("()=>!G.userData.int.getObjectByName('reserve')",timeout=60000);await ev("()=>{__j.R.setAnimationLoop(null);G.position.set(3.9,0,7.7);__j.voyager(3.9,7.7,0);__j.char_.prendre(G)}");await ev(PIL)
+        await ev("()=>{__j.R.setAnimationLoop(null);__j.R.preserve=1;__j.pistes.poserO({autres:6,niveau:1,tours:3,usure:2,essence:2,degats:1,grille:'dernier'})}");await ev("()=>__j.allerCircuit(P_,'stand')".replace('P_',"'"+(sys.argv[1] if len(sys.argv)>1 else 'croix')+"'"));await p.wait_for_timeout(2500);await ev("()=>{__j.R.setAnimationLoop(null);__j.avancer(6,.05)}")
+        await photo();await ev("()=>document.querySelector('#cirf [data-onglet=char]').click()");await photo();await ev("()=>document.querySelector('#cirf [data-onglet=regles]').click()");await photo()
+        await ev("()=>{document.getElementById('cirf').style.visibility='hidden';const P=__j.pistes,b=P.T.boites[2],c=__j.cam,T=P.T;c.fov=60;c.updateProjectionMatrix();const s=T.puits.s,nx=Math.cos(b.cap)*s,nz=-Math.sin(b.cap)*s;c.position.set(P.X()+b.x-nx*26-Math.sin(b.cap)*34,17,b.z-nz*26-Math.cos(b.cap)*34);c.lookAt(P.X()+b.x,1,b.z);const V=__j.voirC;window.C0=[c.position.clone(),c.quaternion.clone()];__j.R.render(P.T&&__j.persos.dehors.g.parent,c)}");await p.screenshot(path='/home/claude/drift/im3.jpg',type='jpeg',quality=85);n[0]=4;await ev("()=>document.getElementById('cirf').style.visibility=''")
+        await ev("()=>__j.pistes.partir('grille')");await ev("()=>{__j.voirC(0);__j.avancer(50,.05)}");await photo();await ev("()=>PILOTE(16,1)");await photo()
+        for v in(2,3,4,7,1):
+            await ev("v=>{__j.voirC(v);PILOTE(1.5,1);for(let i=0;i<12;i++)__j.avancer(1,.02)}",v);await photo()
+        await b.close()
+asyncio.run(main())
