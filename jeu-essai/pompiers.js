@@ -25,7 +25,7 @@ export function pompiers(k){
  const PLACE=l=>({cam:[...sur(l,-6.2,l.d/2+6.6),l.t],ech:[...sur(l,15.2,l.d/2-3.5),l.t],L:[[-2.7,5.2,-1.2],[-8.9,7.4,1.6],[3.2,3.6,.3],[-3.2,8.4,-1.6]].map(([x,z,c])=>[...sur(l,x,l.d/2+z),l.t+c])});
  function garer(V,x,z,cap){const o={V,x,z,cap,vit:0,gere:true,special:true,arrets:[],q:[],e:'gare'};V.g.position.set(RX+x,.02,z);V.g.rotation.y=cap;V.braquer(0);V.feux(false);V.phares(0,false);scene.add(V.g);circ.tous.push(o);return o}
  const retirer=o=>{const i=circ.tous.indexOf(o);if(i>=0)circ.tous.splice(i,1);o.V.g.removeFromParent()};
- function installer(){const l=caserne(),P=PLACE(l);if(!C.o)C.o=garer(C.cam,...P.cam);if(!C.oe)C.oe=garer(C.ech,...P.ech);C.L.forEach((p,i)=>{poser(p,...P.L[i]);p.I.racine.visible=true;p.t=Math.random()*6;p.ici=true})}
+ function installer(){const l=caserne(),P=PLACE(l);if(!C.o)C.o=garer(C.cam,...P.cam);if(!C.oe)C.oe=garer(C.ech,...P.ech);C.L.forEach((p,i)=>{poser(p,...P.L[i]);p.I.racine.visible=true;p.t=i*.12;p.ici=true})}
  function ranger(){if(!C)return;if(C.o&&!E){retirer(C.o);C.o=null}if(C.oe){retirer(C.oe);C.oe=null}if(!E)for(const p of C.L){p.I.racine.visible=false;p.ici=false}}
  /* ---------- la pompe explose ---------- */
  function cogner(X,Z,cap,fc,v){if(E||!k.lots())return false;const x=X-RX+Math.sin(cap)*1.9*Math.sign(v||1),z=Z+Math.cos(cap)*1.9*Math.sign(v||1);derniere=[+x.toFixed(1),+z.toFixed(1),+fc.toFixed(1)];for(const l of k.lots()){if(!l.pompes)continue;l.pompes.forEach(([a,b],i)=>{if(E||Math.hypot(a-x,b-z)>2.9||l['cass'+(i?-1:1)])return;if(fc<6.2){if(fc>3.2)dire('⛽ Heille ! Doucement avec la pompe !',2500);return}allumer(l,i?-1:1)})}return!!E}
