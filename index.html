@@ -20219,6 +20219,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   try{
    const r=await appel("/rest/v1/messages_prives?select=id,de,a,contenu,lu&order=cree.desc&limit=1000",{jeton:s.a});if(!r.ok)return;
    const rangees=await r.json(),serveur=new Map(rangees.map(x=>[x.id,x])),effaces=state.del||{};
+   const parti=()=>(ses()||{}).code!==s.code;if(parti())return; // la personne a quitté pendant la demande : rien revient sur l’appareil
    let change=false;
    state.messages=state.messages||[];
    const ici=new Map(state.messages.map(m=>[m.id,m]));
@@ -20238,6 +20239,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
     if(e.ok||e.status===409){m._srv=1;change=true}
     if(e.ok&&window.rmNotifs)window.rmNotifs.prevenir("message",m.id,true);
    }
+   if(parti()){state.messages=[];garderEtat();return}
    if(change){garderEtat();renderAll(true)}
   }catch(e){}
   finally{enSync=false;if(encore){encore=false;setTimeout(messages,500)}}
