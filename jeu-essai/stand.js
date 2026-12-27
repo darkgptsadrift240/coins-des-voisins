@@ -11,7 +11,7 @@ const bout=(p,t,x,fn,cl='')=>{const b=el('button',p,{className:cl});b.append(t);
 const cle=()=>k.quel?.()||'glisse',R=()=>reglages[cle()]||(reglages[cle()]={}),glisse=()=>CHARS.some(c=>c[0]===cle());
 const mesPP=(g=a.O.gomme)=>pp(cle(),reglages[cle()]||{},pieces(cle()),g);
 const redessiner=()=>{const y=f.scrollTop;dessin();f.scrollTop=y};
-const coin=()=>{const c=el('div',f,{className:'co'});for(const x of['🌧️ Météo · bientôt','👥 Course en ligne et micro · bientôt'])el('span',c,{textContent:x})};
+const coin=()=>{const c=el('div',f,{className:'co'});el('span',c,{textContent:'🌧️ Météo · bientôt'});el('button',c,{textContent:'👥 Course entre voisins',onclick:()=>k.salon?.()}).id='csalon'};
 const cycle=(p,t,c,noms,aide)=>bout(p,t,noms[a.O[c]]??noms[0],()=>{a.poserO(c,(a.O[c]+1)%noms.length);redessiner()},a.O[c]?'':'').dataset.o=c;
 /* ---------- choisir sa piste ---------- */
 function pistes(){res=null;f.className='pi_';f.textContent='';const t=el('div',f,{className:'t'});el('h3',t,{textContent:'🏁 Pistes de course'});el('button',t,{textContent:'Fermer',onclick:()=>{f.hidden=true;if(a.la())ouvrir()}});const m=a.lire();for(const [c,n,l,d] of CIRCUITS){const b=bout(f,n+' · '+l,d+(m.tours?.[c]?' · ton meilleur tour : '+chrono(m.tours[c]):''),()=>{f.hidden=true;a.allerPiste(c)},'pi'+(c===a.choix.piste?' on':''));b.dataset.piste=c}
