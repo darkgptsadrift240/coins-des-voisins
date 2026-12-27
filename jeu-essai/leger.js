@@ -6,6 +6,10 @@ const MATS=new Set();let file=[],pret=false,R=null,compte=0;
 /* chaque matière passe ici quand elle se fabrique (relief.js) */
 export const inscrire=m=>{if(!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};
 export const NIV_LEGER=3;
+export const enLeger=()=>R?.shadowMap.type===THREE.BasicShadowMap;
+/* la première fois, la carte graphique doit fabriquer chaque matière : on la laisse faire en arrière, sans geler l’ordi. Après, c’est gardé. */
+let attend=0;export const enAttente=()=>attend>0;
+export async function matieresPretes(scene,cam,max=15000){if(!R?.compileAsync||!R.extensions.has('KHR_parallel_shader_compile'))return;attend++;try{const vue={traverse:f=>scene.traverseVisible(f),traverseVisible(){}};await Promise.race([R.compileAsync(vue,cam,scene),new Promise(r=>setTimeout(r,max))])}catch(e){console.warn('matières',e)}finally{attend--}}
 /* avant de créer l’image : la qualité gardée, ou bien ce qu’on devine de la carte graphique */
 export function depart(){let n=null;try{const q=JSON.parse(localStorage.getItem('chezmoi_qualite'));if(q)n=Number.isInteger(q.m)?q.m:q.n|0}catch(e){}const P=new URLSearchParams(location.search);
  if(n===null){try{const c=document.createElement('canvas').getContext('webgl2'),x=c?.getExtension('WEBGL_debug_renderer_info'),g=x?String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';c?.getExtension('WEBGL_lose_context')?.loseContext();if(/HD Graphics|GMA|Mali-[4GT]?[1-6]\d?\b|Adreno \(TM\) [3-5]\d\d|PowerVR|Radeon\(TM\) R[2-5]/i.test(g)){n=3;localStorage.setItem('chezmoi_qualite',JSON.stringify({m:'auto',n:3}))}}catch(e){}}
