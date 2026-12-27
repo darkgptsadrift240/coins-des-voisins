@@ -4,7 +4,7 @@
 const borne=(v,a,b)=>v<a?a:v>b?b:v,mel=(a,b,t)=>a+(b-a)*t;
 /* le poids (kg) pis la part du poids en avant. Le reste vient du tempérament de chaque char */
 const KG={auto:1240,berline:1420,compacte:1080,hayon:1190,coupe:1390,familiale:1510,vus:1780,toutterrain:1690,fourgonnette:1950,camion:2050,gratte:2350,remorqueuse:4200,quad:290,vtt:340,vttsport:230,vttcourse:210,motoneige:260,motosport:235,glisse:1290,panda:950,rotor:1270,turbo:1480};
-import {APTITUDE,COTES} from './trail.js?v=2612271311';for(const c in APTITUDE)KG[c]=APTITUDE[c].kg;for(const c in COTES)KG[c]=COTES[c].kg;
+import {APTITUDE,COTES} from './trail.js?v=2612271343';for(const c in APTITUDE)KG[c]=APTITUDE[c].kg;for(const c in COTES)KG[c]=COTES[c].kg;
 export const POINTE=13.5*2.87;const ADH=14.8,ECH=.00118;
 /* ce que les pièces donnent en puissance : moteur monté, turbo, puce */
 export const puissance=(R,pf,kit=true)=>[1,1.28,1.66][R.m||0]*(1+.15*(pf.t||0)+(pf.t?.04*(pf.e||0):0))*(1+.05*(pf.a||0))*(1+.05*(pf.l||0))*(1+.05*(pf.i||0))*(1+.06*(pf.k||0))*(kit?1+.08*(R.pu||0):1);
