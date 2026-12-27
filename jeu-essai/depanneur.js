@@ -1,12 +1,12 @@
 /* Le dépanneur du Gaz du Nord : on rentre pour vrai, on se promène entre les tablettes, on ramasse des affaires pis on va payer Nancy au comptoir.
    Tout est inventé, les marques aussi. Ça se paye avec les points du jeu, jamais avec du vrai argent. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612262047';
-import {personne,plusDeGestes} from './foule.js?v=2612262047';
-import {bulle} from './village.js?v=2612262047';
+import {soudeur} from './souder.js?v=2612262246';
+import {personne,plusDeGestes} from './foule.js?v=2612262246';
+import {bulle} from './village.js?v=2612262246';
 const PI=Math.PI,pige=L=>L[Math.floor(Math.random()*L.length)];
 /* posé loin de la carte : personne y arrive à pied */
-export const DX=-1700;const W=4.8,D=3.8,HT=2.9;
+export const DX=4180;const W=4.8,D=3.8,HT=2.9;
 /* clé : [bouton, prix, sorte] ; mange = on le mange ou on le boit après avoir payé */
 export const PRODUITS={liqueur:['🥤 Liqueur aux fraises',7,'mange'],jus:['🧃 Jus d’orange',7,'mange'],lait:['🥛 Lait au chocolat',7,'mange'],chips:['🥔 Chips au vinaigre',8,'mange'],barre:['🍫 Barre « Coup de fouet »',6,'mange'],beigne:['🍩 Beigne au sucre',5,'mange'],cafe:['☕ Café',5,'mange'],slush:['🧊 Slush bleue',8,'mange'],huile:['🛢️ Huile à moteur',20,'char'],lave:['🧴 Lave-vitre pis guenille',12,'char'],tournee:['☕ La tournée pour tout le monde',35,'monde']};
 const RAYONS=[{n:'frigo',d:(x,z)=>z<-2.05&&x>-4.7&&x<2.7,l:['liqueur','jus','lait']},{n:'tablette',d:(x,z)=>Math.abs(z+1.1)<1.12&&Math.abs(x+.1)<2.9,l:['chips','barre','beigne']},{n:'cafe',d:(x,z)=>x>3.05&&z>-2.9&&z<.95,l:['cafe','slush']},{n:'char',d:(x,z)=>x<-3.15&&z>-2.5&&z<1.35,l:['huile','lave']}];

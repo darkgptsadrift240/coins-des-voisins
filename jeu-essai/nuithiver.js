@@ -17,7 +17,7 @@ float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9990,.9994,l)*1.5+pow(max(0.,l),
  function appliquer(){soleil=soleil||scene.userData.soleil;if(!hemi)scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});if(!J)J={bg:scene.background,env:scene.environment,fog:scene.fog.color.clone(),sc:soleil.color.clone(),si:soleil.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity};/* le ciel du jour peut finir de charger plus tard */if(scene.background?.isTexture)J.bg=scene.background;if(scene.environment)J.env=scene.environment;
   const m=moment();actif=m;if(m==='jour'){if(dome)dome.visible=false;scene.background=J.bg;scene.environment=J.env;scene.fog.color.copy(J.fog);soleil.color.copy(J.sc);soleil.intensity=J.si;hemi.color.copy(J.hc);hemi.groundColor.copy(J.hg);hemi.intensity=J.hi}
   else{if(!dome)voute();const o=M[m],u=dome.material.uniforms;u.h.value.set(o.h);u.b.value.set(o.b);u.et.value=o.et;u.au.value=o.au;u.ld.value.set(o.lune[0],o.lune[1],o.lune[2]);u.lc.value.set(o.lune[3]).multiplyScalar(o.lune[4]);dome.visible=true;scene.background=null;scene.environment=null;scene.fog.color.set(o.br);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]}
-  for(const f of abonnes)f(m==='jour'?0:M[m].n,m)}
+  soleil.userData.i0=soleil.intensity;for(const f of abonnes)f(m==='jour'?0:M[m].n,m)}
  return{nom:()=>NOMS[choix],moment,get choix(){return choix},abonner(f){abonnes.push(f);if(actif&&actif!=='jour')f(M[actif].n,actif)},
   suivant(){const L=Object.keys(NOMS);this.choisir(L[(L.indexOf(choix)+1)%L.length]);return NOMS[choix]},
   choisir(c){if(!NOMS[c])return;choix=c;try{localStorage.setItem(CLE,c)}catch(e){}if(la)appliquer()},

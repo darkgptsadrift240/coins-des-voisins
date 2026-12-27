@@ -1,7 +1,7 @@
 /* La signalisation du village : un stop à chaque coin de rue, deux feux qui marchent, pis la zone de l'école : traverse, écoliers, 30 km/h. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ecoliers} from './ecoliers.js?v=2612262047';
+import {ecoliers} from './ecoliers.js?v=2612262246';
 const PI=Math.PI;
 /* où sont les feux (le centre du village, pis le coin d'avant) */
 const FEUX=[[515.6,-2911.0],[374.4,-2755.4]];
@@ -11,14 +11,19 @@ export function signaler(k){
  /* ---------- les coins de rue ---------- */
  const N=new Map(),grand=g=>g==='secondary'||g==='tertiary';
  for(const r of brut){if(r.g==='service')continue;r.p.forEach(([x,z],i)=>{const c=x.toFixed(1)+','+z.toFixed(1),n=N.get(c)||N.set(c,{x,z,b:[]}).get(c);for(const j of[i-1,i+1])if(r.p[j]){/* la direction prise un peu plus loin, pour les rues qui courbent */let q=r.p[j],m=j;while(Math.hypot(q[0]-x,q[1]-z)<9&&r.p[m+(j-i)]){m+=j-i;q=r.p[m]}const dx=q[0]-x,dz=q[1]-z,l=Math.hypot(dx,dz)||1;n.b.push({dx:dx/l,dz:dz/l,hw:demi(r.g),g:r.g,l,n:r.n||''})}})}
- const coins=[...N.values()].filter(n=>n.b.length>=3),feux=[];let stops=0;
+ const plaques=[];const coins=[...N.values()].filter(n=>n.b.length>=3),feux=[];let stops=0;
  const place=(n,b,e,la)=>[n.x+b.dx*e+b.dz*la,n.z+b.dz*e-b.dx*la];
  for(const n of coins){const F=FEUX.some(f=>Math.hypot(f[0]-n.x,f[1]-n.z)<3),majeur=n.b.some(b=>grand(b.g));
   for(const b of n.b){const autre=Math.max(...n.b.filter(q=>q!==b).map(q=>q.hw));let e=autre+2.8;if(b.l<e+2)continue;b.e=e;
    if(F||majeur&&grand(b.g))continue;
    /* le poteau va à droite du chauffeur, hors des deux rues */let pos=null;for(let a=0;a<9&&!pos;a+=1.2)for(const la of[b.hw+1.35,b.hw+1.9]){const[x,z]=place(n,b,e+a,la),p=proche(x,z,20);if(p&&p.d>.75){pos=[x,z];b.e=e+a;break}}
-   if(!pos)continue;vil.arret(pos[0],pos[1],b.dx,b.dz);stops++;/* la ligne blanche */const s=Math.max(autre+1.6,b.e-1.1);poly('blanc',place(n,b,s,.12),place(n,b,s,b.hw-.25),place(n,b,s+.42,b.hw-.25),place(n,b,s+.42,.12))}
+   if(!pos)continue;vil.arret(pos[0],pos[1],b.dx,b.dz);stops++;/* les noms de rues, sur le poteau du stop : un par coin, deux si le coin est gros */if((n.pl=(n.pl||0)+1)<=(n.b.length>3?2:1)){const no=[];for(const q of n.b)if(q.n&&!no.some(o=>o.n===q.n))no.push(q);no.sort((q,r)=>(r===b)-(q===b)||r.hw-q.hw);if(no.length){const X=pos[0]+b.dx*.6,Z=pos[1]+b.dz*.6;vil.met('c',X,0,Z,0,.032,3.02,.032,'#9aa2a9');vil.solide(X,Z,0,.07,.07,.05);troncs.mettre(X,Z,X,Z,{x:X,z:Z});no.slice(0,2).forEach((q,i)=>plaques.push([X,Z,Math.atan2(q.dx,q.dz),q.n,2.60+i*.21]))}}/* la ligne blanche */const s=Math.max(autre+1.6,b.e-1.1);poly('blanc',place(n,b,s,.12),place(n,b,s,b.hw-.25),place(n,b,s+.42,b.hw-.25),place(n,b,s+.42,.12))}
   if(F)feux.push(n)}
+ /* les plaques : tous les noms sur une seule image, toutes les plaques dans un seul dessin */
+ if(plaques.length){const noms=[...new Set(plaques.map(p=>p[3]))],CO=4,LI=Math.ceil(noms.length/CO),W=k.petit?256:384,H=k.petit?34:50,c=document.createElement('canvas');c.width=W*CO;c.height=H*LI;const x=c.getContext('2d');x.textBaseline='middle';noms.forEach((n,i)=>{const X=(i%CO)*W,Y=Math.floor(i/CO)*H;x.fillStyle='#0c5a3c';x.fillRect(X,Y,W,H);x.strokeStyle='#eef4f0';x.lineWidth=H*.055;x.strokeRect(X+H*.09,Y+H*.09,W-H*.18,H-H*.18);
+   /* le p’tit mot en p’tit, le nom en gros, comme en vrai */const m=n.match(/^(Rue|Avenue|Chemin|Boulevard|Côte|Traverse|Place|Impasse|Montée)\s+((?:de la |de l['’]|des |du |de |d['’])?)(.*)$/i);const pt=m?m[1]+(m[2]?' '+m[2].trim():''):'',gr=m?m[3]:n;x.fillStyle='#fff';const f1=H*.30;let f2=H*.62,l1,l2;x.font=`600 ${f1}px system-ui,sans-serif`;l1=pt?x.measureText(pt).width+H*.18:0;do{x.font=`700 ${f2}px system-ui,sans-serif`;l2=x.measureText(gr).width;f2-=.5}while(l1+l2>W-H*.6&&f2>8);const d=X+(W-l1-l2)/2;x.textAlign='left';if(pt){x.font=`600 ${f1}px system-ui,sans-serif`;x.fillText(pt,d,Y+H*.62)}x.font=`700 ${f2}px system-ui,sans-serif`;x.fillText(gr,d+l1,Y+H*.53)});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const P=[],U=[],Nn=[],I=[],L_=.98,h=L_*H/W;for(const[X,Z,a,n,y]of plaques){const i=noms.indexOf(n),u0=(i%CO)/CO,v1=1-Math.floor(i/CO)/LI,u1=u0+1/CO,v0=v1-1/LI,s=Math.sin(a),q=Math.cos(a);for(const f of[1,-1]){const o=P.length/3,nx=q*f,nz=-s*f,e=.022;for(const[r,w,u,v]of[[-1,0,u0,v0],[1,0,u1,v0],[1,1,u1,v1],[-1,1,u0,v1]]){/* lisible des deux bords */P.push(X-s*r*f*L_/2+nx*e,y+w*h,Z-q*r*f*L_/2+nz*e);U.push(u,v);Nn.push(nx,0,nz)}I.push(o,o+1,o+2,o,o+2,o+3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.45,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.10,side:THREE.DoubleSide}));o.name='noms-de-rues';o.frustumCulled=false;o.matrixAutoUpdate=false;groupe.add(o)}
  /* ---------- les feux de circulation ---------- */
  const L=[[[],[],[]],[[],[],[]]],lentille=(x,y,z,a,o,i)=>{for(const[dx,dy]of[[0,0]]){const g=new THREE.CircleGeometry(.155,14);g.rotateY(a);g.translate(x+Math.sin(a)*.205+dx,y+dy,z+Math.cos(a)*.205);L[o][i].push(g)}};
  for(const n of feux){const A=n.b.find(b=>grand(b.g))||n.b[0];for(const b of n.b){b.phase=Math.abs(b.dx*A.dx+b.dz*A.dz)>.62?0:1;b.e=Math.max(...n.b.filter(q=>q!==b).map(q=>q.hw))+2.4;
@@ -42,7 +47,7 @@ export function signaler(k){
  /* ---------- à chaque image ---------- */
  const kids=ecole?ecoliers({E:ecole,groupe,petit:k.petit}):null;let tK=-99;
  let av=new Map(),tE=-99,tF=-99,tM=-99;
- return{kids:()=>kids,/* les enfants d'abord : le char ralentit pis il arrête tout seul avant eux autres */frein(x,z,vx,vz,demi){if(!kids||Math.hypot(ecole.x-x,ecole.z-z)>115)return 99;const m=kids.limite(x,z,vx,vz,demi);if(m<Math.hypot(vx,vz)-1.5&&T-tK>9){tK=T;dire('🛑 Des écoliers ! Ton char a freiné tout seul',2800)}return m},stops:()=>stops,feux:()=>feux,ecole:()=>ecole,coins:()=>coins.length,etat:()=>etat,regler(t){T=t},
+ return{kids:()=>kids,/* les enfants d'abord : le char ralentit pis il arrête tout seul avant eux autres */frein(x,z,vx,vz,demi){if(!kids||Math.hypot(ecole.x-x,ecole.z-z)>115)return 99;const m=kids.limite(x,z,vx,vz,demi);if(m<Math.hypot(vx,vz)-1.5&&T-tK>9){tK=T;dire('🛑 Des écoliers ! Ton char a freiné tout seul',2800)}return m},stops:()=>stops,feux:()=>feux,plaques:()=>plaques,ecole:()=>ecole,coins:()=>coins.length,etat:()=>etat,regler(t){T=t},
   maj(dt,x,z,c){T+=dt;etat=phase();const s=etat.join();if(s!==dern){dern=s;for(const o of[0,1])for(const i of[0,1,2])mats[o][i].color.set(COUL[i][etat[o]===i?0:1])}
    kids?.maj(dt,x,z,c?{x,z,v:c.v}:null);
    if(!c){if(av.size)av.clear();return}const v=Math.abs(c.v),hx=Math.sin(c.cap)*Math.sign(c.v||1),hz=Math.cos(c.cap)*Math.sign(c.v||1);

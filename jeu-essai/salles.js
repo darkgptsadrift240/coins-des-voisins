@@ -1,13 +1,13 @@
 /* Les places où on rentre pour vrai : épicerie, pharmacie, sous-marins, resto, église, caserne, mairie, poste, quincaillerie, motos, galeries.
    On se promène dedans, on ramasse des affaires, on jase au monde, on paye avec les points du jeu (jamais du vrai argent). Bâties quand tu pousses la porte. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612262047';
-import {objet} from './proches.js?v=2612262047';
-import {personne,plusDeGestes} from './foule.js?v=2612262047';
-import {bulle} from './village.js?v=2612262047';
-import {vehicule} from './vehicules.js?v=2612262047';
-import {SALLES,PROD} from './pieces.js?v=2612262047';
-const PI=Math.PI,A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),DX=-1800,CLE='chezmoi_frigo';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612262246';
+import {objet} from './proches.js?v=2612262246';
+import {personne,plusDeGestes} from './foule.js?v=2612262246';
+import {bulle} from './village.js?v=2612262246';
+import {vehicule} from './vehicules.js?v=2612262246';
+import {SALLES,PROD} from './pieces.js?v=2612262246';
+const PI=Math.PI,A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),DX=4290,CLE='chezmoi_frigo';
 export function salles(k){
  const {scene,RX,dire}=k,ids=Object.keys(SALLES),X0=RX+DX,zDe=id=>(ids.indexOf(id)-ids.length/2)*90;let S=null,la=false,T=0,occ=false,panier=[],file=[],retour=null,avantL=null,hemi=null;const etats=new Map();
  const css=document.createElement('style');css.textContent='#emplettes[hidden]{display:none!important}#emplettes{position:fixed;left:8px;top:calc(98px + env(safe-area-inset-top,0px));z-index:4;background:#0f1726ea;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;color:#eef3ff;font:600 13.5px/1.45 system-ui,sans-serif;pointer-events:none;max-width:min(250px,60vw);max-height:46vh;overflow:hidden}#emplettes b{display:block}#emplettes u{display:block;text-decoration:none;border-top:1px solid #ffffff30;margin-top:4px;padding-top:4px;color:#ffe27a}';document.head.append(css);
