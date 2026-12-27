@@ -1,5 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612270559';
+import {carteDonnees} from './donnees.js?v=2612270719';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612270719';
+import {estPatron} from './bourse.js?v=2612270719';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -10,7 +12,7 @@ export function carte(k){
  css.textContent=`#mini{position:fixed;right:8px;z-index:2;width:118px;padding:0;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px}
 #mini canvas{width:118px;height:118px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);background:#eef1ee}
 #mini span{font-size:11px;background:rgba(15,23,38,.85);color:#fff;padding:2px 7px;border-radius:8px;white-space:nowrap}
-#plan{position:fixed;left:8px;right:8px;top:8px;bottom:8px;max-width:760px;margin:0 auto;z-index:8;background:#eef1ee;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);touch-action:none}
+#plan{position:fixed;left:8px;right:8px;top:8px;bottom:8px;max-width:1240px;margin:0 auto;z-index:8;background:#eef1ee;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);touch-action:none}
 #plan[hidden],#mini[hidden]{display:none}@media(max-height:660px){#mini{right:60px}}
 #plan canvas{width:100%;height:100%;display:block}
 #plan .barre{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;justify-content:flex-end}
@@ -19,7 +21,7 @@ export function carte(k){
  document.head.append(css);
  const mini=document.createElement('button');mini.id='mini';mini.hidden=true;mini.setAttribute('aria-label','Ouvrir la carte');mini.innerHTML='<canvas width="236" height="236"></canvas><span></span>';
  const plan=document.createElement('div');plan.id='plan';plan.hidden=true;
- plan.innerHTML='<canvas></canvas><div class="barre"><button id="pmoi">📍 Moi</button><button id="pplus" aria-label="Zoomer">+</button><button id="pmoins" aria-label="Dézoomer">−</button><button id="pfermer">Fermer</button></div><div class="places"></div><div class="note">Ta rue pis le village se visitent. Rues, sentiers © les contributeurs d’OpenStreetMap · bâtisses Microsoft (ODbL) · relief, arbres : gouvernement du Québec (CC BY). Commerces inventés.</div>';
+ plan.innerHTML='<canvas></canvas><div class="barre"><button id="pciel">🛰️ Satellite</button><button id="psecret" hidden>👁️ Vrais noms</button><button id="ptout" aria-label="Voir toute la carte">🌍</button><button id="pmoi">📍 Moi</button><button id="pplus" aria-label="Zoomer">+</button><button id="pmoins" aria-label="Dézoomer">−</button><button id="pfermer">Fermer</button></div><div class="places"></div><div class="note">Ta rue pis le village se visitent. Rues, sentiers © les contributeurs d’OpenStreetMap · bâtisses Microsoft (ODbL) · relief, arbres : gouvernement du Québec (CC BY). Commerces inventés.</div>';
  document.body.append(mini,plan);
  const cm=mini.querySelector('canvas'),cg=plan.querySelector('canvas'),nom=mini.querySelector('span');
 
@@ -91,7 +93,8 @@ export function carte(k){
   if(zoom>.3){const vus=[];const parLong=D.parLong||(D.parLong=[...D.rues].filter(r=>r.n).sort((a,b)=>b.p.length-a.p.length));
    for(const rue of parLong){if(vus.some(v=>v===rue.n))continue;vus.push(rue.n);const i=Math.max(1,rue.p.length>>1),a=rue.p[i-1],b=rue.p[i];let an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const [x,y]=P((a[0]+b[0])/2,(a[1]+b[1])/2);if(x<0||y<0||x>w||y>h)continue;g.save();g.translate(x,y);g.rotate(an);ecrire(rue.n,0,0,11,'#38404c');g.restore()}
    if(zoom>.5){const vu=new Set();for(const r of D.sentiers){if(!r.n||vu.has(r.n))continue;const m_=r.p[r.p.length>>1],[x,y]=P(m_[0],m_[1]);if(x<0||y<0||x>w||y>h)continue;vu.add(r.n);ecrire(r.n,x,y,10,'#7a5a34')}}}
-  /* le nom des lacs */if(zoom>.10)for(const q of D.noms||[]){const[x,y]=P(q.x,q.z);if(x>0&&y>0&&x<w&&y<h)ecrire(q.n,x,y,zoom>.3?13:11,'#1f6ea8')}
+  const S_=secretVu();if(S_){/* la couche de l’administrateur : chemins privés pis vrais noms */const tr=(p,co,l,d)=>{g.beginPath();p.forEach((a,i)=>{const[x,y]=P(a[0],a[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.setLineDash(d);g.strokeStyle=co;g.lineWidth=l;g.stroke();g.setLineDash([])};for(const t of S_.prives)tr(t.p,COULS[t.a]==='#ffb23e'?'#d98200':'#d8261a',zoom>.2?2.6:1.5,zoom>.12?[7,4]:[]);const B=[];const nom_=(t,X,Z,co)=>{const[x,y]=P(X,Z);if(x<0||y<0||x>w||y>h)return;g.font='600 12px system-ui';const l=g.measureText(t).width/2+4;if(B.some(b=>Math.abs(b[0]-x)<b[2]+l&&Math.abs(b[1]-y)<14))return;B.push([x,y,l]);ecrire(t,x,y,12,co)};for(const[n,X,Z,t]of S_.noms)nom_(SIGNE[t]+' '+n,X,Z,t==='l'||t==='r'?'#1f6ea8':t==='s'?'#7a4a16':'#222');if(zoom>.16)for(const t of[...S_.prives,...D.sentiers]){if(!t.n)continue;const c_=t.p[t.p.length>>1];nom_(t.n+(t.a==='private'||t.a==='no'?' · privé':''),c_[0],c_[1],t.a?'#b01a10':'#7a5a34')}}
+  /* le nom des lacs */if(zoom>.10&&!S_)for(const q of D.noms||[]){const[x,y]=P(q.x,q.z);if(x>0&&y>0&&x<w&&y<h)ecrire(q.n,x,y,zoom>.3?13:11,'#1f6ea8')}
   {const B=[];for(const [t,x,z] of reperes()){const [px,py]=P(x,z);if(px<-60||py<-20||px>w+60||py>h+20)continue;g.font='600 12.5px system-ui';let l=g.measureText(t).width/2+4,q=t;/* si ça se pile dessus, on garde juste l’icône */const pile=()=>B.some(b=>Math.abs(b[0]-px)<b[2]+l&&Math.abs(b[1]-py)<15);if(pile()){q=t.split(' ')[0];l=9}B.push([px,py,l]);ecrire(q,px,py,q===t?12.5:15,'#7a2f66')}}
   {const e=k.guide?.epingle();if(e)pin(g,...P(e.x,e.z),13)}
   fleche(g,...P(m.x,m.z),Math.atan2(m.dz,m.dx)+Math.PI/2,11);
@@ -101,15 +104,15 @@ export function carte(k){
  const lat0=46.98,lon0=-71.2,kx=111320*Math.cos(lat0*Math.PI/180),XZ=(la,lo)=>[(lo-lon0)*kx,-(la-lat0)*111320];
  const FIXES=[['🏠 Chez toi',-74.2,-45.1]];const reperes=()=>{const L=k.guide?.places()||[];return[...L.map(p=>[zoom>.24?p.i+' '+p.n:p.i,p.x,p.z]),...FIXES]};
 
- const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;derniere='';k.guide?.panneau(plan.querySelector('.places'))};
+ const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estPatron();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'))};
  function ici(){const m=reel(position(),cap()),a=regard(),v=reel(position(),a);return[m,v]}
  function placer(){const h=$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px';const z=$('zoom');if(z)z.style.top=Math.max(Math.round(innerHeight*.45),Math.round(h+8+150))+'px'}
 
  mini.onclick=()=>ouvrir();
  const fermer=()=>{grande=false;plan.hidden=true;derniere='';k.guide?.fermerCarte()};$('pfermer').onclick=fermer;
  $('pmoi').onclick=()=>{centre=null;zoom=Math.max(zoom,.55);derniere=''};
- const zoomer=f=>{zoom=Math.max(.035,Math.min(2.5,zoom*f));derniere=''};
- $('pplus').onclick=()=>zoomer(1.4);$('pmoins').onclick=()=>zoomer(1/1.4);
+ const zoomer=f=>{zoom=Math.max(.028,Math.min(2.5,zoom*f));derniere=''};
+ $('pciel').onclick=()=>{const c=centre||ici()[0],h=cg.clientHeight/zoom/2/.4663;fermer();k.satellite?.({x:c.x,z:c.z,h:Math.max(160,Math.min(21000,h))})};$('ptout').onclick=()=>{centre={x:0,z:-3650};zoom=Math.max(.028,Math.min(cg.clientHeight/18900,cg.clientWidth/8600));derniere=''};$('psecret').onclick=()=>{$('psecret').style.background=basculerSecret()?'#8a2f6c':'';derniere='';setTimeout(()=>{derniere=''},900)};$('pplus').onclick=()=>zoomer(1.4);$('pmoins').onclick=()=>zoomer(1/1.4);
  let dernierT=0;const pts=new Map();let pince=0,tape=null;
  cg.addEventListener('pointerdown',e=>{cg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pince=0;tape=pts.size===1?[e.clientX,e.clientY,performance.now()]:null});
  cg.addEventListener('pointermove',e=>{const av=pts.get(e.pointerId);if(!av||!D)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
