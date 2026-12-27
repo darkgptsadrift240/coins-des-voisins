@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612270115';
+import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612270226';
 const CAP=26,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
 const h_=q=>Math.abs(Math.floor(q[1]*7.3+q[3]*13.7));
 /* nom du décor → [dossier, modèles au choix, distance] */
@@ -24,7 +24,7 @@ const FAITS={bac(){const c=[],n=[],B=(w,h,d,x,y,z,rx=0)=>new THREE.BoxGeometry(w
 /* un objet simple : tous ses morceaux fondus par matière */
 const objets=new Map();
 export function objet(n){if(objets.has(n))return objets.get(n);if(FAITS[n]){const p=Promise.resolve(FAITS[n]());objets.set(n,p);return p}const p=new GLTFLoader().loadAsync('m/o/'+n+'.glb').then(G=>{G.scene.updateMatrixWorld(true);return fondre(G.scene)}).catch(e=>{objets.delete(n);throw e});objets.set(n,p);return p}
-function fondre(s){const T=new Map();s.traverse(o=>{if(!o.isMesh)return;const g=new THREE.BufferGeometry(),a=o.geometry;for(const k of['position','normal','uv']){const w=a.attributes[k];if(!w)continue;const n=w.count,z=w.itemSize,f=new Float32Array(n*z);const G_=['getX','getY','getZ','getW'];for(let i=0;i<n;i++)for(let j=0;j<z;j++)f[i*z+j]=w[G_[j]](i);g.setAttribute(k,new THREE.BufferAttribute(f,z))}if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(a.attributes.position.count*2),2));g.setIndex(a.index?new THREE.BufferAttribute(new Uint32Array(a.index.array),1):[...Array(a.attributes.position.count).keys()]);g.applyMatrix4(o.matrixWorld);(T.get(o.material)||T.set(o.material,[]).get(o.material)).push(g)});return[...T].map(([m,L])=>({m,g:L.length>1?mergeGeometries(L):L[0]}))}
+export function fondre(s){const T=new Map();s.traverse(o=>{if(!o.isMesh)return;const g=new THREE.BufferGeometry(),a=o.geometry;for(const k of['position','normal','uv']){const w=a.attributes[k];if(!w)continue;const n=w.count,z=w.itemSize,f=new Float32Array(n*z);const G_=['getX','getY','getZ','getW'];for(let i=0;i<n;i++)for(let j=0;j<z;j++)f[i*z+j]=w[G_[j]](i);g.setAttribute(k,new THREE.BufferAttribute(f,z))}if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(a.attributes.position.count*2),2));g.setIndex(a.index?new THREE.BufferAttribute(new Uint32Array(a.index.array),1):[...Array(a.attributes.position.count).keys()]);g.applyMatrix4(o.matrixWorld);(T.get(o.material)||T.set(o.material,[]).get(o.material)).push(g)});return[...T].map(([m,L])=>({m,g:L.length>1?mergeGeometries(L):L[0]}))}
 /* un vrai exemplaire, tout seul (un bac qu’on vide, une affaire à poser) */
 export async function un(n){const L=await objet(n),g=new THREE.Group();for(const{m,g:q}of L){const o=new THREE.Mesh(q,m);o.castShadow=o.receiveShadow=true;g.add(o)}return g}
 export function proches(k){

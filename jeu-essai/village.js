@@ -1,9 +1,9 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612270115';
-import {SAISON} from './terrain.js?v=2612270115';
-import {noel} from './saison.js?v=2612270115';
+import {hauteur} from './relief.js?v=2612270226';
+import {SAISON} from './terrain.js?v=2612270226';
+import {noel} from './saison.js?v=2612270226';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -57,6 +57,7 @@ function modeles(){if(MOD)return MOD;const M=MOD={};
  {const P=[],fil=(x1,y1,x2,y2,z=0)=>{const l=Math.hypot(x2-x1,y2-y1);P.push([G.b(.02,l,.02),'#cfd6dd',z,(y1+y2)/2,(x1+x2)/2,Math.atan2(x2-x1,y2-y1)]);const n=Math.max(2,Math.round(l/.13));for(let i=0;i<n;i++){const u=(i+.5)/n;P.push([G.o(.026),'#fff0c4',z,y1+(y2-y1)*u,x1+(x2-x1)*u,0,0,0,1])}};fil(-.5,.75,.42,.78);fil(-.5,1.05,.42,1.1);fil(-.5,.75,-.5,1.05);fil(.42,.78,.62,1.45);fil(.42,1.1,.55,1.5);fil(.55,1.5,.92,1.38);fil(.62,1.45,.92,1.38);for(const s of[.12,-.12]){fil(-.48,.75,-.52,0,s);fil(.40,.78,.42,0,s);fil(.55,1.5,.42,1.98,s);fil(.48,1.74,.62,1.92,s)}M.renne=modele(P)}
  {const col=['#ff4a3c','#ffd24a','#49c7ff','#6df08a','#ff8ad0'],f=(c)=>modele(Array.from({length:9},(_,i)=>[G.o(.05),c(i),(i-4)*.111,-.05-.03*(i%2),0,0,0,0,2]));M.guirc=f(i=>col[i%5]);M.guirb=f(()=>'#ffe6ae');M.guirf=f(i=>i%2?'#8fd0ff':'#e8f4ff')}
  M.lampe=modele([[G.b(1.9,.07,.07),'#7d848c',.95,0,0,0,0,.10],[G.b(.55,.10,.22),'#6d747c',1.95,.10,0],[G.b(.46,.04,.18),'#ffe9bd',1.95,.04,0,0,0,0,1]]);
+ M.fanion=modele([[new THREE.ConeGeometry(.17,.40,3,1).rotateX(PI).scale(1,1,.12).translate(0,-.2,0),'T'],[G.b(.64,.012,.012),'#e8eaec',0,0,0]]);
  M.croix=modele([[G.b(2.3,.12,.10),'#5a4636',0,0,0],...[-1,-.05,1].map(x=>[G.c(.045,.06,.18,4,true),'#a9b8b4',x,.14,0])]);
  M.transfo=modele([[G.c(.24,.24,.72,8),'#8b949b',.36,0,0],[G.c(.05,.07,.18,4,true),'#7a4b32',.36,.44,.1],[G.b(.3,.06,.1),'#5a5f64',.15,.2,0]]);
  M.volet=modele([[G.b(1,1,.05),'T'],...Array.from({length:3},(_,i)=>[G.b(.8,.05,.07),'T',0,-.3+i*.3,0])]);
@@ -106,6 +107,8 @@ const SORTE_={berline:['rouge','blanche','verte','berline','familiale','hayon'],
 const quel_=o=>{const L=SORTE_[o[0]];if(!L)return MOD[o[0]];return MOD['v_'+L[Math.abs(Math.floor(o[1]*7.3+o[3]*13.7))%L.length]]||MOD[o[0]]};
 let loinP=null;export const chargerLoin=()=>loinP||(loinP=fetch('m/v/loin.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>{const M=modeles(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),lin=Uint8Array.from({length:256},(_,i)=>{const v=i/255;return Math.round(255*(v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)))});for(const e of H){let o=4+n+e.o;const q=new Int16Array(b,o,e.v*3);o+=e.v*6+(e.v%2?2:0);const c=new Uint8Array(b,o,e.v*4);o+=e.v*4;const no=new Int8Array(b,o,e.v*4);o+=e.v*4;const ix=new Uint16Array(b,o,e.i),P=new Float32Array(e.v*3),N=new Float32Array(e.v*3),C=new Uint8Array(e.v*4),T=new Uint8Array(e.v);for(let i=0;i<e.v;i++){for(let j=0;j<3;j++){P[i*3+j]=q[i*3+j]/2000;N[i*3+j]=no[i*4+j]/127;C[i*4+j]=lin[c[i*4+j]]}C[i*4+3]=255;T[i]=c[i*4+3]?1:0}M['v_'+e.n]=[{n:e.v,m:e.i,p:P,no:N,c:C,t:T,i:new Uint16Array(ix)},{n:0,m:0}]}}).catch(e=>console.warn('chars loin',e)));
 export function nouveauModele(nom,P){modeles()[nom]=modele(P)}
+/* la version légère d’un vrai char : { n, m, p, no, c, t, i } (t : là où c’est peinturé) */
+export const modeleChar=n=>modeles()['v_'+n]?.[0]||null;
 
 /* ====================================================================== */
 export function village(k){
@@ -230,6 +233,7 @@ export function village(k){
    afficheL(l,'vitrail',0,7.3,z+.08,0,1.6,2.1);for(const a of[1,-1])for(let q=-P/2+3;q<P/2-2;q+=4.2)afficheL(l,'vitrail',a*(W/2+.09),5,q,a*PI/2,1.15,3.1);for(const [y,r] of[[14.4,5.2]])for(let i=0;i<4;i++){const a=i*PI/2;chez(l,'guirb',Math.sin(a)*2.62,y,P/2+1.6+Math.cos(a)*2.62,a,5)}
    {const [x,z_]=sur(l,W/2+2.4,z+1);if((k.proche(x,z_,30)?.d??9)>1.2)affiche('bienv',x,1.5,z_,l.t,1.9,.95,true)}}
   else if(l.vrai){if(l.w>7&&!['caserne','garage'].includes(s)){const[bx,bz]=sur(l,l.w*.2,-l.d/2-1.35);solide(bx,bz,l.t,1.05,.66,.12)}if(s==='station'){l.zPompe=Math.max(7.2,2.3+l.prof*.5);const z=f+l.zPompe;for(const a of[1,-1]){const[px,pz]=sur(l,a*2.6,z);solide(px,pz,l.t,.62,2.0,.14)}l.pompes=[2.6,-2.6].map(a=>sur(l,a,z));l.tx=7.9;l.tz=Math.min(4.6,l.prof+2.3-l.zPompe-1);const[tx,tz]=sur(l,l.tx,z+l.tz);solide(tx,tz,l.t,1.1,.3,.12)}
+   else if(s==='concession'){/* les chars à vendre, bien cordés, avec leur affiche sur le toit pis des fanions */const W=w+l.large-2,n=Math.floor(W/2.95),HT={berline:1.44,vus:1.74,pickup:1.80};for(const[r,lz]of[[0,f+2.3+3.0],[1,f+2.3+l.prof-3.2]])for(let i=0;i<n;i++){const lx=(i+.5-n/2)*2.95;if(Math.abs(lx-(r?4:l.pe||0))<(r?4.2:2.6))continue;const q=au(['berline','vus','berline','pickup','vus']);chez(l,q,lx,0,lz,r?0:PI+0,1,1,1,au(['#c9ccd1','#1c1f24','#f3f4f5','#a3181d','#1c4f9a','#6b7279','#2f5b3c','#d9861a','#e8e9ea']));if(!r||i%2)chez(l,'b',lx,HT[q],lz,0,.78,.26,.05,au(['#ffe14a','#ffffff','#ff5a3c']))}for(const s_ of[-1,0,1])chez(l,'b',s_*W/2,0,f+2.3+l.prof+.1,0,.09,5.2,.09,'#cfd4d9');const F=Math.round(W/.62);for(let i=0;i<F;i++){const u=(i+.5)/F,x=-W/2+u*W,d_=Math.abs((u*2)%1-.5)*2;chez(l,'fanion',x,5.05-.55*(1-d_*d_),f+2.3+l.prof+.1,0,1,1,1,['#d8262e','#ffffff','#1f5fb8','#ffd23b'][i%4])}}
    else if(s!=='caserne'&&s!=='garage'&&l.prof>6.4){const n=Math.floor((w+l.large-2)/2.8);for(let i=0;i<n;i++){const lx=(i+.5-n/2)*2.8;if(Math.abs(lx-(l.pe||0))<2.6||rnd()<(s==='epicerie'?.42:.5))continue;chez(l,au(['berline','vus','vus','pickup']),lx,0,f+2.3+2.7,rnd()<.7?PI:0,1,1,1,au(CHARS))}}
    chez(l,'bac',w/2+.75,0,-f*.4,PI/2,1.1,1.1,1.1,'#2f7d3a');chez(l,'bac',w/2+.75,0,-f*.4+1,PI/2,1.1,1.1,1.1,'#2563a8')}
   else{const v=s==='resto'?'vresto':s==='epicerie'?'vepic':s==='magasin'?'vmag':null;for(const a of[1,-1])for(const b of[1,-1])chez(l,'b',a*w/2,0,b*f,0,.2,h,.2,blanc);chez(l,'b',0,0,0,0,w+.06,.4,d+.06,'#85898e');
@@ -250,7 +254,7 @@ export function village(k){
   const {x:rx,z:rz}=k.proche(x,z,30)||{x,z};if(nP%2===0){const a_=Math.atan2(rx-x,rz-z);met('lampe',x,6.3,z,a_-PI/2,1.15);halos.push([x+Math.sin(a_)*2.2,z+Math.cos(a_)*2.2,1])}
   if(der&&der.v===v&&Math.hypot(x-der.x,z-der.z)<62)for(const e of[-1.15,-.06,1.15])fil(der.x+der.nx*e,8.3,der.z+der.nz*e,x+nx*e,8.3,z+nz*e,.75);der={x,z,nx,nz,v}}
  /* l'arrêt au bout d'une p'tite rue : (px,pz) le coin, (dx,dz) vers le fond de la rue */
- function arret(x,z,dx,dz){const D=caisse(x,z),a=met('b',x,0,z,0,.07,2.5,.07,'#8d949b',D),q=affiche('arret',x+dx*.05,2.25,z+dz*.05,Math.atan2(dx,dz),.78,.78,false,D),b=met('octo',x-dx*.02,2.25,z-dz*.02,Math.atan2(dx,dz),.84,.84,1,'#ffffff',D);fragile_(D,x,z,.14,'objet','panneau',[a,b],q)}
+ function arret(x,z,dx,dz,noms=false){const D=caisse(x,z),a=met('b',x,0,z,0,.07,noms?3.22:2.6,.07,'#8d949b',D),q=affiche('arret',x+dx*.05,2.25,z+dz*.05,Math.atan2(dx,dz),.78,.78,false,D),b=met('octo',x-dx*.02,2.25,z-dz*.02,Math.atan2(dx,dz),.84,.84,1,'#ffffff',D);/* avec les noms de rues dessus, le poteau est solide : y tombe pas */if(!noms)fragile_(D,x,z,.14,'objet','panneau',[a,b],q)}
  function panneau(nom,x,z,a,w,h,y=1.9){const D=caisse(x,z),b=met('b',x,0,z,a,.07,y+h/2,.07,'#8d949b',D),q=affiche(nom,x+Math.sin(a)*.05,y,z+Math.cos(a)*.05,a,w,h,false,D);fragile_(D,x,z,.14,'objet','panneau',[b],q)}
  function pancartes(){/* les vitesses, l'orignal, la motoneige : à droite de la route, face à toi */const T=['v50','orignal','motoneige','v50'];let n=0;for(const v of k.voies)if(v.g==='secondary'||v.g==='tertiary'){let s=rnd()*200+60;for(let i=2;i<v.p.length;i++){const [ax,az]=v.p[i-1],[bx,bz]=v.p[i],l=Math.hypot(bx-ax,bz-az)||1;s+=l;if(s<330)continue;s=0;for(const c of[1,-1]){const ux=(bx-ax)/l*c,uz=(bz-az)/l*c,x=bx-uz*(v.hw+2.1),z=bz+ux*(v.hw+2.1),p=k.proche(x,z,20);if(p&&p.d<1.2)continue;const t=T[n++%4];panneau(t,x,z,Math.atan2(-ux,-uz),t==='v50'?.72:.95,t==='v50'?.72:.95,2.1)}}}
   /* des bornes-fontaines : ça prend ça dans un village */for(const v of k.voies)if(v.g==='residential'&&rnd()<.6){const i=v.p.length>>1,[ax,az]=v.p[Math.max(0,i-1)],[bx,bz]=v.p[i],l=Math.hypot(bx-ax,bz-az)||1,x=bx-(bz-az)/l*(v.hw+1.9),z=bz+(bx-ax)/l*(v.hw+1.9);if((k.proche(x,z,20)?.d??9)>1.2)met('borne',x,0,z)}
