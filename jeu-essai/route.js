@@ -1,13 +1,13 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {texJour,texSoir,texPorte} from './facade.js?v=2612262020';
-import {neigeMat,rueMat,rubans,bancDeNeige} from './sol.js?v=2612262020';
+import {texJour,texSoir,texPorte} from './facade.js?v=2612262037';
+import {neigeMat,rueMat,rubans,bancDeNeige} from './sol.js?v=2612262037';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612262020';
-import {village} from './village.js?v=2612262020';
-import {silhouette} from './silhouette.js?v=2612262020';
-import {sentier} from './sentier.js?v=2612262020';
-import {patinoire} from './patinoire.js?v=2612262020';
+import {signaler} from './signalisation.js?v=2612262037';
+import {village} from './village.js?v=2612262037';
+import {silhouette} from './silhouette.js?v=2612262037';
+import {sentier} from './sentier.js?v=2612262037';
+import {patinoire} from './patinoire.js?v=2612262037';
 
 export const RX=5000; /* dans le jeu : x = x de la carte + RX */
 export const surRoute=x=>x>3000&&x<8000;/* après 8000, c’est le chemin des poteaux */
