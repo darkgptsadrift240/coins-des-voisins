@@ -19993,7 +19993,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
 <script>
 // ===== Plaque du Coin (pied de page) : seulement des choses vraies =====
 (function(){
- const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><p><button type="button" data-signaler>🐞 Signaler un problème</button></p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Si tu actives les notifications, l’adresse technique de ton appareil est gardée seulement pour te les envoyer. « Arrêter » l’efface.</p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
+ const h='<p>© 2026 Le Coin des Voisins · Tous droits réservés</p><p><button type="button" data-signaler>🐞 Signaler un problème</button></p><details><summary>À propos et confidentialité</summary><div class="rm-pied-plus"><p>🏡 Fait à Sainte-Brigitte-de-Laval.</p><p>Aucune publicité. Tes renseignements ne sont pas vendus.</p><p>Si tu actives les notifications, l’adresse technique de ton appareil est gardée seulement pour te les envoyer. « Arrêter » l’efface.</p><p><a href="confidentialite.html" style="text-decoration:underline">Tout lire sur la confidentialité</a></p><p>Une question ? Parlez-en à l’administrateur.</p></div></details>';
  const faire=()=>{const f=document.createElement("footer");f.className="rm-pied";f.innerHTML=h;return f};
  document.getElementById("login-gate")?.insertAdjacentElement("beforeend",faire());
  const ancien=document.getElementById("rm-droits");if(ancien){ancien.insertAdjacentElement("beforebegin",faire());ancien.remove()}
