@@ -1,9 +1,9 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612271205';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612271205';
-import {bulle} from './village.js?v=2612271205';
+import {tolier} from './cabosse.js?v=2612271311';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612271311';
+import {bulle} from './village.js?v=2612271311';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 export function circulation(k){
@@ -95,7 +95,7 @@ export function circulation(k){
   const contourne=o.bloque>(o.gyroAuto?1.4:6.5)&&!L.some(a=>a!==o&&Math.hypot(a.x-o.x,a.z-o.z)<30&&Math.cos(a.cap-o.cap)<-.3);if(contourne)o.ct=5;o.ct=Math.max(0,(o.ct||0)-dt);const veut=o.ct>0?-4.1:o.tasse?cote(o):o.gyroAuto&&L.some(a=>a.tasse&&Math.hypot(a.x-o.x,a.z-o.z)<75)?-.05-base(o):0;o.dec+=(veut-o.dec)*Math.min(1,dt*(o.tasse?(o.vit>.4?1.9:.45):1.1));if(o.ct>0&&o.dec<-2.4&&!coup_&&(!o.gyroAuto||chemin(o).v>2))max=Math.max(max,2.6);
   /* nez à nez, coincés tous les deux : le moins pressé recule */o.gene=gene;if(gene&&gene!=='toi'&&gene.gene===o&&o.vit<.2&&gene.vit<.2&&prio(o)<prio(gene)){o.recul=(o.recul||0)+dt;if(o.recul>1.6){const A=sur(o,-(o.V.L/2+1.4));if(!L.some(a=>a!==o&&dansCaisse(A[0],A[1],a,a.x,a.z,a.cap,1))&&o.u>1.6){const n=sur(o,-1.3*dt);o.u=Math.max(1.2,n[2]);poser(o);o.V.tourner(-1.3*dt)}if(o.recul>5.5)o.recul=0}return finir(o,dt,moi,true,max)}else o.recul=0;
   const f=max<o.vit;o.vit+=Math.max(-(f?coup_?11:7.5:0)*dt,Math.min(2.5*dt*(o.auto?1.25:o.gyroAuto?1.5:.85),max-o.vit));if(o.vit<.03&&max<.05)o.vit=0;
-  const d=o.vit*dt;if(d>0){const n=sur(o,d),u0=o.u;o.u=n[2];let dc=poser(o);{/* dernière garde : si ce pas-là me rentre dans quelqu’un, je le fais pas */const t=touche(o);if(t&&!o.serre){o.u=u0;o.dec=o.decB??o.dec;poser(o);dc=0;o.vit=0;o.gene=t;o.bloque+=dt;o.u=u0}else{o.serre=!!t;o.decB=o.dec}}o.V.tourner(d);o.br=(o.br||0)+(Math.max(-.55,Math.min(.55,dc/Math.max(.001,d)*o.V.L*.55))-(o.br||0))*Math.min(1,dt*6);o.V.braquer(o.br)}
+  const d=o.vit*dt;if(d>0){/* se tasser de côté, ça se fait en avançant : jamais d’un coup */if(o.decB!==undefined){const m=1.1*d+.012;o.dec=Math.max(o.decB-m,Math.min(o.decB+m,o.dec))}const n=sur(o,d),u0=o.u;o.u=n[2];let dc=poser(o);{/* dernière garde : si ce pas-là me rentre dans quelqu’un, je le fais pas */const t=touche(o);if(t&&!o.serre){o.u=u0;o.dec=o.decB??o.dec;poser(o);dc=0;o.vit=0;o.gene=t;o.bloque+=dt;o.u=u0}else{o.serre=!!t;o.decB=o.dec}}o.V.tourner(d);o.br=(o.br||0)+(Math.max(-.55,Math.min(.55,dc/Math.max(.001,d)*o.V.L*.55))-(o.br||0))*Math.min(1,dt*6);o.V.braquer(o.br)}
   if(o.u>40&&o.u<o.q.length){const w=Math.floor(o.u)-8;o.q.splice(0,w);o.u-=w;for(const a of o.arrets)a.n-=w}allonger(o);
   finir(o,dt,moi,f,max)}
  function finir(o,dt,moi,f,max){const s=Math.sin(o.cap),c=Math.cos(o.cap);

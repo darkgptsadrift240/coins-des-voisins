@@ -1,8 +1,8 @@
 /* Les chars de tous les jours ouvrent aussi : portes d’en avant, capot, un moteur en dessous, pis un vrai intérieur derrière les vitres. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {couper,bouger,garnir,vitrePorte,dansContour} from './portes.js?v=2612271205';
-import {monter} from './habitacle.js?v=2612271205';
+import {couper,bouger,garnir,vitrePorte,dansContour} from './portes.js?v=2612271311';
+import {monter} from './habitacle.js?v=2612271311';
 /* mesuré sur chaque caisse : z = [arrière, avant] de la porte, y = [bas, ligne de vitre], x = l’épaisseur, pb = [pied, haut] du pare-brise, k = le capot, f = le moteur, fond = le mur d’en arrière de la cabine */
 export const OUVRE={
  sport:{z:[-.42,.52],y:[.20,.67],x:.56,pb:[1.15,.55],k:{x:.50,y:.45,z:[1.12,1.66]},f:'turbo'},
@@ -34,7 +34,7 @@ export function ouvrants(p,cab,corps,verre,S,{couleur=()=>0,teinte=()=>0,sorte='
    garnir(q,{toles,vitres:v?[v]:[],s,dx,dz,char:cab,tole:corps[0].material,ep:.07})}}
  async function lever(){if(pc||!S.k)return;const K=S.k,D=[],b=new THREE.Box3();for(const o of corps){const[d,h]=couper(o.geometry,{min:[-K.x,K.y,K.z[0]],max:[K.x,99,K.z[1]]});if(!d)continue;o.geometry=h||o.geometry;d.computeBoundingBox();b.union(d.boundingBox);D.push([d,o.material])}if(!D.length)return;const G=mergeGeometries(D.map(([d])=>{const q=new THREE.BufferGeometry();q.setAttribute('position',d.attributes.position);return q})),tmp=new THREE.Mesh(G,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),r=new THREE.Raycaster();tmp.updateMatrixWorld(true);const hy=z=>{r.set(new THREE.Vector3(.12,9,z),new THREE.Vector3(0,-1,0));const q=r.intersectObject(tmp,false)[0];return q?q.point.y:b.max.y-.02};
   const y0=hy(K.z[0]+.03);pc=new THREE.Group();pc.position.set(0,y0,K.z[0]+.01);cab.add(pc);for(const[d,m]of D)ajoute(pc,d,m,0,-y0,-K.z[0]-.01);/* le dessous du capot */{const l=K.z[1]-K.z[0],n=5;for(const x of[-.30,0,.30])for(let i=0;i<n;i++){const a=.10+.72*i/n,b=.10+.72*(i+1)/n,ya=hy(K.z[0]+a*l),yb=hy(K.z[0]+b*l),d_=(b-a)*l,o=ajoute(pc,new THREE.BoxGeometry(.05,.02,Math.hypot(d_,yb-ya)+.01),noirM,x*K.x/.6,(ya+yb)/2-y0-.05,(a+b)/2*l);o.rotation.x=Math.atan2(ya-yb,d_)}}
-  const{baie}=await import(new URL('./moteur3d.js'+new URL(import.meta.url).search,import.meta.url).href);moteur=baie(S.f,{x:K.x-.05,z0:K.z[0]+.03,z1:K.z[1]-.04,haut:hy});cab.add(moteur)}
+  const{baie}=await import(new URL('./moteur3d.js'+new URL(import.meta.url).search,import.meta.url).href);moteur=baie(S.f,{plancher:S.baie,x:K.x-.05,z0:K.z[0]+.03,z1:K.z[1]-.04,haut:hy});cab.add(moteur)}
  const moi={get ouvertes(){return but[0]||but[1]},get capotOuvert(){return!!butC},get angle(){return ang},get pivots(){return piv},
   tailler,portes(v,cote){if(!v&&!fait)return;bouger(moi);tailler();if(cote===undefined)but[0]=but[1]=v;else but[cote]=v;if(v){H.tenir(moi);H.portes(S)}},capot(v){if(!v&&!pc)return;bouger(moi);butC=v;if(v)return lever()},
   maj(dt){let b=false;for(let i=0;i<2;i++){if(Math.abs(but[i]-ang[i])<.002)ang[i]=but[i];else{ang[i]+=(but[i]-ang[i])*Math.min(1,dt*5.5);b=true}if(piv[i]){piv[i].rotation.y=(i?1:-1)*ang[i]*1.12;H.ouvrir(i,ang[i]*1.12)}}cap+=(butC-cap)*Math.min(1,dt*4);if(pc){pc.rotation.x=-cap*.92;if(moteur)moteur.visible=cap>.01}return b||Math.abs(butC-cap)>.002},fini:()=>true};p.userData.pentures=moi;return{vitres,moi,H}}

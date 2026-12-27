@@ -1,8 +1,8 @@
 /* Le stand : le panneau des puits. Choisir sa piste, partir, régler son char, écrire le règlement, regarder les autres. */
-import {GOMMES,SETUPS,NIVEAUX,pp,autonomie,usureMoy} from './course.js?v=2612271205';
-import {reglages,MAXI} from './autos.js?v=2612271205';
-import {REGLES,CHARS} from './glisse.js?v=2612271205';
-import {PIECES,solde,niveau,prix,acheter,estPatron,pieces} from './bourse.js?v=2612271205';
+import {GOMMES,SETUPS,NIVEAUX,pp,autonomie,usureMoy} from './course.js?v=2612271311';
+import {reglages,MAXI} from './autos.js?v=2612271311';
+import {REGLES,CHARS} from './glisse.js?v=2612271311';
+import {PIECES,solde,niveau,prix,acheter,estPatron,pieces} from './bourse.js?v=2612271311';
 export function stand(a){const {k,el,chrono,CIRCUITS,dire}=a;let onglet='depart',res=null;
 const css=document.createElement('style');css.textContent=`#cirf{position:fixed;left:14px;top:14px;bottom:14px;width:min(430px,calc(100vw - 28px));overflow:auto;z-index:9;background:#0d1422ee;border:1px solid #ffffff30;border-radius:16px;padding:14px;color:#eef3ff;box-shadow:0 10px 40px #0008}#cirf[hidden]{display:none!important}@media(orientation:portrait){#cirf{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:58vh}#cirf.pi_{max-height:88vh}}
 #cirf h3{margin:0;font-size:19px}#cirf .t{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#cirf .pi{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 11px}#cirf .pi small,#cirf .g small{display:block;opacity:.72;font-weight:400;font-size:12px}#cirf .r{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}#cirf .r button{font-size:13px;padding:7px 10px}#cirf .on{outline:2px solid #ffb43b;outline-offset:-2px;background:#c2541b}#cirf .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#cirf .g button{text-align:left;font-size:13px;padding:7px 9px;line-height:1.25}#cirf .gros{display:block;width:100%;font-size:17px;padding:12px;margin:6px 0;text-align:left}#cirf .gros small{display:block;font-size:12px;font-weight:400;opacity:.8}#cirf .gros.p{background:#c2541b;border-color:#f08a4b}#cirf .n{font-size:12.5px;opacity:.78;margin:6px 0}#cirf h4{margin:12px 0 5px;font-size:14px;color:#ffd36b}#cirf .ta{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}#cirf .ta td{padding:5px 6px;border-top:1px solid #ffffff1c}#cirf .ta .moi{background:#c2541b66;font-weight:800}#cirf .co{position:sticky;bottom:-14px;margin:10px -14px -14px;padding:6px 14px;font-size:11.5px;opacity:.75;background:#0d1422;border-top:1px solid #ffffff1a;display:flex;gap:10px;flex-wrap:wrap}#cirf .pp{font-size:22px;font-weight:900;color:#ffd36b}#cirf input[type=text]{width:100%;box-sizing:border-box;background:#0009;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:8px;font-size:12px}#cirf .cu{display:flex;align-items:center;gap:6px}#cirf .cu button{padding:4px 11px;font-size:16px}#cirf .cu b{min-width:40px;text-align:center}`;document.head.append(css);
@@ -11,7 +11,7 @@ const bout=(p,t,x,fn,cl='')=>{const b=el('button',p,{className:cl});b.append(t);
 const cle=()=>k.quel?.()||'glisse',R=()=>reglages[cle()]||(reglages[cle()]={}),glisse=()=>CHARS.some(c=>c[0]===cle());
 const mesPP=(g=a.O.gomme)=>pp(cle(),reglages[cle()]||{},pieces(cle()),g);
 const redessiner=()=>{const y=f.scrollTop;dessin();f.scrollTop=y};
-const coin=()=>{const c=el('div',f,{className:'co'});for(const x of['🌧️ Météo · bientôt','👥 Course en ligne et micro · bientôt'])el('span',c,{textContent:x})};
+const coin=()=>{const c=el('div',f,{className:'co'});el('span',c,{textContent:'🌧️ Météo · bientôt'});el('button',c,{textContent:'👥 Course entre voisins',onclick:()=>k.salon?.()}).id='csalon'};
 const cycle=(p,t,c,noms,aide)=>bout(p,t,noms[a.O[c]]??noms[0],()=>{a.poserO(c,(a.O[c]+1)%noms.length);redessiner()},a.O[c]?'':'').dataset.o=c;
 /* ---------- choisir sa piste ---------- */
 function pistes(){res=null;f.className='pi_';f.textContent='';const t=el('div',f,{className:'t'});el('h3',t,{textContent:'🏁 Pistes de course'});el('button',t,{textContent:'Fermer',onclick:()=>{f.hidden=true;if(a.la())ouvrir()}});const m=a.lire();for(const [c,n,l,d] of CIRCUITS){const b=bout(f,n+' · '+l,d+(m.tours?.[c]?' · ton meilleur tour : '+chrono(m.tours[c]):''),()=>{f.hidden=true;a.allerPiste(c)},'pi'+(c===a.choix.piste?' on':''));b.dataset.piste=c}
