@@ -33,6 +33,6 @@ const forme=(t,a)=>{const k=t+a;return G.get(k)||G.set(k,FAIRE[t](a)).get(k)};
 export function ranger(D,coin){for(const o of D.ponts||[]){const c=coin(o[1],o[2]);(c.ponts||(c.ponts=[])).push(o)}}
 export function batirPonts(c,{ombre=true}={}){if(!c.ponts)return;const M=matieres(),T=new Map(),E=new THREE.Euler(0,0,0,'YXZ'),met=(f,x,z,ry,rx=0)=>{(T.get(f)||T.set(f,[]).get(f)).push(new THREE.Matrix4().makeRotationFromEuler(E.set(rx,ry,0,'YXZ')).setPosition(x,.0,z))};
  for(const o of c.ponts){const[t,x,z,r]=o;if(t==='p'){const L=Math.round(o[7]||o[5]*2+3.4);met(forme('p',L),x,z,r)}
-  else if(t==='r'){const w=o[5],e=o[6]+1.35,f=forme('r',w),dx=Math.sin(r),dz=Math.cos(r);for(const s of[1,-1]){const X=x+Math.cos(r)*e*s,Z=z-Math.sin(r)*e*s,p=-Math.atan2(hauteur(x+dx*6,z+dz*6)-hauteur(x-dx*6,z-dz*6),12);met(f,X,Z,s>0?r:r+Math.PI,s>0?p:-p)}}
+  else if(t==='r'){const w=o[5],f=forme('r',w),dx=Math.sin(r),dz=Math.cos(r);for(const s of[1,-1]){/* la piste cyclable passe sur le pont aussi */const e=o[6]+1.35+(o.velo===s?3.75:0),X=x+Math.cos(r)*e*s,Z=z-Math.sin(r)*e*s,p=-Math.atan2(hauteur(x+dx*6,z+dz*6)-hauteur(x-dx*6,z-dz*6),12);met(f,X,Z,s>0?r:r+Math.PI,s>0?p:-p)}}
   else met(forme('t',0),x,z,r)}
  for(const[f,L]of T)for(const[m,g]of f){const o=new THREE.InstancedMesh(g,M[m],L.length);L.forEach((q,i)=>o.setMatrixAt(i,q));o.computeBoundingSphere();o.castShadow=ombre&&m!=='noir';o.receiveShadow=m!=='noir';o.name='pont-'+m;c.g.add(o)}}

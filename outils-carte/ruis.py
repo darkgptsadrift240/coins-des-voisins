@@ -5,8 +5,25 @@ from scipy.spatial import cKDTree
 from PIL import Image
 OUT='/home/claude/drift/jeu-essai/q/';B=json.load(open('brut.json'));C=json.load(open('carte2.base.json'));Z=np.load('relief.npz')
 X0,Z0,PAS=-4200,-12900,8;H=Z['H'].copy();K=Z['creux'].copy();W=Z['W'];dW=Z['dW'];bord=Z['bord'];NZ,NX=H.shape
+# --- les retouches de Fred : la p'tite rue privée en bas de la côte du Carrefour, pis le bout de la rue sur le cap de roche
+for q in C['rues']:
+    if q['n']=='Rue du Carrefour' and q['p'][-1]==[1313,-298]:q['p'][-1]=[1288,-345]
+C['rues'].append({'n':'Rue du Carrefour','g':'service','p':[[966,-848],[846,-700],[738,-535],[606,-436],[430,-388],[262,-392]]})
 L5=np.load('mnt5.npy');L5=np.where(np.isnan(L5),np.nan,L5)
 lire=lambda G,x,z,p,o=1:nd.map_coordinates(G,[(np.asarray(z)-Z0)/p,(np.asarray(x)-X0)/p],order=o,mode='nearest')
+# un trou sous la rue, c'est juste quand la rue traverse l'eau pour vrai
+D8=nd.map_coordinates(dW,np.meshgrid((np.arange(NZ)*PAS-2)/4,(np.arange(NX)*PAS-2)/4,indexing='ij'),order=1,mode='nearest');vraiP=np.zeros(H.shape,bool);B8=np.zeros(H.shape,bool)
+for q in C['rues']+C['sentiers']:
+    p=[(a/10,b/10) for a,b in q['p']];ech=[]
+    for a,b in zip(p,p[1:]):
+        n=max(1,int(math.dist(a,b)/3));ech+=[(a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n) for t in range(n)]
+    ech.append(p[-1]);e=np.array(ech);w_=nd.map_coordinates(dW,[(e[:,1]-Z0-2)/4,(e[:,0]-X0-2)/4],order=1,mode='nearest')<1.5
+    for i in np.nonzero(w_)[0]:
+        # de l'eau, pis de la terre des deux bords plus loin sur la même rue
+        if (~w_[:i]).any() and (~w_[i+1:]).any():
+            j=int(round((e[i][1]-Z0)/PAS));k_=int(round((e[i][0]-X0)/PAS));vraiP[max(0,j-4):j+5,max(0,k_-4):k_+5]=True
+faux=(K>.3)&~vraiP;print('faux trous sous des bouts de rue',int(faux.sum()),'vrais',int(((K>.3)&vraiP).sum()));eau8=D8<=4.8
+H=np.where(faux&eau8,H-K,H);K=np.where(faux,0,K)
 L5f=np.where(np.isnan(L5),0,L5);ok5=(~np.isnan(L5)).astype('f4')
 def sol(x,z):
     o=lire(ok5,x,z,5);a=lire(L5f,x,z,5);b=lire(H,x,z,8);return np.where(o>.98,a,b)
@@ -15,6 +32,7 @@ def larg(n,g):
     if n=='Rivière Richelieu':return 2.5
     if n in("Rivière de l'Île",'Rivière des Hurons'):return 3.4
     if n in('Rivière aux Pins','Rivière Ferrée','Rivière Turgeon'):return 2.7
+    if n=='Ruisseau Euclide':return 1.75
     if n:return 1.15
     return 1.5 if g=='river' else .85
 # recoller les bouts du même cours
