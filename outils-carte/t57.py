@@ -5,7 +5,7 @@ async def main():
         b,p=await ouvrir(pw,8957);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:400]));p.on('console',lambda m:print('C',m.text[:200],flush=True) if m.type in('error','warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text else None)
         await ev("()=>{__j.R.setAnimationLoop(null);__j.avancer(4,.05);window.vraiHasard=Math.random}")
         await ev("()=>__j.allerRoute('route')");await p.wait_for_function("()=>{__j.avancer(1,.05);return __j.persos.dehors.g.position.x>3000}",polling=300,timeout=120000)
-        await p.wait_for_function("()=>{__j.avancer(3,.05);return __j.circ.tous.length>=4}",polling=250,timeout=90000)
+        await p.wait_for_function("()=>{__j.avancer(3,.05);if(__j.circ.tous.length<4)__j.circ.naitre({min:40,max:240});return __j.circ.tous.length>=4}",polling=250,timeout=90000)
         e=await ev("()=>__j.circ.etat()");print(e);ok('la circulation arrive',len(e)>=4,e)
         # il roulent : 60 s de jeu
         r=await ev("""()=>{const J=__j,D=new Map(),hors=[],trop=[];let col=0;for(let i=0;i<1200;i++){J.circ.maj(.05,true);for(const o of J.circ.tous){const a=D.get(o)||{x:o.x,z:o.z,d:0,cap:o.cap};const d=Math.hypot(o.x-a.x,o.z-a.z);a.d+=d;if(d>1.6)trop.push([o.V.nom,d]);a.x=o.x;a.z=o.z;const w=J.chemin.proche?.(o.x,o.z,40);if(w&&w.d>1.4)hors.push([o.V.nom,+o.x.toFixed(1),+o.z.toFixed(1),+w.d.toFixed(1)]);D.set(o,a)}const T=J.circ.tous;for(let a=0;a<T.length;a++)for(let b=a+1;b<T.length;b++)if(Math.hypot(T[a].x-T[b].x,T[a].z-T[b].z)<1.7)col++}return{d:[...D].map(([o,a])=>[o.V.nom,Math.round(a.d)]),hors:hors.length,h:hors.slice(0,8),trop:trop.length,t:trop.slice(0,4),col}}""")

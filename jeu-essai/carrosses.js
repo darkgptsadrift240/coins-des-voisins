@@ -32,7 +32,7 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   vitre.color.set(o.vitres[c.v||0]||'#28323d');const g=o.mags[c.r||0];jante.color.set(g?g[0]:'#ffffff');if(!g&&N.t==='blanc')jante.color.set('#b9bec5');if(g){jante.metalness=g[1];jante.roughness=g[2]}else{jante.metalness=pret.j0[0];jante.roughness=pret.j0[1]}
   /* les gros pneus lèvent le char pour vrai : jamais une roue dans l’aile */const gros=c.p?1.20:1;let dy=0;for(const r of roues){const R=r.r*gros;r.pivot.scale.set(c.p?1.12:1,gros,gros);r.pivot.position.y=R;const jeu=r.jeu;dy=Math.max(dy,2*R-(2*r.r+jeu)+.045)}dy=c.p?dy:0;
   if(c.h===1)dy+=.10;else if(c.h===2&&!c.p)dy=-Math.max(0,Math.min(.075,...roues.map(r=>r.jeu-.012)));pret.dy=dy;cab.position.y=dy;acc.position.y=dy;pret.serie.position.y=dy;ou?.vitres();
-  for(const q of[...acc.children]){acc.remove(q);q.geometry.dispose()}o.accessoires(acc,c,I);o.neon(p,I.larg,I.L,c.n||0)};
+  for(const q of[...acc.children]){acc.remove(q);q.traverse(m=>m.geometry?.dispose())}o.accessoires(acc,c,I);o.neon(p,I.larg,I.L,c.n||0)};
  p.userData.habiller=habiller;
  let on_='';p.userData.lumieres=(on,eclat,frein)=>{if(!pret)return;const n=eclat?2:on,c=n+'|'+frein;if(c===on_)return;on_=c;const{lum,I}=pret;if(n||frein)p.add(lum.g);else lum.g.removeFromParent();for(const h of lum.av){h.visible=!!n;h.scale.setScalar(n===2?1.5:.95)}lum.sol.visible=!!n;lum.sol.material.opacity=n===2?.7:.4;for(const h of lum.ar){h.visible=!!n||frein;h.material.opacity=frein?1:.45;h.scale.setScalar(frein?.8:.5)}void I};
  p.userData.patiner=(d,av)=>{if(!pret)return;for(const r of pret.roues)if(!!r.av===av){r.ang=(r.ang+d/(r.pivot.position.y||r.r))%6.2831853;r.tourne.rotation.x=r.ang}};

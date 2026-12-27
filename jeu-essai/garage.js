@@ -14,7 +14,7 @@ export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
 
 const OPTIONS=[['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
  ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['b','🔦 Barre de lumières',['Non','Oui'],1],
- ['s','🎿 Skis sur le toit',['Non','Oui'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
+ ['s','🎿 Sur le toit',['Rien','Skis','Planches à neige','Vélo sur son rack'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
 
 function batir(scene){const g=new THREE.Group(),m=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}),boite=(a,b,c,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const clin=m('#f1f0ec'),brun=m('#8c2f2a',{roughness:.6}),noir=m('#2b2d33'),neige=m('#f7faff',{roughness:.95}),W=3.7,D=3.5,H=2.35;

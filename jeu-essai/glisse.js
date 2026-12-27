@@ -63,7 +63,7 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){const [cl
  const habiller=()=>{if(!pret)return;const c=reglage()||{},{u,paint,capotM,verre,caisse,pieces,roues,tuyau}=pret;
   const hexa=(c.pc?'#'+(c.pc-1).toString(16).padStart(6,'0'):COULEURS[c.c||0])||col1;paint.color.set(hexa);finir?.(paint,c);u.col2.value.set(COULEURS[c.c2||0]||col2);u.liv.value=c.li||0;if(pret.bas2)pret.bas2.color.set(COULEURS[c.c2||0]||col2);
   pret.capot.material=c.ca?capotM:paint;verre.color.set(VITRES[c.v||0]||'#28323d');verre.transparent=true;verre.opacity=[.50,.76,.94][c.v||0];verre.depthWrite=false;
-  const bas=[0,.09,-.055][c.h||0];caisse.position.y=bas;tuyau.visible=!c.ec;
+  const bas=[0,.09,-.055][c.h||0];caisse.position.y=bas;tuyau.visible=!c.ec;tuyau.name='tuyau';
   for(const o of[...pieces.children]){pieces.remove(o);o.traverse(q=>q.geometry?.dispose())}
   const noir=pret.noirM,a=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;pieces.add(o);return o};
   const Me=pret.Me,Y=pret.coffre,ZA=pret.finCoffre,[SX,SY]=Me.seuil;
@@ -79,7 +79,7 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){const [cl
    const N=Me.nez,XM=N[N.length-1][0],nez=x=>{const q=Math.min(.9999,Math.abs(x)/XM)*(N.length-1),k=Math.floor(q);let m=0,p_=0;for(let e=-1;e<=2;e++){const v=N[Math.max(0,Math.min(N.length-1,k+e))][1],w=1-Math.abs(q-k-e)/2.2;if(w>0){m+=v*w;p_+=w}}return m/p_},yl=Me.lame;
    a(balayer(30,t=>{const x=(t*2-1)*XM*.97,z=nez(x);return[[x,yl+.015,z-.14],[x,yl+.01,z+.045],[x,yl-.012,z+.05],[x,yl-.012,z-.14]]}),noir);
    for(const x of[-.36,-.12,.12,.36])a(new THREE.BoxGeometry(.012,.12,.30),noir,x,Me.tolebas-.055,Me.arriere+.19)}
-  if(c.ec){for(const [x,s] of c.ec===2?[[.42,1],[.58,1]]:[[.50,1.35]]){const ye=Math.min(.29,Me.tolebas-.01),g=new THREE.CylinderGeometry(.05*s,.045*s,.36,20,1,true);g.rotateX(Math.PI/2-.14);a(g,pret.chromeM,x,ye-.025,Me.arriere+.12);const r=new THREE.TorusGeometry(.05*s,.007,8,22);a(r,pret.chromeM,x,ye,Me.arriere-.06);const t=new THREE.CircleGeometry(.044*s,18);t.rotateY(Math.PI);a(t,pret.trou,x,ye-.005,Me.arriere+.01)}}
+  if(c.ec){for(const [x,s] of c.ec===2?[[.42,1],[.58,1]]:[[.50,1.35]]){const ye=Math.min(.29,Me.tolebas-.01),g=new THREE.CylinderGeometry(.05*s,.045*s,.36,20,1,true);g.rotateX(Math.PI/2-.14);a(g,pret.chromeM,x,ye-.025,Me.arriere+.12).name='tuyau';const r=new THREE.TorusGeometry(.05*s,.007,8,22);a(r,pret.chromeM,x,ye,Me.arriere-.06);const t=new THREE.CircleGeometry(.044*s,18);t.rotateY(Math.PI);a(t,pret.trou,x,ye-.005,Me.arriere+.01)}}
   const pench=[0,.075,.16][c.cb||0],large=c.la?.065:0;
   for(const r of roues){r.pivot.position.x=r.s*((r.avant?Me.xavant:Me.roue[0])+large);r.pench.rotation.z=r.s*pench*(r.avant?1.15:.75);r.pench.position.y=0;
    if(r.mg!==(c.mg||0)){r.mg=c.mg||0;const v=r.tourne.getObjectByName('mag');if(v)r.tourne.remove(v);{const d=r.tourne.getObjectByName('disque');if(d)d.visible=!r.mg}

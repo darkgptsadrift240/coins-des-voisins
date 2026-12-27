@@ -17,7 +17,7 @@ const M=lire(),garder=()=>{try{localStorage.setItem(CLE,JSON.stringify({mort:M.m
 export const moteurMort=c=>!!M.mort[c],reparerMoteur=c=>{if(M.mort[c]){delete M.mort[c];garder()}},/* une bouteille d'huile sauve le moteur une fois */huile=n=>{if(n){M.huile=Math.min(9,M.huile+n);garder()}return M.huile},fragile=v=>{if(v!==undefined){M.fragile=!!v;garder()}return M.fragile};
 
 export function boite(){
- let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0;
+ let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,coupeR=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0;
  const changer=n=>{n=borne(n,1,DERNIER);if(n===r)return false;passe=n>r?.20:.15;attente=n>r?.42:.20;r=n;return true};
  return{
   /* on embarque */debut(c){cle=c;r=1;passe=attente=pousse=chaud=avis=vAv=acc=tenu=0;tr=RALENTI;saute=false;coupe=false},
@@ -43,8 +43,8 @@ export function boite(){
    else{const p=v<-.1?a/(ref*.22):vit(r);but=Math.max(RALENTI,p);/* on part : l'embrayage patine */if(r===1)but=Math.max(but,gaz*.46);if(attend)but=Math.max(but,gaz*.70);if(surPlace)but=Math.max(but,1.02);
     /* les roues qui patinent : ça monte plus haut */if(gl>.15&&gaz>.2)but*=1+.24*gaz*Math.min(1,gl*1.3);if(!man&&!surPlace)but=Math.min(but,.915)}
    const vise=Math.min(1.06,but);/* le rupteur : ça coupe pis ça reprend */coupe=false;
-   if(!mort&&vise>=.99&&gaz>.25){phase+=dt*11;const f=phase%1;coupe=f<.4;tr+=((coupe?.945:.995)-tr)*Math.min(1,dt*30)}
-   else tr+=(Math.min(1.04,vise)-tr)*Math.min(1,dt*(passe>0?10:vise>tr?15:11));
+   if(!mort&&vise>=.99&&gaz>.25){/* jamais deux coupures pareilles : sinon c’est une perceuse */phase-=dt;if(phase<0){coupeR=!coupeR;phase=coupeR?.045+.045*Math.random()+(Math.random()<.16?.07:0):.050+.055*Math.random()}coupe=coupeR;tr+=((coupe?.925:.995)-tr)*Math.min(1,dt*(coupe?17:26))}
+   else{coupeR=false;tr+=(Math.min(1.04,vise)-tr)*Math.min(1,dt*(passe>0?10:vise>tr?15:11))}
    /* la chaleur : elle monte dans le rouge, encore plus vite si tu rétrogrades trop tôt */
    if(!mort){const p=vit(r),sur=man&&v>0?Math.max(0,p-1.04):0;if(tr>ROUGE&&(gaz>.25||sur))chaud+=dt*(tr>.94?1/13:1/26);else chaud-=dt*(tr<.75?.09:.045);chaud=Math.max(0,chaud+Math.min(.5,sur*1.6)*dt);
     if(!M.fragile)chaud=Math.min(chaud,.72);const av=chaud>.78?2:chaud>.45?1:0;if(av>(this.n_||0)){avis=av}this.n_=chaud<.3?0:Math.max(this.n_||0,av);

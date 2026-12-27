@@ -22,7 +22,7 @@ const grince=()=>jouer(t=>{souffle(t,'highpass',2000,1,.04,.35);note(t,'square',
 const clac=()=>jouer(t=>{note(t,'sine',140,70,.12,.6);souffle(t,'lowpass',1400,1,.08,.45);souffle(t+.05,'highpass',2400,1,.03,.3)});
 
 /* les chars : moteurs simulés, pneus, tôle… tout est dans sons.js */
-let S=null;const sonsChar=()=>{if(!S&&ac)S=sonsDeChar(ac,sortie);return S};
+let S=null;const sonsChar=()=>{if(!S&&ac){sortie.petard=(f,g)=>k.petard?.(f,g);S=sonsDeChar(ac,sortie)}return S};
 function chars(dt){if(!ac)return;const e=muet?null:k.sonChar?.();sortie.gain.value=volume();if(muet){S?.arreter();S?.autres([]);S?.foule(0);return}if(e||S)sonsChar().joueur(dt,e&&!e.muet?e:null)}
 
 /* ---------- boutons ---------- */
