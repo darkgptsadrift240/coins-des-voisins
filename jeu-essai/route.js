@@ -1,24 +1,25 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612262347';
-import {pylones} from './pylone.js?v=2612262347';
+import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612270008';
+import {pylones} from './pylone.js?v=2612270008';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612262347';
-import {village,chargerLoin} from './village.js?v=2612262347';
-import {coniferes} from './conifere.js?v=2612262347';
-import {sentier} from './sentier.js?v=2612262347';
-import {patinoire} from './patinoire.js?v=2612262347';
-import {carteDonnees} from './donnees.js?v=2612262347';
-import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy} from './relief.js?v=2612262347';
-import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612262347';
-import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612262347';
-import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612262347';
-import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612262347';
-import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612262347';
-import {chargerArbres} from './arbres.js?v=2612262347';
-import {herbe,brins} from './herbe.js?v=2612262347';
-import {berges} from './berge.js?v=2612262347';
-import {lointain} from './loin.js?v=2612262347';
+import {signaler} from './signalisation.js?v=2612270008';
+import {village,chargerLoin} from './village.js?v=2612270008';
+import {coniferes} from './conifere.js?v=2612270008';
+import {sentier} from './sentier.js?v=2612270008';
+import {patinoire} from './patinoire.js?v=2612270008';
+import {carteDonnees} from './donnees.js?v=2612270008';
+import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy} from './relief.js?v=2612270008';
+import {cyclable} from './cyclable.js?v=2612270008';
+import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612270008';
+import {ranger as rangerParcs,batirParcs} from './parcs.js?v=2612270008';
+import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612270008';
+import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612270008';
+import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612270008';
+import {chargerArbres} from './arbres.js?v=2612270008';
+import {herbe,brins} from './herbe.js?v=2612270008';
+import {berges} from './berge.js?v=2612270008';
+import {lointain} from './loin.js?v=2612270008';
 brancher();
 
 export const RX=7000; /* dans le jeu : x = x de la carte + RX */
@@ -40,7 +41,7 @@ function surSeg(x,z,s){const dx=s.bx-s.ax,dz=s.bz-s.az,l2=dx*dx+dz*dz||1,t=Math.
 export function route(k){
  const {scene,epinettes,dire}=k;
  const groupe=new THREE.Group();groupe.position.x=RX;groupe.updateMatrix();groupe.matrixAutoUpdate=false;groupe.updateMatrixWorld(true);groupe.add=(...L)=>{THREE.Group.prototype.add.apply(groupe,L);for(const o of L)o.updateWorldMatrix(false,true);return groupe};groupe.visible=false;scene.add(groupe);
- let vil=null,sig=null,sen=null,pat=null,portes=[],voiesD=null,pret=null,fini=false,horsRue=()=>false,aPied=()=>false,mouille_=(x,z)=>eauA(x,z)<.2&&!surPont(x,z),dansZone_=()=>false,vuX=1e9,vuZ=1e9;
+ let vil=null,sig=null,sen=null,pat=null,portes=[],voiesD=null,pret=null,fini=false,horsRue=()=>false,aPied=()=>false,mouille_=(x,z)=>eauA(x,z)<.2&&!surPont(x,z),dansZone_=()=>false,surRoc_=()=>false,vuX=1e9,vuZ=1e9;
  const bosquets=[],lots=[],rues=grille(30),maisons=grille(30),entrees=grille(12),troncs=grille(12),pistes=grille(12),coins=[],TC=200,parCase=new Map();let sol_=null,loin_=null,cuireCoin=null,feu3D=null,poser=null,file=[],chantierOuvert=null,herbe_=null,brins_=null;
  const coin=(x,z)=>{const i=Math.floor(x/TC),j=Math.floor(z/TC),key=i+','+j;let c=parCase.get(key);
   if(!c){c={i,j,x:(i+.5)*TC,z:(j+.5)*TC,sol:rubans(),g:new THREE.Group(),tas:new Map(),inst:new Map(),sapins:[],lots:[],voies:new Set(),etat:0,moitie:[]};c.g.visible=false;parCase.set(key,c);coins.push(c);groupe.add(c.g)}return c};
@@ -99,12 +100,13 @@ export function route(k){
 
   vil=village({groupe,scene,X:RX,vrai:(n,q)=>k.vrai?.(n,q),coin,lots,proche,maisons,entrees,mouille,voies,rnd,H,au,grille,petit:!!k.petit,places:D.places});vil.reserver();{const P=vil.places.patin;if(P){aplanir({x:P.x,z:P.z,t:P.t,w:34,d:22,niv:hauteur(P.x,P.z)},0,3);REL.tex.needsUpdate=true}}
   sen=sentier({groupe,scene,RX,petit:!!k.petit,voies,grille,mouille,entrees,maisons,proche,dire,gagner:n=>k.gagner?.(n),boire:q=>k.boire?.(q),arbreLoin:()=>{}});if(!sen.tracer())sen=null;
+  const CY=cyclable({voies,proche,coin,pistes,grille,entrees,maisons,dansZone});surRoc_=CY.roc;
   tracerRues(D.rues);loin_=lointain({D,lots,coins,TC,petit:!!k.petit});groupe.add(loin_.groupe);
   sol_=terrain({petit:!!k.petit,groupe,X:RX,rendu:k.rendu?.(),scene});
 
   const im={},q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),Mx=new THREE.Matrix4();
   /* le gazon pis le foin, partout où y a pas de rue, d’eau, de bâtisse ni de stationnement */const parcsT=[];for(const c of coins)for(const p of c.parcs||[])parcsT.push(p);const auParc=(x,z)=>parcsT.some(P=>{if(P.b===undefined){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of P){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}P.b=[a,b,c,d]}if(x<P.b[0]||x>P.b[1]||z<P.b[2]||z>P.b[3])return false;let d=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>z)!==(P[j][1]>z)&&x<(P[j][0]-P[i][0])*(z-P[i][1])/(P[j][1]-P[i][1])+P[i][0])d=!d;return d});
-  brins_=brins({groupe,petit:!!k.petit});herbe_=herbe({groupe,petit:!!k.petit,permis:(x,z,t)=>{const m=t<4?.55:.85,p=proche(x,z,12);if(p&&p.d<(SAISON.value?m-.35:1.9))return false;if(dansZone(x,z,.4)||mouille(x,z)||auParc(x,z)||surPiste(x,z,.25))return false;if(entrees.pres(x,z,4).some(e=>Math.hypot(e.x-x,e.z-z)<1.9+(t<4?.3:.6)))return false;return!maisons.pres(x,z,26).some(l=>{if(l.libre)return l.dans?l.dans(x,z):Math.hypot(x-l.x,z-l.z)<l.r;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+(t<4?.5:.35)&&Math.abs(dx*s+dz*c)<l.d/2+(t<4?.5:.35)+(l.perron||0)})}});
+  brins_=brins({groupe,petit:!!k.petit});herbe_=herbe({groupe,petit:!!k.petit,permis:(x,z,t)=>{const m=t<4?.55:.85,p=proche(x,z,12);if(p&&p.d<(SAISON.value?m-.35:1.9))return false;if(dansZone(x,z,.4)||mouille(x,z)||auParc(x,z)||surPiste(x,z,.25)||surRoc_(x,z,.4))return false;if(entrees.pres(x,z,4).some(e=>Math.hypot(e.x-x,e.z-z)<1.9+(t<4?.3:.6)))return false;return!maisons.pres(x,z,26).some(l=>{if(l.libre)return l.dans?l.dans(x,z):Math.hypot(x-l.x,z-l.z)<l.r;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+(t<4?.5:.35)&&Math.abs(dx*s+dz*c)<l.d/2+(t<4?.5:.35)+(l.perron||0)})}});
   const AR=await chargerArbres(SAISON.value,!!k.petit),CO=coniferes(AR);im.poteau=[new THREE.CylinderGeometry(.5,.62,1,8).translate(0,.5,0),M('#6a5544')];
   /* ---------- le pavé, les traces pis les bancs de neige (une rue à la fois, quand t’approches) ---------- */
   const tri=(c,nom,a,b,d)=>{(c.tas.get(nom)||c.tas.set(nom,[]).get(nom)).push(...a,...b,...d)};
@@ -124,7 +126,7 @@ export function route(k){
 
   /* ---------- les arbres : ceux du relevé lidar un par un près des rues, le reste du bois rempli selon sa vraie hauteur ---------- */
   const surPiste=(x,z,m)=>pistes.pres(x,z,8).some(s=>surSeg(x,z,s).d<s.w+m);
-  const libre=(x,z,a,b)=>{const p=proche(x,z,24);return(!p||p.d>a)&&!dansZone(x,z,.6)&&!mouille(x,z)&&!maisons.pres(x,z,26).some(l=>{if(l.libre)return l.dans?l.dans(x,z,1.5):Math.hypot(x-l.x,z-l.z)<l.r+1;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+b&&Math.abs(dx*s+dz*c)<l.d/2+b+(l.sorte==='eglise'?8:0)})&&!entrees.pres(x,z,6).some(e=>Math.hypot(e.x-x,e.z-z)<2.3)&&!surPiste(x,z,.7)};
+  const libre=(x,z,a,b)=>{const p=proche(x,z,24);return(!p||p.d>a)&&!dansZone(x,z,.6)&&!mouille(x,z)&&!maisons.pres(x,z,26).some(l=>{if(l.libre)return l.dans?l.dans(x,z,1.5):Math.hypot(x-l.x,z-l.z)<l.r+1;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+b&&Math.abs(dx*s+dz*c)<l.d/2+b+(l.sorte==='eglise'?8:0)})&&!entrees.pres(x,z,6).some(e=>Math.hypot(e.x-x,e.z-z)<2.3)&&!surPiste(x,z,.7)&&!surRoc_(x,z,1)};
   function boiser(c){const N=nature(),gi=Math.floor((c.x+4200)/200),gj=Math.floor((c.z+12900)/200),x0=c.x-100,z0=c.z-100,occ=new Uint8Array(27*27);c.feu=[];const petit=!!k.petit;
    if(gi>=0&&gj>=0&&gi<GX&&gj<GZ){const g=gj*GX+gi;for(let i=0;i<nb[g];i++){const o=deb[g]+i*3,x=gi*200-4200+arb[o]/1.275,z=gj*200-12900+arb[o+1]/1.275,h=(arb[o+2]&127)/3,co=arb[o+2]>127;occ[(Math.floor((z-z0)/8)+1)*27+Math.floor((x-x0)/8)+1]=1;if(petit&&i%2)continue;if(!libre(x,z,1.4,1.2))continue;if(co)c.sapins.push([x,z,h*1.04,Math.max(.9,h*.17),0]);else c.feu.push([x,z,h*1.06]);if(h>3.4)troncs.mettre(x,z,x,z,{x,z})}}
    const i0=Math.round((x0-N.x0)/8),j0=Math.round((z0-N.z0)/8);for(let j=0;j<25;j++)for(let i=0;i<25;i++){const h=boisPixel(i0+i,j0+j);if(h<3.4)continue;let v=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)v+=occ[(j+a)*27+i+b];if(v>1)continue;const n=petit?rnd()<.55?1:0:rnd()<.5?2:1;for(let m=0;m<n;m++){const x=x0+(i+rnd())*8,z=z0+(j+rnd())*8;if(!libre(x,z,3,2))continue;const H_=h*(.78+rnd()*.42);/* les résineux aiment les creux pis les bords d’eau */const co=rnd()<(.30+.34*Math.sin(x*.011+1)*Math.sin(z*.013)+(eauA(x,z)<30?.18:0));if(co)c.sapins.push([x,z,H_*1.05,Math.max(1,H_*.165),0]);else c.feu.push([x,z,H_]);troncs.mettre(x,z,x,z,{x,z})}}}
@@ -133,7 +135,7 @@ export function route(k){
   const poteau=(c,x,z,h,r=.09)=>(c.inst.get('poteau')||c.inst.set('poteau',[]).get('poteau')).push([new THREE.Matrix4().compose(V.set(x,0,z),q.identity(),S.set(r*2,h,r*2)),null]);
   const toile=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
   const pancarte=(x,z,a,texte,fond,large,y)=>{const c=coin(x,z);poteau(c,x,z,y);(c.pancartes||(c.pancartes=[])).push(()=>{const t=toile(512,96,(g,w,h)=>{g.fillStyle=fond;g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fff';let p=54;do{g.font=`bold ${p}px system-ui,sans-serif`;p-=2}while(g.measureText(texte).width>w-36);g.textAlign='center';g.textBaseline='middle';g.fillText(texte,w/2,h/2+2)}),m=new THREE.MeshStandardMaterial({map:t,roughness:.6,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.2});for(const s of[0,Math.PI]){const o=new THREE.Mesh(new THREE.PlaneGeometry(large,large*96/512),m);o.position.set(x+Math.sin(a+s)*.06,y,z+Math.cos(a+s)*.06);o.rotation.y=a+s;c.g.add(o)}})};
-  D.lignes.forEach((L,n)=>{for(let i=0;i<L.length;i++){let[x,z]=L[i];const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],p=proche(x,z,20);if(p&&p.d<.55){/* le vrai poteau tombe sur notre pavé : on le tasse sur l’accotement */const l=Math.hypot(x-p.x,z-p.z)||1,e=p.s.hw+.9;x=p.x+(l>.05?(x-p.x)/l:1)*e;z=p.z+(l>.05?(z-p.z)/l:0)*e;if((proche(x,z,20)?.d??9)<.2)continue}if(dansZone(x,z,-1)||mouille(x,z))continue;poteau(coin(x,z),x,z,8.6,.13);vil.poteau(x,z,Math.atan2(b[0]-a[0],b[1]-a[1]),'l'+n);troncs.mettre(x,z,x,z,{x,z})}});
+  D.lignes.forEach((L,n)=>{for(let i=0;i<L.length;i++){let[x,z]=L[i];const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],p=proche(x,z,20);if(p&&p.d<.55){/* le vrai poteau tombe sur notre pavé : on le tasse sur l’accotement */const l=Math.hypot(x-p.x,z-p.z)||1,e=p.s.hw+.9;x=p.x+(l>.05?(x-p.x)/l:1)*e;z=p.z+(l>.05?(z-p.z)/l:0)*e;if((proche(x,z,20)?.d??9)<.2)continue}if(CY.sur(x,z,.45)&&p){const l=Math.hypot(x-p.x,z-p.z)||1,e=p.s.hw+.95;x=p.x+(x-p.x)/l*e;z=p.z+(z-p.z)/l*e}if(dansZone(x,z,-1)||mouille(x,z))continue;poteau(coin(x,z),x,z,8.6,.13);vil.poteau(x,z,Math.atan2(b[0]-a[0],b[1]-a[1]),'l'+n);troncs.mettre(x,z,x,z,{x,z})}});
   if(D.ht?.length)groupe.add(pylones(D.ht,hauteur,k.petit));
   {const g_=voies.filter(v=>v.n==='Avenue Sainte-Brigitte');let m=null;for(const v of g_)for(let i=1;i<v.p.length;i++){const d=Math.abs(v.p[i][1]+2350);if(!m||d<m.d)m={d,v,i}}if(m){const [ax,az]=m.v.p[m.i-1],[bx,bz]=m.v.p[m.i],l=Math.hypot(bx-ax,bz-az)||1,s=(bz<az)?1:-1,tx=(bx-ax)/l*s,tz=(bz-az)/l*s;pancarte(bx-tz*(m.v.hw+4),bz+tx*(m.v.hw+4),Math.atan2(-tx,-tz),'Bienvenue à Sainte-Brigitte-de-Laval','#23324a',6.4,3)}}
 
@@ -142,14 +144,14 @@ export function route(k){
 
   /* ---------- un coin de carte, bâti par étapes quand t’approches ---------- */
   const lotGr=l=>{let g=(Math.abs(Math.floor(l.x*97+l.z*131))%2147480000)+7;return()=>(g=(g*48271)%2147483647)/2147483647};
-  rangerPonts(D,coin);for(const l of lots)if(l.sorte==='casse'){/* la ruelle du service à l’auto : pas d’arbre là */const S_=Math.sin(l.t),C_=Math.cos(l.t),dans=(x,z,m=0)=>{const a=x-l.x,b=z-l.z,u=a*C_-b*S_-l.w/2,v=a*S_+b*C_;return u>.5-m&&u<5.4+m&&v<l.d/2+8+m&&v>-l.d/2-10-m};maisons.mettre(l.x-28,l.z-28,l.x+28,l.z+28,{x:l.x,z:l.z,w:1,d:1,t:l.t,r:.1,libre:true,sport:true,dans});const e=l.w/2+3.1,v_=-2.6,q={x:l.x+e*C_+v_*S_,z:l.z-e*S_+v_*C_,t:l.t,w:4.8,d:l.d+19};zones.push(q);zg.mettre(q.x-18,q.z-18,q.x+18,q.z+18,q)}rangerParcs(D,{coin,maisons,troncs,pancarte,petit:!!k.petit});const PL=plaques(),BG=berges();
+  for(const o of D.ponts||[])if(o[0]==='r')for(const s of[1,-1])if(CY.sur(o[1]+Math.cos(o[3])*(o[6]+3.1)*s,o[2]-Math.sin(o[3])*(o[6]+3.1)*s,.6))o.velo=s;rangerPonts(D,coin);/* le bout de la rue du Carrefour : un cap de roche au-dessus de la rivière */for(const a of[[130.6,-29.6,2.3,.4,0,.1,.62],[127.0,-28.4,1.7,1.9,1,0,.7],[134.6,-31.6,2.0,2.7,2,-.1,.7],[137.6,-35.2,1.5,.9,0,0,.8],[123.4,-27.2,1.3,3.3,2,0,.8],[131.8,-26.4,1.9,5.1,1,.1,.6],[127.6,-25.2,1.5,4.0,0,0,.6],[136.2,-28.8,1.4,2.2,1,0,.6],[139.4,-31.4,1.2,1.2,2,0,.7],[125.4,-31.8,.62,.2,3],[133.2,-34.4,.55,2.2,4]]){const c=coin(a[0],a[1]);(c.rochers||(c.rochers=[])).push(a)}for(const l of lots)if(l.sorte==='casse'){/* la ruelle du service à l’auto : pas d’arbre là */const S_=Math.sin(l.t),C_=Math.cos(l.t),dans=(x,z,m=0)=>{const a=x-l.x,b=z-l.z,u=a*C_-b*S_-l.w/2,v=a*S_+b*C_;return u>.5-m&&u<5.4+m&&v<l.d/2+8+m&&v>-l.d/2-10-m};maisons.mettre(l.x-28,l.z-28,l.x+28,l.z+28,{x:l.x,z:l.z,w:1,d:1,t:l.t,r:.1,libre:true,sport:true,dans});const e=l.w/2+3.1,v_=-2.6,q={x:l.x+e*C_+v_*S_,z:l.z-e*S_+v_*C_,t:l.t,w:4.8,d:l.d+19};zones.push(q);zg.mettre(q.x-18,q.z-18,q.x+18,q.z+18,q)}rangerParcs(D,{coin,maisons,troncs,pancarte,petit:!!k.petit});const PL=plaques(),BG=berges();
   function*bâtirCoin(c){graine=(Math.abs(c.i*7919+c.j*104729)%2147480000)+11;
    for(const v of c.voies)if(!v.fait){paver(v);yield}
    if(c.chemins)for(const h of c.chemins.keys())if(!h.fait)frayer(h);
    for(const l of c.lots)if(l.ent&&l.ent.L>1){const e=l.ent,l_=Math.max(1.2,e.L-e.hw+.45),X=e.x+Math.sin(e.a)*l_,Z=e.z+Math.cos(e.a)*l_,n=Math.max(1,Math.ceil(l_/3)),w=l.w>12&&l.an>1995?4.6:3.2;for(let i=0;i<n;i++)c.sol.allee('allee',e.x+(X-e.x)*i/n,e.z+(Z-e.z)*i/n,e.x+(X-e.x)*(i+1)/n,e.z+(Z-e.z)*(i+1)/n,w,.022)}
    if(c.croix)for(const q of c.croix)PL.rond(...q);if(c.parcs)for(const q of c.parcs){PL.terrain(q);border(c,q)}PL.finir(c.g);
    yield;const T=chantier();let n=0;for(const l of c.lots){if(l.sorte==='eglise'){eglise(T,l);continue}if(l.sorte==='ecole'){ecole(T,l);continue}if(!l.neuve)continue;const r=lotGr(l);l.sorte==='maison'?maison(T,l,r):remise(T,l,r);if(l.sorte==='maison')vil.maison(l);if(++n%7===0)yield}
-   T.finir(c.g,{ombre:!k.petit});batirPonts(c,{ombre:!k.petit});batirParcs(c,{ombre:!k.petit});c.etat=1;yield;boiser(c);BG.semer(c,{x0:c.x-100,z0:c.z-100,rnd,petit:!!k.petit,troncs,libre:(x,z,eau)=>{const p=proche(x,z,24);return(!p||p.d>(eau?1.2:2.2))&&!maisons.pres(x,z,20).some(l=>Math.hypot(x-l.x,z-l.z)<l.r+.5)},aulne:(x,z,h)=>{if(eauA(x,z)>.6&&libre(x,z,2,1.5))c.feu.push([x,z,h])}});yield;
+   T.finir(c.g,{ombre:!k.petit});batirPonts(c,{ombre:!k.petit});batirParcs(c,{ombre:!k.petit});CY.batir(c,!k.petit);c.etat=1;yield;boiser(c);BG.semer(c,{x0:c.x-100,z0:c.z-100,rnd,petit:!!k.petit,troncs,libre:(x,z,eau)=>{const p=proche(x,z,24);return(!p||p.d>(eau?1.2:2.2))&&!maisons.pres(x,z,20).some(l=>Math.hypot(x-l.x,z-l.z)<l.r+.5)},aulne:(x,z,h)=>{if(eauA(x,z)>.6&&libre(x,z,2,1.5))c.feu.push([x,z,h])}});yield;
    c.sol.cuire(mats,c.g);
    for(const[nom,a]of c.tas){const g=new THREE.BufferGeometry(),nb=a.length/3,no=new Float32Array(a.length),uv=new Float32Array(nb*2);for(let i=0;i<nb;i++){uv[i*2]=a[i*3]/2.6;uv[i*2+1]=a[i*3+2]/2.6}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
     for(let i=0;i<a.length;i+=9){const ny=(a[i+5]-a[i+2])*(a[i+6]-a[i])-(a[i+3]-a[i])*(a[i+8]-a[i+2]);if(ny<0)for(let j=0;j<3;j++){const t=a[i+3+j];a[i+3+j]=a[i+6+j];a[i+6+j]=t}}g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));for(let i=1;i<no.length;i+=3)no[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(no,3));
@@ -169,8 +171,8 @@ export function route(k){
   /* les portes : on rentre partout */const ENTRE={resto:['resto','🚪 Entrer chez Ti-Gus'],casse:['casse','🚪 Entrer chez Lulu'],epicerie:['epicerie','🚪 Entrer à l’épicerie'],pharmacie:['pharmacie','🚪 Entrer à la pharmacie'],sousmarin:['sousmarin','🚪 Entrer au Sous-Marin Vert'],quincaillerie:['quincaillerie','🚪 Entrer à la quincaillerie'],moto:['moto','🚪 Entrer voir les motos'],poste:['poste','🚪 Entrer au bureau de poste'],salon:['salon','🚪 Entrer au Gros Dollar'],mairie:['mairie','🚪 Entrer à l’hôtel de ville'],caserne:['caserne','🚪 Entrer à la caserne'],dentiste:[null,'🦷 Sonner chez le dentiste'],veterinaire:[null,'🐾 Sonner chez le vétérinaire'],eglise:['eglise','🚪 Entrer à l’église'],station:[null,'🚪 Entrer au dépanneur'],garage:['garage','🔧 Le garage']};
   portes=lots.filter(l=>(ENTRE[l.sorte]||l.sorte==='cabane')&&proche(l.x,l.z,90)).map(l=>{const eg=l.sorte==='eglise',ca=l.sorte==='caserne',[x,z]=eg?vil.sur(l,0,Math.min(Math.max(l.d,20),30)/2+5.6):ca?vil.sur(l,4.1,l.d/2+1.3):vil.sur(l,l.vrai?l.pe||0:0,l.d/2+1.2);const pr=proche(x,z,120);let loin=null;if(pr&&pr.d>14&&!l.vrai){loin={ax:x,az:z,bx:pr.x,bz:pr.z};const L=Math.hypot(pr.x-x,pr.z-z),g_=1;coin(x,z).sol.allee('allee',x,z,pr.x+(pr.x-x)/L*g_,pr.z+(pr.z-z)/L*g_,3.4)}
    const e=ENTRE[l.sorte];return{x,z,loin,lot:l,l:l.sorte==='cabane'?[['🍁 De la tire sur la neige',()=>k.boire?.('tire',l.t)]]:l.sorte==='garage'?[['🔧 Le garage : reviens avec ton char',()=>k.dire?.('🔧 Embarque dans ton char pis avance-le devant une porte',3200)]]:l.sorte==='dentiste'||l.sorte==='veterinaire'?[[e[1],()=>dire(l.sorte==='dentiste'?'🦷 Dre Molaire : « On est complet cette semaine, brosse tes dents en attendant ! »':'🐾 « Votre animal a l’air en pleine forme, y a pas d’urgence icitte ! »',4200)]]:[[e[1],()=>k.entrer?.({x:x+RX,z,cap:l.t},e[0])]]}});
-  aPied=(x,z)=>!mouille_(x,z)&&!maisons.pres(x,z,30).some(l=>{if(l.libre)return false;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z,eg=l.sorte==='eglise';return Math.abs(dx*c-dz*s)<(eg?Math.min(Math.max(l.w,11),16):l.w)/2+.38&&Math.abs(dx*s+dz*c)<(eg?Math.min(Math.max(l.d,20),30)+8.6:l.d)/2+.45})&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.5);
-  horsRue=(x,z)=>!mouille_(x,z)&&!vil.plein(x,z,.9)&&!maisons.pres(x,z,24).some(l=>{if(l.libre)return!l.sport&&(l.dans?l.dans(x,z,-.4):Math.hypot(x-l.x,z-l.z)<l.r*.82);const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+.35&&Math.abs(dx*s+dz*c)<l.d/2+.35})&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.55);
+  aPied=(x,z)=>!mouille_(x,z)&&!surRoc_(x,z)&&!maisons.pres(x,z,30).some(l=>{if(l.libre)return false;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z,eg=l.sorte==='eglise';return Math.abs(dx*c-dz*s)<(eg?Math.min(Math.max(l.w,11),16):l.w)/2+.38&&Math.abs(dx*s+dz*c)<(eg?Math.min(Math.max(l.d,20),30)+8.6:l.d)/2+.45})&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.5);
+  horsRue=(x,z)=>!mouille_(x,z)&&!surRoc_(x,z)&&!vil.plein(x,z,.9)&&!maisons.pres(x,z,24).some(l=>{if(l.libre)return!l.sport&&(l.dans?l.dans(x,z,-.4):Math.hypot(x-l.x,z-l.z)<l.r*.82);const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+.35&&Math.abs(dx*s+dz*c)<l.d/2+.35})&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.55);
   /* la nuit : les fenêtres s'allument, les lampadaires font des ronds de lumière */k.heure?.abonner((n,m)=>{uM.uNuitM.value=n;uTerrain.uNuit.value=n;uTerrain.uCiel.value.set(m==='nuit'?'#1c2b4a':m==='soir'?'#d99a78':'#aebfce');uTerrain.uHaut.value.set(m==='nuit'?'#070d1c':m==='soir'?'#4b5a86':'#6f93b8');uTerrain.uSolC.value.set(m==='nuit'?'#9fb4e8':m==='soir'?'#ffb27a':'#fff1d8');vil.nuit(n,m)});
   fini=true}
 
@@ -209,7 +211,7 @@ export function route(k){
   maj(joueur,dt=.016,oeil=null){const la=surRoute(joueur.x);groupe.visible=la&&fini&&!k.interieur?.()?.actif?.();suivre(la&&fini,joueur.x,joueur.z);
    if(fini&&la){sol_.maj(dt,joueur.x-RX,joueur.z);herbe_.maj(dt,joueur.x-RX,joueur.z);brins_.maj(dt,joueur.x-RX,joueur.z);brins_.niveau(k.niveau?.()??0);travailler(joueur,3.2);arbresPres(joueur.x-RX,joueur.z);}
    if(fini){if(la)sig?.maj(dt,joueur.x-RX,joueur.z,k.conduite?.()||null);vil.maj(dt,joueur.x-RX,joueur.z,oeil,la);sen?.maj(dt,joueur.x-RX,joueur.z,la);pat?.maj(dt,joueur.x-RX,joueur.z,la)}if(!groupe.visible){vuX=1e9;return}const x=joueur.x-RX,z=joueur.z;if(Math.hypot(x-vuX,z-vuZ)<14)return;vuX=x;vuZ=z;planifier(x,z);
-   for(const c of coins){const d=Math.hypot(c.x-x,c.z-z);c.g.visible=c.etat===2&&d<VUE;if(c.berge)c.berge.visible=d<240;if(c.g.visible)if(k.petit)for(const o of c.moitie)o.count=Math.ceil(o.instanceMatrix.count*(d<150?1:.65))}sol_.masquer(x,z);loin_.maj();},
+   for(const c of coins){const d=Math.hypot(c.x-x,c.z-z);c.g.visible=c.etat===2&&d<VUE;if(c.berge)c.berge.visible=d<([240,210,180,150,125][k.niveau?.()??0]??180);if(c.g.visible)if(k.petit)for(const o of c.moitie)o.count=Math.ceil(o.instanceMatrix.count*(d<150?1:.65))}sol_.masquer(x,z);loin_.maj();},
   /* tout ce qui est proche doit être prêt avant qu’on te montre l’image */async preparer(X,z){if(!fini)return;planifier(X-RX,z);for(let i=0;i<400&&(file.some(c=>Math.hypot(c.x-X+RX,c.z-z)<250)||chantierOuvert);i++){travailler({x:X,z},24,250);await new Promise(r=>setTimeout(r,0))}herbe_.remplir(X-RX,z);vuX=axX=1e9},hauteur:(x,z)=>hauteur(x-RX,z),dy,
   frein:(x,z,...a)=>sig?sig.frein(x-RX,z,...a):99,signaux:()=>sig,station:(X,Z)=>{const L=lots.filter(l=>l.pompes);if(X===undefined)return L[0]||null;let m=null,d=1e9;for(const l of L){const e=Math.hypot(l.x+RX-X,l.z-Z);if(e<d){d=e;m=l}}return m},vil:()=>vil,surPlace:(x,z)=>dansZone_(x,z),lots:()=>lots,voies:()=>fini?voiesD:null,X:RX,
   village:()=>vil,etat:()=>({...vil?.etat?.(),coins:coins.length,vus:coins.filter(c=>c.g.visible).length,faits:coins.filter(c=>c.etat===2).length,file:file.length})}}
