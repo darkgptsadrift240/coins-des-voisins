@@ -107,3 +107,7 @@ LA CARTE DE SAINTE-BRIGITTE-DE-LAVAL
 - Année, étages et genre des maisons : rôle d’évaluation foncière ouvert, ministère des Affaires municipales et de l’Habitation, licence CC BY 4.0. Aucun propriétaire, aucune adresse ni valeur gardés.
 - Relief hors du laser : AWS Terrain Tiles (données ouvertes, voir registry.opendata.aws/terrain-tiles)
 Les arbres, les maisons, les roches, la glace, l’eau, les pylônes et les plaques de rue sont faits maison à partir de ces données. Les commerces et leurs noms sont inventés.
+
+Arbres feuillus : générés avec ez-tree, de Daniel Greenheck (licence MIT).
+Matières, ciels, plantes et objets scannés : Poly Haven (domaine public, CC0).
+Ruisseaux, sentiers, parcs, terrains de sport : © les contributeurs d'OpenStreetMap (ODbL).
