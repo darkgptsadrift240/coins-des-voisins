@@ -1,6 +1,6 @@
 /* Les maisons qu’on voit de loin : toutes les bâtisses de la municipalité en un seul dessin. Celles des coins déjà bâtis s’effacent, la vraie prend la place. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612270805';
+import {SAISON} from './terrain.js?v=2612270828';
 const h=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
 export function lointain({D,lots,coins,TC,petit}){const NX=48,NZ=96,x0=-4800,z0=-13400,V=new Uint8Array(NX*NZ).fill(0),T=new THREE.DataTexture(V,NX,NZ,THREE.RedFormat);T.magFilter=T.minFilter=THREE.NearestFilter;T.needsUpdate=true;
  /* une boîte de 1 avec son toit : murs (0), toit (1) */const P=[],N=[],R=[],I=[];const q=(a,b,c,d,n,r)=>{const o=P.length/3;for(const v of[a,b,c,d]){P.push(...v);N.push(...n);R.push(r)}I.push(o,o+1,o+2,o,o+2,o+3)};const u=.5;
