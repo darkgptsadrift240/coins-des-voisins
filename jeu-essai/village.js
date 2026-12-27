@@ -1,15 +1,17 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612270039';
-import {SAISON} from './terrain.js?v=2612270039';
-import {noel} from './saison.js?v=2612270039';
+import {hauteur} from './relief.js?v=2612270048';
+import {SAISON} from './terrain.js?v=2612270048';
+import {noel} from './saison.js?v=2612270048';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
 /* ce qui a un vrai modèle détaillé quand t’es proche (proches.js) */
 const VRAIS=new Set(['berline','vus','pickup','banc','borne','bac','boite','lampe']);
 const PI=Math.PI,C_=new THREE.Color();
+/* le menu : on le voit pas à 150 mètres */
+const MENU=new Set(['bac','boite','borne','renne','couronne','bonhomme','guirc','guirb','guirf','moto','banc','basket','corde']);
 
 /* ---------- les modèles : des petites formes soudées, une seule fois ---------- */
 const G={b:(w,h,d)=>new THREE.BoxGeometry(w,h,d),c:(a,b,h,n=8,o=false)=>new THREE.CylinderGeometry(a,b,h,n,1,o),s:(r,a=8,b=6)=>new THREE.SphereGeometry(r,a,b),k:(r,h,n=7)=>new THREE.ConeGeometry(r,h,n),o:r=>new THREE.TetrahedronGeometry(r*1.5,0),t:(r,e,a=6,b=14)=>new THREE.TorusGeometry(r,e,a,b)};
@@ -55,8 +57,8 @@ function modeles(){if(MOD)return MOD;const M=MOD={};
  {const P=[],fil=(x1,y1,x2,y2,z=0)=>{const l=Math.hypot(x2-x1,y2-y1);P.push([G.b(.02,l,.02),'#cfd6dd',z,(y1+y2)/2,(x1+x2)/2,Math.atan2(x2-x1,y2-y1)]);const n=Math.max(2,Math.round(l/.13));for(let i=0;i<n;i++){const u=(i+.5)/n;P.push([G.o(.026),'#fff0c4',z,y1+(y2-y1)*u,x1+(x2-x1)*u,0,0,0,1])}};fil(-.5,.75,.42,.78);fil(-.5,1.05,.42,1.1);fil(-.5,.75,-.5,1.05);fil(.42,.78,.62,1.45);fil(.42,1.1,.55,1.5);fil(.55,1.5,.92,1.38);fil(.62,1.45,.92,1.38);for(const s of[.12,-.12]){fil(-.48,.75,-.52,0,s);fil(.40,.78,.42,0,s);fil(.55,1.5,.42,1.98,s);fil(.48,1.74,.62,1.92,s)}M.renne=modele(P)}
  {const col=['#ff4a3c','#ffd24a','#49c7ff','#6df08a','#ff8ad0'],f=(c)=>modele(Array.from({length:9},(_,i)=>[G.o(.05),c(i),(i-4)*.111,-.05-.03*(i%2),0,0,0,0,2]));M.guirc=f(i=>col[i%5]);M.guirb=f(()=>'#ffe6ae');M.guirf=f(i=>i%2?'#8fd0ff':'#e8f4ff')}
  M.lampe=modele([[G.b(1.9,.07,.07),'#7d848c',.95,0,0,0,0,.10],[G.b(.55,.10,.22),'#6d747c',1.95,.10,0],[G.b(.46,.04,.18),'#ffe9bd',1.95,.04,0,0,0,0,1]]);
- M.croix=modele([[G.b(2.3,.12,.10),'#5a4636',0,0,0],...[-1,-.05,1].map(x=>[G.c(.045,.06,.18,7),'#a9b8b4',x,.14,0])]);
- M.transfo=modele([[G.c(.24,.24,.72,10),'#8b949b',.36,0,0],[G.c(.05,.07,.18,6),'#7a4b32',.36,.44,.1],[G.b(.3,.06,.1),'#5a5f64',.15,.2,0]]);
+ M.croix=modele([[G.b(2.3,.12,.10),'#5a4636',0,0,0],...[-1,-.05,1].map(x=>[G.c(.045,.06,.18,4,true),'#a9b8b4',x,.14,0])]);
+ M.transfo=modele([[G.c(.24,.24,.72,8),'#8b949b',.36,0,0],[G.c(.05,.07,.18,4,true),'#7a4b32',.36,.44,.1],[G.b(.3,.06,.1),'#5a5f64',.15,.2,0]]);
  M.volet=modele([[G.b(1,1,.05),'T'],...Array.from({length:3},(_,i)=>[G.b(.8,.05,.07),'T',0,-.3+i*.3,0])]);
  M.borne=modele([[G.c(.13,.16,.62,9),'#d3341f',0,.33,0],[G.s(.15,9,5),'#d3341f',0,.66,0],[G.c(.06,.06,.42,7),'#e8c13c',0,.45,0,0,0,PI/2],[G.c(.02,.02,1.4,5),'#e04a22',.16,1.1,0]]);
  M.feup=modele([[G.c(.09,.13,5.9,9),'#7d848c',0,2.95,0],[G.c(.20,.24,.30,9),'#5d636b',0,.15,0]]);
@@ -127,13 +129,14 @@ export function village(k){
  /* ---------- la cuisson d'un morceau ---------- */
  const elan=[0,0,0,0];
  function cuire(d){const M=modeles(),g=d.g=new THREE.Group(),e=new THREE.Euler(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),m=new THREE.Matrix4();
-  for(const L of[0,1]){let n=0,ni=0;for(const o of d.det){const t=quel_(o)[L];n+=t.n;ni+=t.m}if(!n)continue;const P=new Float32Array(n*3),N=new Int8Array(n*4),C=new Uint8Array(n*4),I=new Uint32Array(ni),Fr=[];let a=0,b=0;
-   for(const o of d.det){const t=quel_(o)[L];if(!t.n)continue;if(o.fr)Fr.push([o,a,t.n,b,t.m]);m.compose(p.set(o[1],o[2],o[3]),q.setFromEuler(e.set(0,o[4],0)),s.set(o[5],o[6],o[7]));const E=m.elements,sx=o[5],sy=o[6],sz=o[7],c=Math.cos(o[4]),si=Math.sin(o[4]);C_.set(o[8]);const r=C_.r,v=C_.g,bl=C_.b;
+  /* le gros se voit de loin ; le menu (bacs, boîtes, bibelots de Noël), par carrés de 100 m, juste quand t’es dans le coin */const TAS=new Map();for(const o of d.det){const w=MENU.has(o[0])?1+(o[1]>d.x?1:0)+(o[3]>d.z?2:0):0;let t=TAS.get(w);if(!t)TAS.set(w,t=[]);t.push(o)}
+  for(const[qui,det]of TAS)for(const L of[0,1]){let n=0,ni=0;for(const o of det){const t=quel_(o)[L];n+=t.n;ni+=t.m}if(!n)continue;const P=new Float32Array(n*3),N=new Int8Array(n*4),C=new Uint8Array(n*4),I=new Uint32Array(ni),Fr=[];let a=0,b=0;
+   for(const o of det){const t=quel_(o)[L];if(!t.n)continue;if(o.fr)Fr.push([o,a,t.n,b,t.m]);m.compose(p.set(o[1],o[2],o[3]),q.setFromEuler(e.set(0,o[4],0)),s.set(o[5],o[6],o[7]));const E=m.elements,sx=o[5],sy=o[6],sz=o[7],c=Math.cos(o[4]),si=Math.sin(o[4]);C_.set(o[8]);const r=C_.r,v=C_.g,bl=C_.b;
     for(let i=0;i<t.n;i++){const X=t.p[i*3],Y=t.p[i*3+1],Z=t.p[i*3+2],w=(a+i)*3,f=(a+i)*4;P[w]=E[0]*X+E[4]*Y+E[8]*Z+E[12];P[w+1]=E[1]*X+E[5]*Y+E[9]*Z+E[13];P[w+2]=E[2]*X+E[6]*Y+E[10]*Z+E[14];if(o.niv!==undefined)P[w+1]+=o.niv-hauteur(P[w],P[w+2]);
      let nx=t.no[i*3]/sx,ny=t.no[i*3+1]/sy,nz=t.no[i*3+2]/sz;const l=127/(Math.hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l;N[f]=nx*c+nz*si;N[f+1]=ny;N[f+2]=-nx*si+nz*c;
      if(t.t[i]){C[f]=r*255;C[f+1]=v*255;C[f+2]=bl*255}else{C[f]=t.c[i*4];C[f+1]=t.c[i*4+1];C[f+2]=t.c[i*4+2]}C[f+3]=t.c[i*4+3]}
     for(let i=0;i<t.m;i++)I[b++]=t.i[i]+a;a+=t.n}
-   const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.BufferAttribute(P,3));G_.setAttribute('normal',new THREE.BufferAttribute(N,4,true));G_.setAttribute('color',new THREE.BufferAttribute(C,4,true));G_.setIndex(new THREE.BufferAttribute(I,1));for(const[q,...w]of Fr)(q.ou||(q.ou=[]))[L]=[G_,...w];const o=new THREE.Mesh(G_,L?matL:mat);o.castShadow=!L&&!petit;o.receiveShadow=!L;g.add(o)}
+   const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.BufferAttribute(P,3));G_.setAttribute('normal',new THREE.BufferAttribute(N,4,true));G_.setAttribute('color',new THREE.BufferAttribute(C,4,true));G_.setIndex(new THREE.BufferAttribute(I,1));for(const[q,...w]of Fr)(q.ou||(q.ou=[]))[L]=[G_,...w];const o=new THREE.Mesh(G_,L?matL:mat);o.castShadow=!L&&!petit;o.receiveShadow=!L;if(qui)(d.menu||(d.menu=[])).push([o,d.x+(qui-1&1?50:-50),d.z+(qui-1&2?50:-50)]);g.add(o)}
   if(d.aff.length){const A=atlas(),n=d.aff.length,P=[],N=[],U=[],I=[];d.aff.forEach((Q_,i)=>{const [nom,x,y,z,ry,w,h]=Q_;const [X,Y,W_,H_]=A.T[nom],c=Math.cos(ry)*w/2,s_=Math.sin(ry)*w/2;for(const [a,b] of[[-1,-1],[1,-1],[1,1],[-1,1]]){{const X_=x+a*c,Z_=z-a*s_;P.push(X_,y+b*h/2+(Q_.niv!==undefined?Q_.niv-hauteur(X_,Z_):0),Z_)}N.push(Math.sin(ry),0,Math.cos(ry));U.push((X+(a+1)/2*W_)/A.W,1-(Y+(1-b)/2*H_)/A.H)}I.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
    const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G_.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G_.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G_.setIndex(I);d.aff.forEach((q,i)=>{if(q.fr)q.ou=[G_,i]});const o=new THREE.Mesh(G_,matA);g.add(o)}
   for(const c of d.cass){c.casse=false;if(c.pl)c.pl.mort=false}
@@ -150,7 +153,7 @@ export function village(k){
   return o}
  /* ce que le char vient de frapper : x,z,cap, demi-largeur, demi-longueur, pis un peu d'avance */
  function casser(x,z,cap,w,l,av){const S=Math.sin(cap),C=Math.cos(cap),R=[];for(const c of cass_.pres(x,z,8)){if(c.casse||!c.d.g)continue;const dx=c.x-x,dz=c.z-z,a=dx*C-dz*S,b=dx*S+dz*C;if(Math.abs(a)<w+c.r&&b<l+c.r+Math.max(0,av)&&b>-l-c.r+Math.min(0,av))R.push({nom:c.nom,s:c.s,x:c.x,z:c.z,coul:c.det[0]?.[8],e:c.det[0]?.[6]||1,o:c.s==='neige'?(arracher(c).traverse(m=>m.geometry?.dispose()),null):arracher(c)})}return R}
- function jeter(d){for(const q of d.vrais||[]){q.cache=false;q.sauve=null;q.pris=false;q.ou=null}for(let i=partis.length-1;i>=0;i--)if(partis[i].c.d===d){const p=partis[i];p.g.removeFromParent();if(!p.v)p.g.traverse(m=>m.geometry?.dispose());p.c.fait=false;partis.splice(i,1)}d.g.removeFromParent();d.g.traverse(o=>o.geometry?.dispose());d.g=null}
+ function jeter(d){for(const q of d.vrais||[]){q.cache=false;q.sauve=null;q.pris=false;q.ou=null}for(let i=partis.length-1;i>=0;i--)if(partis[i].c.d===d){const p=partis[i];p.g.removeFromParent();if(!p.v)p.g.traverse(m=>m.geometry?.dispose());p.c.fait=false;partis.splice(i,1)}d.g.removeFromParent();d.g.traverse(o=>o.geometry?.dispose());d.g=d.menu=null}
  function matieres(){mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.04,side:THREE.FrontSide});
   matL=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});matL.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;varying float vF;').replace('#include <begin_vertex>','#include <begin_vertex>\nvF=color.a>.5?1.:.42+.75*smoothstep(-.3,.6,sin(uT*2.1+floor(dot(position,vec3(3.1,5.7,3.7))*1.3)*2.4));');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vF;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vF;')};
   const A=atlas();matA=new THREE.MeshStandardMaterial({map:A.t,alphaTest:.5,roughness:.6,emissive:'#ffffff',emissiveMap:A.t,emissiveIntensity:.32});matF=new THREE.LineBasicMaterial({color:'#2a2d33',transparent:true,opacity:.75})}
@@ -270,7 +273,7 @@ export function village(k){
   /* à chaque image ; x,z dans le repère de la carte ; oeil = la caméra */
   maj(dt,x,z,oeil,la){if(monts)monts.visible=false;if(!la)return;uT.value+=dt;
    if(oeil){monts.position.set(oeil.position.x,0,oeil.position.z)}
-   /* à 240, faut regarder plus loin en avant : on prépare les coins où t’es rendu dans deux secondes */if(dt>0&&Math.hypot(x-elan[0],z-elan[1])<8){const f=Math.min(1,dt*3);elan[2]+=((x-elan[0])/dt-elan[2])*f;elan[3]+=((z-elan[1])/dt-elan[3])*f}else elan[2]=elan[3]=0;elan[0]=x;elan[1]=z;const ax=x+elan[2]*2,az=z+elan[3]*2;let fait=false;const P=petit?105:150;for(const d of CASES.values()){if(!d.g&&d.c.etat<1)continue;const e0=Math.max(Math.abs(d.x-x),Math.abs(d.z-z))-100,e=Math.min(e0,Math.max(Math.abs(d.x-ax),Math.abs(d.z-az))-100+35);if(e<P){if(!d.g&&(!fait||e0<40)){cuire(d);fait=true}if(d.g)d.g.visible=true}else if(d.g){d.g.visible=false;if(e>P+260)jeter(d)}}
+   /* à 240, faut regarder plus loin en avant : on prépare les coins où t’es rendu dans deux secondes */if(dt>0&&Math.hypot(x-elan[0],z-elan[1])<8){const f=Math.min(1,dt*3);elan[2]+=((x-elan[0])/dt-elan[2])*f;elan[3]+=((z-elan[1])/dt-elan[3])*f}else elan[2]=elan[3]=0;elan[0]=x;elan[1]=z;const ax=x+elan[2]*2,az=z+elan[3]*2;let fait=false;const P=petit?105:150,loinMenu=petit?110:[210,190,165,140,130][k.niveau?.()??0]??165;for(const d of CASES.values()){if(!d.g&&d.c.etat<1)continue;const e0=Math.max(Math.abs(d.x-x),Math.abs(d.z-z))-100,e=Math.min(e0,Math.max(Math.abs(d.x-ax),Math.abs(d.z-az))-100+35);if(e<P){if(!d.g&&(!fait||e0<40)){cuire(d);fait=true}if(d.g){d.g.visible=true;if(d.menu)for(const[o,mx,mz]of d.menu)o.visible=Math.hypot(mx-x,mz-z)<loinMenu}}else if(d.g){d.g.visible=false;if(e>P+260)jeter(d)}}
    /* les sept cheminées les plus proches fument */
    const L=fumee.userData;if((L.t=(L.t||0)-dt)<0){L.t=1.2;const q=chem.filter(c=>Math.abs(c[0]-x)<130&&Math.abs(c[2]-z)<130).sort((a,b)=>Math.hypot(a[0]-x,a[2]-z)-Math.hypot(b[0]-x,b[2]-z)).slice(0,NF);L.L=q;fumee.visible=q.length>0}
    const p=fumee.geometry.attributes.position,a=fumee.geometry.attributes.aU,T=uT.value;for(let i=0;i<NF;i++)for(let j=0;j<PF;j++){const n=i*PF+j,c=L.L[i];if(!c){a.array[n]=0;p.array[n*3+1]=-99;continue}const u=((T*.13+c[3]+j/PF)%1+1)%1;a.array[n]=u;p.array[n*3]=c[0]+u*u*3.4+Math.sin(T*.7+j+c[3])*.35*u;p.array[n*3+1]=c[1]+u*5.2;p.array[n*3+2]=c[2]+u*1.1+Math.cos(T*.6+j*2)*.3*u}p.needsUpdate=a.needsUpdate=true},
