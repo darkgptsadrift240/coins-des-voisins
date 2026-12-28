@@ -1,7 +1,7 @@
 /* Le déneigement : la rue pis les entrées des voisins sous la neige. On gratte, on ramasse des points, on monte de niveau. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612271958';
-import {MAISONS} from './voisins.js?v=2612271958';
+import {OX} from './quartier.js?v=2612272133';
+import {MAISONS} from './voisins.js?v=2612272133';
 
 const CLE='chezmoi_neige',DUREE=180,PAS=.95;
 const TITRES=['Pelleteux du dimanche','Pelleteux sérieux','Brasseux de neige','Gratteux du rang','Maître souffleur','Roi de la charrue','Légende de l’hiver'];
