@@ -27,14 +27,14 @@ export function horsRoute(k){
   effet(X,z,cap,cle,v,e,dt,L=2){const x=X-RX,m=k.mou(X,z),b=m>.2?boueA(x,z):0,q=capable(cle),s=Math.sin(cap),c=Math.cos(cap),p=REL.on?pente(x,z,s,c,L*.9):0;et={m,b,p};
    const bas=petite.on&&aPetite(cle);if(bas&&m<.02&&b<.02&&Math.abs(p)<.03&&(sec_+=dt)>6){petite.on=false;sec_=0;dire('🐇 T’es sur le dur : grande vitesse',1800)}else if(m>=.02)sec_=0;
    if(winch||colle&&!(e.a||e.r))return{v:0,adh:1};
-   /* la côte : ça retient en montant, ça pousse en descendant ; arrêté, le frein tient tout seul */if(Math.abs(p)>.012&&(e.a||e.r||Math.abs(v)>.35))v-=9.2*p/Math.hypot(1,p)*dt;
-   if(m>0){v-=Math.sign(v)*Math.min(Math.abs(v),m*(1.05-.62*q)*(1.3+.13*Math.abs(v))*dt)}
-   if(b>.04){v*=Math.exp(-b*(2.9-2.05*q)*dt);if(e.a)v-=e.a*b*(4.4-3.1*q)*dt*Math.min(1,Math.abs(v)*.5+.35);const S=e.a?1:e.r?-1:0;if((e.a||e.r)&&Math.random()<dt*26*b)gicler(X-s*L*.8,z-c*L*.8,3,cap,.5+.5*Math.min(1,Math.abs(v)/3+(colle?.5:0)));
+   /* la côte : ça retient en montant, ça pousse en descendant ; arrêté, le frein tient tout seul */if(Math.abs(p)>.012&&(e.a||e.r||Math.abs(v)>.35))v-=5.7*p/Math.hypot(1,p)*dt;
+   if(m>0){v-=Math.sign(v)*Math.min(Math.abs(v),m*(1.05-.62*q)*(.75+.10*Math.abs(v))*dt)}
+   if(b>.04){v*=Math.exp(-b*(2.9-2.05*q)*dt);if(e.a)v-=e.a*b*(2.1-1.5*q)*dt*Math.min(1,Math.abs(v)*.5+.35);const S=e.a?1:e.r?-1:0;if((e.a||e.r)&&Math.random()<dt*26*b)gicler(X-s*L*.8,z-c*L*.8,3,cap,.5+.5*Math.min(1,Math.abs(v)/3+(colle?.5:0)));
     if(Math.abs(v)<.8&&S&&b>.5){pogne+=dt*(1.15-q);if(S!==sens&&sens){brasse++}sens=S;if(pogne>1&&!colle){colle=true;brasse=0;if(T-vuMot>6){vuMot=T;dire(aWinch(cle)?'🟤 T’es pogné ! Sors le winch 🪝, ou brasse-le : gaz, recul, gaz, recul':'🟤 T’es pogné ! Brasse-le : gaz, recul, gaz, recul',4600)}}}else if(!colle)pogne=Math.max(0,pogne-dt*.7);
     if(colle){if(brasse>=4){colle=false;pogne=-1.2;brasse=0;dire('💪 Tu l’as sorti !',1800);v=S*2.4}else v=S*.05}}
    else{colle=false;pogne=Math.max(0,pogne-dt)}
    /* la bouette colle après la tôle, le ruisseau la décolle */if(b>.12&&Math.abs(v)>.8)char.objet()?.userData.int?.userData.usure?.embouer?.(dt*b*(.022+.007*Math.min(8,Math.abs(v))));
-   if(bas){if(e.a&&p>.05)v+=9.2*Math.min(p,.55)*.55*dt*e.a;if(v>petite.mx)v=Math.max(petite.mx,v-7*dt);if(v<-1.8)v=Math.min(-1.8,v+7*dt);if(!e.a&&!e.r){v*=Math.exp(-3.4*dt);if(Math.abs(v)<.12)v=0}}
+   if(bas){if(e.a&&p>.05)v+=5.7*Math.min(p,.55)*.70*dt*e.a;if(v>petite.mx)v=Math.max(petite.mx,v-7*dt);if(v<-1.8)v=Math.min(-1.8,v+7*dt);if(!e.a&&!e.r){v*=Math.exp(-3.4*dt);if(Math.abs(v)<.12)v=0}}
    return{v,adh:(1-(.34-.16*q)*m)*(1-(.42-.22*q)*b)}},
   maj(dt,la){T+=dt;const a=la?char.objet():null;if(!a){if(winch)lacher();bW.hidden=bL.hidden=true;if(pts)pts.visible=false;return}const cle=a.userData.cle,V=Math.abs(char.vitesse());
    const veut=aWinch(cle)&&(!!winch||colle||et.b>.45&&V<.7||Math.abs(et.p)>.24&&V<.5&&et.m>.2);if(bW.hidden===veut){bW.hidden=!veut}{const vl=aPetite(cle)&&(petite.on||et.m>.2&&V<4.5&&(Math.abs(et.p)>.13||et.b>.25));if(bL.hidden===vl)bL.hidden=!vl;if(vl){const t=petite.on?'🐇 Grande vitesse':'🐢 P’tite vitesse';if(bL.textContent!==t)bL.textContent=t}}if(veut){const t=winch?'✖ Lâcher le câble':'🪝 Winch';if(bW.textContent!==t)bW.textContent=t}
