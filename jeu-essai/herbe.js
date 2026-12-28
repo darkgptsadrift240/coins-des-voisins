@@ -1,10 +1,10 @@
 /* Le gazon, le foin, les fleurs pis les fougères autour de toi : des cartes faites avec de vraies plantes scannées (Poly Haven, CC0).
    Un carré de 6 m à la fois, toujours les mêmes plantes à la même place. Un seul coup de pinceau pour tout. */
-import {HAUT} from './haut.js?v=2612281053';
+import {HAUT} from './haut.js?v=2612281113';
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2612281053';
-import {opaque_} from './conifere.js?v=2612281053';
-import {SAISON,tondu,bois,sable,partage} from './terrain.js?v=2612281053';
+import {REL} from './relief.js?v=2612281113';
+import {opaque_} from './conifere.js?v=2612281113';
+import {SAISON,tondu,bois,sable,partage} from './terrain.js?v=2612281113';
 /* [x, y, largeur, hauteur dans la planche ; largeur, hauteur en mètres] */
 const T=[[0, 0, 1024, 64, 1.2, 0.075], [0, 64, 1024, 64, 1.2, 0.075], [0, 128, 1024, 64, 1.2, 0.075], [0, 192, 1024, 64, 1.2, 0.075], [1024, 0, 1024, 256, 1.6, 0.4], [0, 256, 1024, 256, 1.6, 0.4], [1024, 256, 1024, 256, 1.6, 0.4], [0, 512, 256, 256, 0.268, 0.268], [256, 512, 256, 256, 0.227, 0.227], [512, 512, 256, 256, 0.267, 0.267], [768, 512, 256, 256, 0.287, 0.287], [1024, 512, 256, 256, 1.029, 1.029], [1280, 512, 256, 256, 0.909, 0.909], [1536, 512, 256, 256, 0.638, 0.638], [1792, 512, 256, 256, 0.303, 0.303], [0, 768, 256, 256, 1.757, 1.757], [256, 768, 256, 256, 1.567, 1.567], [512, 768, 256, 256, 2.376, 2.376], [768, 768, 256, 256, 1.278, 1.278], [1024, 768, 256, 256, 0.607, 0.607], [1280, 768, 256, 256, 0.808, 0.808], [1536, 768, 256, 256, 1.351, 1.351], [1792, 768, 256, 256, 0.222, 0.222]];
 const HAUTE=[4,5,6],FLEUR=[7,8,9,10],FOUG=[11,12,13],HERBE=[14,22],ARB=[15,16,17,18,19],SEC=[20,21];
@@ -40,20 +40,20 @@ export function herbe({groupe,petit,permis}){const s=SAISON.value,PAS=6,N=petit?
    g.instanceCount=TOT;o.visible=dens>0},
   /* tout d’un coup, quand on arrive */remplir(x,z){this.maj(0,x,z);while(file.length){const[k,a,b]=file.pop();semer(k,a,b)}A.clearUpdateRanges();B.clearUpdateRanges();A.needsUpdate=B.needsUpdate=true}}}
 /* les brins : un vrai p’tit triangle par brin, tout calculé par la carte graphique (rien à envoyer), couleur prise dans la photo du sol */
-export function brins({groupe,petit}){const s=SAISON.value;if(!s)return{maj(){},niveau(){}};const PS=1.5,M=petit?7:13,MU=petit?7:23,NB=petit?170:420,P=[],B=[];let q=11;const R=()=>(q=q*48271%2147483647)/2147483647;
+export function brins({groupe,petit}){const s=SAISON.value;if(!s)return{maj(){},niveau(){}};const PS=1.5,M=petit?7:13,MU=petit?7:23,NB=petit?190:640,P=[],B=[];let q=11;const R=()=>(q=q*48271%2147483647)/2147483647;
  for(let i=0;i<NB;i++){const x=R()-.5,z=R()-.5,a=R()*6.283,h=R(),v=R();for(const k of[-1,1,0]){P.push(x,z,k);B.push(a,h,v)}}
  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));g.setAttribute('aB',new THREE.Float32BufferAttribute(B,3));
  const C=[];for(let i=0;i<MU;i++)for(let j=0;j<MU;j++)C.push([i-(MU-1)/2,j-(MU-1)/2]);C.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));const nU=C.filter(c=>Math.hypot(...c)<=MU/2+.2),nC=nU.filter(c=>Math.hypot(...c)<=M/2+.2);g.setAttribute('aC',new THREE.InstancedBufferAttribute(Float32Array.from(nU.flat()),2));g.instanceCount=nC.length;
- const U={uT:{value:0},uJ:{value:new THREE.Vector2()},uR:{value:M/2*PS-.4},...partage(petit)},m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});m.name='brins';
+ const U={uT:{value:0},uJ:{value:new THREE.Vector2()},uR:{value:M/2*PS-.4},...partage(petit)},/* la même matière que le sol : sinon, de jour, les brins ont pas la lumière du ciel pis font des p’tits traits noirs */m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:1,metalness:0});m.name='brins';
  m.onBeforeCompile=S=>{Object.assign(S.uniforms,U);S.vertexShader=S.vertexShader.replace('#include <common>',`#include <common>
 attribute vec3 aB;attribute vec2 aC;uniform float uT,uR;uniform vec2 uJ;uniform sampler2D uNat,uMa;uniform vec4 uNa,uMc;uniform highp sampler2DArray uGr;varying vec3 vC;float hb(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`)
   .replace('#include <begin_vertex>',`vec2 ce=floor(uJ/${PS.toFixed(2)})+aC;float hc=hb(ce),ro=floor(hc*4.)*1.5707963;vec2 lo=mat2(cos(ro),sin(ro),-sin(ro),cos(ro))*position.xy,p0=(ce+.5+lo)*${PS.toFixed(2)};
 vec4 nt=textureLod(uNat,(p0-uNa.xy)/(uNa.zw*8.),0.);float bo=nt.b*31.9,to=smoothstep(-1.5,1.5,(nt.g*255.-128.)*.5),de=(nt.r*255.-128.)*.5;vec2 mq=p0-uMc.xy;vec4 pv4=uMc.z>1.?textureLod(uMa,vec2(mq.x,-mq.y)/uMc.z*.5+.5,0.):vec4(0.);float pv=pv4.r,pe_=pv4.g;
 float d_=distance(p0,uJ),ok=(1.-smoothstep(.25,.50,nt.a))*(1.-smoothstep(1.6,3.2,bo))*step(.7,de)*(1.-step(.25,pv))*(1.-step(.40,pe_))*(1.-smoothstep(uR*.62,uR,d_));
-float ha=mix(.20+.30*aB.y*aB.y,.040+.045*aB.y,to)*(.8+.4*hc)*ok,la=mix(.0075,.0050,to)*(1.+d_*.16)*step(.004,ha);float ti=1.-abs(position.z),ve=sin(uT*1.9+p0.x*.45+p0.y*.31)*.5+sin(uT*3.7+p0.x*1.3)*.25;
+float ha=mix(.20+.30*aB.y*aB.y,.045+.055*aB.y,to)*(.8+.4*hc)*ok,la=mix(.0085,.0078,to)*(1.+d_*.17)*step(.004,ha);float ti=1.-abs(position.z),ve=sin(uT*1.9+p0.x*.45+p0.y*.31)*.5+sin(uT*3.7+p0.x*1.3)*.25;
 vec2 di=vec2(cos(aB.x),sin(aB.x)),pe=vec2(-di.y,di.x);vec2 pl=di*ha*(.25+.55*aB.z)+vec2(.8,.6)*ve*ha*.22;
 vec3 transformed=vec3(p0.x+pe.x*position.z*la+pl.x*ti,ha*ti-.045,p0.y+pe.y*position.z*la+pl.y*ti);
-vec3 c1=textureLod(uGr,vec3(p0*.40,1.),2.).rgb,c3=textureLod(uGr,vec3(p0*.32,3.),2.).rgb*mix(vec3(.72,1.05,.55),vec3(1.05,1.,.85),hc);vC=mix(c3,c1,to)*(.70+.95*ti)*(.78+.44*aB.z)*${['1.','vec3(1.12,1.,.86)','vec3(1.02,1.10,.92)','vec3(1.22,1.,.80)'][s]};`);
-  S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;').replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0').replace(/normal \*= faceDirection;/,''))};m.customProgramCacheKey=()=>'brins'+s+(petit?1:0);
+vec3 c1=textureLod(uGr,vec3(p0*.40,1.),2.).rgb,c3=textureLod(uGr,vec3(p0*.32,3.),2.).rgb*mix(vec3(.72,1.05,.55),vec3(1.05,1.,.85),hc);vC=mix(c3,c1,to)*(.92+.62*ti)*(.80+.40*aB.z)*${['1.','vec3(1.12,1.,.86)','vec3(1.02,1.10,.92)','vec3(1.22,1.,.80)'][s]};`);
+  S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;').replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0').replace(/normal \*= faceDirection;/,''))};m.customProgramCacheKey=()=>'brins2'+s+(petit?1:0);
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.name='brins';o.matrixAutoUpdate=false;o.updateMatrix();groupe.add(o);
  return{objet:o,maj(dt,x,z){U.uT.value+=dt;U.uJ.value.set(x,z)},/* moins loin quand l’ordi force */niveau(n){if(HAUT.on&&!petit){g.instanceCount=nU.length;U.uR.value=MU/2*PS-.4;o.visible=true;return}const k=[1,.62,.30,0,0][n]??1;g.instanceCount=Math.round(nC.length*k);U.uR.value=Math.max(1,(M/2*PS-.4)*Math.sqrt(k));o.visible=k>0}}}
