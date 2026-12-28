@@ -249,7 +249,7 @@ export function route(k){
   neige(x,z){if(!fini)return 0;const lx=x-RX;if(dansZone_(lx,z,0))return 0;const p=proche(lx,z,30);if(p&&p.d<.1)return 0;if(pistes.pres(lx,z,8).some(s=>surSeg(lx,z,s).d<s.w+.2))return .04;if(!p)return .34;const b=Math.max(0,1-Math.abs(p.d-.8)/.9);return Math.max(.42*b,p.d>.9?.3:0)},
   nom(x,z){if(!fini)return'Sainte-Brigitte';const p=proche(x-RX,z,30);if(p&&p.s.n)return p.s.n;for(const s of pistes.pres(x-RX,z,12))if(s.n&&surSeg(x-RX,z,s).d<6)return s.n;return'Sainte-Brigitte'},
   /* rendu au coin de chez vous, en prenant votre rue */
-  versChezMoi(x,z){const lx=x-RX,d=Math.hypot(lx-J[0],z-J[1]);if(!fini||d<12||d>70)return false;const p=proche(lx,z,30);return!!p&&p.s.n==='Rue de l\'Écart'&&p.d<0},
+  versChezMoi(x,z){const lx=x-RX,d=Math.hypot(lx-J[0],z-J[1]);if(!fini||d<12||d>70)return false;const p=proche(lx,z,30);return!!p&&p.s.n==='Rue du Détour'&&p.d<0},
   /* on n'affiche que ce qui est proche */
   maj(joueur,dt=.016,oeil=null){const la=surRoute(joueur.x);groupe.visible=la&&fini&&!k.interieur?.()?.actif?.();suivre(la&&fini,joueur.x,joueur.z);
    if(fini&&la){{const o=k.oeil?.();sol_.maj(dt,o?o.x:joueur.x-RX,o?o.z:joueur.z);uTerrain.uPj.value.set(joueur.x-RX,joueur.z)}herbe_.maj(dt,joueur.x-RX,joueur.z);brins_.maj(dt,joueur.x-RX,joueur.z);brins_.niveau(k.niveau?.()??0);MEN.maj(dt,joueur.x-RX,joueur.z);TRI?.maj(dt,joueur.x-RX,joueur.z);LIE?.maj(dt,joueur.x-RX,joueur.z);travailler(joueur,3.2);arbresPres(joueur.x-RX,joueur.z);EP?.maj(joueur.x-RX,joueur.z);CV?.maj(dt,joueur,!k.enAuto?.());}
