@@ -3967,9 +3967,25 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       return raw.includes("/state") ? raw : `${raw}/state`;
     }
 
-    // le fond d'écran du garage est maintenant un fichier du site : on n'envoie plus l'image dans la base à chaque changement
-    function fondLeger(w) {
-      return (w && w.length === 146007 && w.endsWith("yHnJm+QB4y0Br/supZhpblc61AaSRJ1JdAhjsVgbJNyuAAAA")) ? "fond-du-site.webp" : (w || "");
+    // Le fond d'écran maison ne voyage plus avec le reste : le paquet des voisins porte seulement son empreinte (« fond:… »).
+    // L'image, elle, est dans la rangée que les membres connectés peuvent lire ; chaque appareil la prend une fois et la garde. Rien de public.
+    function fondEmpreinte(w) { let h = 5381; for (let i = 0; i < w.length; i++) h = (h * 33 ^ w.charCodeAt(i)) >>> 0; return "fond:" + w.length + ":" + h.toString(36); }
+    function fondPartage() { const w = state.wallpaperUrl || ""; return state.fondVoulu || (w.startsWith("data:") ? fondEmpreinte(w) : w); }
+    let fondEnCours = false, fondDernier = 0;
+    async function chercherFond(emp) {
+      if (fondEnCours || Date.now() - fondDernier < 20000) return;
+      fondEnCours = true; fondDernier = Date.now();
+      try {
+        const key = (state.config?.supabaseKey || "").trim();
+        const res = await fetch(`${cleanBaseEndpoint(getSupabaseRestEndpoint())}?id=eq.amis_partage&select=w:payload->>wallpaperUrl`, { method: "GET", headers: { "apikey": key, "Authorization": `Bearer ${key}` } });
+        const w = res.ok ? (await res.json())[0]?.w : "";
+        if (w && w.startsWith("data:image/") && fondEmpreinte(w) === emp && state.fondVoulu === emp) {
+          state.wallpaperUrl = w; state.fondVoulu = "";
+          const avant = isApplyingRemoteState; isApplyingRemoteState = true;
+          try { saveState(); } catch (e) {} finally { isApplyingRemoteState = avant; }
+          applyVisualSettings();
+        }
+      } catch (e) {} finally { fondEnCours = false; }
     }
 
     function buildLightweightShareableState() {
@@ -3997,7 +4013,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         ...state,
         currentUserId: null,
         isAdminSession: false,
-        wallpaperUrl: fondLeger(state.wallpaperUrl),
+        wallpaperUrl: state.wallpaperUrl || "",
         music: safeMusic,
         users: sanitizedUsers,
         posts: sanitizedPosts,
@@ -4043,16 +4059,18 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 
       const payload = [{
         id: "riviere_montmorency_main",
-        payload: stripSecrets(buildLightweightShareableState()),
+        payload: { ...stripSecrets(buildLightweightShareableState()), wallpaperUrl: fondPartage(), fondVoulu: undefined },
         updated_at: new Date().toISOString()
       }];
 
       try {
-        const res = await fetch(cleanBaseEndpoint(endpoint), {
+        const res = await fetch(cleanBaseEndpoint(endpoint) + "?select=updated_at", {
           method: "POST",
-          headers,
+          headers: { ...headers, "Prefer": "resolution=merge-duplicates,return=representation" },
           body: JSON.stringify(payload)
         });
+        // la base confirme l'heure de ce qu'on vient d'envoyer : pas besoin de retélécharger notre propre paquet
+        if (res.ok) try { const t = (await res.json())?.[0]?.updated_at; if (t && Date.parse(t) === Date.parse(payload[0].updated_at)) { lastRemoteUpdatedAt = String(t); lastCloudReadAt = Date.now(); } } catch (e) {}
         window.rmPartage?.(res.ok, res.status, true);
         return res.ok;
       } catch (err) {
@@ -4158,9 +4176,13 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       });
 
       const preferLocalWp = Number(state.wallpaperUpdatedAt || 0) > Number(remote.wallpaperUpdatedAt || 0);
-      const finalWallpaperUrl = preferLocalWp
-        ? (state.wallpaperUrl || "")
-        : (remote.wallpaperUrl !== undefined ? remote.wallpaperUrl : (state.wallpaperUrl || ""));
+      const fondDistant = !preferLocalWp && typeof remote.wallpaperUrl === "string" && remote.wallpaperUrl.startsWith("fond:") ? remote.wallpaperUrl : "";
+      const fondLocal = state.wallpaperUrl || "";
+      const fondVoulu = fondDistant && !(fondLocal.startsWith("data:") && fondEmpreinte(fondLocal) === fondDistant) ? fondDistant : "";
+      if (fondVoulu) setTimeout(() => chercherFond(fondVoulu), 300);
+      const finalWallpaperUrl = preferLocalWp || fondDistant
+        ? fondLocal
+        : (remote.wallpaperUrl !== undefined ? remote.wallpaperUrl : fondLocal);
       const finalWallpaperDim = preferLocalWp ? Number(state.wallpaperDim ?? 22) : Number(remote.wallpaperDim ?? state.wallpaperDim ?? 22);
       const finalWallpaperUpdatedAt = Math.max(Number(state.wallpaperUpdatedAt || 0), Number(remote.wallpaperUpdatedAt || 0));
 
@@ -4182,6 +4204,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         messages: Array.from(mergedMsgsMap.values()),
         appointments: Array.from(mergedApptsMap.values()).sort((a, b) => Number(b.createdTs || 0) - Number(a.createdTs || 0)),
         wallpaperUrl: finalWallpaperUrl,
+        fondVoulu,
         wallpaperDim: finalWallpaperDim,
         wallpaperUpdatedAt: finalWallpaperUpdatedAt,
         music: finalMusic,
@@ -6904,6 +6927,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
       document.getElementById("admin-apply-wallpaper-btn")?.addEventListener("click", () => {
         const urlInput = document.getElementById("admin-wallpaper-url");
         const typedVal = (urlInput?.value || "").trim();
+        state.fondVoulu = "";
         if (adminUploadedWallpaper) {
           state.wallpaperUrl = adminUploadedWallpaper;
         } else if (typedVal && !typedVal.includes(" ")) {
@@ -6919,6 +6943,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 
       document.getElementById("admin-reset-wallpaper-btn")?.addEventListener("click", () => {
         adminUploadedWallpaper = "";
+        state.fondVoulu = "";
         state.wallpaperUrl = "";
         state.wallpaperUpdatedAt = Date.now();
         const urlInput = document.getElementById("admin-wallpaper-url");
@@ -20069,7 +20094,9 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  function pourAmis(corps,s){
   try{
    const c=JSON.parse(corps),x=(Array.isArray(c)?c:[c]).find(r=>r&&r.id===PAQUET);if(!x||!x.payload)return;
-   const p=x.payload,part={users:[],posts:[],messages:[],music:p.music,wallpaperUrl:p.wallpaperUrl||"",wallpaperDim:p.wallpaperDim,wallpaperUpdatedAt:p.wallpaperUpdatedAt};
+   const p=x.payload;let fond=p.wallpaperUrl||"";
+   if(fond.indexOf("fond:")===0){const w=state.wallpaperUrl||"";if(w.indexOf("data:")!==0||fondEmpreinte(w)!==fond)return;fond=w} // l'image au complet reste ici, derrière la connexion
+   const part={users:[],posts:[],messages:[],music:p.music,wallpaperUrl:fond,wallpaperDim:p.wallpaperDim,wallpaperUpdatedAt:p.wallpaperUpdatedAt};
    const sig=empreinte(JSON.stringify(part));if(sig===lire("rm_amis_sig"))return;
    appel("/rest/v1/voisins_state",{methode:"POST",jeton:s.a,entetes:{Prefer:"resolution=merge-duplicates,return=minimal"},corps:{id:AMIS,payload:part,updated_at:new Date().toISOString()}})
     .then(r=>{if(r.ok)ecrire("rm_amis_sig",sig)}).catch(()=>{});
