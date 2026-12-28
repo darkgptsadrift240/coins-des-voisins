@@ -1,8 +1,8 @@
 /* Le vrai sol d’hiver : asphalte mouillée dans les traces, neige tapée entre les deux, bancs de neige ronds.
    Textures tirées de photos libres (Poly Haven, CC0), mélangées pis usées à la main. */
 import * as THREE from 'three';
-import {SAISON,bruit} from './terrain.js?v=2612280925';
-import {uMeteo} from './meteo.js?v=2612280925';
+import {SAISON,bruit} from './terrain.js?v=2612281053';
+import {uMeteo} from './meteo.js?v=2612281053';
 const TL=new THREE.TextureLoader(),T=new Map();
 export function tex(f,couleur=true,ani=8){if(T.has(f))return T.get(f);const t=TL.load('m/sol/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ani;if(couleur)t.colorSpace=THREE.SRGBColorSpace;T.set(f,t);return t}
 /* casse la répétition : on lit la photo deux fois, à deux grosseurs pis deux angles, mélangées par un bruit lent */
@@ -15,16 +15,17 @@ export function neigeMat({pas=1,force=1,couleur='#ffffff',brise=true}={}){const 
 /* ---------- la rue, une seule recette pour les quatre saisons ----------
    L’asphalte (photo libre, Poly Haven) lue à deux grosseurs, sa vie par-dessus (fissures, goudron, rapiéçages : m/sol/fissures.webp, fait maison), pis ce que la saison y met :
    neige tapée et traces de roues, sable du printemps, feuilles d’automne, pluie et flaques. */
-const uRoute={uMou:null,uFi:{value:null},uAsp:{value:null},uNe:{value:null},uNn:{value:null},uBr:{value:null},uFe:{value:null}};
+const uRoute={uMou:null,uCh:uMeteo.uCh,uCb:uMeteo.uCb,uPl:uMeteo.uPl,uTe:uMeteo.uTe,uFi:{value:null},uAsp:{value:null},uNe:{value:null},uNn:{value:null},uBr:{value:null},uFe:{value:null}};
 /* largeur, neige l’hiver (0 dégagée … 1 pleine), défauts, lignes, matière (0 asphalte, 1 gravier, 2 terre) */
-const SORTE={grande:{L:9.2,ne:.34,vie:1,li:1,ma:0},petite:{L:6.8,ne:.62,vie:.9,li:0,ma:0},entree:{L:3.4,ne:.86,vie:.25,li:0,ma:1},cour:{L:3.6,ne:.80,vie:.45,li:0,ma:0},piste:{L:2,ne:1,vie:0,li:0,ma:2},stat:{L:0,ne:.22,vie:.7,li:0,ma:0},gravier:{L:0,ne:.7,vie:0,li:0,ma:1},tas:{L:0,ne:.55,vie:0,li:0,ma:1}};
+const SORTE={grande:{L:9.2,ne:.34,vie:1,li:1,ma:0},petite:{L:6.8,ne:.62,vie:.9,li:0,ma:0},entree:{L:3.4,ne:.86,vie:.25,li:0,ma:1},cour:{L:3.6,ne:.80,vie:.45,li:0,ma:0},piste:{L:2,ne:1,vie:0,li:0,ma:2},stat:{L:0,ne:.22,vie:.7,li:0,ma:0,bo:1},gravier:{L:0,ne:.7,vie:0,li:0,ma:1},tas:{L:0,ne:.55,vie:0,li:0,ma:1}};
 export function rueMat(n){const q=SORTE[n]||SORTE.petite,f=x=>x.toFixed(2),hi=SAISON.value<.5;const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.93,metalness:0,envMapIntensity:.9});m.name=n;m.defines={...m.defines,USE_UV:'',SA:SAISON.value.toFixed(0)};
  uRoute.uMou=uMeteo.uMouille;uRoute.uFi.value=uRoute.uFi.value||tex('fissures.webp',false);uRoute.uAsp.value=uRoute.uAsp.value||tex('asphalte.jpg');uRoute.uBr.value=uRoute.uBr.value||bruit();if(hi){uRoute.uNe.value=uRoute.uNe.value||tex('neige.jpg');uRoute.uNn.value=uRoute.uNn.value||tex('neige_n.jpg',false)}else if(SAISON.value>2.5)uRoute.uFe.value=uRoute.uFe.value||tex('bois_3.webp');
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,uRoute);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vSol;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSol=(modelMatrix*vec4(position,1.)).xz-vec2(7000.,0.);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D uFi,uAsp,uNe,uNn,uBr,uFe;uniform float uMou;varying vec2 vSol;float rBr=0.,rEau=0.,rNe=0.;`).replace('#include <map_fragment>',`{
+uniform sampler2D uFi,uAsp,uNe,uNn,uBr,uFe;uniform float uMou,uPl,uTe;uniform vec3 uCh,uCb;varying vec2 vSol;float rBr=0.,rEau=0.,rNe=0.,rFi=0.;
+/* les ronds que font les gouttes dans l’eau */vec2 ronds(vec2 p,float t){vec2 c=floor(p),f=fract(p)-.5;float h=fract(sin(dot(c,vec2(12.9,78.2)))*43758.5),k=fract(h*57.3),q=fract(t*(.75+.5*h)+k);vec2 o=(vec2(h,k)-.5)*.5,d=f-o;float l=length(d)+1e-4,z=l-q*.42;return d/l*sin(z*62.)*exp(-abs(z)*22.)*(1.-q)*step(l,.5);}`).replace('#include <map_fragment>',`{
 vec2 w=vSol;vec4 b1=texture2D(uBr,w*.0113),b2=texture2D(uBr,w*.067),b3=texture2D(uBr,w*.43);
-/* où on est dans la rue, en mètres : x en travers, y en long */${q.L?`float x=(vUv.x-.5)*${f(q.L)},y=vUv.y*${f(q.L*2)},bd=${f(q.L/2)}-abs(x);`:'float x=w.x,y=w.y,bd=4.;'}
+/* où on est dans la rue, en mètres : x en travers, y en long */${q.L?`float x=(vUv.x-.5)*${f(q.L)},y=vUv.y*${f(q.L*2)},bd=${f(q.L/2)}-abs(x);`:q.bo?'float x=w.x,y=w.y,bd=vUv.x;':'float x=w.x,y=w.y,bd=4.;'}
 float lo_=.5*log2(max(max(dot(dFdx(w),dFdx(w)),dot(dFdy(w),dFdy(w))),1e-10))+8.;/* le grain : la vraie photo, à deux grosseurs pis deux angles */vec3 g1=texture2D(uAsp,w*.62).rgb;float gr;
 #ifdef SHADOWMAP_TYPE_BASIC
 gr=mix(g1.g,b2.g*.13+.055,.35);
@@ -34,20 +35,20 @@ vec3 g2=texture2D(uAsp,mat2(.8,.6,-.6,.8)*w*.19+.37).rgb;gr=dot(g1,vec3(.333))*.
 
 /* vieux gris pâle, plus foncé par grands bouts, jamais par taches */float age=smoothstep(.30,.72,b1.r*.65+b1.g*.35);vec3 as=vec3(.205,.203,.200)*mix(.80,1.16,age)*(.42+4.1*gr)*(.94+.12*b2.g);
 ${q.L&&q.ma===0?`/* là où les roues passent : poli, un peu plus foncé ; l’huile au milieu de la voie */float vo=${q.L>7?`abs(x)-${f(q.L/4)}`:'abs(x)-1.55'},ro=exp(-pow((abs(vo)-.74)/.30,2.)),hu=exp(-vo*vo*7.);as*=1.-.11*ro*(.6+.6*b2.r)-.13*hu*smoothstep(.35,.7,b2.b*.5+b1.b*.5);`:''}
-${q.vie?`/* fissures, goudron, rapiéçages */vec3 fi=texture2D(uFi,${q.L?`vec2(vUv.x,y/32.)`:'w/vec2(8.,32.)'}).rgb;float us=smoothstep(.30,.62,b1.b*.7+b1.r*.3)*${f(q.vie)},pc=smoothstep(.25,.45,fi.b)*step(.40,b1.g);as=mix(as,as*mix(vec3(.42,.42,.43),vec3(.66,.655,.65),smoothstep(.95,.65,fi.b)),pc*.9*${f(q.vie)});float ou=smoothstep(.18,.60,fi.r)*us,go=smoothstep(.22,.50,fi.g)*(.35+.65*us)*${f(q.vie)};as*=1.-.72*ou;as=mix(as,vec3(.026,.026,.028)*(.8+1.4*gr),go*.93);rBr=go*.42;`:''}
+${q.vie?`/* fissures, goudron, rapiéçages */vec3 fi=texture2D(uFi,${q.L?`vec2(vUv.x,y/32.)`:'w/vec2(8.,32.)'}).rgb;float us=smoothstep(.30,.62,b1.b*.7+b1.r*.3)*${f(q.vie)},pc=smoothstep(.25,.45,fi.b)*step(.40,b1.g);as=mix(as,as*mix(vec3(.42,.42,.43),vec3(.66,.655,.65),smoothstep(.95,.65,fi.b)),pc*.9*${f(q.vie)});${q.li?'fi.rg*=smoothstep(.10,.22,abs(x));':''}float ou=smoothstep(.14,.70,fi.r)*us,go=smoothstep(.22,.55,fi.g)*(.30+.70*us)*${f(q.vie)};as*=1.-.60*ou;as=mix(as,vec3(.034,.034,.036)*(.8+1.4*gr),go*.86);rBr=go*.42;`:''}
 ${q.li?`/* la peinture, usée par les roues pis la gratte */{float u1=b3.g*.55+b2.b*.30+gr*.55,ja=smoothstep(.085,.060,abs(x))*step(mod(y,12.),8.),bl=smoothstep(.075,.050,abs(abs(x)-${f(q.L/2-.62)}));float pe=smoothstep(.40,.56,u1)*(1.-.6*go);as=mix(as,vec3(.60,.40,.055)*(.72+1.6*gr),ja*pe*.92);as=mix(as,vec3(.56,.565,.56)*(.72+1.5*gr),bl*pe*.84);}`:''}
 ${q.ma===1?`/* une cour de gravier */{float n1=b3.a,n2=texture2D(uBr,w*1.7).a;as=mix(vec3(.30,.275,.235),vec3(.20,.185,.16),n1)*(.62+.75*n2)*(.85+.3*b2.g);}`:q.ma===2?`/* un sentier de terre battue : le bord est mangé par l’herbe */{
 #if SA!=0
 if(bd<.05+.62*b3.g*b2.g+.22*b3.b*b2.r)discard;
 #endif
 float n1=b3.g,n2=texture2D(uBr,w*1.9).a;as=mix(vec3(.175,.125,.080),vec3(.105,.075,.048),n1)*(.72+.55*n2)*(.8+.4*b2.g);}`:''}
-${q.L&&q.ma===0?`/* le bord s’effrite, pis l’accotement de gravier */{float e=bd-.20-.34*b2.g-.16*b3.g;
+${(q.L||q.bo)&&q.ma===0?`/* le bord s’effrite, pis l’accotement de gravier */{float e=bd-.20-.34*b2.g-.16*b3.g;
 #if SA!=0
 /* le gazon mange un peu le bord */if(bd<.05+.24*b3.g*b2.r*1.6)discard;
 #endif
 float ac=smoothstep(.10,-.06,e);vec3 gv=vec3(0.);if(ac>0.)gv=mix(vec3(.255,.232,.195),vec3(.16,.148,.128),b3.a)*(.60+.8*textureLod(uBr,w*1.7,lo_+.77).a);
 #if SA==1
-/* le sable de tout l’hiver, au bord pis au milieu */float sb=smoothstep(1.7,.2,bd+b2.r*1.1-.5)*.8+exp(-x*x*9.)*.5;as=mix(as,vec3(.30,.255,.185)*(.7+.6*b3.a),clamp(sb*smoothstep(.30,.62,b2.b*.5+b3.g*.5),0.,.85));
+/* le sable de tout l’hiver, au bord pis au milieu */float sb=smoothstep(1.7,.2,bd+b2.r*1.1-.5)*.8${q.L?'+exp(-x*x*9.)*.5':''};as=mix(as,vec3(.30,.255,.185)*(.7+.6*b3.a),clamp(sb*smoothstep(.30,.62,b2.b*.5+b3.g*.5),0.,.85));
 #endif
 as=mix(as,gv,ac);rBr*=1.-ac;
 #if SA==3
@@ -62,8 +63,8 @@ ${q.L&&q.ma===0?`/* le profil : quatre traces dégagées, qui ondulent pis se d�
  :q.ma===1||q.ma===0?`float dg=.20-abs(abs(${q.L?'x':'fract(x*.12)*6.-3.'})-.78)+(b3.g-.5)*.5+(b2.g-.5)*.9-.22+(1.-${f(q.ne)})*.9;rNe=1.-smoothstep(-.03,.06,dg)*.92;ne*=1.-.09*smoothstep(.55,.2,abs(abs(x)-.78));`:'rNe=1.;ne*=.90+.10*b2.g;'}
 /* l’asphalte mouillée proche de la neige */as*=mix(1.,.66,smoothstep(.0,1.,rNe));as=mix(as,ne,rNe);rBr=(1.-rNe)*.22;}
 #else
-/* la pluie : tout fonce, pis l’eau se ramasse dans les traces et les creux */
-if(uMou>.01){float cr=b2.r*.55+b1.g*.45${q.L&&q.ma===0?'+.10*ro':''}+.05*b3.g;rEau=smoothstep(.56,.66,cr)*uMou;as*=1.-uMou*(.42+.10*rEau);rBr=max(rBr,uMou*.50);}
+/* la pluie : tout fonce, pis l’eau se ramasse au bord, dans les traces et les creux. Des flaques pleines, au contour doux */
+if(uMou>.01){float cr=${q.L?'textureLod(uBr,vec2(x*.085+w.x*.004,y*.036),3.2).r':'textureLod(uBr,w*.047,3.2).r'}*.80+b1.g*.20${q.L&&q.ma===0?`+.055*ro*b1.b+.10*smoothstep(1.5,.35,bd)-.05*exp(-x*x*1.2)`:q.bo?'+.08*smoothstep(1.5,.35,bd)':''};rFi=uMou*smoothstep(.40,.56,cr);rEau=smoothstep(.585,.603,cr)*uMou${q.ma?'*.9':''};as*=1.-uMou*(.40+.14*rFi);as=mix(as,as*.42+vec3(.010,.009,.007),rEau);rBr=max(rBr,uMou*(.42+.30*rFi));}
 #endif
 diffuseColor.rgb*=as;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.93,.52,rBr),.045,rEau);').replace('#include <normal_fragment_maps>',`
 #if !defined(SHADOWMAP_TYPE_BASIC)
@@ -72,7 +73,20 @@ diffuseColor.rgb*=as;}`).replace('#include <roughnessmap_fragment>','float rough
 vec3 nn=texture2D(uNn,vSol*.29).xyz*2.-1.;nw+=vec3(nn.x,0.,-nn.y)*.55*rNe*pr;
 #endif
 normal=normalize(normal+(viewMatrix*vec4(nw,0.)).xyz);}}
-#endif`)};m.customProgramCacheKey=()=>'rue5'+n;return m}
+#endif`).replace('#include <opaque_fragment>',`
+#if SA!=0
+if(uMou>.01){/* le reflet : le ciel, pis la ligne noire des arbres et des toits en bas */vec3 I=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz),n=vec3(0.,1.,0.);float pz=vViewPosition.z;
+vec2 on=(texture2D(uBr,vSol*.9+uTe*.05).rg-.5)*.012*rEau;if(uPl>.05&&pz<15.){vec2 r=ronds(vSol*3.1,uTe);
+#if !defined(SHADOWMAP_TYPE_BASIC)
+r+=ronds(vSol*4.3+7.3,uTe*1.1+.4);
+#endif
+on+=r*.085*uPl*rEau*(1.-smoothstep(7.,15.,pz));}
+on+=(vec2(texture2D(uAsp,vSol*.62).g,texture2D(uAsp,vSol*.62+.31).g)-.2)*.30*(1.-rEau);n=normalize(vec3(on.x,1.,on.y));
+vec3 r_=reflect(I,n);r_.y=abs(r_.y);float F=.02+.98*pow(1.-clamp(dot(-I,n),0.,1.),5.),az=textureLod(uBr,normalize(r_.xz+1e-4)*.33+vSol*.0009,1.).r,he=.05+.34*az*az;
+vec3 ci=mix(uCb,uCh,sqrt(clamp(r_.y,0.,1.)));ci=mix(mix(uCb,vec3(.045,.05,.04),.72)*vec3(.62,.64,.58),ci,smoothstep(he-.05-.10*(1.-rEau),he+.03+.12*(1.-rEau),r_.y));
+float fo=mix(.10+.34*rFi,1.,rEau)*uMou;outgoingLight=mix(outgoingLight,ci,clamp(F*fo*mix(.75,1.15,rEau),0.,.92));}
+#endif
+#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'rue6'+n;return m}
 /* ce qu’on empile par case : des rubans avec leur texture dans le sens de la rue */
 export function rubans(){const L=new Map();const de=n=>L.get(n)||L.set(n,{p:[],u:[],i:[]}).get(n);
  return{/* un quadrilatère : a,b à gauche, d,c à droite ; v0,v1 le long */quad(n,a,b,c,d,v0,v1,u0=0,u1=1){const q=de(n),k=q.p.length/3,/* assez de points pour suivre le terrain : sinon la chaussée coupe droit pis les pieds flottent */L_=Math.max(Math.hypot(b[0]-a[0],b[2]-a[2]),Math.hypot(c[0]-d[0],c[2]-d[2])),W_=Math.max(Math.hypot(d[0]-a[0],d[2]-a[2]),Math.hypot(c[0]-b[0],c[2]-b[2])),nl=Math.max(1,Math.min(12,Math.ceil(L_/4.2))),nw=Math.max(1,Math.min(6,Math.round(W_/3.6)));for(let i=0;i<=nl;i++){const t=i/nl;for(let j=0;j<=nw;j++){const s=j/nw;for(let e=0;e<3;e++){const g=a[e]+(b[e]-a[e])*t,h=d[e]+(c[e]-d[e])*t;q.p.push(g+(h-g)*s)}q.u.push(u0+(u1-u0)*s,v0+(v1-v0)*t)}}for(let i=0;i<nl;i++)for(let j=0;j<nw;j++){const o=k+i*(nw+1)+j,p=o+nw+1;q.i.push(o,p,p+1,o,p+1,o+1)}},
@@ -90,8 +104,19 @@ export function bancDeNeige(ajoute,p,N,hw,c,H,gr=0){for(let i=0;i<H.length;){if(
 
 /* les grandes plaques d’asphalte usée : croisements, ronds de virage, stationnements. Les bords se fondent dans ce qu’y a en dessous */
 export function plaques(sorte='stat'){let P=[],C=[],U=[],I=[];const m=rueMat(sorte);m.transparent=true;m.vertexColors=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;m.name='plaque';
- const pt=(x,y,z,a)=>{P.push(x,y,z);C.push(1,1,1,a);U.push(x*.115,z*.115);return P.length/3-1};
- return{rond(x,z,r0,r1){const n=22,R=[r0*.5,r0,r0+(r1-r0)*.45,r1],A=[1,1,.55,0],c=pt(x,.042,z,1),o=P.length/3;for(let i=0;i<4;i++)for(let j=0;j<n;j++){const a=j/n*6.2832,w=i>1?1+.10*Math.sin(a*5+x)+.07*Math.sin(a*9+z):1;pt(x+Math.sin(a)*R[i]*w,.042,z+Math.cos(a)*R[i]*w,A[i])}for(let j=0;j<n;j++){const b=(j+1)%n;I.push(c,o+j,o+b);for(let i=0;i<3;i++)I.push(o+i*n+j,o+(i+1)*n+j,o+(i+1)*n+b,o+i*n+j,o+(i+1)*n+b,o+i*n+b)}},
+ /* bd : à combien de mètres du bord de l’asphalte on est (le bord s’effrite comme celui des rues) */
+ const pt=(x,y,z,a,bd=9)=>{P.push(x,y,z);C.push(1,1,1,a);U.push(bd,0);return P.length/3-1};
+ /* une plaque faite d’un tour de points [x, z] : les bords marqués « vifs » sont le bout de l’asphalte */
+ const nappe=(cx,cz,T,vif)=>{const D_=(x,z)=>{let m=9;for(const[a,b]of vif){const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m},n=T.length,o=[],c=pt(cx,.042,cz,1,D_(cx,cz));for(const[x,z]of T){const L=Math.hypot(x-cx,z-cz)||1;o.push([.36,.70,Math.max(.72,1-1.1/L),1].map(f=>{const X=cx+(x-cx)*f,Z=cz+(z-cz)*f;return pt(X,.042,Z,1,D_(X,Z))}))}for(let j=0;j<n;j++){const a=o[j],b=o[(j+1)%n];I.push(c,a[0],b[0]);for(let i=0;i<3;i++)I.push(a[i],a[i+1],b[i+1],a[i],b[i+1],b[i])}};
+ return{
+  /* un croisement : juste l’asphalte des rues qui se rencontrent, avec les coins arrondis comme les vrais */coin(x,z,r0,r1,br){/* un point à t mètres du croisement, à e mètres de côté */const at=(b,t,e)=>{let i=b.i,A=b.v.p[i],q=b.v.p[i+b.s],r=t;for(;;){const l=Math.hypot(q[0]-A[0],q[1]-A[1])||1e-3,ux=(q[0]-A[0])/l,uz=(q[1]-A[1])/l,nx=b.v.p[i+2*b.s];if(r<=l||!nx)return[A[0]+ux*r-uz*e,A[1]+uz*r+ux*e];r-=l;i+=b.s;A=q;q=nx}};
+   const B=br.map(b=>{const p=at(b,7,0),l=Math.hypot(p[0]-x,p[1]-z)||1;return{...b,ux:(p[0]-x)/l,uz:(p[1]-z)/l,a:Math.atan2(p[1]-z,p[0]-x),hw:b.v.hw,D:1.5}}).sort((a,b)=>a.a-b.a),n=B.length;if(n<2)return this.rond(x,z,r0,r1);
+   const K=B.map((A,i)=>{const C=B[(i+1)%n];let th=C.a-A.a;if(th<=1e-6)th+=2*Math.PI;/* le bord de A du côté de C (à gauche de A), pis le bord de C du côté de A */const ax=x-A.uz*A.hw,az=z+A.ux*A.hw,cx=x+C.uz*C.hw,cz=z-C.ux*C.hw,de=A.ux*C.uz-A.uz*C.ux;let t0=0,s0=0,P1=[(ax+cx)/2,(az+cz)/2];if(Math.abs(de)>.12){t0=((cx-ax)*C.uz-(cz-az)*C.ux)/de;s0=((cx-ax)*A.uz-(cz-az)*A.ux)/de;P1=[ax+A.ux*t0,az+A.uz*t0]}const ray=A.v.g==='service'||C.v.g==='service'?2.6:4.6,L=th<Math.PI?Math.min(9,ray/Math.tan(Math.max(.25,th/2))):1.5,tA=Math.max(1.2,Math.min(16,t0+L)),tC=Math.max(1.2,Math.min(16,s0+L));if(t0<-9||t0>14)P1=[(ax+cx)/2,(az+cz)/2];A.D=Math.max(A.D,tA+.4);C.D=Math.max(C.D,tC+.4);return{A,C,tA,tC,P1}});
+   const T=[],vif=[];const file_=(q)=>{for(let k=1;k<q.length;k++)vif.push([q[k-1],q[k]])};
+   for(let i=0;i<n;i++){const{A,C,tA,tC,P1}=K[i],q=[];for(let t=A.D;t>tA+.05;t-=2.4)q.push(at(A,t,A.hw));const p0=at(A,tA,A.hw),p2=at(C,tC,-C.hw);for(let k=0;k<=7;k++){const u=k/7,v=1-u;q.push([p0[0]*v*v+2*P1[0]*u*v+p2[0]*u*u,p0[1]*v*v+2*P1[1]*u*v+p2[1]*u*u])}for(let t=tC+2.4;t<C.D;t+=2.4)q.push(at(C,t,-C.hw));q.push(at(C,C.D,-C.hw));file_(q);T.push(...q);/* le travers de la rue C, pis le fondu dans son asphalte à elle */for(const e of[-.5,0,.5])T.push(at(C,C.D,e*C.hw*1.0));const F=[-1,-.72,0,.72,1].map(e=>[pt(...((p)=>[p[0],.042,p[1]])(at(C,C.D,e*C.hw)),1,C.hw*(1-Math.abs(e))),pt(...((p)=>[p[0],.030,p[1]])(at(C,C.D+2.6,e*C.hw)),0,C.hw*(1-Math.abs(e)))]);for(let k=1;k<5;k++)I.push(F[k-1][0],F[k-1][1],F[k][1],F[k-1][0],F[k][1],F[k][0])}
+   nappe(x,z,T,vif)},
+  /* le rond au bout d’une rue sans issue */virage(x,z,r,proche){const n=36,T=[],vif=[];for(let j=0;j<n;j++){const a=j/n*6.2832,w=r*(1+.02*Math.sin(a*3+x));T.push([x+Math.sin(a)*w,z+Math.cos(a)*w])}for(let j=0;j<n;j++){const a=T[j],b=T[(j+1)%n],p=proche((a[0]+b[0])/2,(a[1]+b[1])/2,14);if(!p||p.d>.15)vif.push([a,b])}nappe(x,z,T,vif)},
+  rond(x,z,r0,r1){const n=22,R=[r0*.5,r0,r0+(r1-r0)*.45,r1],A=[1,1,.55,0],c=pt(x,.042,z,1),o=P.length/3;for(let i=0;i<4;i++)for(let j=0;j<n;j++){const a=j/n*6.2832,w=i>1?1+.10*Math.sin(a*5+x)+.07*Math.sin(a*9+z):1;pt(x+Math.sin(a)*R[i]*w,.042,z+Math.cos(a)*R[i]*w,A[i])}for(let j=0;j<n;j++){const b=(j+1)%n;I.push(c,o+j,o+b);for(let i=0;i<3;i++)I.push(o+i*n+j,o+(i+1)*n+j,o+(i+1)*n+b,o+i*n+j,o+(i+1)*n+b,o+i*n+b)}},
   /* un stationnement : on le coupe en carreaux pour qu’il suive la pente */terrain(p,y_=.012){const S=6;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,z]of p){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}
    const couper=(Q,k,v,s)=>{const o=[];for(let i=0;i<Q.length;i++){const A=Q[i],B=Q[(i+1)%Q.length],da=(A[k]-v)*s,db=(B[k]-v)*s;if(da>=0)o.push(A);if(da*db<0){const t=da/(da-db);o.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return o};
    const T=THREE.ShapeUtils.triangulateShape(p.map(q=>new THREE.Vector2(q[0],q[1])),[]);for(const t of T)for(let i=Math.floor(a/S);i<=b/S;i++)for(let j=Math.floor(c/S);j<=d/S;j++){let Q=t.map(k=>p[k]);Q=couper(Q,0,i*S,1);if(Q.length>2)Q=couper(Q,0,i*S+S,-1);if(Q.length>2)Q=couper(Q,1,j*S,1);if(Q.length>2)Q=couper(Q,1,j*S+S,-1);if(Q.length<3)continue;const o=Q.map(q=>pt(q[0],y_,q[1],1));for(let k=1;k<o.length-1;k++)I.push(o[0],o[k],o[k+1])}},

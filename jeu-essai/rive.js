@@ -1,25 +1,25 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612280925';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612281053';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612280925';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612280925';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612280925';
-import {ecouter as entendre,graphe} from './basse.js?v=2612280925';
-import {bar} from './bar.js?v=2612280925';
-import {chute} from './chute.js?v=2612280925';
-import {feux} from './feux.js?v=2612280925';
-import {epluchette} from './epluchette.js?v=2612280925';
-import {kermesse} from './kermesse.js?v=2612280925';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612281053';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612281053';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612281053';
+import {ecouter as entendre,graphe} from './basse.js?v=2612281053';
+import {bar} from './bar.js?v=2612281053';
+import {chute} from './chute.js?v=2612281053';
+import {feux} from './feux.js?v=2612281053';
+import {epluchette} from './epluchette.js?v=2612281053';
+import {kermesse} from './kermesse.js?v=2612281053';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612280925';
-import {dansLaMain} from './prise.js?v=2612280925';
-import {fete} from './fete.js?v=2612280925';
-import {vie,porter,epi,serrer} from './vie.js?v=2612280925';
-import {tatou,LIEU} from './tatou.js?v=2612280925';
-import {festival} from './festival.js?v=2612280925';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612280925';
-import {pagayer} from './pagayer.js?v=2612280925';
-import {tableEchecs} from './tableechecs.js?v=2612280925';
+import {plusDeGestes,personne} from './foule.js?v=2612281053';
+import {dansLaMain} from './prise.js?v=2612281053';
+import {fete} from './fete.js?v=2612281053';
+import {vie,porter,epi,serrer} from './vie.js?v=2612281053';
+import {tatou,LIEU} from './tatou.js?v=2612281053';
+import {festival} from './festival.js?v=2612281053';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612281053';
+import {pagayer} from './pagayer.js?v=2612281053';
+import {tableEchecs} from './tableechecs.js?v=2612281053';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -31,7 +31,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612280925';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612281053';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -292,7 +292,7 @@ function prendreVerre(q,m){const os=k.main();lacher();const o=J.verre(q);o.userD
 /* pendant la grande chute, le party est caché derrière la falaise : on le dessine pas pour rien */
 let arriveeT=0,jeuT=0,jeuQ=null,clapQ=-1,jStyle='';
 /* la toune change : on applaudit. Un numéro de feu finit : ceux d’à côté applaudissent */
-function feter(dt,p){if(!Y)return;Y.maj(dt,k.hEcran());const ec=Y.eclat;if(ec>.01||feter.e){feter.e=ec>.01;hemi.intensity=MOMENTS[moment].hemi[2]*1.5*(1+ec*(moment==='nuit'?.9:.3))}
+function feter(dt,p){if(!Y)return;Y.maj(dt,k.hEcran());/* le grand feu part : la caméra lève les yeux tranquillement */if(Y.depuis<1.9&&!K?.actif()&&!T?.actif?.()&&!E?.actif?.())k.leverLesYeux?.(dt*.2);const ec=Y.eclat;if(ec>.01||feter.e){feter.e=ec>.01;hemi.intensity=MOMENTS[moment].hemi[2]*1.5*(1+ec*(moment==='nuit'?1.0:.3));/* la lueur prend la couleur de ce qui vient de péter */hemi.color.set(MOMENTS[moment].hemi[0]).lerp(Y.teinte,ec*(moment==='nuit'?.5:.2))}
  const i=joueQqch()?quoiJoue():null,q=i?(i.u+'|'+i.t):null;jeuT+=dt;if(q!==jeuQ){if(jeuQ&&jeuT>45&&!K?.actif()&&Math.abs(p.x-RX)<27&&!calme)Y.applaudir({fort:Math.max(.15,1-Math.hypot(p.x-RX-6.8,p.z-1.4)/26)});jeuQ=q;jeuT=0}
  const w=W?.jongle?.();if(w){if(w.fin!==clapQ){if(clapQ>=0&&w.pres<14)Y.applaudir({pres:w.o,rayon:8,fort:Math.max(0,.6-w.pres/26)});clapQ=w.fin}/* elle danse selon la toune, ses mains continuent de jongler */const st=joueQqch()?stCle:'';if(st!==jStyle){jStyle=st;const g=st?gestesDe(st,1):['dancing_cool'];w.I.jouer('f_'+g[Math.floor(rnd()*g.length)],{fondu:.8,vitesse:st?.9:.72})}if(st&&w.pres<19){w.I.racine.updateWorldMatrix(true,true);choregraphie(w.I,stCle,w.I.racine.getWorldPosition(V(0,0,0)),w.I.racine.rotation.y,H_.b,{w:.55})}}}
 let caches=null;function cacherParty(q){if(q&&!caches){caches=[];const w=V(0,0,0);for(const o of G.children){if(o===Z?.groupe||o===ciel||o===lampes.solM||o===lampes.eauM||o.userData.kayak||o.userData.feux||o.isLight)continue;if(o.isInstancedMesh&&o.count>200&&!o.userData.party)continue;caches.push([o,o.visible]);o.visible=false}}else if(!q&&caches){for(const[o,v]of caches)o.visible=v;caches=null}}
@@ -326,7 +326,7 @@ let moi_=null;return moi_={
  permis(x,z){const a=x-RX;if(K?.actif())return true;if(surQuai(a,z))return true;if(T&&!T.permis(a,z))return false;if(N&&!N.permis(a,z,k.enAuto()?.5:.18))return false;if(z<-9.2||z>36||Math.abs(a)>24.5&&!(a>0&&a<27&&z>9.5&&z<21))return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const au=k.enAuto(),r=au?.35:.18;for(const o of obst){if(o[2]<0||au&&o[3]||!au&&o[4])continue;const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
  hauteur:(x,z)=>K?.actif()&&!k.enAuto()?K.hauteur():J?.siege?haut(x-RX,z)+.41:T?.hauteur(x-RX,z)??(surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(k.enAuto()?0:enjambe(x-RX,z))+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6)),
  sol:()=>G?-G.position.y:0,terrain:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+enjambe(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),
- maj(p,dt){const la=surRive(p.x);if(lampes.canne)lampes.canne.visible=!document.body.classList.contains('peche');sonner(p);if(!G)return;if(la!==dedans){dedans=la;document.body.classList.toggle('aurive',la);G.visible=la;barre.hidden=!la;if(la&&!feter.salut){feter.salut=1;/* bienvenue au party : trois fusées */setTimeout(()=>{if(dedans)Y?.spectacle(false)},4500)}if(la)eclairer();else{quitter();F.fermer();T?.fermer();E?.fermer();N?.fermer();P_?.finir();Q_?.finir();B?.fermer();if(K?.actif())K.sortirDe(false);pan.hidden=true;act.textContent='';derniereAct='';if(danse||assis){danse=null;assis=false;k.geste(null)}lacher();if(J?.siege)J.lever()}}if(!la)return;
+ maj(p,dt){const la=surRive(p.x);if(lampes.canne)lampes.canne.visible=!document.body.classList.contains('peche');sonner(p);if(!G)return;if(la!==dedans){dedans=la;document.body.classList.toggle('aurive',la);G.visible=la;barre.hidden=!la;if(la&&!feter.salut){feter.salut=1;/* bienvenue au party : le grand feu */setTimeout(()=>{if(dedans)Y?.spectacle(true)},4500)}if(la)eclairer();else{quitter();F.fermer();T?.fermer();E?.fermer();N?.fermer();P_?.finir();Q_?.finir();B?.fermer();if(K?.actif())K.sortirDe(false);pan.hidden=true;act.textContent='';derniereAct='';if(danse||assis){danse=null;assis=false;k.geste(null)}lacher();if(J?.siege)J.lever()}}if(!la)return;
   temps+=dt;const h=this.hauteur(p.x,p.z);G.position.y+=(-h-G.position.y)*Math.min(1,dt*12);if(K?.actif())G.position.y=-h;if(Math.abs(-h-G.position.y)>1.5)G.position.y=-h;ciel.position.set(p.x-RX,-G.position.y,p.z);
   const O=MOMENTS[moment],c=coup(),t=temps;
   const vac=.82+.12*Math.sin(t*9.3)+.1*Math.sin(t*15.7+1)+.06*Math.sin(t*31);souffle=Math.max(0,souffle-dt*.55);feu.l.intensity=62*vac*O.feu*(1+souffle*.9);feu.l.position.set(Math.sin(t*7)*.06,1.95+Math.sin(t*11)*.05,Math.cos(t*8)*.06);feu.fm.uniforms.t.value=t;for(const v of feu.v)v.scale.y=1+souffle*.55;etincelles.material.size=.045*(1+souffle*1.6);feu.B.maj(t,vac,souffle,moment,1);

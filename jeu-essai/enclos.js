@@ -1,6 +1,6 @@
 /* L’enclos des courses, au village : la grande pancarte de l’arène de derby pis le babillard du rallye. On arrive à pied ou en char, un bouton, pis on y est. */
 import * as THREE from 'three';
-import {tas,toile,ecrit,matiere} from './tas.js?v=2612280925';
+import {tas,toile,ecrit,matiere} from './tas.js?v=2612281053';
 export const ENCLOS=[260.3,-694,-1.792];
 export function enclos(k){const[X,Z,C]=ENCLOS;let g=null,la=false,hv=null,T=0;const zone=document.createElement('div');zone.id='enclos';zone.hidden=true;zone.style.cssText='position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5;pointer-events:none';const st=document.createElement('style');st.textContent='#enclos[hidden]{display:none!important}#enclos button{pointer-events:auto;font-size:15px;font-weight:700;padding:12px 16px;background:#8c2417;border-color:#f08a4b}#enclos button+button{background:#1f5a8a;border-color:#7fc4f5}';document.head.append(st);
  for(const[t,c]of[['💥 Le derby de démolition','derby'],['🏔️ Le rallye du Coin','rallye']]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{b.blur();zone.hidden=true;k.aller(c)};zone.append(b)}document.body.append(zone);

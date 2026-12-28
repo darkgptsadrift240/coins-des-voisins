@@ -1,7 +1,7 @@
 /* La course entre voisins : un salon privé. Celui qui l’ouvre choisit la piste pis les règles, invite du monde, pis donne le départ.
    Tout le monde voit les vrais chars des autres (couleur, mags, pièces), se parle de vive voix, pis part au même instant. */
-import {liens} from './lien.js?v=2612280925';
-import {options,pp} from './course.js?v=2612280925';
+import {liens} from './lien.js?v=2612281053';
+import {options,pp} from './course.js?v=2612281053';
 const num=Number.isFinite,B=(v,a,b)=>Math.max(a,Math.min(b,v)),T=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n),PLACES=6;
 const TEINTES=['#2f8bff','#ffd23b','#3ddc84','#c56bff','#ff8f3b'];
 export function salon(k){/* k : voisinage, dire, CIRCUITS, moiFiche(), nettoyerFiche(), fiche(f), pistes, allerCourse(o), gagner, toc, nomChar(c), emo(c) */

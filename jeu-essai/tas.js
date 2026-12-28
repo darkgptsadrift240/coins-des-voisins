@@ -1,8 +1,8 @@
 /* Un tas de morceaux par matière : on empile des boîtes pis des panneaux avec des textures à la vraie échelle (en mètres), pis ça sort en un seul objet par matière. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {tex} from './sol.js?v=2612280925';
-import {SAISON} from './terrain.js?v=2612280925';
+import {tex} from './sol.js?v=2612281053';
+import {SAISON} from './terrain.js?v=2612281053';
 /* ça fait pas d’ombre : la lumière du plafond passe au travers */const SANS=new Set(['sol','plafond','neon','prix']);const TL=new THREE.TextureLoader(),MM=new Map();
 /* une matière réutilisée partout : [photo, relief, grandeur en mètres, options] */
 const CAT={brique:['../brique.jpg','../brique_b.jpg',2.2,{roughness:.9,bump:1}],beton:['beton.jpg','beton_n.jpg',2.6,{roughness:.88}],toit:['toit.jpg','toit_n.jpg',2.2,{roughness:.9}],stat:['stat.jpg','stat_n.jpg',6,{roughness:1,r:'stat_r.jpg'}],lino:['lino.jpg','lino_n.jpg',2.4,{roughness:.42}],lamine:['lamine.jpg','lamine_n.jpg',2.2,{roughness:.45}],ceram:['ceram.jpg','ceram_n.jpg',1.5,{roughness:.28}],vinyle:['vinyle.jpg','vinyle_n.jpg',2.4,{roughness:.24}],granit:['granit.jpg','granit_n.jpg',2.2,{roughness:.30}],marbre:['marbre.jpg','marbre_n.jpg',2.4,{roughness:.22}],parquet:['parquet.jpg','parquet_n.jpg',2.0,{roughness:.42}]};
@@ -15,7 +15,7 @@ const indexer=g=>{if(!g.index){const n=g.attributes.position.count,a=new(n>65535
 export function tas(){const L=new Map(),G=new THREE.Group(),pose=(m,g)=>(L.get(m)||L.set(m,[]).get(m)).push(indexer(g));
  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),U=new THREE.Vector3(1,1,1);
  const T={g:G,/* une boîte : posée par sa base si y0 */b(m,w,h,d,x,y,z,ry=0,rx=0,rz=0){const g=new THREE.BoxGeometry(w,h,d),e=m.userData?.e;if(e){const u=g.attributes.uv,k=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let i=0;i<24;i++){const[a,b]=k[i>>2];u.setXY(i,(u.getX(i)-.5)*a/e+x/e*.37,(u.getY(i)-.5)*b/e+y/e*.61+z*.13)}}g.applyMatrix4(M.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),U));pose(m,g);return T},
-  /* n’importe quelle forme */f(m,g,x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1){g=g.clone();for(const k in g.attributes)if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.applyMatrix4(M.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),typeof s==='number'?new THREE.Vector3(s,s,s):s));g.morphAttributes={};pose(m,g);return T},
+  /* n’importe quelle forme */f(m,g,x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1){if(!m)return T;g=g.clone();for(const k in g.attributes)if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.applyMatrix4(M.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),typeof s==='number'?new THREE.Vector3(s,s,s):s));g.morphAttributes={};pose(m,g);return T},
   c(m,r1,r2,h,x,y,z,n=16,rx=0,rz=0,ry=0){return T.f(m,new THREE.CylinderGeometry(r1,r2,h,n),x,y,z,ry,rx,rz)},
   /* un panneau plat (affiche, vitre, plancher) */p(m,w,h,x,y,z,ry=0,rx=0){const g=new THREE.PlaneGeometry(w,h),e=m.userData?.e,rp=m.userData?.rep;if(rp){const u=g.attributes.uv;for(let i=0;i<4;i++)u.setX(i,u.getX(i)*w/rp+x*.37+y*.61)}if(e){const u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w/e,u.getY(i)*h/e)}return T.f(m,g,x,y,z,ry,rx)},
   /* un modèle fondu : [{m,g}] */modele(L_,x,y,z,ry=0,s=1){for(const{m,g}of L_)T.f(m,g,x,y,z,ry,0,0,s);return T},

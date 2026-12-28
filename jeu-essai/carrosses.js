@@ -1,12 +1,13 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe} from './cabosse.js?v=2612280925';
+import {usureTole,embouable,boueDe} from './cabosse.js?v=2612281053';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612280925';
-import {ouvrants} from './ouvrants.js?v=2612280925';
-import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612280925';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2612280925';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612281053';
+import {ouvrants} from './ouvrants.js?v=2612281053';
+import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612281053';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2612281053';
+import {TROIS,ficheTrois} from './troisroues.js?v=2612281053';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -65,11 +66,11 @@ export const ENGINS={
  vtt:{f:'vtt1',emo:'🏍️',nom:'4 roues de travail',e:1.02,col:'#4d6b3c',t:'gris',s:[.82,-.16],g:.24,ph:.72,fr:.72},
  vttsport:{f:'vtt2',emo:'🏍️',nom:'4 roues sport',e:1,col:'#e8c21a',s:[.76,-.26],g:.30,ph:.62,fr:.70},
  vttcourse:{f:'vtt3',emo:'🏍️',nom:'4 roues de course',e:1,col:'#c01822',s:[.80,-.22],g:.28,ph:.66,fr:.72}};
-for(const c in COTES)ENGINS[c]=ficheCote(c);for(const c in MOTOS)ENGINS[c]=ficheMoto(c);
+for(const c in COTES)ENGINS[c]=ficheCote(c);for(const c in MOTOS)ENGINS[c]=ficheMoto(c);for(const c in TROIS)ENGINS[c]=ficheTrois(c);
 /* tout ce qui se conduit à califourchon : pas d’intérieur, pas de portes */
 export const SIMPLES=new Set(['quad',...Object.keys(ENGINS)]);
 /* où s’assoit le conducteur : [hauteur du siège, recul, guidon] ; le 4 roues d’origine a déjà son monsieur */
-export const siegeDe=cle=>{const n=ENGINS[cle];return n?[n.s[0]*n.e,n.s[1]*n.e,n.g,(n.x||0)*n.e,n.banc||0]:null};/* les chenilles se posent sur les 4 roues pis les côte à côte */export const chenillable=c=>/^(vtt|cote)/.test(c);
+export const siegeDe=cle=>{const n=ENGINS[cle];return n?[n.s[0]*n.e,n.s[1]*n.e,n.g,(n.x||0)*n.e,n.banc||0]:null};/* les chenilles se posent sur les 4 roues pis les côte à côte */export const chenillable=c=>/^(vtt(?!3)|cote)/.test(c);
 export function engin(p,cle,o){const N=ENGINS[cle],K=N.e;const reserve=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,2.4),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.55;reserve.name='reserve';p.add(reserve);let pret=null;
  p.userData.habiller=()=>{if(!pret)return;const c=o.reglage()||{},T=o.teinteDe(c);if(pret.peint){pret.peint.color.set(T||N.col);o.finir(pret.peint,c)}else if(pret.rep){pret.rep.userData.u.tk.value=T||N.t!=='jaune'?1:0;pret.rep.userData.u.tc.value.set(T||N.col)}o.neon(p,pret.l,pret.L,c.n||0);
   /* roues ou chenilles */if(chenillable(cle))for(const r of pret.roues){if(c.ch&&!r.ch){r.ch=chenille();r.ch.g.scale.setScalar(Math.max(.72,r.r/r.ch.r));r.ch.g.position.y=r.ch.r*r.ch.g.scale.x-r.r;r.pivot.add(r.ch.g)}if(r.ch)r.ch.g.visible=!!c.ch;r.tourne.visible=!c.ch}};

@@ -1,10 +1,10 @@
 /* Les vrais véhicules du village : autos, camions de compagnie, police, ambulance, autobus, vidanges, pompiers…
    Modèles libres (voir CREDITS.txt), une seule image par véhicule : six ou sept dessins, pas plus. Chargés seulement quand on en a besoin. */
-import {lustrer} from './lustre.js?v=2612280925';
+import {lustrer} from './lustre.js?v=2612281053';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {charger as chargerTrail} from './trail.js?v=2612280925';
-import {dansVehicule} from './bonshommes.js?v=2612280925';
+import {charger as chargerTrail} from './trail.js?v=2612281053';
+import {dansVehicule} from './bonshommes.js?v=2612281053';
 const pris=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const PEINTURES=['#e9ebee','#aeb4bb','#2a2d33','#8e1b1f','#1f3f73','#365b46','#6d7379','#7a5a3a','#b8b19d','#14161a','#51657c','#a8461f'];
 export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale','berline','leve','pickup'];
@@ -19,7 +19,7 @@ function redresser(r){const P=[],v=V(),L=[];r.o.updateMatrixWorld(true);r.o.trav
  const B=new THREE.Box3().setFromObject(r.o,true);B.getCenter(r.c)}
 /* les attributs tassés (entiers, entrelacés) en vrais nombres, pour pouvoir les bouger */
 export function enFlot(g){const q=new THREE.BufferGeometry(),G=['getX','getY','getZ','getW'];for(const n in g.attributes){const a=g.attributes[n],k=a.itemSize,f=new Float32Array(a.count*k);for(let i=0;i<a.count;i++)for(let c=0;c<k;c++)f[i*k+c]=a[G[c]](i);q.setAttribute(n,new THREE.BufferAttribute(f,k))}if(g.index)q.setIndex(new THREE.BufferAttribute(Uint32Array.from(g.index.array),1));return q}
-export function charger(n){if(/^(trail|cote)_|^moto/.test(n))return chargerTrail(n);if(pris.has(n))return pris.get(n);const p=new GLTFLoader().loadAsync('m/v/'+n+'.glb').then(G=>{const s=G.scene;s.updateMatrixWorld(true);const M={nom:n,corps:new THREE.Group(),roues:[],tourne:[],peint:null},bt=new THREE.Box3();
+export function charger(n){if(/^(trail|cote)_|^moto|^vtt3[st]/.test(n))return chargerTrail(n);if(pris.has(n))return pris.get(n);const p=new GLTFLoader().loadAsync('m/v/'+n+'.glb').then(G=>{const s=G.scene;s.updateMatrixWorld(true);const M={nom:n,corps:new THREE.Group(),roues:[],tourne:[],peint:null},bt=new THREE.Box3();
   for(const o of [...s.children]){const b=new THREE.Box3().setFromObject(o,true);bt.union(b);if(/^roue/.test(o.name)){const c=b.getCenter(V());M.roues.push({o,c,r:(b.max.y-b.min.y)/2})}else if(/^(ski|guidon)/.test(o.name)){M.tourne.push({o,c:b.getCenter(V()),ski:/^ski/.test(o.name)})}else M.corps.add(o)}
   /* le modèle a les roues d’en avant tournées : on les remet droites, sinon elles dépassent des ailes */for(const r of M.roues)redresser(r);
   const t=bt.getSize(V());M.L=t.z;M.l=t.x;M.h=t.y;/* la caisse est déjà rendue dans son groupe à elle : on passe les deux */for(const G_ of[s,M.corps])G_.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.name==='peinture'){M.peint=m;m.roughness=.34;m.metalness=.12;m.roughnessMap=m.metalnessMap=null;lustrer(m)}else if(m.name==='caisse')lustrer(m);if(m.name==='vitre'){m.depthWrite=true;o.renderOrder=1}else o.castShadow=true;o.receiveShadow=m.name!=='vitre'});
