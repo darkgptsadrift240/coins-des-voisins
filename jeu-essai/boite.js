@@ -8,8 +8,12 @@ const FORCE=[0,1.77,1.43,1.16,.95,.80,.66];
 export const ROUGE=.92,RALENTI=.115;
 /* le régime pour le son : au ralenti = 0, au fond = 1 */
 export const partSon=t=>borne((t-RALENTI)/(1-RALENTI));
+/* un variateur : les skidoos, les 4 roues de travail pis les côte à côte. Pas de vitesses : le moteur monte dans ses tours pis y reste, c’est la courroie qui change de grosseur */
+export const aVariateur=c=>/^(moto(neige|sport|travail|ancienne)|quad$|vtt$|vtt3travail|cote_)/.test(c||'');
+/* gaz : le pouce ; u : la vitesse sur la pointe. Un 2 temps se tient plus haut qu’un 4 temps */
+export function regimeVariateur(gaz,u,vif=true){u=borne(u);if(gaz<.05)/* on lâche : il retient tant que ça roule, pis la poulie débarque */return Math.max(RALENTI,u>.05?.17+(vif?.40:.34)*u:RALENTI);const h=vif?.42+.49*Math.pow(gaz,.7):.34+.50*Math.pow(gaz,.85);/* à basse vitesse, la poulie glisse un peu : ça part un peu plus bas */return Math.min(.91,h*(.80+.20*borne(u/.10))+.03*u)}
 /* pour les autres chars : juste une automatique simple. m garde son rapport d'une image à l'autre */
-export function regimeSimple(m,part,gaz=1){let r=m.rap||1;const up=.60+.30*gaz,ba=.34+.36*gaz;if(r<DERNIER&&part/RAPPORTS[r]>up)r++;else if(r>1&&part/RAPPORTS[r-1]<ba)r--;m.rap=r;const but=Math.max(RALENTI,Math.min(.97,part/RAPPORTS[r]));m.reg=(m.reg??but)+(but-(m.reg??but))*.35;return partSon(m.reg)}
+export function regimeSimple(m,part,gaz=1){if(aVariateur(m.char)){const but=regimeVariateur(gaz,part,/^moto/.test(m.char));m.reg=(m.reg??but)+(but-(m.reg??but))*.35;return partSon(m.reg)}let r=m.rap||1;const up=.60+.30*gaz,ba=.34+.36*gaz;if(r<DERNIER&&part/RAPPORTS[r]>up)r++;else if(r>1&&part/RAPPORTS[r-1]<ba)r--;m.rap=r;const but=Math.max(RALENTI,Math.min(.97,part/RAPPORTS[r]));m.reg=(m.reg??but)+(but-(m.reg??but))*.35;return partSon(m.reg)}
 
 const CLE='chezmoi_moteur';
 const lire=()=>{try{const d=JSON.parse(localStorage.getItem(CLE));return d&&typeof d==='object'?{mort:d.mort&&typeof d.mort==='object'?d.mort:{},fragile:d.fragile!==0,huile:Math.max(0,Math.min(9,+d.huile||0))}:{mort:{},fragile:true,huile:0}}catch(e){return{mort:{},fragile:true,huile:0}}};
@@ -23,7 +27,7 @@ export const modeManuel=v=>{if(v!==undefined){MANU=!!v;try{localStorage.setItem(
 export function boutonBoite(hote,dire){const b=document.createElement('button'),m=document.createElement('p');b.id='bboite';m.style.cssText='opacity:.75;font-size:13px;margin:4px 0 10px';const p=()=>{b.textContent=MANU?'⚙️ Boîte : manuelle (MA)':'⚙️ Boîte : automatique (AT)';b.className=MANU?'on':'';m.textContent=MANU?'L1 descend, R1 monte. Au volant : les palettes. Au clavier : Z descend, X monte. Pèse pour revenir en automatique.':'Le char change ses vitesses tout seul. Pèse pour les passer toi-même.'};b.onclick=()=>{modeManuel(!MANU);p();dire?.(MANU?'⚙️ Manuelle : L1 descend, R1 monte':'⚙️ Automatique',2600)};p();hote.append(b,m)}
 
 export function boite(){
- let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,coupeR=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0;
+ let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,coupeR=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0,vagues=0;
  const changer=n=>{n=borne(n,1,DERNIER);if(n===r)return false;passe=n>r?.20:.15;attente=n>r?.42:.20;r=n;return true};
  return{
   /* on embarque */debut(c){cle=c;r=1;passe=attente=pousse=chaud=avis=vAv=acc=tenu=0;tr=RALENTI;saute=false;coupe=false},
@@ -44,15 +48,15 @@ export function boite(){
    manuelle=man;cvt=variateur;passe=Math.max(0,passe-dt);attente=Math.max(0,attente-dt);const a=Math.abs(v),vit=q=>a/(ref*RAPPORTS[q]),mort=moteurMort(cle);if(mort)gaz=0;
    /* pousse : est-ce qu'on accélère pour vrai ? à vitesse stable ça retombe, pis la boîte monte tranquillement */
    {const g=dt>0?(a-vAv)/dt:0;vAv=a;acc+=(borne(g,-6,6)-acc)*Math.min(1,dt/.8);tenu=gaz>.8?tenu+dt:0}let veut=gaz*Math.max(borne(acc/1.5),tenu>.7&&a<max*.9?1:0);if(gl>.15)veut=Math.max(veut,.9*gaz);if(sport)veut=Math.max(veut,gaz>.3?.72:0,frein>.3?.95:0);else veut=Math.max(veut,frein*.45);pousse+=(veut-pousse)*Math.min(1,dt/(veut>pousse?.22:1.1));
-   if(v<-.1||man&&a<.3&&gaz<.05){r=1;}/* arrêté, elle revient en première toute seule */
+   if(cvt)r=1;else if(v<-.1||man&&a<.3&&gaz<.05){r=1;}/* arrêté, elle revient en première toute seule */
    else if(!man&&!attente){const up=.50+.40*pousse,ba=.28+.42*pousse;if(r<DERNIER&&vit(r)>up)changer(r+1);else if(r>1&&vit(r-1)<ba)changer(r-1)}
    /* où l'aiguille s'en va */
-   let but;if(mort)but=0;else if(cvt)but=Math.max(RALENTI,Math.min(.9,gaz*(.30+.28*pousse)+.42*a/max));
+   let but;if(mort)but=0;else if(cvt){but=attend?Math.max(RALENTI,gaz*.55):regimeVariateur(gaz,a/Math.max(1,max),/^moto/.test(cle));/* la chenille ou les roues qui patinent : ça crie un peu plus haut */if(gl>.15&&gaz>.2)but=Math.min(.93,but*1.05);/* la charge change tout le temps : l’aiguille se promène un brin */vagues+=dt;if(gaz>.05)but=Math.min(.916,but*(1+.009*Math.sin(vagues*1.9)+.006*Math.sin(vagues*4.7+1)))}
    else{const p=v<-.1?a/(ref*.22):vit(r);but=Math.max(RALENTI,p);/* on part : l'embrayage patine */if(r===1)but=Math.max(but,gaz*.46);if(attend)but=Math.max(but,gaz*.70);if(surPlace)but=Math.max(but,1.02);
     /* les roues qui patinent : ça monte plus haut */if(gl>.15&&gaz>.2)but*=1+.24*gaz*Math.min(1,gl*1.3);if(!man&&!surPlace)but=Math.min(but,.915)}
    const vise=Math.min(1.06,but);/* le rupteur : ça coupe pis ça reprend */coupe=false;
    if(!mort&&vise>=.99&&gaz>.25){/* jamais deux coupures pareilles : sinon c’est une perceuse */phase-=dt;if(phase<0){coupeR=!coupeR;phase=coupeR?.045+.045*Math.random()+(Math.random()<.16?.07:0):.050+.055*Math.random()}coupe=coupeR;tr+=((coupe?.925:.995)-tr)*Math.min(1,dt*(coupe?17:26))}
-   else{coupeR=false;tr+=(Math.min(1.04,vise)-tr)*Math.min(1,dt*(passe>0?10:vise>tr?15:11))}
+   else{coupeR=false;tr+=(Math.min(1.04,vise)-tr)*Math.min(1,dt*(passe>0?10:cvt?(vise>tr?7.5:5):vise>tr?15:11))}
    /* la chaleur : elle monte dans le rouge, encore plus vite si tu rétrogrades trop tôt */
    if(!mort){const p=vit(r),sur=man&&v>0?Math.max(0,p-1.04):0;if(tr>ROUGE&&(gaz>.25||sur))chaud+=dt*(tr>.94?1/13:1/26);else chaud-=dt*(tr<.75?.09:.045);chaud=Math.max(0,chaud+Math.min(.5,sur*1.6)*dt);
     if(!M.fragile)chaud=Math.min(chaud,.72);const av=chaud>.78?2:chaud>.45?1:0;if(av>(this.n_||0)){avis=av}this.n_=chaud<.3?0:Math.max(this.n_||0,av);

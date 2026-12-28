@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2612281349';
-import {manetteDirecte} from './hid.js?v=2612281349';
+import {boutonBoite} from './boite.js?v=2612281413';
+import {manetteDirecte} from './hid.js?v=2612281413';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */

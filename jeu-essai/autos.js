@@ -1,20 +1,20 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612281349';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612281349';
-import {surToit} from './toit.js?v=2612281349';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612281349';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612281349';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612281413';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612281413';
+import {surToit} from './toit.js?v=2612281413';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612281413';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612281413';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612281349';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612281413';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612281349';
-import {chaleur} from './chaleur.js?v=2612281349';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612281349';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612281349';
-import {SAISON as SA_} from './terrain.js?v=2612281349';
-import {reel as reel_} from './specs.js?v=2612281349';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612281349';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612281413';
+import {chaleur} from './chaleur.js?v=2612281413';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612281413';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612281413';
+import {SAISON as SA_} from './terrain.js?v=2612281413';
+import {reel as reel_} from './specs.js?v=2612281413';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612281413';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -250,7 +250,7 @@ export function conduite(k){
     if(place_){brule_=Math.min(1,brule_+dt/1.5);elan_=0}else{if(av_&&t.a&&!t.r&&!t.frein&&brule_>.18){elan0=elan_=.75+1.15*brule_}else if(!t.a||t.r)elan_=0;brule_=Math.max(0,brule_-dt*(elan_>0?.45:1.6));elan_=Math.max(0,elan_-dt)}
     const sp=place_?6+16*brule_:elan_>0?Math.max(0,(7+14*elan_/Math.max(.1,elan0))-v*.5):0;if(sp>0)auto.userData.int?.userData.patiner?.(sp*dt,axe_==='av');
     /* en propulsion, tu tournes les roues pis le derrière fait le tour */if(place_&&axe_==='ar'&&Math.abs(dir)>.1&&brule_>.3){const w=dir*(.55+.75*brule_)*dt,c0=auto.rotation.y,c1=c0+w,b=dim[1]*.62,nx=auto.position.x+b*(Math.sin(c0)-Math.sin(c1)),nz=auto.position.z+b*(Math.cos(c0)-Math.cos(c1));if(!cogne(nx,nz,c1)&&!k.pousser?.(nx,nz)){auto.position.x=nx;auto.position.z=nz;auto.rotation.y=c1;volant+=(-dir*.8-volant)*Math.min(1,dt*6)}}}
-   const gAtt=att?(k.touches.a?1:ana?V_.gaz:0):t.a?GAZ:0;B_.maj(dt,{v,ref,max,gaz:gAtt,frein:t.r&&v>.5?FR:0,man:manu,sport:!!C_,gl:beta0,surPlace:place_||elan_>.12,attend:att,variateur:/^moto/.test(auto.userData.cle)});
+   const gAtt=att?(k.touches.a?1:ana?V_.gaz:0):t.a?GAZ:0;B_.maj(dt,{v,ref,max,gaz:gAtt,frein:t.r&&v>.5?FR:0,man:manu,sport:!!C_,gl:beta0,surPlace:place_||elan_>.12,attend:att,variateur:aVariateur(auto.userData.cle)});
    /* ce qui revole : le bonhomme de neige, les bacs, les boîtes à malle */if(Math.hypot(v,lat)>1.8&&k.briser){const q=k.briser(auto,dim,v,lat,dt,boites);if(q){v*=q;lat*=q}}
    /* des enfants proches : rien à faire, le char arrête */if(k.freinAuto){const S=Math.sin(auto.rotation.y),C=Math.cos(auto.rotation.y),f=Math.hypot(v,lat);if(f>.02||t.a||t.r){const sg=f>.02?Math.sign(v)||1:t.r&&!t.a?-1:1,m=k.freinAuto(auto.position.x,auto.position.z,f>.02?S*v+C*lat:S*sg,f>.02?C*v-S*lat:C*sg,dim[1]);if(m<98){if(f>m){const q=m<.05?0:m/f;v*=q;lat*=q}if(m<.6){if(sg>0)t.a=0;else t.r=0;if(m<.05){v=0;lat=0;rot=0;glisse=false;facil=null}}}}}
    /* conduite relax : le char se tient tout seul à la vitesse de la rue, pis il lève le pied avant les courbes */if(v>1&&!glisse){const m=k.relax?.();if(m&&v>m){if(v>m+.12)t.a=0;v=Math.max(m,v-Math.min(4.2,.9+(v-m)*1.6)*dt)}}

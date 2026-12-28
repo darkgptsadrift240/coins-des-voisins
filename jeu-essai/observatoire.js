@@ -1,8 +1,8 @@
 /* L’observatoire : on entre, on ouvre la coupole, on choisit dans le vrai ciel de ce soir, le télescope tourne tout seul, pis on met l’œil dedans.
    Tout est à la vraie place selon la date et l’heure (astro.js). Nuageux : on voit rien, comme pour vrai. Le jour : jamais vers le soleil. */
 import * as THREE from 'three';
-import {tas,toile,ecrit,matiere} from './tas.js?v=2612281349';
-import {altaz,precession,soleil,lune,planete,lunesJup,lever,dirNom,chargerCiel,temps,LAT} from './astro.js?v=2612281349';
+import {tas,toile,ecrit,matiere} from './tas.js?v=2612281413';
+import {altaz,precession,soleil,lune,planete,lunesJup,lever,dirNom,chargerCiel,temps,LAT} from './astro.js?v=2612281413';
 const PI=Math.PI,R=PI/180,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,DX=4340,RM=4.1,HM=2.15;
 const NP={ven:'Vénus',mar:'Mars',jup:'Jupiter',sat:'Saturne',ura:'Uranus',nep:'Neptune',mer:'Mercure'},EMO={ven:'✨',mar:'🔴',jup:'🟠',sat:'🪐',ura:'🔵',nep:'🔵',mer:'⚪'};
 /* les plus beaux du catalogue de Messier, pis deux étoiles doubles : [nom, sorte, ce qu’on voit] */
