@@ -1,11 +1,11 @@
 /* Le hors-piste partout sur la carte : les côtes qui tirent pour vrai, la terre molle du bois, les trous de bouette (les mêmes que tu vois au sol), pis le winch pour s’en sortir. */
 import * as THREE from 'three';
-import {SAISON,bois,tondu,sable,bruit} from './terrain.js?v=2612280010';
-import {hauteur,pente,REL} from './relief.js?v=2612280010';
+import {SAISON,bois,tondu,sable,bruit} from './terrain.js?v=2612280228';
+import {hauteur,pente,REL} from './relief.js?v=2612280228';
 const borne=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=borne((x-a)/(b-a));return x*x*(3-2*x)},PI=Math.PI;
 /* ce que chaque véhicule est capable de faire dans le mou */
-import {APTITUDE} from './trail.js?v=2612280010';
-import {reglages,chenillable} from './autos.js?v=2612280010';
+import {APTITUDE} from './trail.js?v=2612280228';
+import {reglages,chenillable} from './autos.js?v=2612280228';
 /* la p’tite vitesse des 4x4 : tout le couple, au pas ; elle retient toute seule en descendant */export const petite={on:false,mx:2.6};export const aPetite=c=>/^(trail|cote|toutterrain|camion|gratte)/.test(c);
 export const capable=c=>chenillable(c)&&reglages[c]?.ch?.97:/^trail/.test(c)?.86+.10*((APTITUDE[c]?.m||1.2)-1.1)/.26:/^cote/.test(c)?.90:({toutterrain:.78,quad:.85,vtt:.88,vttsport:.70,vttcourse:.66,motoneige:.80,motosport:.55,camion:.58,vus:.50,gratte:.46,remorqueuse:.42})[c]??0;
 export const aWinch=c=>/^(trail|cote|toutterrain|camion|vus|gratte|remorqueuse|quad|vtt)/.test(c);

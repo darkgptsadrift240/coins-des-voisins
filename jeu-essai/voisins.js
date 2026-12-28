@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612280010';
+import {OX} from './quartier.js?v=2612280228';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -72,7 +72,7 @@ function plusTard(){if(!actif)return;clearTimeout(reessai);reessai=setTimeout(re
 function couper(){actif=false;clearTimeout(reessai);clearInterval(battement);joint=false;if(ws){envoyer('phx_leave',{});const w=ws;ws=null;try{w.close(1000,'fin')}catch(e){}}for(const id of [...gens.keys()])retirer(id);rendre()}
 /* un voisin approuvé après ta dernière visite du site : on relit la liste des membres à la source, sans rien garder d'autre */
 let frais=null,tMembres=0,attendus=new Map();
-async function rafraichir(){if(!moi||Date.now()-tMembres<60000)return;tMembres=Date.now();try{await jetonFrais();const r=await fetch(api()+'?id=eq.riviere_montmorency_main&select=payload',{headers:ent()});if(!r.ok)return;const l=(await r.json())[0]?.payload?.users;if(!Array.isArray(l))return;
+async function rafraichir(){if(!moi||Date.now()-tMembres<60000)return;tMembres=Date.now();try{await jetonFrais();const r=await fetch(moi.url+'/rest/v1/coin_fiches?sorte=eq.profil&efface=is.false&select=id,name:data->>name,status:data->>status',{headers:ent()});if(!r.ok)return;const l=await r.json();if(!Array.isArray(l))return;
     frais=new Map(l.filter(u=>u&&u.status==='approved'&&u.realm!=='amis').map(u=>[u.id,texte(u.name,24)||'Voisin']));
     if(!frais.has(moi.id)){actif=false;couper();dire('Ton accès au jeu en ligne n’est plus actif',6000);return}
     for(const [id,n] of frais)moi.membres.set(id,n);for(const [id,m] of attendus)if(frais.has(id))entre(id,m);attendus.clear()}catch(e){tMembres=0}}

@@ -2040,7 +2040,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
             <button type="button" data-nav-mode="give" class="tab-pill">🎁 À donner</button>
             <button type="button" data-nav-mode="sell" class="tab-pill">🏷️ À vendre</button>
             <button type="button" data-nav-mode="appointments" class="tab-pill">📅 Rendez-vous</button>
-            <button type="button" data-nav-mode="bottom" class="tab-pill">📁 Le dossier privé</button>
+            <button type="button" data-nav-mode="bottom" class="tab-pill">📁 <span data-bas>Dossier privé</span></button>
             <button type="button" data-nav-mode="mail" class="tab-pill">✉️ Boîte de messages</button>
             <button type="button" data-nav-mode="radio" class="tab-pill">📻 Radio</button>
             <button type="button" data-nav-mode="support" class="tab-pill">💝 Soutenir</button>
@@ -2783,7 +2783,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
  <details class="coin-only">
   <summary>📰 Le fil du quartier et les sections</summary>
   <div class="dd">
-   <p>Les onglets du haut sont des sections : <b>Fil du quartier</b>, <b>Événements</b>, <b>Entraide</b>, <b>À donner</b>, <b>À vendre</b> et <b>Le dossier privé</b>. Choisis-en une, écris ton message, ajoute une photo si tu veux, puis publie.</p>
+   <p>Les onglets du haut sont des sections : <b>Fil du quartier</b>, <b>Événements</b>, <b>Entraide</b>, <b>À donner</b>, <b>À vendre</b> et <b data-bas>Dossier privé</b>. Choisis-en une, écris ton message, ajoute une photo si tu veux, puis publie.</p>
    <p>Tu peux réagir avec un emoji et commenter les publications des voisins.</p>
   </div>
  </details>
@@ -3839,7 +3839,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
             kind: "note",
             activityTitle: "",
             activityWhen: "",
-            content: "J'ai mis les plans d'entretien du sentier d'en bas ici pour qu'on puisse s'organiser.",
+            content: "J'ai mis les plans d'entretien du sentier ici pour qu'on puisse s'organiser.",
             url: "",
             attachment: null,
             createdAt: "Hier • 19h05",
@@ -3867,6 +3867,9 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
     }
 
     let state = createDefaultState();
+    // le nom de la section privée vient de la base, après la connexion
+    function rmBas(q) { const x = (state.txt && state.txt.onglet_bas) || {}; return q ? x[q] || "" : x.n || "Dossier privé"; }
+    document.addEventListener("rm:textes", () => document.querySelectorAll("[data-bas]").forEach(e => { if (e.textContent !== rmBas()) e.textContent = rmBas(); }));
 
     function compressImageDataUrl(dataUrl, maxDim = 900, quality = 0.72) {
       return new Promise((resolve) => {
@@ -4897,7 +4900,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         help: "🤝 Entraide",
         give: "🎁 À donner",
         sell: "🏷️ À vendre",
-        bottom: "📁 Le dossier privé"
+        bottom: "📁 " + rmBas()
       };
       document.querySelectorAll("[data-nav-mode]").forEach(btn => {
         const mode = btn.dataset.navMode;
@@ -5668,13 +5671,13 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         if (listingMetaLabel) listingMetaLabel.textContent = "Prix demandé";
         if (contentEl) contentEl.placeholder = "Décris l'article à vendre, son état et ton prix...";
       } else if (mode === "bottom") {
-        titleEl.textContent = "Le dossier privé";
+        titleEl.textContent = rmBas();
         kindSelect.innerHTML = `
           <option value="note">Nouvelles</option>
           <option value="complaint">Plainte</option>
           <option value="suggestion">Suggestion</option>
         `;
-        if (contentEl) contentEl.placeholder = "Écris une nouvelle, une plainte ou une suggestion dans le dossier privé...";
+        if (contentEl) contentEl.placeholder = rmBas("p") || "Écris une nouvelle, une plainte ou une suggestion...";
       } else {
         titleEl.textContent = "Nouvelle publication";
         kindSelect.innerHTML = `<option value="note">Discussion</option>`;
@@ -12419,8 +12422,9 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  };
 
  // ---------- le texte ----------
- const TXT='<p>(texte retiré)</p>';
- window.RM_RG_TEXT=TXT;
+ // Le texte vit dans la base, pas dans le code : seuls les membres connectés peuvent le lire.
+ const texte=()=>{try{const x=state.txt&&state.txt.regle_or;return x&&typeof x.h==="string"&&x.h.length>40?x.h:""}catch(e){return ""}};
+ Object.defineProperty(window,"RM_RG_TEXT",{get:()=>texte()||"<p>Le texte de la Règle d’or n’est pas arrivé. Vérifie ta connexion, puis réessaie.</p>"});
 
  // ---------- fenêtre ----------
  let forced=false,shownForced=false;
@@ -12432,8 +12436,11 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   const a=acked(m);
   forced=!!force&&!a;
   const ov=document.createElement("div");ov.id="rg-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","rg-h");
-  let h='<div class="rg-box"><h2 id="rg-h">🔒 Règle d’or : ce site reste entre nous</h2><div class="rg-txt">'+TXT+'</div>';
-  if(a){
+  const T=texte();ov.dataset.texte=T?"1":"";
+  let h='<div class="rg-box"><h2 id="rg-h">🔒 Règle d’or : ce site reste entre nous</h2><div class="rg-txt">'+(T||'<p id="rg-vide">Le texte de la règle n’est pas encore arrivé. Il faut l’avoir lu avant de pouvoir l’accepter.</p>')+'</div>';
+  if(!T){ // pas de texte : on peut pas accepter quelque chose qu'on a pas lu
+   h+='<div class="rg-act"><button type="button" id="rg-re" class="rg-b rg-ok">↻ Réessayer</button>'+(forced?'<button type="button" id="rg-quit" class="rg-b">Quitter le site</button>':'<button type="button" id="rg-close" class="rg-b">Fermer</button>')+'</div>';
+  }else if(a){
    h+='<p class="rg-done">✅ Tu as confirmé cette règle le <b>'+esc(fmt(a.t))+'</b>. Merci !</p><div class="rg-act"><button type="button" id="rg-close" class="rg-b">Fermer</button></div>';
   }else{
    h+='<div class="rg-foot"><label class="rg-ck" for="rg-ck"><input type="checkbox" id="rg-ck"><span><b>J’ai lu, je suis avisé(e) et j’accepte cette règle.</b> Je comprends que, si je ne la respecte pas, mon compte sera banni sans avertissement.</span></label>'
@@ -12443,8 +12450,10 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   h+='</div>';
   ov.innerHTML=h;
   document.body.appendChild(ov);
-  const go=$("rg-go"),cl=$("rg-close"),qu=$("rg-quit");
+  const go=$("rg-go"),cl=$("rg-close"),qu=$("rg-quit"),re=$("rg-re");
+  if(re)re.addEventListener("click",async()=>{re.disabled=true;re.textContent="Je vais le chercher…";try{await (window.rmFiches?rmFiches.recevoir(false,true):pullStateFromActiveBackend(false))}catch(e){}if($("rg-ov")===ov){if(texte())openOv(force);else{re.disabled=false;re.textContent="↻ Réessayer";const v=$("rg-vide");if(v)v.textContent="Pas encore. Vérifie ta connexion, puis réessaie dans un moment."}}});
   if(go)go.addEventListener("click",()=>{
+   if(!texte())return;
    if(!$("rg-ck").checked){$("rg-err").textContent="Coche d’abord la case pour confirmer que tu as lu et que tu acceptes.";return}
    const me2=nb();if(!me2)return;
    const t=Date.now();
@@ -12514,6 +12523,8 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  if(typeof ra==="function")window.renderAll=function(){const r=ra.apply(this,arguments);try{paint();addAdm();admRender()}catch(e){}return r};
  const sm=window.switchMainTab;
  if(typeof sm==="function")window.switchMainTab=function(){const r=sm.apply(this,arguments);try{paint()}catch(e){}return r};
+ // le texte arrive pendant que la fenêtre est ouverte : on la refait avec
+ document.addEventListener("rm:textes",()=>{const o=$("rg-ov");if(o&&!o.dataset.texte&&texte())openOv(forced)});
  try{paint();addAdm()}catch(e){}
  window.rmRegle={paint,open:openOv,V,acked:()=>{const m=nb();return m?acked(m):null}};
 })();
@@ -12537,8 +12548,9 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  const uname=id=>{const u=(state.users||[]).find(x=>x&&x.id===id);return u&&u.name?u.name:"un ancien membre"};
  const nb=()=>{const m=me();return(m&&m.status==="approved"&&m.role!=="admin"&&!state.isAdminSession&&m.id!=="u-fred"&&!isF(m))?m:null};
  // [clé, titre, lecture seule possible ?]
- const SEC=[["main","📰 Fil du quartier",1],["events","🎉 Événements",1],["help","🤝 Entraide",1],["give","🎁 À donner",1],["sell","🏷️ À vendre",1],["bottom","📁 Le dossier privé",1],["appointments","📅 Rendez-vous",0],["msg","✉️ Messages aux voisins",0],["com","💬 Commentaires",0]];
- const NAME={};SEC.forEach(s=>NAME[s[0]]=s[1]);
+ const SEC=[["main","📰 Fil du quartier",1],["events","🎉 Événements",1],["help","🤝 Entraide",1],["give","🎁 À donner",1],["sell","🏷️ À vendre",1],["bottom","📁 Dossier privé",1],["appointments","📅 Rendez-vous",0],["msg","✉️ Messages aux voisins",0],["com","💬 Commentaires",0]];
+ SEC.forEach(s=>{if(s[0]==="bottom")Object.defineProperty(s,1,{get:()=>"📁 "+rmBas()})}); // le vrai nom arrive de la base
+ const NAME={};SEC.forEach(s=>Object.defineProperty(NAME,s[0],{get:()=>s[1]}));
  const lv=(R,k)=>(R&&R.s&&+R.s[k])||0;
  function active(uid){
   const R=state.rs&&state.rs[uid];
@@ -12654,7 +12666,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  function build(){
   ov=el("div","fp-ov");ov.id="rs-ov";
   ov.innerHTML='<div class="fp-box rs-box" role="dialog" aria-modal="true" aria-labelledby="rs-h"><h3 id="rs-h">🔒 Restreindre l’accès</h3><p id="rs-who"></p>'
-   +'<div class="rs-sc"><button type="button" class="rs-q" data-q="bottom">📁 dossier privé fermé</button><button type="button" class="rs-q" data-q="ro">👁️ Tout en lecture seule</button><button type="button" class="rs-q" data-q="all">⏸️ Tout fermer</button><button type="button" class="rs-q" data-q="none">↩️ Tout rouvrir</button></div>'
+   +'<div class="rs-sc"><button type="button" class="rs-q" data-q="bottom">📁 <span data-bas>Dossier privé</span> : fermé</button><button type="button" class="rs-q" data-q="ro">👁️ Tout en lecture seule</button><button type="button" class="rs-q" data-q="all">⏸️ Tout fermer</button><button type="button" class="rs-q" data-q="none">↩️ Tout rouvrir</button></div>'
    +'<div id="rs-grid" class="rs-grid"></div>'
    +'<p class="rs-n">La radio, le guide et « Soutenir » restent toujours ouverts. Écrire à l’administrateur reste toujours possible.</p>'
    +'<label for="rs-why">Raison (la personne la verra)</label><textarea id="rs-why" rows="2" maxlength="200" lang="fr" placeholder="Ex. : propos blessants envers un voisin"></textarea>'
@@ -12823,7 +12835,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   const busy=m.total*SC_BUSY.p*SC_BUSY.c*30,calm=m.total*SC_CALM.p*SC_CALM.c*30;
   const fill=Math.min(100,m.total/LIMIT*100);
   let h='';
-  h+='<div class="jg-big"><b>'+esc(fmt(m.total))+'</b><span>pour toute la rangée partagée (ce que le site envoie en ligne)</span></div>';
+  h+='<div class="jg-big"><b>'+esc(fmt(m.total))+'</b><span>pour tout ce que les voisins partagent</span></div>';
   h+='<div class="jg-bar'+(lv?" "+lv:"")+'" role="img" aria-label="Taille de la base : '+esc(fmt(m.total))+' sur environ '+esc(fmt(LIMIT))+' conseillés"><i style="width:'+fill.toFixed(1)+'%"></i><u style="left:50%"></u></div>';
   h+='<div class="jg-scale"><span>0</span><span>'+esc(fmt(LIMIT/2))+'</span><span>'+esc(fmt(LIMIT))+' conseillés</span></div>';
   if(sup){
@@ -12831,7 +12843,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
     :lv==="mid"?'<div class="jg-say mid">🟠 À surveiller. Ça passe pour un mois calme, mais un mois très actif s’approcherait des 5 Go gratuits.</div>'
     :'<div class="jg-say">🟢 Tout va bien. Tu as de la marge, même pour un mois très actif.</div>';
   }else h+='<div class="jg-say">Tu utilises Cloudflare : les limites sont celles de ton compte Cloudflare. La taille ci-dessus reste valable.</div>';
-  h+='<h5>Ce qui pèse dans la rangée</h5><table><thead><tr><th></th><th>Poids</th><th>Part</th></tr></thead><tbody>';
+  h+='<h5>Ce qui pèse</h5><table><thead><tr><th></th><th>Poids</th><th>Part</th></tr></thead><tbody>';
   const row=(l,b)=>'<tr><td>'+l+'</td><td>'+esc(fmt(b))+'</td><td>'+esc(pct(b,m.total||1))+'</td></tr>';
   h+=row("Texte, comptes et réglages",m.text);
   h+=row("Photos des publications, commentaires et messages ("+m.photos.n+")",m.photos.b);
@@ -12839,8 +12851,10 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   if(m.wall)h+=row("Fond d’écran du site (image)",m.wall);
   h+='</tbody></table>';
   if(m.top.length){h+='<h5>Les plus lourdes</h5><ul>'+m.top.map(x=>'<li><span>'+esc(x.t)+'</span><span class="jg-h">'+esc(fmt(x.b))+'</span></li>').join("")+'</ul>'}
-  else h+='<p class="jg-h">Aucune photo dans la rangée pour l’instant : seulement du texte.</p>';
-  if(sup){
+  else h+='<p class="jg-h">Aucune photo pour l’instant : seulement du texte.</p>';
+  if(sup&&window.rmFiches&&rmFiches.pret()){
+   h+='<p class="jg-h">Chaque appareil télécharge seulement ce qui a changé, plus jamais tout au complet. Le total du mois est compté plus bas (« Compté par le site ce mois-ci »).</p><p>Place prise dans la base de 500 Mo : <b>'+esc(pct(m.total,DBMAX))+'</b></p>';
+  }else if(sup){
    h+='<h5>Combien ça pourrait télécharger par mois (estimation)</h5><table><thead><tr><th></th><th>≈ par mois</th><th>sur 5 Go</th></tr></thead><tbody>';
    h+='<tr><td>'+SC_CALM.n+'<br><span class="jg-h">'+SC_CALM.d+'</span></td><td>'+esc(fmt(calm))+'</td><td>'+esc(pct(calm,EGRESS))+'</td></tr>';
    h+='<tr><td>'+SC_BUSY.n+'<br><span class="jg-h">'+SC_BUSY.d+'</span></td><td>'+esc(fmt(busy))+'</td><td>'+esc(pct(busy,EGRESS))+'</td></tr></tbody></table>';
@@ -19400,7 +19414,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const me=getCurrentUser();if(!me)return;
   const h=new Date().getHours();
   const haut=[["main","📰 Le fil"],["events","🎉 Événements"],["help","🤝 Entraide"],["mail","✉️ Messages"],["radio","📻 Radio"],["jeux","🎲 Jeux"]];
-  const reste=[["contacts","📇 Bons contacts"],["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 Le dossier privé"],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
+  const reste=[["contacts","📇 Bons contacts"],["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 "+rmBas()],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
   $("jour-tete").innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
    +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+(window.rmIsFriend&&window.rmIsFriend(me)?'':'<a class="j-btn" id="j-jouer" href="jeu-essai/" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center">🎮 Jouer en 3D</a>')+'</div></section>';
   $("jour-corps").innerHTML=nouvelles()+photos()
@@ -19628,7 +19642,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  window.fetch=function(u){
   const p=f0.apply(window,arguments);
   try{
-   if(String(u&&u.url||u).includes("/rest/v1/voisins_state"))p.then(r=>{
+   if(String(u&&u.url||u).includes("/rest/v1/"))p.then(r=>{
     const n=+r.headers.get("content-length");
     if(n>0)ajouter(n);else r.clone().arrayBuffer().then(a=>ajouter(a.byteLength),()=>{});
    }).catch(()=>{});
@@ -20152,7 +20166,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
    }
    const j=await r.json(),l=await fiches("&id=eq."+j.user.id,j.access_token),m=l&&l[0];
    if(!m){dire("Compte introuvable. Parles-en à l’administrateur.");return false}
-   if(m.statut!=="approuve"){dire(m.statut==="bloque"?"Ton accès est suspendu. Contacte l’administrateur.":"Ce compte est en attente d’approbation par l’administrateur.");return false}
+   if(m.statut!=="approuve"){dire(m.statut==="bloque"||m.statut==="banni"?"Ton accès est suspendu. Contacte l’administrateur.":"Ce compte est en attente d’approbation par l’administrateur.");return false}
    garder({a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,code:m.code,nom:m.nom,porte:m.porte,role:m.role});
    try{await pullStateFromActiveBackend(false)}catch(e){}
    if(m.porte==="amis")for(const a of (await fiches("&statut=eq.approuve",j.access_token))||[])if(a.code!==m.code&&(a.porte==="amis"||a.role==="admin"))poser(a);
@@ -20240,7 +20254,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  };
 
  // ---------- messages privés : dans leur table à eux, plus dans le paquet partagé ----------
- window.stripSecrets=function(p){const o=secrets0.apply(this,arguments);if(actif()){o.messages=[];
+ window.stripSecrets=function(p){const o=secrets0.apply(this,arguments);delete o.fm;if(actif()){o.messages=[];
    // les vieilles empreintes de mots de passe servent plus à rien : elles partent jamais dans le paquet
    if(Array.isArray(o.users))o.users=o.users.map(u=>{if(!u||typeof u!=="object")return u;const r=Object.assign({},u);for(const c of ["password","pwHash","pwSalt","pwIter","tmpPw"])delete r[c];return r})}return o};
  let enSync=false,encore=false;
@@ -20311,14 +20325,14 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   }
   const l=await fiches("",s.a);if(!l)return;
   // un blocage fait ailleurs dans l'admin suit aussi dans la base
-  for(const m of l){const u=(state.users||[]).find(x=>x.id===m.code);if(u&&u.status==="blocked"&&m.statut==="approuve"){await statut(m.code,"bloque");m.statut="bloque"}}
-  const rang={attente:0,approuve:1,bloque:2},mots={attente:"en attente",approuve:"approuvé",bloque:"bloqué"};
+  for(const m of l)if(m.porte==="amis"){const u=(state.users||[]).find(x=>x.id===m.code),v=u&&m.statut==="approuve"&&{blocked:"bloque",banned:"banni"}[u.status];if(v){if(await statut(m.code,v))m.statut=v}else if(!u&&m.statut==="approuve")poser(m)}
+  const rang={attente:0,approuve:1,bloque:2,banni:3},mots={attente:"en attente",approuve:"approuvé",bloque:"bloqué",banni:"banni"};
   l.sort((a,b)=>rang[a.statut]-rang[b.statut]||a.nom.localeCompare(b.nom));
   const sig=JSON.stringify(l);if(sig===dessine&&z.firstChild)return;dessine=sig;
   const esc=t=>escapeHTML(String(t==null?"":t));
   z.innerHTML='<h4 class="font-bold text-sm text-emerald-300">👥 Comptes ('+l.filter(m=>m.statut==="attente").length+' en attente)</h4>'+l.map(m=>
    '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;border-top:1px solid rgba(255,255,255,.12);padding-top:6px"><span><b>'+esc(m.nom)+'</b> '+(m.porte==="amis"?"(ami) ":"")+esc(m.rue||"")+' · '+mots[m.statut]+'</span><span>'
-   +(m.role==="admin"?"administrateur":(m.statut!=="approuve"?'<button type="button" class="btn-soft" data-code="'+esc(m.code)+'" data-v="approuve">✅ Approuver</button> ':"")+(m.statut!=="bloque"?'<button type="button" class="btn-soft" data-code="'+esc(m.code)+'" data-v="bloque">⛔ Bloquer</button>':""))
+   +(m.role==="admin"?"administrateur":(m.statut!=="approuve"?'<button type="button" class="btn-soft" data-code="'+esc(m.code)+'" data-v="approuve">✅ Approuver</button> ':"")+(m.statut==="attente"||m.statut==="approuve"?'<button type="button" class="btn-soft" data-code="'+esc(m.code)+'" data-v="bloque">⛔ Bloquer</button>':""))
    +'</span></div>').join("");
  }
  setInterval(panneau,2000);
@@ -20340,7 +20354,8 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  let oublis=0;
  setInterval(()=>{if(actif()&&ses()&&!state.currentUserId&&!occupe){if(++oublis>2){garder(null);oublis=0}}else oublis=0},5000);
 
- window.rmComptes={actif,jeton,appel,ses,messages}; // pour les notifications (notifs.js)
+ window.rmComptes={actif,jeton,appel,ses,messages,fermer:()=>garder(null),
+  pourAmis:s=>pourAmis(JSON.stringify([{id:PAQUET,payload:{music:buildLightweightShareableState().music,wallpaperUrl:fondPartage(),wallpaperDim:state.wallpaperDim,wallpaperUpdatedAt:state.wallpaperUpdatedAt}}]),s)}; // pour notifs.js et les fiches
 
  // ---------- démarrage ----------
  function habiller(){
@@ -20353,7 +20368,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   if(!actif())return;
   // on repart à neuf : la vieille copie de démonstration de cet appareil s’efface une fois
   if(!lire(PROPRE)){
-   state.users=state.users.filter(x=>x.id==="u-fred");state.posts=[];state.messages=[];state.appointments=[];state.currentUserId=null;state.isAdminSession=false;
+   state.users=state.users.filter(x=>x.id==="u-fred");state.posts=[];state.messages=[];state.appointments=[];state.fm=null;state.currentUserId=null;state.isAdminSession=false;
    ecrire(PROPRE,"1");try{garderEtat();renderAll()}catch(e){}
   }
   habiller();
@@ -20376,6 +20391,381 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  function savoir(){return sonde=sonde||Promise.race([detecter(),new Promise(f=>setTimeout(f,4000))])}
  const lancer=()=>setTimeout(()=>{actif()?demarrer():savoir()},600);
  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",lancer):lancer();
+})();
+</script>
+<script>
+// ===== Chaque chose dans sa rangée, avec son propriétaire (table « coin_fiches ») =====
+// Le site garde le même « state » qu'avant ; ici on le découpe en petites rangées pour l'envoyer, pis on le remonte en les recevant.
+// C'est la base qui décide : on lit juste ce qu'on a le droit de voir, on change juste ce qui est à nous. L'administrateur gère le reste.
+(function(){
+ "use strict";
+ const C=window.rmComptes;if(!C)return;
+ const dire=t=>{try{showToast(t)}catch(e){}};
+ const pret=()=>{const s=C.actif()&&C.ses();return s&&s.porte==="coin"?s:null};
+ const obj=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};
+ const liste=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[];
+ const dev=()=>{try{return localStorage.getItem("rm_dev_id")||"z"}catch(e){return "z"}};
+ const PUBLIC=["name","street","avatar","hideReadReceipts","legal"],PRESENCE=["online","pst","lastLoginTs","updatedAt"];
+ const JAMAIS=new Set(["id","role","status","realm","statut","password","pwHash","pwSalt","pwIter","tmpPw","blockedAt","bannedAt","leftAt","_st"].concat(PUBLIC,PRESENCE));
+ const REGLAGES=["go","gb","vr","fcfg","avisPause","secClr"];
+
+ // ---------- empreinte d'un contenu : la même peu importe l'ordre des mots-clés ----------
+ function canon(v){
+  if(v===undefined||v===null)return "n";
+  if(typeof v==="string"){
+   if(v.length<3000)return JSON.stringify(v);
+   let e="";const pas=Math.ceil(v.length/1500);for(let i=0;i<v.length;i+=pas)e+=v[i];
+   return "§"+v.length+e+v.slice(-60); // une photo : on compare la longueur et des bouts partout
+  }
+  if(typeof v!=="object")return String(v);
+  if(Array.isArray(v))return "["+v.map(canon).join(",")+"]";
+  return "{"+Object.keys(v).filter(k=>v[k]!==undefined&&v[k]!==null).sort().map(k=>k+":"+canon(v[k])).join(",")+"}";
+ }
+ function empreinte(t){
+  let a=0xdeadbeef,b=0x41c6ce57;
+  for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36);
+ }
+ const sauf=(o,...k)=>{const r=Object.assign({},o);k.forEach(x=>delete r[x]);return r};
+ // comme avant : seules les photos voyagent avec une publication, pas les gros fichiers
+ const joint=a=>!a||typeof a!=="object"||typeof a.dataUrl!=="string"?null:a.dataUrl&&String(a.dataUrl).startsWith("data:")&&!String(a.type||"").startsWith("image/")?null:a;
+ // le contenu tel qu'on le compare (sans ce que la base ajoute elle-même)
+ function nette(s,d){
+  d=obj(d);
+  if(s==="profil"){const r={};PUBLIC.forEach(k=>{if(d[k])r[k]=d[k]});return r}
+  if(s==="presence")return{online:!!d.online,pst:d.pst||"",lastLoginTs:d.lastLoginTs,updatedAt:d.updatedAt};
+  if(s==="pub"){const r=sauf(d,"comments","reactions","rsvps");r.attachment=joint(d.attachment);return r}
+  if(s==="com"){const r=Object.assign({},d);r.attachment=joint(d.attachment);return r}
+  if(s==="conf"||s==="vu"||s==="vote"||s==="reco")return sauf(d,"t");
+  if(s==="sondage")return sauf(d,"votes");
+  if(s==="contact")return sauf(d,"r");
+  if(s==="rea")return{r:liste1(d.r),v:d.v};
+  return d;
+ }
+ const liste1=a=>(Array.isArray(a)?a.slice():[]).sort();
+ const somme=o=>Object.values(obj(o)).reduce((a,x)=>a+(+x||0),0),plus=o=>Object.values(obj(o)).reduce((a,x)=>Math.max(a,+(x&&x.t)||0),0);
+ // l'administrateur change la chose d'un autre seulement si ce champ-là a avancé (jamais par accident avec une vieille copie)
+ function moment(s,i,d){
+  d=obj(d);
+  if(s==="alerte"||s==="contact"||s==="restr")return +d.t||0;
+  if(s==="sig")return +d.rt||0;if(s==="score")return +d.z||0;if(s==="lk")return +d.r||0;
+  if(s==="sondage")return (+d.ct||0)+(d.gone?1:0)+1;
+  if(s==="coffre")return +d.ts||0;if(s==="texte")return +d.t||0;
+  if(s==="reglage"){const v=d.v;return i==="gb"?plus(v):i==="vr"?somme(v):i==="music"||i==="fond"?+d.t||0:i==="sec"?+(v&&v.ts)||0:i==="secClr"?+v||0:+(v&&v.t)||0}
+  return 0;
+ }
+
+ // ---------- découper : seulement ce que cette personne-là a le droit d'envoyer ----------
+ function decouper(st,c,adm){
+  const o=new Map(),fm=obj(st.fm),su=k=>obj(fm.k)[k];
+  const met=(s,i,d,moi)=>{if(/^[A-Za-z0-9_.:|-]{1,200}$/.test(i))o.set(s+"/"+i,{s,i,d:nette(s,d),moi:moi!==false})};
+  const u=liste(st.users).find(x=>x.id===c);
+  if(u&&u.status==="approved"){
+   met("profil",c,u);met("presence",c,u);
+   const p={};Object.keys(u).forEach(k=>{if(!JAMAIS.has(k)&&u[k]!==undefined&&u[k]!==null)p[k]=u[k]});
+   if(Object.keys(p).length||su("prefs/"+c))met("prefs",c,p);
+  }
+  liste(st.posts).forEach(p=>{
+   if(!p.id)return;
+   if(p.authorId===c)met("pub",p.id,p);
+   liste(p.comments).forEach(x=>{if(x.id&&x.authorId===c)met("com",x.id,Object.assign({},x,{post:p.id}))});
+   const re=obj(p.reactions),r=Object.keys(re).filter(e=>Array.isArray(re[e])&&re[e].includes(c)),v=obj(p.rsvps)[c];
+   if(r.length||v||su("rea/"+p.id+"|"+c))met("rea",p.id+"|"+c,{r,v});
+  });
+  liste(st.appointments).forEach(a=>{if(a.id&&(a.fromId===c||a.toId===c))met("rdv",a.id,a,a.fromId===c||!!su("rdv/"+a.id))});
+  liste(st.reports).forEach(r=>{if(!r.id)return;if(adm)met("sig",r.id,r,r.by===c&&!su("sig/"+r.id));else if(r.by===c||r.an)met("sig",r.id,r)});
+  liste(st.polls).forEach(p=>{if(!p.id)return;if(adm)met("sondage",p.id,p,false);const v=obj(p.votes)[c];if(v)met("vote",p.id+"|"+c,v)});
+  ["conf","vu","np"].forEach(s=>{const e=obj(st[s])[c];if(e)met(s,c,e)});
+  Object.keys(obj(st.sc)).forEach(k=>Object.keys(obj(st.sc[k])).forEach(id=>{if(id===c||adm)met("score",k+"|"+id,st.sc[k][id],id===c)}));
+  Object.values(obj(st.gm)).forEach(g=>{if(g&&g.id&&Array.isArray(g.p)&&g.p.includes(c))met("partie",g.id,g)});
+  liste(st.alertes).forEach(a=>{if(a.id&&(a.par===c||adm))met("alerte",a.id,a,a.par===c)});
+  liste(st.contacts).forEach(x=>{if(!x.id)return;if(x.par===c||adm)met("contact",x.id,x,x.par===c);const v=obj(x.r)[c];if(v)met("reco",x.id+"|"+c,{v:v.v?1:0})});
+  const dv=dev(),jours=obj(obj(st.stats).d),hier=Date.now()-3*864e5;
+  Object.keys(jours).forEach(j=>{const p=obj(jours[j].p)[dv];if(Array.isArray(p)&&Date.parse(j)>hier)met("stat",j+"|"+dv+"|"+c,{p,la:p[1]?jours[j].la:undefined})});
+  Object.keys(obj(st.lk)).forEach(k=>{const mien=k.startsWith(c+"|");if(mien||adm)met("lk",k,st.lk[k],mien)});
+  liste(st.secLog).forEach(e=>{if(e.id&&String(e.id).startsWith("e-"+dv+"-"))met("sec",e.id,e)});
+  if(adm){
+   Object.keys(obj(st.rs)).forEach(k=>met("restr",k,st.rs[k],false));
+   REGLAGES.forEach(k=>{if(st[k]!==undefined&&st[k]!==null)met("reglage",k,{v:st[k]},false)});
+   const m=st.music;if(m&&+m.updatedAt>0)met("reglage","music",{v:{title:m.title||"",src:m.src&&!String(m.src).startsWith("data:")?m.src:"",volume:+m.volume||45,updatedAt:+m.updatedAt},t:+m.updatedAt},false);
+   if(+st.wallpaperUpdatedAt>0)met("reglage","fond",{v:fondPartage(),dim:+(st.wallpaperDim??22),t:+st.wallpaperUpdatedAt},false);
+   const x=st.sec;if(x&&x.ts&&(x.off||x.ct!=="-")){met("coffre","sec",x,false);met("reglage","sec",{v:x.off?x:{v:x.v,pub:x.pub,ct:"-",ip:x.ip,ts:x.ts}},false)}
+  }
+  return o;
+ }
+
+ // ---------- remonter : une rangée reçue reprend sa place dans le site ----------
+ const ORDRE=["profil","presence","prefs","pub","com","rea","sondage","vote","contact","reco","reglage","coffre"];
+ const rang=s=>{const i=ORDRE.indexOf(s);return i<0?99:i};
+ const placer=(l,x)=>{const i=l.findIndex(y=>y&&y.id===x.id);if(i<0)l.push(x);else l[i]=x;return x};
+ function poser(m,s,i,de,d,c){
+  if(s==="profil"){
+   const u=m.users.find(x=>x.id===i)||{id:i},garde={};PRESENCE.concat(Object.keys(u).filter(k=>!JAMAIS.has(k))).forEach(k=>{if(u[k]!==undefined)garde[k]=u[k]});
+   placer(m.users,Object.assign({avatar:"",street:""},garde,nette("profil",d),{id:i,name:d.name||"Voisin",role:d.role==="admin"?"admin":"neighbor",status:d.status||"approved"}));
+  }else if(s==="presence"){const u=m.users.find(x=>x.id===i);if(u&&!(i===c&&state.currentUserId===c))Object.assign(u,{online:!!d.online,pst:d.pst||"",lastLoginTs:d.lastLoginTs,updatedAt:d.updatedAt})}
+  else if(s==="prefs"){const u=m.users.find(x=>x.id===i);if(u){Object.keys(u).forEach(k=>{if(!JAMAIS.has(k))delete u[k]});Object.keys(d).forEach(k=>{if(!JAMAIS.has(k))u[k]=d[k]})}}
+  else if(s==="pub"){const a=m.posts.find(p=>p.id===i)||{};placer(m.posts,Object.assign({},d,{id:i,comments:a.comments||[],reactions:a.reactions||{},rsvps:a.rsvps||{}}))}
+  else if(s==="com"){const p=m.posts.find(p=>p.id===d.post);if(p)placer(p.comments,sauf(d,"post"))}
+  else if(s==="rea"){
+   const p=m.posts.find(p=>p.id===i.slice(0,-de.length-1));if(!p)return;
+   Object.keys(p.reactions).forEach(e=>{p.reactions[e]=liste0(p.reactions[e]).filter(x=>x!==de);if(!p.reactions[e].length)delete p.reactions[e]});
+   liste1(d.r).forEach(e=>{(p.reactions[e]=p.reactions[e]||[]).push(de)});
+   if(d.v)p.rsvps[de]=d.v;else delete p.rsvps[de];
+  }
+  else if(s==="rdv")placer(m.appointments,Object.assign({},d,{id:i}));
+  else if(s==="sig")placer(m.reports,Object.assign({},d,{id:i}));
+  else if(s==="sondage"){const a=m.polls.find(p=>p.id===i)||{};placer(m.polls,Object.assign({},d,{id:i,votes:a.votes||{}}))}
+  else if(s==="vote"){const p=m.polls.find(p=>p.id===i.slice(0,-de.length-1));if(p)p.votes[de]=d}
+  else if(s==="conf"||s==="vu"||s==="np")m[s][i]=d;
+  else if(s==="score"){const k=i.slice(0,-de.length-1);(m.sc[k]=m.sc[k]||{})[de]=d}
+  else if(s==="partie")m.gm[i]=d;
+  else if(s==="alerte")placer(m.alertes,Object.assign({},d,{id:i}));
+  else if(s==="contact"){const a=m.contacts.find(x=>x.id===i)||{};placer(m.contacts,Object.assign({},d,{id:i,r:a.r||{}}))}
+  else if(s==="reco"){const x=m.contacts.find(x=>x.id===i.slice(0,-de.length-1));if(x)x.r[de]=d}
+  else if(s==="restr")m.rs[i]=d;
+  else if(s==="lk")m.lk[i]=d;
+  else if(s==="sec")placer(m.secLog,d);
+  else if(s==="stat"){const [j,dv]=i.split("|"),x=m.stats.d[j]=m.stats.d[j]||{p:{},u:[]},a=x.p[dv]||[0,0,0,0];x.p[dv]=[0,1,2,3].map(k=>Math.max(+a[k]||0,+(d.p||[])[k]||0));if(!x.u.includes(de))x.u.push(de);if(d.la)x.la=Math.max(x.la||0,+d.la||0)}
+  else if(s==="texte")m.txt[i]=d;
+  else if(s==="coffre")m.sec=d;
+  else if(s==="reglage"){
+   if(REGLAGES.includes(i))m[i]=d.v;
+   else if(i==="sec"){if(!(m.sec&&m.sec.ct&&m.sec.ct!=="-"&&+m.sec.ts>=+(d.v&&d.v.ts)))m.sec=d.v}
+   else if(i==="music"){if(+d.t>=+(obj(m.music).updatedAt||0))m.music=d.v}
+   else if(i==="fond"&&+d.t>=+(m.wallpaperUpdatedAt||0)){
+    const w=String(d.v||""),ici=m.wallpaperUrl||"";
+    m.wallpaperDim=+(d.dim??22);m.wallpaperUpdatedAt=+d.t;
+    if(w.startsWith("fond:")){m.fondVoulu=ici.startsWith("data:")&&fondEmpreinte(ici)===w?"":w;if(m.fondVoulu)setTimeout(()=>chercherFond(w),300)}
+    else{m.wallpaperUrl=w;m.fondVoulu=""}
+   }
+  }
+ }
+ const liste0=a=>Array.isArray(a)?a:[];
+ function oter(m,s,i,de){
+  if(s==="pub"){m.posts=m.posts.filter(p=>p.id!==i);m.del[i]=Date.now()}
+  else if(s==="com"){m.posts.forEach(p=>{p.comments=p.comments.filter(x=>x.id!==i)});m.del[i]=Date.now()}
+  else if(s==="rea")poser(m,"rea",i,de,{},"");
+  else if(s==="rdv")m.appointments=m.appointments.filter(a=>a.id!==i);
+  else if(s==="alerte"){m.alertes=m.alertes.filter(a=>a.id!==i);m.del[i]=Date.now()}
+  else if(s==="contact"){m.contacts=m.contacts.filter(a=>a.id!==i);m.del[i]=Date.now()}
+  else if(s==="sondage")m.polls=m.polls.filter(p=>p.id!==i);
+  else if(s==="sig")m.reports=m.reports.filter(p=>p.id!==i);
+  else if(s==="partie")delete m.gm[i];
+  else if(s==="np"||s==="conf"||s==="vu")delete m[s][i];
+  else if(s==="restr")delete m.rs[i];
+  else if(s==="score"){const k=i.slice(0,-de.length-1);if(m.sc[k])delete m.sc[k][de]}
+  else if(s==="reco"){const x=m.contacts.find(x=>x.id===i.slice(0,-de.length-1));if(x)delete x.r[de]}
+  else if(s==="texte")delete m.txt[i];
+ }
+ // une copie qu'on peut changer sans toucher à l'original
+ function copie(st){
+  const m=Object.assign({},st);
+  m.users=liste(st.users).map(u=>Object.assign({},u));
+  m.posts=liste(st.posts).map(p=>Object.assign({},p,{comments:liste(p.comments).slice(),reactions:Object.fromEntries(Object.entries(obj(p.reactions)).map(([k,v])=>[k,liste0(v).slice()])),rsvps:Object.assign({},p.rsvps)}));
+  ["appointments","reports","alertes","secLog"].forEach(k=>m[k]=liste(st[k]).slice());
+  m.polls=liste(st.polls).map(p=>Object.assign({},p,{votes:Object.assign({},p.votes)}));
+  m.contacts=liste(st.contacts).map(x=>Object.assign({},x,{r:Object.assign({},x.r)}));
+  ["conf","vu","np","rs","gm","lk","del","txt"].forEach(k=>m[k]=Object.assign({},obj(st[k])));
+  m.sc=Object.fromEntries(Object.entries(obj(st.sc)).map(([k,v])=>[k,Object.assign({},obj(v))]));
+  m.stats={v:1,d:Object.fromEntries(Object.entries(obj(obj(st.stats).d)).map(([k,v])=>[k,Object.assign({},v,{p:Object.assign({},v.p),u:liste0(v.u).slice()})]))};
+  return m;
+ }
+ // on relit tout : on garde seulement ce qui est à cette personne et pas encore rendu dans la base
+ function epurer(st,c,adm,recu){
+  const m=copie(st),fm=obj(st.fm),k0=fm.u===c?obj(fm.k):{};
+  const parti=(s,i)=>!!k0[s+"/"+i]&&!recu.has(s+"/"+i); // était dans la base, y est plus : effacé ailleurs
+  m.users=m.users.filter(u=>u.id===c||(adm&&u.realm==="amis"));
+  m.posts=m.posts.filter(p=>p.authorId===c&&!parti("pub",p.id));
+  m.posts.forEach(p=>{p.comments=p.comments.filter(x=>x.authorId===c&&!parti("com",x.id));Object.keys(p.reactions).forEach(e=>{p.reactions[e]=p.reactions[e].filter(x=>x===c);if(!p.reactions[e].length)delete p.reactions[e]});p.rsvps=p.rsvps[c]?{[c]:p.rsvps[c]}:{}});
+  // mes commentaires et réactions pas encore envoyés sur les publications des autres : gardés de côté
+  m._att=[];liste(st.posts).forEach(p=>{if(p.authorId===c)return;liste(p.comments).forEach(x=>{if(x.authorId===c&&!k0["com/"+x.id])m._att.push(["com",x.id,c,Object.assign({},x,{post:p.id})])})});
+  m.appointments=m.appointments.filter(a=>a.fromId===c&&!parti("rdv",a.id));
+  m.reports=m.reports.filter(r=>adm?r.by===c&&!parti("sig",r.id):r.by===c||r.an);
+  m.polls=adm?m.polls.filter(p=>!parti("sondage",p.id)):[];
+  ["conf","vu","np"].forEach(s=>{m[s]=m[s][c]?{[c]:m[s][c]}:{}});
+  Object.keys(m.sc).forEach(k=>{m.sc[k]=m.sc[k][c]?{[c]:m.sc[k][c]}:{};if(!m.sc[k][c])delete m.sc[k]});
+  Object.keys(m.gm).forEach(k=>{const g=m.gm[k];if(!g||!Array.isArray(g.p)||!g.p.includes(c)||parti("partie",k))delete m.gm[k]});
+  m.alertes=m.alertes.filter(a=>a.par===c&&!parti("alerte",a.id));
+  m.contacts=m.contacts.filter(a=>a.par===c&&!parti("contact",a.id));m.contacts.forEach(x=>{x.r=x.r[c]?{[c]:x.r[c]}:{}});
+  Object.keys(m.lk).forEach(k=>{if(!k.startsWith(c+"|"))delete m.lk[k]});
+  const dv=dev();m.secLog=m.secLog.filter(e=>String(e.id||"").startsWith("e-"+dv+"-"));
+  Object.values(m.stats.d).forEach(x=>{x.p=x.p[dv]?{[dv]:x.p[dv]}:{};x.u=x.u.filter(i=>i===c)});
+  if(!adm){m.rs={};REGLAGES.concat("sec").forEach(k=>delete m[k])}
+  m.txt={};
+  return m;
+ }
+ const MIEN=new Set(["profil","presence","prefs","pub","com","rea","vote","reco"]); // si j'ai un changement pas encore parti, c'est le mien qui reste
+
+ function appliquer(R,complet,s){
+  const c=s.code,adm=s.role==="admin",avantFm=obj(state.fm),k0=avantFm.u===c?obj(avantFm.k):{},recu=new Set(R.map(r=>r.sorte+"/"+r.id));
+  const attente=new Map();decouper(state,c,adm).forEach((x,k)=>{const h=empreinte(canon(x.d));if(x.moi&&(!k0[k]||k0[k][1]!==h))attente.set(k,h)});
+  const etat0=complet?epurer(state,c,adm,recu):state,m=copie(etat0),k=complet?{}:Object.assign({},k0),sts=complet?{}:Object.assign({},obj(avantFm.s));
+  let cur=complet?0:+avantFm.c||0;
+  R.slice().sort((a,b)=>rang(a.sorte)-rang(b.sorte)||a.n-b.n).forEach(r=>{
+   const cle=r.sorte+"/"+r.id,h=r.efface?"":empreinte(canon(nette(r.sorte,r.data)));
+   cur=Math.max(cur,+r.n);
+   if(r.efface){k[cle]=[+r.n,"",0,1];oter(m,r.sorte,r.id,r.de);return}
+   if(r.sorte==="profil")sts[r.id]=r.data.status;
+   const at=attente.get(cle);k[cle]=[+r.n,h,moment(r.sorte,r.id,r.data)];
+   if(at&&at!==h&&MIEN.has(r.sorte)&&!complet){if(r.sorte==="profil"){const u=m.users.find(x=>x.id===r.id);if(u)u.status=r.data.status||u.status}return}
+   if(at&&at!==h&&r.sorte==="rdv"){const a=m.appointments.find(x=>x.id===r.id);if(a&&(+a.updatedAt||0)>(+r.data.updatedAt||0))return} // ma réponse, pas encore partie
+   if(at&&at!==h&&complet&&(r.sorte==="pub"||r.sorte==="com"||r.sorte==="rea")&&!k0[cle])return;
+   if(m.del[r.id]&&!adm&&r.de!==c&&["pub","com","alerte","contact"].includes(r.sorte)){delete m.del[r.id];if(etat0.del){etat0.del=Object.assign({},etat0.del);delete etat0.del[r.id]}} // la base l'a encore, pis c'est pas à moi : elle revient
+   poser(m,r.sorte,r.id,r.de,r.data||{},c);
+  });
+  liste0(m._att).forEach(x=>{if(!recu.has(x[0]+"/"+x[1])&&m.posts.some(p=>p.id===x[3].post))poser(m,x[0],x[1],x[2],x[3],c)});delete m._att;
+  const quand=x=>+x.createdTs||+String(x.id||"").replace(/\D/g,"").slice(0,13)||0;
+  m.posts.sort((a,b)=>quand(b)-quand(a));m.posts.forEach(p=>p.comments.sort((a,b)=>quand(a)-quand(b)));
+  m.appointments.sort((a,b)=>quand(b)-quand(a));
+  m.fm={u:c,c:cur,k,s:sts,j:complet?Date.now():avantFm.j||0};
+  // les règles de fusion de chaque morceau du site (jeux, scores, alertes…) passent encore, comme avant
+  if(complet){etat0.fm=m.fm;state=etat0}
+  state=window.rmAfterMerge?window.rmAfterMerge(m):m;
+  if(state.currentUserId===c)state.isAdminSession=adm; // être administrateur, c'est le compte qui le dit, pas la page
+  // statuts : la base a toujours raison
+  R.forEach(r=>{if(r.sorte==="profil"){const u=(state.users||[]).find(x=>x&&x.id===r.id);if(u&&r.data&&r.data.status)u.status=r.data.status}});
+ }
+ function garder(){ // sur l'appareil seulement : rien ne repart
+  const a=isApplyingRemoteState;isApplyingRemoteState=true;
+  try{rmStore(STORAGE_KEY,JSON.stringify(Object.assign(buildLightweightShareableState(),{currentUserId:state.currentUserId||null,isAdminSession:!!state.isAdminSession})))}catch(e){console.warn("fiches : copie locale",e)}
+  finally{isApplyingRemoteState=a}
+ }
+
+ // ---------- recevoir ----------
+ let recoit=null,envoie=false,encore=false,relire=0;
+ const PAGE=200;
+ async function pages(s,q){
+  const R=[];let n=q.apres||0;
+  for(let i=0;i<200;i++){
+   const r=await C.appel("/rest/v1/coin_fiches?select="+q.sel+"&n=gt."+n+(q.vivant?"&efface=is.false":"")+"&order=n.asc&limit="+(q.pas||PAGE),{jeton:s.a});
+   if(!r.ok){const e=new Error("statut "+r.status);e.statut=r.status;throw e}
+   const l=await r.json();R.push(...l);if(l.length<(q.pas||PAGE))break;n=+l[l.length-1].n;
+  }
+  return R;
+ }
+ const TOUT="sorte,id,de,data,efface,n";
+ async function recevoir(avis,force){
+  if(recoit)return recoit;
+  recoit=(async()=>{
+   let s=pret();if(!s)return false;
+   s=await C.jeton();if(!s||s.porte!=="coin")return false;
+   const fm=obj(state.fm);let complet=!!force||fm.u!==s.code||!fm.k;
+   try{
+    // une fois par jour : la courte liste des numéros, pour être certain qu'il ne manque rien
+    if(!complet&&Date.now()-(+fm.j||0)>20*36e5){
+     const L=await pages(s,{sel:"sorte,id,n",vivant:1,pas:1000}),vu=new Set(L.map(x=>x.sorte+"/"+x.id));
+     complet=L.some(x=>{const e=fm.k[x.sorte+"/"+x.id];return +x.n<=+fm.c&&(!e||e[0]!==+x.n)})||Object.keys(fm.k).some(k=>!fm.k[k][3]&&fm.k[k][0]&&!vu.has(k)&&!/^(sig|sec)\//.test(k));
+     if(!complet&&state.fm)state.fm.j=Date.now();
+    }
+    const R=await pages(s,{sel:TOUT,apres:complet?0:+fm.c||0,vivant:complet?1:0});
+    if((C.ses()||{}).code!==s.code)return false; // la personne a changé pendant la demande
+    lastCloudReadAt=Date.now();window.rmPartage?.(true);
+    if(R.length||complet){
+     const enLigne=new Map((state.users||[]).map(u=>[u.id,!!u.online])),a=isApplyingRemoteState;
+     isApplyingRemoteState=true;
+     try{appliquer(R,complet,s);garder()}finally{isApplyingRemoteState=a}
+     if(state.currentUserId)(state.users||[]).forEach(u=>{
+      if(u.id===state.currentUserId||u.status!=="approved")return;const o=enLigne.get(u.id);
+      if(o!==undefined&&o!==!!u.online){const m=getCurrentUser();if(!(m&&m.online&&m.pst==="dnd"))dire(u.online?"🟢 "+u.name+" vient de se connecter.":"⚪ "+u.name+" est maintenant hors ligne.")}
+     });
+     lastRemoteUpdatedAt=new Date().toISOString();
+     try{document.dispatchEvent(new CustomEvent("rm:textes"))}catch(e){}
+     renderAll(true);allegerAvatars();
+    }
+    if(state.fondVoulu)chercherFond(state.fondVoulu); // l'image du fond avait pas pu arriver : on réessaie (de moins en moins souvent)
+    if(avis)dire("Données synchronisées avec Supabase!");
+    return true;
+   }catch(e){window.rmPartage?.(false,e.statut||0);console.warn("fiches : lecture",e.message);return false}
+  })().finally(()=>{recoit=null});
+  return recoit;
+ }
+
+ // ---------- envoyer : seulement ce qui a changé ----------
+ const refuse=new Map(),cadence=new Map();
+ const MOTS={ferme:"🔒 Cette section est fermée pour toi : ça n’a pas été publié.",limite:"⏳ Ça fait beaucoup pour aujourd’hui. Réessaie demain.",plein:"📷 Tu as atteint la limite de photos. Enlève une vieille publication, puis réessaie.",gros:"📷 La photo est trop grosse : ça n’a pas été publié.",disparu:"Cette publication n’existe plus."};
+ function trop(k){const t=Date.now(),l=(cadence.get(k)||[]).filter(x=>t-x<3e5);if(l.length>=40){console.warn("fiches : trop de changements",k);return true}l.push(t);cadence.set(k,l);return false}
+ async function membre(s,code,v){const r=await C.appel("/rest/v1/membres?code=eq."+encodeURIComponent(code),{methode:"PATCH",jeton:s.a,corps:{statut:v},entetes:{Prefer:"return=minimal"}});return r.ok}
+ async function envoyer(tour){
+  if(!pret()||isApplyingRemoteState)return false;
+  if(envoie){encore=true;return true}
+  envoie=true;let ok=true,vieux=false;
+  try{
+   if(obj(state.fm).u!==(C.ses()||{}).code||Date.now()-lastCloudReadAt>6e5){if(!await recevoir()){window.rmPartage?.(false,null,true);return false}}
+   await allegerAvatars();
+   const s=await C.jeton();if(!s||s.porte!=="coin")return false;
+   const c=s.code,adm=s.role==="admin",moi=(state.users||[]).find(u=>u&&u.id===c);
+   if(obj(state.fm).u!==c)return false;
+   // « Me désabonner » : la base efface le compte et tout ce qui était à cette personne
+   if(moi&&moi.status==="left"){const r=await C.appel("/rest/v1/rpc/quitter_le_coin",{methode:"POST",jeton:s.a,corps:{}});if(r.ok){C.fermer&&C.fermer();state.fm=null;garder()}else setTimeout(()=>envoyer(),4000);return r.ok}
+   // l'administrateur bloque, débloque ou bannit : ça se fait dans les comptes
+   if(adm)for(const u of (state.users||[]).slice()){
+    const S=obj(state.fm.s);if(!u||u.id===c||!S[u.id]||u.realm==="amis"||u.status===S[u.id])continue;
+    const st=u.status,v={approved:"approuve",blocked:"bloque",banned:"banni"}[st];
+    if(v&&await membre(s,u.id,v))state.fm.s[u.id]=st;
+   }
+   if(adm&&C.pourAmis)C.pourAmis(s); // la musique et le fond, pour ceux qui ont juste la radio
+   const fm=state.fm,L=[],del=obj(state.del);
+   decouper(state,c,adm).forEach((x,k)=>{
+    const e=fm.k[k],h=empreinte(canon(x.d));
+    if(e&&(e[3]||e[1]===h))return;
+    if(!x.moi&&!(moment(x.s,x.i,x.d)>(e?+e[2]||0:0)))return;
+    if(refuse.get(k)===h||trop(k))return;
+    L.push({k,h,x,b:e?e[0]:0});
+   });
+   Object.keys(del).forEach(i=>["pub","com","alerte","contact"].forEach(t=>{const e=fm.k[t+"/"+i];if(e&&!e[3]&&!refuse.has("x/"+t+i))L.push({k:t+"/"+i,x:{s:t,i},e:1,b:e[0]})}));
+   const ici=new Set(liste(state.appointments).map(a=>a.id));
+   Object.keys(fm.k).forEach(k=>{if(k.startsWith("rdv/")&&!fm.k[k][3]&&!ici.has(k.slice(4)))L.push({k,x:{s:"rdv",i:k.slice(4)},e:1,b:fm.k[k][0]})});
+   if(L.filter(x=>x.e).length>20&&!adm){console.warn("fiches : trop d'effacements d'un coup, on relit tout");await recevoir(false,true);return false}
+   // les publications avant leurs commentaires ; par paquets raisonnables
+   L.sort((a,b)=>rang(a.x.s)-rang(b.x.s));
+   for(let p=0;p<L.length;){
+    const lot=[];let poids=0;while(p<L.length&&lot.length<40){const t=L[p].e?60:JSON.stringify(L[p].x.d).length;if(lot.length&&poids+t>8e5)break;poids+=t;lot.push(L[p++])}
+    const r=await C.appel("/rest/v1/rpc/coin_ecrire",{methode:"POST",jeton:s.a,corps:{l:lot.map(x=>x.e?{s:x.x.s,i:x.x.i,e:true,b:x.b}:{s:x.x.s,i:x.x.i,d:x.x.d,b:x.b})}});
+    window.rmPartage?.(r.ok,r.status,true);
+    if(!r.ok){ok=false;break}
+    const j=await r.json(),rep=liste0(j.r);if((C.ses()||{}).code!==c||obj(state.fm).u!==c)return false;
+    const F=state.fm;let max=0,propre=true,change=false;
+    lot.forEach((x,i)=>{
+     const a=rep[i]||{x:"demande"},s1=x.x.s,i1=x.x.i;
+     if(a.x){
+      propre=false;
+      if(a.x==="vieux"){vieux=true;return}
+      if(a.x==="efface"){F.k[x.k]=[+a.n||0,"",0,1];const m=copie(state);oter(m,s1,i1,c);state=m;change=true;return}
+      refuse.set(x.e?"x/"+s1+i1:x.k,x.h||1);console.warn("fiches : refusé",x.k,a.x);
+      if(MOTS[a.x]&&["pub","com","rdv","alerte","contact","partie"].includes(s1)){dire(MOTS[a.x]);if(!F.k[x.k]){const m=copie(state);oter(m,s1,i1,c);state=m;change=true}}
+      return;
+     }
+     max=Math.max(max,+a.n||0);
+     if(x.e){F.k[x.k]=[+a.n||x.b,"",0,1];return}
+     const d=a.d||x.x.d;F.k[x.k]=[+a.n||0,a.d?empreinte(canon(nette(s1,d))):x.h,moment(s1,i1,d)];
+     // la base a corrigé quelque chose (signature, date) : on reprend sa version
+     if(a.d&&!(s1==="presence"||s1==="stat")){const m=copie(state);poser(m,s1,i1,i1.includes("|")?i1.split("|").pop():c,d,c);state=m;change=true}
+    });
+    // personne d'autre n'a écrit entre-temps : pas besoin de retélécharger ce qu'on vient d'envoyer
+    if(propre&&max&&+j.avant<=+F.c)F.c=Math.max(+F.c,max);
+    garder();if(change)renderAll(true);
+   }
+  }catch(e){ok=false;window.rmPartage?.(false,0,true);console.warn("fiches : envoi",e&&e.message)}
+  finally{envoie=false}
+  if(vieux&&(tour||0)<3){await recevoir();return envoyer((tour||0)+1)}
+  if(encore){encore=false;setTimeout(()=>envoyer(),400)}
+  return ok;
+ }
+
+ // ---------- branchement : le reste du site ne voit pas la différence ----------
+ const lire0=window.pullStateFromSupabase,ecrire0=window.pushStateToSupabase;
+ window.pullStateFromSupabase=async function(avis){
+  if(!pret())return lire0.apply(this,arguments);
+  const r=await recevoir(avis);
+  if(r&&state.currentUserId)setTimeout(()=>envoyer(),600); // ce qui n'était pas parti (hors ligne, page fermée trop vite)
+  return r;
+ };
+ window.pushStateToSupabase=function(){return pret()?envoyer():ecrire0.apply(this,arguments)};
+ // le ménage des vieilles choses effacées (30 jours) : une fois par jour, par l'administrateur
+ setInterval(async()=>{const s=pret();if(!s||s.role!=="admin"||document.hidden)return;let d=0;try{d=+localStorage.getItem("rm_menage")||0}catch(e){}if(Date.now()-d<864e5)return;try{localStorage.setItem("rm_menage",Date.now())}catch(e){}const j=await C.jeton();if(j)C.appel("/rest/v1/rpc/coin_menage",{methode:"POST",jeton:j.a,corps:{}}).catch(()=>{})},9e4);
+
+ window.rmFiches={recevoir,envoyer,decouper,nette,empreinte:d=>empreinte(canon(d)),pret};
 })();
 </script>
 <script src="signaler.js" defer></script>
