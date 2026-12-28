@@ -1,5 +1,5 @@
 /* La qualité qui s’ajuste toute seule : si l’ordi ou le cellulaire force, on allège ce qui se voit le moins (netteté, ombres recalculées moins souvent). S’il a de la marge, on remonte. */
-import {HAUT} from './haut.js?v=2612281413';
+import {HAUT} from './haut.js?v=2612281448';
 const CLE='chezmoi_qualite';
 export const NIVEAUX=[{n:'✨ Belle',px:1.75,om:1},{n:'👍 Bonne',px:1.25,om:2},{n:'🪶 Légère',px:1,om:2},{n:'🐢 Très légère',px:1,om:2},{n:'🥔 Patate',px:.88,om:3}];
 /* la netteté de l’image, quand la carte graphique arrive pas : on enlève des pixels avant d’enlever du décor */
