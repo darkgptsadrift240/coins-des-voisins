@@ -3,7 +3,7 @@ async def main():
     async with async_playwright() as pw:
         b,p=await chezmoi(pw,1280,720);ev=p.evaluate;A="n=>{for(let i=0;i<n;i++)__j.avancer(1,.05)}"
         async def att(f,s=25): await p.wait_for_function("f=>{__j.avancer(1,.05);return (0,eval)(f)}",arg=f,polling=110,timeout=s*1000)
-        await ev("()=>{__j.voyager_(-613.2,-15.2,1.43);__j.avancer(20,.05);document.querySelector('#vact button').click()}");await att("__j.grand.actif()",40);D=await ev("()=>__j.grand.D")
+        await ev("()=>{__j.voyager_(-613.2,-15.2,1.43);__j.avancer(20,.05);document.querySelector('#vact button').click()}");await att("__j.grand.actif()",40);await ev("()=>__j.grand.sansTrajet(true)");D=await ev("()=>__j.grand.D")
         await ev("()=>{localStorage.setItem('x',1);__j.voyager_(920,-__j.grand.D+27,Math.PI)}")
         for _ in range(8): await ev(A,2);await p.wait_for_timeout(110)
         await photo(p,'l0')
@@ -12,7 +12,7 @@ async def main():
         ok('sur le lift, monté',await ev("()=>__j.grand.lift().haut")>1);await photo(p,'l1')
         await ev("()=>{const u=__j.grand.lift().p.g.userData.int.userData.usure;for(let i=0;i<4;i++)u.cogner(.6,.8,.9);u.cogner(-.7,-.5,.8)}");e=await ev("()=>__j.grand.etatDe('coupe')");ok('les bosses se voient dans l’état',len(e)>0,e)
         await ev("()=>document.getElementById('gfini').click()");await ev("()=>{const G=__j.grand;G.modifier(G.lift().p,'rep')}");await ev("()=>document.getElementById('grtout').click()");await ev(A,30);await photo(p,'l2');await ev(A,80);e=await ev("()=>__j.grand.etatDe('coupe')");ok('réparé au complet',e==[],e)
-        await ev("()=>document.getElementById('gliftx').click()");await p.wait_for_timeout(700);await ev(A,10);ok('remis à sa place',await ev("()=>!__j.grand.lift().p&&Math.abs(__j.grand.places().find(q=>q.cle==='coupe').x)>5"))
+        await ev("()=>document.getElementById('gliftx').click()");await p.wait_for_timeout(700);await ev(A,10);ok('remis à sa place',await ev("()=>!__j.grand.lift().p&&__j.grand.places().find(q=>q.cle==='coupe').z>10"))
         # dyno au fond, trois courbes
         await ev("()=>{const G=__j.grand;G.monterDyno(G.places().find(q=>q.cle==='turbo'))}");await att("__j.grand.modif()?.dyno",30)
         await ev("()=>document.getElementById('glancer').click()");await ev(A,195)

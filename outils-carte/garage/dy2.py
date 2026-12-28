@@ -3,7 +3,7 @@ async def main():
     async with async_playwright() as pw:
         b,p=await chezmoi(pw,1280,720);ev=p.evaluate;A="n=>{for(let i=0;i<n;i++)__j.avancer(1,.05)}"
         async def att(f,s=25): await p.wait_for_function("f=>{__j.avancer(1,.05);return (0,eval)(f)}",arg=f,polling=110,timeout=s*1000)
-        await ev("()=>{__j.voyager_(-613.2,-15.2,1.43);__j.avancer(20,.05);document.querySelector('#vact button').click()}");await att("__j.grand.actif()",40)
+        await ev("()=>{__j.voyager_(-613.2,-15.2,1.43);__j.avancer(20,.05);document.querySelector('#vact button').click()}");await att("__j.grand.actif()",40);await ev("()=>__j.grand.sansTrajet(true)")
         for _ in range(10): await ev(A,2);await p.wait_for_timeout(110)
         await photo(p,'j0')
         await ev("()=>{const G=__j.grand;G.monterDyno(G.places().find(q=>q.cle==='glisse'))}");await att("__j.grand.modif()?.dyno",25);await ev(A,8);await photo(p,'j1')

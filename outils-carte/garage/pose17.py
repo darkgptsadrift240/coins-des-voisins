@@ -1,0 +1,28 @@
+P='/home/claude/drift/jeu-essai/'
+def lire(n): return open(P+n).read()
+def ecrire(n,s): open(P+n,'w').write(s)
+def R(s,a,b,n=1):
+    c=s.count(a); assert c==n,(c,a[:150]); return s.replace(a,b)
+s=lire('sections.js')
+s=R(s,"X:{lave:-28.4,","X:{lave:-28.0,").replace("XL:-28.4,","XL:-28.0,")
+s=s.replace("p:q.p||74","p:q.p||74")
+s=R(s,"q.p||74,q.c,","q.p||92,q.c,");s=R(s,"q.p||74,q.t||","q.p||92,q.t||")
+s=R(s,"film,get led(){return led}","film,ruche:(...a)=>ruche(...a),get led(){return led}")
+ecrire('sections.js',s)
+s=lire('grandgarage.js')
+s=R(s,"D=(FOND+.7+6.4+nS*PAS)/2;","D=(FOND+1.5+6.4+nS*PAS)/2;")
+s=R(s,"sol:m('beton','#eef1f3',{roughness:.45})","sol:m('vinyle','#e9edf0',{roughness:.30})")
+s=R(s,"{const x=W-6.15,z0=-D+FOND+.7,","{const x=W-6.15,z0=-D+FOND+1.5,")
+# nid d'abeille au-dessus des ilots, lumières entre les places
+s=R(s,"for(const e of[-1,1])OB.push([x+e*(w/2+.02)-.16,","SE.ruche(t,nid,x,ZI,H-.62,w-.6,h-.3,.80);t.b(cad,w-.2,.06,.10,x,H-.60,ZI-h/2+.1).b(cad,w-.2,.06,.10,x,H-.60,ZI+h/2-.1);for(const e of[-1,1])t.b(cad,.10,.06,h-.2,x+e*(w/2-.1),H-.60,ZI);for(const e of[-1,1])OB.push([x+e*(w/2+.02)-.16,")
+s=R(s,"leI.name='neon';","leI.name='neon';const nid=new THREE.MeshStandardMaterial({color:'#eef6ff',emissive:'#eef6ff',emissiveIntensity:1.6,roughness:.5}),cad=m('peint','#0f1114',{metalness:.55,roughness:.35});nid.name='neon';/* une ligne de lumière entre chaque place, pis une tout le tour en haut */for(const p of[...P,...VIDES])if(!p.ile){const a=p.f[3],[fx,,fz]=p.f,ux=Math.cos(a),uz=-Math.sin(a);t.b(leI,.03,2.6,.02,fx+ux*PAS/2,2.45,fz+uz*PAS/2,a)}for(const s of[-1,1])t.b(leI,.03,.04,D*2-FOND-.1,s*(W-.03),4.98,FOND/2).b(leI,W-LP/2-.4,.04,.03,s*(LP/2+.4+(W-LP/2-.4)/2),4.98,D-.03);")
+# deux sortes de housses
+s=R(s," const souffle=()=>new Promise("," /* la housse des petites machines : le guidon fait une bosse en avant, le siège derrière */function tissuP(){const nu=22,nv=18,pos=[],idx=[],prof=u=>{const g=Math.exp(-Math.pow((u-.18)/.20,2))*.36,av=u>.35?-.22*sm((u-.35)/.65):0;return .64+g+av-(u<-.55?.20*sm((-.55-u)/.45):0)};for(let i=0;i<=nu;i++){const u=-1+2*i/nu;for(let j=0;j<=nv;j++){const a=j/nv*PI,cx=-Math.cos(a),sy=Math.sin(a),X=Math.sign(cx)*Math.pow(Math.abs(cx),.62),Yy=Math.pow(sy,.50),bas=1-Yy,pli=.022*Math.sin(u*19+j*.8)*bas+.014*Math.sin(u*37+j)*bas,tail=.62+.38*bas;let x=X*tail*(1+.06*bas+pli),y=.05+(prof(u)-.05)*Yy,z=u*(.98+.04*bas)+pli*.3;const bout=Math.max(0,(Math.abs(u)-.85)/.15);x*=1-.22*bout*bout;pos.push(x,y,z)}}for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+1,c=a+nv+1,d=c+1;idx.push(a,b,c,b,d,c)}for(const[i,s]of[[0,1],[nu,-1]])for(let j=0;j<nv>>1;j++){const a=i*(nv+1)+j,b=a+1,c=i*(nv+1)+nv-j,d=c-1;s>0?idx.push(a,c,b,b,c,d):idx.push(a,b,c,b,d,c)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}\n const souffle=()=>new Promise(")
+s=R(s,"housses.setColorAt(i,C.set(['#5a626c','#6d2f34','#2f4a6d','#4d5a4a','#77706a'][(i*3)%5]))});G.add(housses);","const h=C.set(['#5a626c','#6d2f34','#2f4a6d','#4d5a4a','#77706a'][(i*3)%5]);housses.setColorAt(i,h);houssesP.setColorAt(i,h)});G.add(housses,houssesP);")
+s=R(s,"housses=new THREE.InstancedMesh(tissu(),ht,P.length);housses.castShadow=!petit;housses.receiveShadow=true;housses.frustumCulled=false;","housses=new THREE.InstancedMesh(tissu(),ht,P.length);houssesP=new THREE.InstancedMesh(tissuP(),ht,P.length);for(const h of[housses,houssesP]){h.castShadow=!petit;h.receiveShadow=true;h.frustumCulled=false}")
+s=R(s,"LU=null,housses=null,","LU=null,housses=null,houssesP=null,")
+s=R(s,"const v=[housses.visible,ombresH.visible];housses.visible=ombresH.visible=false;","const v=[housses.visible,ombresH.visible];housses.visible=houssesP.visible=ombresH.visible=false;")
+s=R(s,"housses.visible=v[0];ombresH.visible=v[1]","housses.visible=houssesP.visible=v[0];ombresH.visible=v[1]")
+s=R(s,"housses.setMatrixAt(i,mx.compose(v1,q_.setFromAxisAngle(Y,p.cap),v2));housses.instanceMatrix.needsUpdate=true;","const mi=/^(moto|quad|vtt)/.test(p.cle);mx.compose(v1,q_.setFromAxisAngle(Y,p.cap),v2);(mi?houssesP:housses).setMatrixAt(i,mx);(mi?housses:houssesP).setMatrixAt(i,ZERO);housses.instanceMatrix.needsUpdate=houssesP.instanceMatrix.needsUpdate=true;")
+s=R(s," const mx=new THREE.Matrix4(),"," const ZERO=new THREE.Matrix4().makeScale(.001,.001,.001).setPosition(0,-3,0),mx=new THREE.Matrix4(),")
+ecrire('grandgarage.js',s)

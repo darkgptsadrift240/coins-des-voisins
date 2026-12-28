@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as pw:
         b,p=await chezmoi(pw,1280,720);ev=p.evaluate;A="n=>{for(let i=0;i<n;i++)__j.avancer(1,.05)}"
         async def att(f,s=25): await p.wait_for_function("f=>{__j.avancer(1,.05);return (0,eval)(f)}",arg=f,polling=110,timeout=s*1000)
-        await ev("()=>{__j.voyager_(-613.2,-15.2,1.43);__j.avancer(60,.05);document.querySelector('#vact button').click()}");await att("__j.grand.actif()",50)
+        await ev("()=>{__j.voyager_(-613.2,-15.2,1.43);__j.avancer(60,.05);document.querySelector('#vact button').click()}");await att("__j.grand.actif()",50);await ev("()=>__j.grand.sansTrajet(true)")
         n=0
         for q in QUOI:
             c,l=q.split(':');await ev("c=>{document.getElementById('gfini')?.click();const G=__j.grand;G.modifier(G.places().find(p=>p.cle===c),'essai')}",c);await ev(A,3);await photo(p,'t%d'%n);n+=1
