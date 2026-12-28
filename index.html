@@ -1833,7 +1833,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-200 mb-1">Rue / Secteur</label>
-            <input type="text" id="reg-street" lang="fr" spellcheck="true" class="glass-input" placeholder="Ex. Rue des Érables" required />
+            <input type="text" id="reg-street" lang="fr" spellcheck="true" class="glass-input" placeholder="Ex. Rue des Lilas" required />
           </div>
         </div>
         <div>
@@ -2108,7 +2108,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-200 mb-1">Date / Heure / Lieu</label>
-                <input type="text" id="activity-when" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Samedi 17h — Rue des Érables" />
+                <input type="text" id="activity-when" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Samedi 17h — 12 Rue des Lilas" />
               </div>
             </div>
 
@@ -3775,7 +3775,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           {
             id: "u-fred",
             name: "Fred",
-            street: "Rue des Érables",
+            street: "12 Rue des Lilas",
             role: "admin",
             status: "approved",
             online: true,
@@ -3786,7 +3786,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           {
             id: "u-chloe",
             name: "Chloé",
-            street: "Rue des Érables",
+            street: "18 Rue des Lilas",
             role: "neighbor",
             status: "approved",
             online: true,
@@ -3811,7 +3811,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
             folder: "events",
             kind: "activity",
             activityTitle: "5 à 7 maïs & eau fraîche",
-            activityWhen: "Samedi dès 17h — Rue des Érables",
+            activityWhen: "Samedi dès 17h — 12 Rue des Lilas",
             content: "On sort les chaises dans la cour, le maïs va être chaud et l'eau fraîche est au frais!",
             url: "",
             attachment: null,
@@ -10986,7 +10986,7 @@ void main(){
     +'<h3 id="fp-t">🔑 J’ai oublié mon mot de passe</h3>'
     +'<div id="fp-form"><p>Écris ton nom. <b>L’administrateur reçoit ta demande</b>, te contacte pour s’assurer que c’est bien toi, puis te donne un mot de passe temporaire. Aucun code n’est envoyé automatiquement.</p>'
     +'<label for="fp-name">Ton nom</label><input id="fp-name" type="text" maxlength="40" autocomplete="off" lang="fr" placeholder="Ex. Chloé">'
-    +'<label for="fp-msg">Un petit mot pour t’identifier (facultatif)</label><input id="fp-msg" type="text" maxlength="140" autocomplete="off" lang="fr" placeholder="Ex. la voisine du Rue des Érables">'
+    +'<label for="fp-msg">Un petit mot pour t’identifier (facultatif)</label><input id="fp-msg" type="text" maxlength="140" autocomplete="off" lang="fr" placeholder="Ex. la voisine du 18 rue des Lilas">'
     +'<div class="fp-row"><button type="button" id="fp-send" class="fp-b fp-go">Envoyer ma demande</button><button type="button" id="fp-cancel" class="fp-b">Annuler</button></div></div>'
     +'<div id="fp-done" style="display:none"><p class="fp-ok">✅ Demande envoyée.</p><p>L’administrateur va te contacter. Tu pourras ensuite te connecter avec le mot de passe temporaire qu’il te donnera, puis en choisir un à toi.</p><div class="fp-row"><button type="button" id="fp-close" class="fp-b fp-go">OK</button></div></div></div>';
    document.body.appendChild(fpOv);
