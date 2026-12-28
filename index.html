@@ -4761,7 +4761,10 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 
       if (attachment && attachment.dataUrl) {
         const name = escapeHTML(attachment.name || "fichier");
-        const srcData = /^data:(image|audio)\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$/i.test(attachment.dataUrl) ? escapeHTML(attachment.dataUrl) : "";
+        // vrai « data: …;base64,… » (on accepte les paramètres comme ;codecs=opus, mais jamais de guillemet ni d'espace qui laisserait passer du code)
+        const estData = /^data:[^\s"']+;base64,[a-z0-9+/=]+$/i.test(attachment.dataUrl || "");
+        const srcData = estData && /^data:(image|audio)\//i.test(attachment.dataUrl) ? escapeHTML(attachment.dataUrl) : "";  // image/son affichés
+        const dlData  = estData ? escapeHTML(attachment.dataUrl) : "";  // tout fichier (PDF, Word, Excel, zip, txt) : à télécharger seulement
         if ((attachment.type || "").startsWith("image/")) {
           parts.push(`
             <img src="${srcData}" alt="${name}" class="mt-2 rounded-xl max-h-72 w-auto object-cover border border-white/15" />
@@ -4776,7 +4779,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         } else {
           parts.push(`
             <div class="mt-2">
-              <a href="${srcData || '#'}" download="${name}" class="inline-flex items-center gap-2 glass-card-inner px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-white/10">
+              <a href="${dlData || '#'}" download="${name}" class="inline-flex items-center gap-2 glass-card-inner px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-white/10">
                 📄 ${name} (Télécharger)
               </a>
             </div>
