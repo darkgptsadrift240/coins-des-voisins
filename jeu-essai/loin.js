@@ -1,6 +1,6 @@
 /* Les maisons qu’on voit de loin : toutes les bâtisses de la municipalité en un seul dessin. Celles des coins déjà bâtis s’effacent, la vraie prend la place. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612280629';
+import {SAISON} from './terrain.js?v=2612280746';
 const h=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
 export function lointain({D,lots,coins,TC,petit}){const NX=48,NZ=96,x0=-4800,z0=-13400,V=new Uint8Array(NX*NZ).fill(0),T=new THREE.DataTexture(V,NX,NZ,THREE.RedFormat);T.magFilter=T.minFilter=THREE.NearestFilter;T.needsUpdate=true;
  /* une boîte de 1 avec son toit, seize points en tout : la facette se calcule au pixel, ça coûte deux fois moins */const u=.5,P=[-u,0,u,u,0,u,u,0,-u,-u,0,-u, -u,.62,u,u,.62,u,u,.62,-u,-u,.62,-u, -u,1,0,u,1,0, -.54,.60,.56,.54,.60,.56,.54,.60,-.56,-.54,.60,-.56, -.54,1,0,.54,1,0],R=[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],I=[0,1,5,0,5,4, 1,2,6,1,6,5, 2,3,7,2,7,6, 3,0,4,3,4,7, 5,6,9, 7,4,8, 10,11,15,10,15,14, 12,13,14,12,14,15];

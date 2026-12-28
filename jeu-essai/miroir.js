@@ -1,0 +1,11 @@
+/* Le miroir du milieu : on voit pour vrai ce qu’il y a en arrière. Une petite image, prise à l’envers du char, rafraîchie selon la force de l’ordi. */
+import * as THREE from 'three';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+export function miroir(R){let rt=null,mat=null,n=0,actif=null;const c=new THREE.PerspectiveCamera(13,4.19,2.6,170),A=V(),q=new THREE.Quaternion(),T=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),0);
+ function faire(w,h){rt?.dispose();rt=new THREE.WebGLRenderTarget(w,h,{generateMipmaps:false,depthBuffer:true,stencilBuffer:false});{const o=R.getRenderTarget();R.setRenderTarget(rt);R.setRenderTarget(o)}/* pareil comme l’écran : les mêmes programmes servent, donc aucun accroc la première fois */rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;
+  mat||(mat=new THREE.ShaderMaterial({uniforms:{i:{value:null},lin:{value:0}},vertexShader:'varying vec2 v;void main(){v=vec2(1.-uv.x,uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D i;uniform float lin;void main(){vec3 c=texture2D(i,v).rgb*vec3(.90,.94,.97);/* le bord du verre */vec2 d=abs(v-.5)*2.;c*=1.-.35*smoothstep(.93,1.,d.x)-.35*smoothstep(.80,1.,d.y);if(lin>.5)c=pow(c,vec3(2.2));gl_FragColor=vec4(c,1.);}'}));mat.uniforms.i.value=rt.texture}
+ return{/* glace : la vitre du miroir ; char : { position, cap } ; niveau : 0 le plus beau … 3 le plus léger */
+  rendre(S,glace,g,L,niveau,ultra){const w=[448,352,256,160][niveau]||160,h=Math.round(w/4.19);if(!rt||rt.width!==w)faire(w,h);if(actif!==glace){actif=glace;glace.material=mat;n=0}mat.uniforms.lin.value=ultra?1:0;if(n++%([1,2,3,6][niveau]||6))return false;
+   glace.updateWorldMatrix(true,false);A.setFromMatrixPosition(glace.matrixWorld);g.getWorldQuaternion(q);c.position.copy(A);c.quaternion.copy(q);/* une caméra regarde vers −z : c’est déjà l’arrière du char */c.near=Math.max(1.4,L);c.far=[320,240,150,95][niveau]||95;c.updateProjectionMatrix();c.updateMatrixWorld();
+   const o=R.getRenderTarget(),a=R.shadowMap.autoUpdate,b=R.shadowMap.needsUpdate;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=false;glace.visible=false;R.setRenderTarget(rt);R.clear();R.render(S,c);R.setRenderTarget(o);glace.visible=true;R.shadowMap.autoUpdate=a;R.shadowMap.needsUpdate=b;return true},
+  lache(){actif=null}}}

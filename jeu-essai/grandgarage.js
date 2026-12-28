@@ -2,22 +2,22 @@
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612280629';
-import {objet} from './proches.js?v=2612280629';
-import {matieres} from './lueur.js?v=2612280629';
-import {vitre,placer} from './regard.js?v=2612280629';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612280629';
-import {pieces,mettrePieces} from './bourse.js?v=2612280629';
-import {atelier as formes} from './trail.js?v=2612280629';
-import {coque} from './motoneige.js?v=2612280629';
-import {brasier} from './brasier.js?v=2612280629';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer} from './mecano.js?v=2612280629';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612280629';
-import {chemin,conducteur} from './valet.js?v=2612280629';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612280629';
-import {PALETTE} from './atelier.js?v=2612280629';
-import {OX} from './quartier.js?v=2612280629';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612280629';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612280746';
+import {objet} from './proches.js?v=2612280746';
+import {matieres} from './lueur.js?v=2612280746';
+import {vitre,placer} from './regard.js?v=2612280746';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612280746';
+import {pieces,mettrePieces} from './bourse.js?v=2612280746';
+import {atelier as formes} from './trail.js?v=2612280746';
+import {coque} from './motoneige.js?v=2612280746';
+import {brasier} from './brasier.js?v=2612280746';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer} from './mecano.js?v=2612280746';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612280746';
+import {chemin,conducteur} from './valet.js?v=2612280746';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612280746';
+import {PALETTE} from './atelier.js?v=2612280746';
+import {OX} from './quartier.js?v=2612280746';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612280746';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,W=36,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,PI_=2.95,XI=8.3/* les îlots */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -312,7 +312,7 @@ body.ggmodif #haut,body.ggmodif #mini,body.ggmodif #zoom,body.ggmodif #tbar,body
    if(p.z>D-7&&Math.abs(p.x-X0)<5){L.push(['📋 Tous mes véhicules',()=>ouvrirPano('liste')]);if(p.z>D-4.5)L.push(['🚪 Sortir',sortir])}else if(p.z<-D+FOND&&p.x-X0>25.3&&!q)L.push(['🎨 Mon garage à mon goût',()=>ouvrirPano('deco')]);if(!q||L.length<4)L.push(['🧭 Où on va ?',()=>ouvrirPano('sections')]);return L},
   camera(cam,p){CAM=cam;if(!la)return;if(VA?.voir&&VA.cam){const q=VA.p,c=VA.cam,ce=Math.cos(c.e);cam.position.set(X0+borne(q.x+Math.sin(c.a)*c.d*ce,-W+.4,W-.4),borne(.7+Math.sin(c.e)*c.d,.5,H-.7),borne(q.z+Math.cos(c.a)*c.d*ce,-D+.4,D-.4));cam.lookAt(X0+q.x+Math.sin(q.cap)*.6,.85,q.z+Math.cos(q.cap)*.6);return}
    if(modif){const q=modif,BA=BAIE[ouEst(q)],bx=BA||[-W,W],large=innerWidth>innerHeight*1.1,cx=X0+q.x,cz=q.z,cy=.62+(q.lift?LI.haut:0),F=q.poste==='montre'?SE.film():null;if(F){orb.a=F.a;orb.e=F.e;orb.d=F.d}const s=Math.sin(orb.a),c=Math.cos(orb.a),ce=Math.cos(orb.e),de=large?.95:0;let x=cx+s*orb.d*ce,z=cz+c*orb.d*ce,y=cy+Math.sin(orb.e)*orb.d;if(q.lift&&y<.35)y=.35;x=Math.max(X0+bx[0]+.3,Math.min(X0+bx[1]-.3,x));z=Math.max(-D+.35,Math.min(D-.3,z));y=Math.max(.3,Math.min(H-.75,y));cam.position.set(x,y,z);cam.lookAt(cx+c*de,(F?F.y:cy)-(large?0:.55)+(q.dyno?.75:q.poste&&q.poste!=='montre'?.35:0),cz-s*de);return}
-   const auto=!!k.auto(),y0=auto?1.1:1.5,x0=p.x-X0,z0=p.z,dx=cam.position.x-p.x,dy=cam.position.y-y0,dz=cam.position.z-p.z,l=Math.hypot(dx,dy,dz)||1,n=Math.ceil(l/.12);let bon=.5;const pl=auto?[]:P.filter(q=>q.occ&&Math.hypot(q.x-x0,q.z-z0)<l+3.4);for(let i=1;i<=n;i++){const u=i/n,x=x0+dx*u,z=z0+dz*u,y=y0+dy*u;if(Math.abs(x)>W-.25||z<-D+.25||z>D-.3||y>H-.75||y<.3||u*l>.5&&(pl.some(q=>y<q.d[2]+.12&&dansPlace(q,x,z,.10))||OB.some(o=>o[4]>y&&x>o[0]-.1&&x<o[1]+.1&&z>o[2]-.1&&z<o[3]+.1)))break;bon=u*l}
+   const auto=!!k.auto(),y0=auto?1.1:1.5,x0=p.x-X0,z0=p.z,dx=cam.position.x-p.x,dy=cam.position.y-y0,dz=cam.position.z-p.z,l=Math.hypot(dx,dy,dz)||1,n=Math.ceil(l/.12);/* assis dedans, ou sur le capot : la caméra reste là */if(auto&&l<1.75)return;let bon=.5;const pl=auto?[]:P.filter(q=>q.occ&&Math.hypot(q.x-x0,q.z-z0)<l+3.4);for(let i=1;i<=n;i++){const u=i/n,x=x0+dx*u,z=z0+dz*u,y=y0+dy*u;if(Math.abs(x)>W-.25||z<-D+.25||z>D-.3||y>H-.75||y<.3||u*l>.5&&(pl.some(q=>y<q.d[2]+.12&&dansPlace(q,x,z,.10))||OB.some(o=>o[4]>y&&x>o[0]-.1&&x<o[1]+.1&&z>o[2]-.1&&z<o[3]+.1)))break;bon=u*l}
    bon=Math.max(.5,bon-.06);if(bon<l-.03){cam.position.set(p.x+dx/l*bon,Math.min(H-.75,y0+dy/l*bon+(bon<1.4?(1.4-bon)*.35:0)),p.z+dz/l*bon);if(!auto){const a=k.cap(),r=bon<1.4?1.6:.8;cam.lookAt(p.x+Math.sin(a)*r,1.25,p.z+Math.cos(a)*r)}else{const a=k.auto().rotation.y;cam.lookAt(p.x+Math.sin(a)*2,.9,p.z+Math.cos(a)*2)}}},
   maj(dt,p,bouge){T+=dt;if(attente>0)attente-=dt;if((tPat-=dt)<0){tPat=2;activer(patron())}
    if(!la&&!chaud&&patron()&&k.surRue(p.x)&&k.rue.pret()){tChez+=dt;if(tChez>5)prechauffer()}

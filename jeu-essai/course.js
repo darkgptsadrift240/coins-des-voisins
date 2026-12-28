@@ -21,8 +21,8 @@ export const SETUPS=[['facile','🙂 Débutant','Colle partout, pardonne beaucou
 export function etatChar(gomme='m',essence=1){return{gomme,pneus:[0,0,0,0],temp:.15,essence,caisse:0,moteur:0,panne:false,arrets:0}}
 export const usureMoy=e=>(e.pneus[0]+e.pneus[1]+e.pneus[2]+e.pneus[3])/4;
 /* av, ar : adhérence de l’avant pis de l’arrière. Un pneu presque fini lâche d’un coup, comme en vrai */
-const tenue=(u,G,t)=>G[3]*(1-.13*u-.34*Math.max(0,u-.72)/.28)*(1-.10*borne(Math.abs(t-G[5])*1.7-.12));
-export function adherence(e){const G=GOMMES[e.gomme];return{av:tenue((e.pneus[0]+e.pneus[1])/2,G,e.temp),ar:tenue((e.pneus[2]+e.pneus[3])/2,G,e.temp)}}
+const tenue=(u,G,t)=>G[3]*(1-.13*u-.34*Math.max(0,u-.72)/.28)*(t===null?1:1-.10*borne(Math.abs(t-G[5])*1.7-.12));
+export function adherence(e){const G=GOMMES[e.gomme],t=e.vrai?null/* ton char à toi : la chaleur est calculée pneu par pneu (chaleur.js) */:e.temp;return{av:tenue((e.pneus[0]+e.pneus[1])/2,G,t),ar:tenue((e.pneus[2]+e.pneus[3])/2,G,t)}}
 /* dist en mètres ; lat 0..1 : charge en courbe ; cote : +1 = virage à gauche ; gl : glisse d’en arrière ; sous : glisse d’en avant ; fr : frein */
 export function user(e,o,dt,{dist,lat,cote,gl,sous,fr,gaz,L,herbe,prudent=1}){const G=GOMMES[e.gomme],R=[0,1,1.0,2.2][o.usure]||0,chaud=.22+.55*lat*lat+.8*gl+.5*sous+.15*fr;e.temp+=(borne(chaud*(dist>0?1:0)+(dist>0?.18:0))-e.temp)*Math.min(1,dt*.09);
  if(R&&dist>0){/* une moyenne fait à peu près 14 km de course tranquille */const b=dist/14000*R*G[4]*prudent*(o.usure===2?1.8:1);const ch=.55+1.15*lat*lat;const av=b*(ch+2.6*sous+.7*fr),ar=b*(ch+3.4*gl*gl+.5*gl+.25*gaz),g=1-.32*cote*lat,d=1+.32*cote*lat;[av*g,av*d,ar*g,ar*d].forEach((v,i)=>{e.pneus[i]=Math.min(1,e.pneus[i]+v*(herbe?.6:1))})}
