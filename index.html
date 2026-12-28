@@ -685,7 +685,7 @@ html.rm-lite #sky-layer,html.rm-lite #sky-front{display:none!important}
 #cj-body .cj-e{margin-top:6px}
 #cj-body .cj-m{margin-top:8px}
 #cj-body .cj-t{color:#b6c4d6;font-weight:500}
-#cj-body button{min-height:44px;padding:8px 14px;border-radius:12px;border:0;background:#0ea5e9;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}
+#cj-body #cj-inbox{min-height:44px;padding:8px 14px;border-radius:12px;border:0;background:#0ea5e9;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}
 #ou-bar .ou-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 #ou-bar .ou-btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(30,41,59,.8);color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}
 #ou-bar .ou-btn.on{background:#be123c;border-color:#fda4af}
@@ -2107,8 +2107,21 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
                 <input type="text" id="activity-title" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. 5 à 7 maïs & eau fraîche" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-200 mb-1">Date / Heure / Lieu</label>
-                <input type="text" id="activity-when" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Samedi 17h — 12 Rue des Lilas" />
+                <label for="activity-when" class="block text-[11px] font-semibold text-slate-200 mb-1">Lieu et détails</label>
+                <input type="text" id="activity-when" lang="fr" spellcheck="true" class="glass-input !py-1.5 !text-xs" placeholder="Ex. Au parc, apporte ta chaise" />
+              </div>
+              <div>
+                <label for="activity-ts" class="block text-[11px] font-semibold text-slate-200 mb-1">Date et heure (pour l'agenda et les rappels)</label>
+                <input type="datetime-local" id="activity-ts" class="glass-input !py-1.5 !text-xs" style="color-scheme:dark" />
+              </div>
+              <div>
+                <label for="activity-rep" class="block text-[11px] font-semibold text-slate-200 mb-1">Ça se répète?</label>
+                <select id="activity-rep" class="glass-input !py-1.5 !text-xs">
+                  <option value="">Une seule fois</option>
+                  <option value="sem">Chaque semaine</option>
+                  <option value="2sem">Aux deux semaines</option>
+                  <option value="mois">Chaque mois</option>
+                </select>
               </div>
             </div>
 
@@ -2736,7 +2749,9 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
  <h3>📌 L’essentiel, en 6 gestes</h3>
  <ol>
   <li><b>Entre</b> par la porte « Le Coin des Voisins » avec ton nom et ton mot de passe.</li>
-  <li><b>« Ma journée »</b>, en haut du fil : la date, la météo, ce qui s’en vient et tes messages.</li>
+  <li><b>« Le journal du coin »</b>, dans « Aujourd’hui » : les nouvelles du jour, ce qui s’en vient, la météo et tes messages. Les flèches montrent les jours d’avant, et « Me le lire » le dit à voix haute.</li>
+  <li><b>« L’agenda du coin »</b> : les activités en ordre, avec un rappel sur ton appareil ou dans ton calendrier.</li>
+  <li><b>« Signaler un bris »</b> : un nid-de-poule, un lampadaire éteint, un arbre tombé. Tu mets une photo, les voisins le voient, et tu le marques « réglé » quand c’est réparé. Ça n’avertit pas la Ville.</li>
   <li><b>Le fil du quartier</b> : lis, écris un mot ou touche 🎤 pour parler.</li>
   <li><b>Les sections</b> : Événements, Entraide, À donner, À vendre, Rendez-vous. Une touche chacune.</li>
   <li><b>Messages privés</b> ✉️ et <b>voisins</b> : écris à quelqu’un, seulement vous deux.</li>
@@ -2795,9 +2810,9 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
   </div>
  </details>
  <details class="coin-only">
-  <summary>🌅 Ma journée, 🎤 Dicter</summary>
+  <summary>📰 Le journal du coin, 🎤 Dicter</summary>
   <div class="dd">
-   <p><b>Ma journée</b> est la petite carte en haut du fil : la date, la météo, les prochains événements et tes messages non lus. Touche son titre pour la réduire.</p>
+   <p><b>Le journal du coin</b> est la carte du haut dans « Aujourd’hui » : les nouvelles du jour, les prochaines activités, la météo et tes messages non lus. Il montre seulement ce que tu vois déjà sur le site. Touche son titre pour le réduire.</p>
    <p><b>🎤 Dicter :</b> touche le bouton près de la zone d’écriture, puis parle. Ton texte s’écrit tout seul. Relis-le avant de publier. La voix est traitée par le service vocal de ton navigateur (pas par le site), et ça ne marche pas sur tous les appareils.</p>
   </div>
  </details>
@@ -5209,6 +5224,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
               <p class="text-sm text-slate-100 whitespace-pre-line leading-relaxed">${escapeHTML(post.content || "")}</p>
               ${renderAttachmentHTML(post.url, post.attachment)}
               ${activityBlock}
+              ${window.rmPlus ? window.rmPlus.bloc(post) : ""}
 
               <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
                 ${reactionButtons}
@@ -6358,7 +6374,16 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         const folder = activeFeedFolder || "main";
         const kind = document.getElementById("post-kind")?.value || "note";
         const activityTitle = (document.getElementById("activity-title")?.value || "").trim();
-        const activityWhen = (document.getElementById("activity-when")?.value || "").trim();
+        const activityLieu = (document.getElementById("activity-when")?.value || "").trim();
+        const activite = kind === "activity" || kind === "event_suggestion";
+        const evtTs = activite ? (+new Date(document.getElementById("activity-ts")?.value || "") || 0) : 0;
+        const evtRep = evtTs ? (document.getElementById("activity-rep")?.value || "") : "";
+        if (evtTs && evtTs < Date.now() - 3600000 && !evtRep) {
+          showToast("Cette date-là est déjà passée. Vérifie la date de ton activité.");
+          return;
+        }
+        // la date se lit aussi en mots dans la publication, même sur un vieil appareil
+        const activityWhen = evtTs && window.rmPlus ? window.rmPlus.enMots(evtTs, activityLieu) : activityLieu;
         const listingItem = (document.getElementById("listing-item-input")?.value || "").trim();
         const listingMeta = (document.getElementById("listing-meta-input")?.value || "").trim();
         const url = (document.getElementById("post-url")?.value || "").trim();
@@ -6375,6 +6400,8 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
           kind,
           activityTitle,
           activityWhen,
+          // en texte : la base refuse les nombres qu'elle connaît pas dans une publication
+          ...(evtTs ? { evtTs: String(evtTs), evtRep, evtLieu: activityLieu } : {}),
           listingItem,
           listingMeta,
           content,
@@ -7166,7 +7193,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=c9d0c505"},jeux:{f:"morceaux/jeux.js?v=89530bca"}};
+ const M={radio:{f:"morceaux/radio.js?v=c9d0c505"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
@@ -7187,6 +7214,9 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
  porte("jeux","jeux-view","openJeuxTab","🎲 Les jeux s’en viennent…");
  // le lien direct du jeu vers la table de mixage
  if(location.hash==="#table-de-mixage")rmMorceau("radio").catch(()=>{});
+ // le journal du coin, l'agenda pis les bris : dès qu'un voisin est connecté, sans retarder la page
+ const plus=()=>{try{if(!M.plus.p&&state.currentUserId)rmMorceau("plus").catch(()=>{})}catch(e){}};
+ document.addEventListener("rm:textes",plus);setTimeout(plus,1200);setInterval(()=>{if(!M.plus.p)plus()},4000);
  // une partie avec moi dedans : on charge les jeux tout de suite, pour la pastille et les nouvelles
  const partie=()=>{try{const c=state.currentUserId;if(c&&Object.values(state.gm||{}).some(g=>g&&!g.hd&&Array.isArray(g.p)&&g.p.includes(c)))rmMorceau("jeux").then(()=>{try{window.renderAll&&window.renderAll()}catch(e){}}).catch(()=>{})}catch(e){}};
  document.addEventListener("rm:textes",()=>{if(!M.jeux.p)partie()});setTimeout(()=>{if(!M.jeux.p)partie()},2500);
@@ -10207,6 +10237,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  }
  function cardHtml(){
   const m=me();if(!m)return "";
+  if(window.rmPlus)return window.rmPlus.corps();
   const dt=new Date();let ds;
   try{ds=dt.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});ds=ds.charAt(0).toUpperCase()+ds.slice(1)}catch(e){ds=dt.toDateString()}
   const w=weatherText();
@@ -10224,7 +10255,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   let bar=$("ou-bar");
   if(!bar){
    bar=document.createElement("section");bar.id="ou-bar";
-   bar.innerHTML='<details id="cj-card" class="cj"><summary>📅 Ma journée</summary><div id="cj-body"></div></details>'
+   bar.innerHTML='<details id="cj-card" class="cj"><summary>📰 Le journal du coin</summary><div id="cj-body"></div></details>'
     +'<div class="ou-row"><button type="button" id="ou-print" class="ou-btn ou-adm" style="display:none">🖨️ Babillard à imprimer</button></div>';
    fv.insertBefore(bar,fv.firstChild);
    const c=lget(),det=$("cj-card");
