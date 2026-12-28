@@ -63,7 +63,7 @@ function traduire(p){if(!p||p.mapping==='standard'||choix.pads[propre(p.id)]||!/
  return{id:p.id,index:p.index,connected:p.connected,mapping:'standard',vibrationActuator:p.vibrationActuator,buttons:V.b.map((_,i)=>{const v=g(i);return{value:v,pressed:v>.5}}),axes:V.a.map(val)}}
 const cleP=p=>{const m=/vendor:\s*([0-9a-f]{4})\s*product:\s*([0-9a-f]{4})/i.exec(p.id)||/^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(p.id);return m?(m[1]+m[2]).toLowerCase():''};
 function lire(){return traduire(lireBrut())}
-function lireBrut(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||directe.lire()}catch(e){if(directe.lire())return directe.lire();bloquee=true;return null}}
+function lireBrut(){const vr=k.casque?.();if(vr)return vr;if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||directe.lire()}catch(e){if(directe.lire())return directe.lire();bloquee=true;return null}}
 const bval=b=>typeof b==='object'?Math.max(b.value||0,b.pressed?1:0):+b||0;
 /* une gâchette peut être un bouton ou un axe qui dort à −1 : on part toujours de sa position de repos */
 function valeur(p,s){if(!s)return 0;if(s[0]==='b')return bval(p.buttons[+s.slice(1)]||0);if(s[0]==='h'){const [i,v]=s.slice(1).split(':'),x=p.axes[+i];return x!==undefined&&Math.abs(x-v)<.18?1:0}
@@ -93,7 +93,8 @@ function menus(p,neuf,t){const P=panneau();if(!P){viser(null);direction=null;ret
 /* ---------- à chaque image ---------- */
 const mettre=(a,v)=>{v=v?1:0;if(v!==(axes[a]||0)){touches[a]=v;axes[a]=v}},lacher=()=>{for(const a of MARCHE)mettre(a,0);if(k.analog)k.analog.x=k.analog.y=0;etat.actif=false;etat.dir=etat.gaz=etat.frein=etat.rx=0;etat.main=etat.arriere=etat.nitro=false};
 let bouge=0;
-function tour(t){requestAnimationFrame(tour);const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
+function tour(t){requestAnimationFrame(tour);if(k.casque?.())return;/* dans le casque, c’est lui qui bat la mesure */battre(t)}
+function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
  const nom=p?propre(p.id):'';if(nom!==vue_){vue_=nom;repos=p?p.axes.map(v=>v):null;reposDe=nom;avant=[];if(nom){dire('🎮 Manette branchée : '+nomDe(nom)+(p.mapping==='standard'||choix.pads[nom]?'':' · choisis tes boutons dans ☰ Plus → Contrôles'),5000)}else if(reposDe!==undefined)lacher();if(nom&&attendBt){attendBt=false;mot_='';pan.style.display='none'}if(ouvert())dessinerPanneau()}
  if(!p){if(etat.actif)lacher();return}
  const appuye=p.buttons.map(b=>bval(b)>.5),neuf=appuye.map((v,i)=>v&&!avant[i]);avant=appuye;if(neuf.includes(true)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.6)doigt(false);
@@ -154,5 +155,5 @@ function dessinerPanneau(){pan.textContent='';const c=el('div',null,'max-width:6
    b.onclick=()=>{b.blur();base=null;const w=()=>{attente={a,sorte};dessinerPanneau()};sorte==='touche'?w():setTimeout(w,0)};g.append(b)}}c.append(el('p','Bâton gauche : marcher. Bâton droit : regarder autour. Dans les menus : la croix pour bouger, ✕ pour choisir, ○ pour fermer.','opacity:.7;font-size:13px'))}
  const d=el('button','Remettre comme au début','margin-top:12px');d.onclick=()=>{defaut();garder();attente=null;dessinerPanneau()};c.append(d)}
 const b=el('button','🎮 Contrôles');b.id='bctrl';b.onclick=()=>{menu.fermer();pan.style.display='block';dessinerPanneau()};menu.ajouter(b);
-return{etat,vibrer,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
+return{etat,vibrer,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
 }

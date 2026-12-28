@@ -10,7 +10,12 @@ export function ondes(){if(nT)return nT;let g=991;const H=(a,b)=>a+((g=(g*16807)
 
 export const MOMENTS={jour:{h:'#4f8fd0',b:'#cfe3ef',m:'#4a6a48',brume:'#c3d6df',sol:['#fff0d2',2.6,[-14,20,10]],hemi:['#dfeaf6','#7c7a5c',1.7],et:0,lune:['#fff4d8',.7,[-.5,.62,-.6]]},
  soir:{h:'#23365e',b:'#f0905a',m:'#1b2430',brume:'#8a6a64',sol:['#ffa468',2.2,[-20,8,9]],hemi:['#b3a9c4','#5a4c40',1.8],et:.35,lune:['#ffb070',.9,[-.75,.16,.62]]},
- nuit:{h:'#050a18',b:'#1a2a48',m:'#04070d',brume:'#0d1524',sol:['#a9c0ff',1.1,[10,16,6]],hemi:['#7288bd','#2a2b33',1.2],et:1,lune:['#dfe8ff',1,[.42,.48,.77]]}};
+ nuit:{h:'#050a18',b:'#1a2a48',m:'#04070d',brume:'#0d1524',sol:['#a9c0ff',1.1,[10,16,6]],hemi:['#7288bd','#2a2b33',1.2],et:1,lune:['#dfe8ff',1,[.42,.48,.77]]},
+ matin:{h:'#5a7fb4',b:'#ffc9a0',m:'#26323a',brume:'#b9a9a6',sol:['#ffc79a',1.9,[19,8,10]],hemi:['#c3c6dc','#5f5a4c',1.7],et:.12,lune:['#ffd0a0',.8,[.78,.15,-.6]]}};
+/* entre deux moments : les couleurs se mêlent ; un astre se couche avant que l’autre se lève */
+const cA=new THREE.Color(),cB=new THREE.Color(),mel=(a,b,t)=>'#'+cA.set(a).lerp(cB.set(b),t).getHexString(),ORDRE=['jour','soir','nuit','matin'];
+export function fondu(h){const i=Math.floor(h)%4,f=h-Math.floor(h),x=Math.max(0,Math.min(1,(f-.35)/.65)),t=x*x*(3-2*x),a=MOMENTS[ORDRE[i]],b=MOMENTS[ORDRE[(i+1)%4]],n=(p,q)=>p+(q-p)*t,saute=i>0,creux=saute?Math.pow(Math.abs(2*t-1),.8)*.92+.08:1,dir=(p,q)=>saute?(t<.5?p:q):p.map((v,j)=>n(v,q[j]));
+ return{h:mel(a.h,b.h,t),b:mel(a.b,b.b,t),m:mel(a.m,b.m,t),brume:mel(a.brume,b.brume,t),sol:[mel(a.sol[0],b.sol[0],t),n(a.sol[1],b.sol[1])*creux,dir(a.sol[2],b.sol[2])],hemi:[mel(a.hemi[0],b.hemi[0],t),mel(a.hemi[1],b.hemi[1],t),n(a.hemi[2],b.hemi[2])],et:n(a.et,b.et),lune:[mel(a.lune[0],b.lune[0],t),n(a.lune[1],b.lune[1])*creux,dir(a.lune[2],b.lune[2])],nuit:n(i===2?1:0,i===1?1:0),nom:ORDRE[t<.5?i:(i+1)%4],noir:n([0,.55,1,.5][i],[0,.55,1,.5][(i+1)%4])}}
 
 /* une rivière qui coule dans sa direction, avec de l’écume dans les rapides ; attributs : prof (mètres d’eau), cour (sens du courant, xz), rap (0 à 1) */
 export function matEau(){const m=new THREE.ShaderMaterial({transparent:true,fog:true,uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{n:{value:null},t:{value:0},bas:{value:new THREE.Color()},hautc:{value:new THREE.Color()},fond:{value:new THREE.Color()},luneD:{value:V(0,.5,-1)},luneC:{value:new THREE.Color()}}]),
@@ -48,7 +53,7 @@ float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9988,.9992,l)*mix(1.6,1.1,nuit)+
 #include <colorspace_fragment>
 }`}));o.renderOrder=-10;o.frustumCulled=false;return o}
 /* règle le ciel, l’eau pis les lumières selon le moment */
-export function regler(moment,{ciel,eau,soleil,hemi,fog}){const o=MOMENTS[moment]||MOMENTS.jour,c=ciel.material.uniforms;c.h.value.set(o.h);c.b.value.set(o.b);c.et.value=o.et;c.ld.value.fromArray(o.lune[2]);c.lc.value.set(o.lune[0]).multiplyScalar(o.lune[1]);c.nuit.value=moment==='nuit'?1:0;
+export function regler(moment,{ciel,eau,soleil,hemi,fog}){const o=typeof moment==='object'?moment:MOMENTS[moment]||MOMENTS.jour,c=ciel.material.uniforms;c.h.value.set(o.h);c.b.value.set(o.b);c.et.value=o.et;c.ld.value.fromArray(o.lune[2]);c.lc.value.set(o.lune[0]).multiplyScalar(o.lune[1]);c.nuit.value=o.nuit??(moment==='nuit'?1:0);
  if(eau){const e=eau.uniforms;e.bas.value.set(o.b);e.hautc.value.set(o.h);e.fond.value.set(o.m);e.luneD.value.fromArray(o.lune[2]);e.luneC.value.set(o.lune[0]).multiplyScalar(o.lune[1])}
  if(soleil){soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1]}if(hemi){hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]}if(fog)fog.color.set(o.brume);return o}
 
