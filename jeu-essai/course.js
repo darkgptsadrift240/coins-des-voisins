@@ -1,8 +1,9 @@
 /* Les règles de la course : gommes, usure, essence, dégâts, points de performance (PP) pis les setups. Tout est maison, réglé pour la conduite de ce jeu-ci. */
+import {NEUF} from './degats.js?v=2612280323';
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* clé, nom, lettre, couleur, adhérence, vitesse d’usure, température idéale */
 export const GOMMES={t:['Tendre','T','#ff4b3a',1.07,1.9,.50],m:['Moyenne','M','#f3c64a',1,1,.55],d:['Dure','D','#eef1f6',.94,.52,.62],g:['Drift','G','#b36bff',.86,.62,.4]};
-export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',usure:1,essence:0,arrets:0,degats:0,penalites:1,ligne:1,aide:1,fantome:1,pp:'libre',ppmax:500,gomme:'m'};
+export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',usure:1,essence:0,arrets:0,degats:1,penalites:1,ligne:1,aide:1,fantome:1,pp:'libre',ppmax:500,gomme:'m'};
 const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],arrets:[0,3],degats:[0,2],penalites:[0,1],ligne:[0,1],aide:[0,1],fantome:[0,1],ppmax:[380,720]};
 export function options(o){const r={...OPTIONS};if(o&&typeof o==='object'){for(const c in LIMITES)if(Number.isFinite(+o[c]))r[c]=Math.round(borne(+o[c],...LIMITES[c]));if(['course','essai','drift','tandem'].includes(o.mode))r.mode=o.mode;if(['essais','dernier','premier'].includes(o.grille))r.grille=o.grille;if(['libre','limite','egal'].includes(o.pp))r.pp=o.pp;if(GOMMES[o.gomme])r.gomme=o.gomme}return r}
 /* les points de performance : plus le char est fort, léger, turbo pis collé, plus ça monte */
@@ -18,7 +19,7 @@ export const SETUPS=[['facile','🙂 Débutant','Colle partout, pardonne beaucou
  ['drift','💨 Drift','L’arrière part tout seul, gros braquage',{rp:1,pn:2,df:2,br:1,ap:0,fr:1},'g'],
  ['tandem','🤝 Tandem','Drift stable pour coller l’autre char',{rp:1,pn:0,df:2,br:1,ap:1,fr:1},'g']];
 /* ---------- l’état d’un char en course ---------- */
-export function etatChar(gomme='m',essence=1){return{gomme,pneus:[0,0,0,0],temp:.15,essence,caisse:0,moteur:0,panne:false,arrets:0}}
+export function etatChar(gomme='m',essence=1){return{D:NEUF(),gomme,pneus:[0,0,0,0],temp:.15,essence,caisse:0,moteur:0,panne:false,arrets:0}}
 export const usureMoy=e=>(e.pneus[0]+e.pneus[1]+e.pneus[2]+e.pneus[3])/4;
 /* av, ar : adhérence de l’avant pis de l’arrière. Un pneu presque fini lâche d’un coup, comme en vrai */
 const tenue=(u,G,t)=>G[3]*(1-.13*u-.34*Math.max(0,u-.72)/.28)*(t===null?1:1-.10*borne(Math.abs(t-G[5])*1.7-.12));
