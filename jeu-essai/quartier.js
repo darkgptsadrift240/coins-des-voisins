@@ -1,7 +1,7 @@
 /* « Ma rue » : le vrai coin (la rue, les maisons, le relief), cuit d'avance dans q/. Chargé seulement quand on y va. */
 import * as THREE from 'three';
-import {foret} from './foret.js?v=2612280323';
-import {preciser,ligne} from './solrue.js?v=2612280323';
+import {foret} from './foret.js?v=2612280442';
+import {preciser,ligne} from './solrue.js?v=2612280442';
 /* le milieu de la côte, pis de la rue d’en bas */
 const COTE=[[-13.8,134.8],[-13.9,138.1],[-14.2,141.4],[-14.7,144.7],[-15.4,147.9],[-16.6,151.2],[-18.3,154.5],[-20.1,157.8],[-22.1,161.1],[-24.5,164.4],[-26.9,167.6],[-29.1,170.9],[-30.7,174.2],[-32.1,177.5],[-33.2,180.8],[-34.1,184],[-34.6,187.3],[-34.9,190.6],[-35,194]],BAS=[[-92,200],[92,200]];
 
@@ -11,6 +11,8 @@ export const DEPART={x:OX-13.9,z:6,cap:0};
 /* dans ton entrée, face à la maison aux garages de toile */
 export const CHEZ={x:OX+.8,z:1.2,cap:Math.PI};
 const hauteur=(x,z)=>-Math.min(Math.max(0,-17-z),31)*.17+Math.min(Math.max(0,z-13),20)*.08+Math.min(Math.max(0,z-55),10)*.17+Math.min(Math.max(0,z-132),64)*.12;
+/* 1 = pelleté, 0 = la neige reste ; les bords descendent en pente */
+const degage=(x,z)=>{const e=Math.abs(z+15.55+(x+10.5)*-.14)-1.55;return e<0?1:e>.7?0:1-e/.7};
 export const surMaRue=x=>x<OX+200&&x>-3000;
 
 /* la neige sort cuite à facettes : on fond les arêtes douces, les vrais coins restent francs */
@@ -28,7 +30,7 @@ export function quartier(k){
  async function lire(){
   const [infos,liste,bin,obst]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),sceneBin(),fetch('q/obst.bin').then(r=>r.arrayBuffer())]);
   /* la carte des chars : 255 = dur (mur, arbre, clôture), sinon la hauteur de la neige aux 2 cm, par carreau de 20 cm */
-  fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}mou=m}).catch(()=>{});
+  fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}for(let j=0;j<1550;j++){const z=infos.grille.z0+(j+.5)*.2;if(z<-19||z>-12)continue;for(let i=0;i<826;i++){const x=infos.grille.x0+(i+.5)*.2;if(x>-10.7||x<-13.3)continue;const k_=j*826+i;if(m[k_]!==255)m[k_]=Math.round(m[k_]*(1-degage(x,z)))}}mou=m}).catch(()=>{});
   const L=new THREE.TextureLoader(),texs={};
   await Promise.all(liste.map(async t=>{const x=await L.loadAsync('q/'+t.id);x.colorSpace=THREE.SRGBColorSpace;x.flipY=t.flipY;x.wrapS=t.wrapS;x.wrapT=t.wrapT;x.repeat.fromArray(t.repeat);x.offset.fromArray(t.offset);x.anisotropy=4;texs[t.id]=x}));
   const grain=await L.loadAsync('q/grain.jpg');grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(60,60);
@@ -37,6 +39,7 @@ export function quartier(k){
   for(const g of infos.groupes){const n=g.n,P=new Uint16Array(bin,g.p,n*3),No=new Int8Array(bin,g.no,n*3),Co=new Uint8Array(bin,g.c,n*3),pos=new Float32Array(n*3),col=new Float32Array(n*3);
    for(let i=0;i<n*3;i++){pos[i]=g.mn[i%3]+P[i]*g.sc[i%3];col[i]=lin[Co[i]]}
    if(!g.tex&&!g.glass)adoucir(P,No,n);
+   /* devant la vraie porte du garage : l’entrée est pelletée jusqu’à la rue */for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];if(x>-10.75||x<-13.1||y>1.1||y<.012)continue;const d=degage(x,z);if(d>0){pos[i*3+1]=y+(Math.min(y,.02)-y)*d;if(d>.5&&!g.glass){No[i*3]*=1-d;No[i*3+1]=127;No[i*3+2]*=1-d}}}
    let uv=null;if(g.u>=0){const U=new Uint16Array(bin,g.u,n*2);uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=g.um[i%2]+U[i]*g.us[i%2]}
    const cle=[g.tex,g.alpha,g.opacity,g.side,g.em,g.glass,g.sol].join('|');
    let m=mats.get(cle);if(!m){m=new THREE.MeshStandardMaterial({vertexColors:true,map:g.tex?texs[g.tex]:null,roughness:g.glass?.12:g.sol?.95:.82,metalness:g.glass?.8:0,alphaTest:g.alpha||0,transparent:!!g.opacity,opacity:g.opacity||1,side:g.side===2?THREE.DoubleSide:THREE.FrontSide,emissive:g.em||0});if(g.sol){m.normalMap=grain;m.normalScale.set(.7,.7);preciser(m)}mats.set(cle,m)}

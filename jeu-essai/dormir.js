@@ -1,7 +1,7 @@
 /* Ce qui est dans une autre place dort : ta cour, la rivière, le lac, les pistes… pendant que t’es au village, l’ordi s’en occupe plus.
    Tout se réveille dès que tu reviens. */
 import * as THREE from 'three';
-const Z=x=>x>15000?6:x>11400?5:x>3000?4:x>2000?3:x>1200?2:x<-3000?1:x<-400?0:7,B=new THREE.Box3();
+const Z=x=>x>15000?6:x>11400?5:x>3000?4:x>2000?3:x>1200?2:x<-3000?1:x<-400?0:x>700&&x<1150?8:7,B=new THREE.Box3();
 export function dortoir(scene){const lits=new Set(),fixe=new WeakMap();let zone=-1,t=0;const ote=scene.remove;
  scene.remove=function(...L){for(const o of L)if(lits.has(o)){lits.delete(o);o.parent=null;o.dispatchEvent({type:'removed'})}return ote.apply(this,L)};
  /* un groupe posé à zéro peut contenir n’importe quoi : on regarde où sont ses morceaux, une seule fois */

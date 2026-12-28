@@ -1,12 +1,12 @@
 /* Le chemin des poteaux : de Sainte-Brigitte à Beauport par la ligne électrique. Du relief pour vrai, de la bouette, un gué, un p’tit pont, une côte à pic, des roches, pis un winch pour s’en sortir. Tout est inventé pis fait maison. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612280323';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612280442';
 import * as THREE from 'three';
-import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612280323';
-import {soudeur,deuxCotes} from './souder.js?v=2612280323';
-import {personne} from './foule.js?v=2612280323';
-import {tordre} from './autos.js?v=2612280323';
-import {APTITUDE} from './trail.js?v=2612280323';
-import {petite,aPetite} from './horsroute.js?v=2612280323';
+import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612280442';
+import {soudeur,deuxCotes} from './souder.js?v=2612280442';
+import {personne} from './foule.js?v=2612280442';
+import {tordre} from './autos.js?v=2612280442';
+import {APTITUDE} from './trail.js?v=2612280442';
+import {petite,aPetite} from './horsroute.js?v=2612280442';
 export const TX=13200;export const surTrail=x=>x>=11400&&x<15000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const FIN=930,LARG=33,ZG=318,CLE='chezmoi_trail';
@@ -103,7 +103,7 @@ const hud=document.createElement('div');hud.id='trail';hud.hidden=true;const txt
 const bouton=(id,t,f)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=f;b.hidden=true;bar.append(b);return b},bW=bouton('twinch','🪝 Winch',()=>winch?lacherW():treuil()),bL=bouton('tpetite','🐢 P’tite vitesse',()=>{petite.on=!petite.on;dire(petite.on?'🐢 P’tite vitesse : ça grimpe mieux, pis ça retient en descendant':'Grande vitesse',2200)}),bG=bouton('tguy','🪝 Sortir Ti-Guy de là',()=>aider()),bM=bouton('tmoment','☀️ Jour',()=>{const L=['jour','soir','nuit'];choisirMoment(L[(L.indexOf(moment)+1)%3]);bM.textContent={jour:'☀️ Jour',soir:'🌇 Soir',nuit:'🌙 Nuit'}[moment]}),bR=bouton('tdep','🔁 Recommencer',()=>k.partir?.());bM.textContent={jour:'☀️ Jour',soir:'🌇 Soir',nuit:'🌙 Nuit'}[moment];
 const chrono=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 /* ---------- la physique ---------- */
-const CAP={toutterrain:1,quad:1.08,vus:.74,motoneige:.35},capa=c=>APTITUDE[c]?.m??CAP[c]??.44,GARDE={quad:.26,vtt:.30,vttsport:.24,vttcourse:.22,toutterrain:.30,vus:.20,camion:.26,gratte:.28},garde=c=>APTITUDE[c]?.g??GARDE[c]??.15,PNEU=c=>APTITUDE[c]?.r??(c==='toutterrain'?.36:.31);const DEB={toutterrain:.13,quad:.16,vtt:.16,vttsport:.18,vttcourse:.18,camion:.09,gratte:.09};let vp=0,pend=0,patine=0,hp=null,ventre=0,assis=0,lig=null,ligT=0,ligF=0,crisse=0;let etat={m:0,p:0,eau:0},roue=0,tang=0,roul=0,lev=0,vy=0;
+const CAP={toutterrain:1,quad:1.08,vus:.74,motoneige:.35,motosport:.5,mototravail:.4,motoancienne:.25},capa=c=>APTITUDE[c]?.m??CAP[c]??.44,GARDE={quad:.26,vtt:.30,vttsport:.24,vttcourse:.22,toutterrain:.30,vus:.20,camion:.26,gratte:.28},garde=c=>APTITUDE[c]?.g??GARDE[c]??.15,PNEU=c=>APTITUDE[c]?.r??(c==='toutterrain'?.36:.31);const DEB={toutterrain:.13,quad:.16,vtt:.16,vttsport:.18,vttcourse:.18,camion:.09,gratte:.09};let vp=0,pend=0,patine=0,hp=null,ventre=0,assis=0,lig=null,ligT=0,ligF=0,crisse=0;let etat={m:0,p:0,eau:0},roue=0,tang=0,roul=0,lev=0,vy=0;
 function effet(v,e,dt){return vp=effet_(v,e,dt)}
 function effet_(v,e,dt){const x=e.x-TX,z=e.z,s=Math.sin(e.cap),c=Math.cos(e.cap),L=e.l,p=(hauteur(x+s*L,z+c*L)-hauteur(x-s*L,z-c*L))/(2*L),[m,cr]=boue(x,z),tt=capa(e.cle),eauP=surPont(x,z)||Math.abs(z-ZG)>24?0:borne(EAUG-hauteur(x,z),0,1.2);etat={m,p,eau:eauP,cr};Rv=PNEU(e.cle);
  if(winch){return 0}
