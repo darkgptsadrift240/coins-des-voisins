@@ -1,0 +1,16 @@
+# La concession : tout ce qui est à vendre, essayer, faire livrer, pas plus que la cour en prend
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,9531,prep="localStorage.setItem('chezmoi_saison','2');localStorage.setItem('chezmoi_heure','jour')",larg=1000,haut=640);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
+        await ev("()=>{__j.R.setAnimationLoop(null);window.__f=0;__j.allerRoute('route').then(()=>window.__f=1)}");await p.wait_for_function("()=>{__j.avancer(1,.05);return window.__f}",polling=400,timeout=240000)
+        await ev("()=>{const l=__j.chemin.lots().find(l=>l.sorte==='concession');const q=__j.chemin.portes().filter(q=>q.lot===l)[0];__j.voyager(7000+q.x,q.z,l.t+Math.PI);__j.avancer(20,.05)}")
+        B0=await ev("()=>[...document.querySelectorAll('#ract button,#vact button')].map(b=>b.textContent)");ok('le bouton est à la porte',any('à vendre' in x for x in B0),B0)
+        await ev("()=>[...document.querySelectorAll('#ract button,#vact button')].find(b=>b.textContent.includes('à vendre')).click()");n=await ev("()=>[!document.getElementById('vendeur').hidden,document.querySelectorAll('#vendeur .un').length,document.querySelector('#vendeur .te span').textContent]");ok('la liste ouvre',n[0] and n[1]>8,n);await ev("()=>__j.montrer()");await p.screenshot(path='/tmp/w/conc.jpg',type='jpeg',quality=86)
+        tot=await ev("()=>{let t=0;for(const b of document.querySelectorAll('#vendeur .so button')){[...document.querySelectorAll('#vendeur .so button')].find(x=>x.textContent===b.textContent).click();t+=document.querySelectorAll('#vendeur .un').length}return t}");ok('tous les véhicules du catalogue',tot>=26,tot)
+        c0=await ev("()=>__j.items.dehors.length");r=await ev("()=>{const o=[];const S=()=>[...document.querySelectorAll('#vendeur .so button')];S()[3].click();for(let i=0;i<5;i++){const b=[...document.querySelectorAll('#vendeur .un button:last-child')].filter(b=>!b.disabled)[0];b.click();o.push(document.querySelector('#vendeur .te span').textContent)}return o}");c1=await ev("()=>__j.items.dehors.length");print('  ',r,c0,c1);ok('livré dans la cour, jamais plus que le maximum',c1>c0 and r[-1].startswith('3 / 3'),(r,c0,c1))
+        g=await ev("()=>__j.items.dehors.filter(g=>/quad|vtt|cote/.test(g.userData.cle)).map(g=>[g.position.x,g.position.z])");ok('ils sont bien cordés chez nous',len(g)>0 and all(abs(a[0])<12 and abs(a[1])<9 for a in g) and all(((g[i][0]-g[j][0])**2+(g[i][1]-g[j][1])**2)**.5>1.8 for i in range(len(g)) for j in range(i)),g)
+        await ev("()=>{const S=[...document.querySelectorAll('#vendeur .so button')];S[0].click();document.querySelector('#vendeur .un button').click()}");await p.wait_for_function("()=>{__j.avancer(1,.05);return __j.char_.actif()}",polling=300,timeout=40000);ok('l’essai routier part',await ev("()=>document.getElementById('vendeur').hidden"))
+        await ev("()=>{__j.touches.a=1;__j.avancer(30,.05);__j.touches.a=0}");ok('ça roule',await ev("()=>__j.char_.vitesse()")>2)
+        ok('aucune erreur',not er,er[:3]);print(f'{sum(B)}/{len(B)}');await b.close()
+asyncio.run(main())

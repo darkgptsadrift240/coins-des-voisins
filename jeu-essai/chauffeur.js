@@ -45,7 +45,7 @@ export function chauffeur(k){
   arreter(){if(e==='roule'||e==='sort'){k.passager(false);document.body.classList.remove('chauffe')}renvoyer()},
   maj(dt,la){T+=dt;{const h=!o||e!=='roule'&&e!=='sort';if(bS.hidden!==h)bS.hidden=h}if(!o){return}if(!la||!k.circ.tous.includes(o)){this.arreter();return}const p=k.pos(),d=dist(o.x+RX,o.z,p.x,p.z);
    if(e==='vient'){lien+=dt;const fini=o.u>o.q.length-2.6;if(d<9||fini){arret=true;if(o.vit<.2){e='attend';k.klaxon?.(o)}}else arret=false;boutons([['🎩 Ton chauffeur s’en vient',()=>{}],['✕',()=>renvoyer(true)]]);if(lien>90&&d>30){renvoyer();dire('Le chauffeur s’est perdu. Rappelle-le proche d’une rue.',3200)}}
-   else if(e==='attend'||e==='gare'){arret=true;boutons(d<15&&!k.occupe()?[['🎩 Embarquer avec ton chauffeur',embarquer,'fort'],['Laisse faire',()=>renvoyer(true)]]:[]);if(d>420)renvoyer()}
+   else if(e==='attend'||e==='gare'){arret=true;boutons(d<15&&!k.occupe()?[['🎩 Embarquer avec ton chauffeur',embarquer,'fort'],['Laisse faire',()=>renvoyer(true)]]:e==='attend'&&!k.occupe()?[['🎩 Il t’attend à '+Math.round(d/5)*5+' m, approche-toi',()=>{}],['✕',()=>renvoyer(true)]]:[]);if(d>420)renvoyer()}
    else if(e==='roule'||e==='sort'){k.cap(o.cap);
     if(e==='sort'&&o.vit<.15){sortir();return}
     const reste=(o.q.length-1.6-o.u)*4;p.x=RX+o.x;p.z=o.z;if(vire){virer(dt)}else if(tour&&reste<70&&(suite.length||reste<3))enchainer(reste);else if(!tour&&dest&&reste<2.5&&o.vit<.3){parle('arrive');dest=null}

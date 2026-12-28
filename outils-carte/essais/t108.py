@@ -17,7 +17,7 @@ async def main():
             # le taxi
             await ev("()=>{const P=__j.persos.dehors;if(__j.char_.actif())throw 1;window.PL();for(let i=0;i<3;i++)__j.avancer(1,.05);document.getElementById('bparque').click();__j.avancer(3,.05);window.__c=0;__j.appelerChauffeur().then(()=>window.__c=1)}")
             await p.wait_for_function("()=>{for(let i=0;i<6;i++)__j.avancer(1,.05);return __j.chauf.etat.e==='attend'}",polling=30,timeout=90000)
-            await ev("()=>{[...document.querySelectorAll('#chbar button')].find(b=>/Embarquer/.test(b.textContent)).click();__j.avancer(6,.05)}")
+            await ev("()=>{const J=__j;let b=()=>[...document.querySelectorAll('#chbar button')].find(b=>/Embarquer/.test(b.textContent));if(!b()){const o=J.circ.tous.find(o=>/m, approche/.test(document.getElementById('chbar').textContent)&&o.chauffeur)||J.circ.tous.map(o=>[o,Math.hypot(o.x+7000-J.persos.dehors.g.position.x,o.z-J.persos.dehors.g.position.z)]).sort((a,b)=>a[1]-b[1])[0][0];J.voyager(7000+o.x+3,o.z+3,0);J.avancer(4,.05)}b().click();J.avancer(6,.05)}")
             C="()=>{const b=document.getElementById('chsort'),r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{h:b.hidden,t:b.textContent,H:Math.round(r.height),dessus:e===b,pan:!document.getElementById('chpan').hidden}}"
             r=await ev(C);ok(nm+' : dans le taxi, « Débarquer » est là même avec la liste ouverte',not r['h'] and r['H']>=44 and r['dessus'],r)
             await ev("()=>{const b=[...document.querySelectorAll('#chpan button')].find(b=>/tour/i.test(b.textContent));b&&b.click();__j.avancer(160,.05)}")

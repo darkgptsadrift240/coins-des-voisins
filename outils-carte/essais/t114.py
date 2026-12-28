@@ -1,0 +1,11 @@
+# Rentrer son char au garage par la porte, pis le ressortir
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,9542,larg=1000,haut=640);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
+        await ev("()=>{__j.R.setAnimationLoop(null);if(!document.body.classList.contains('marche'))__j.marcher();__j.ajouter('camion');const g=__j.items.dehors.at(-1);g.position.set(-7.4,0,8.6);g.rotation.y=Math.PI;__j.choisir(null);window.G=g;__j.avancer(4,.05)}");await p.wait_for_timeout(1500);n0=await ev("()=>__j.items.dehors.length")
+        await ev("()=>{__j.char_.prendre(G);__j.avancer(4,.05);window.LL=[[G.position.z,G.rotation.y]];__j.touches.a=1;for(let i=0;i<60&&G.position.z>7.6;i++){__j.avancer(1,.04);if(i%6===0)LL.push([+G.position.z.toFixed(2),+G.rotation.y.toFixed(2),+__j.char_.vitesse().toFixed(1)])}__j.touches.a=0;__j.char_.placer(-7.4,7.4,Math.PI);__j.avancer(2,.04)}");print(await ev('()=>LL'));v=await ev("()=>[!document.getElementById('bgarage').hidden,document.getElementById('bgarage').textContent,G.position.z]");ok('le bouton paraît en arrivant en char',v[0] and 'Rentrer' in v[1],v)
+        await ev("()=>document.getElementById('bgarage').click()");await p.wait_for_timeout(1400);await ev("()=>__j.avancer(6,.05)");r=await ev("()=>[__j.items.dehors.length,__j.char_.actif(),__j.items.dehors.includes(G),__j.persos.dehors.g.position.x,__j.persos.dehors.g.position.z,document.getElementById('bgarage').textContent]");ok('rentré : pus dans la cour, je suis à pied devant',r[0]==n0-1 and not r[1] and not r[2] and abs(r[3]+7.4)<.5,(n0,r));ok('le bouton redevient Mon garage','Mon garage' in r[5],r[5])
+        await ev("()=>document.getElementById('bgarage').click()");await p.wait_for_timeout(300);await ev("()=>{[...document.querySelectorAll('#garage .choix button')].find(b=>b.textContent.includes('Pick-up')).click();document.getElementById('gsortir').click()}");ok('je le ressors',await ev("()=>__j.items.dehors.some(g=>g.userData.cle==='camion')"))
+        ok('aucune erreur',not er,er[:3]);print(f'{sum(B)}/{len(B)}');await b.close()
+asyncio.run(main())
