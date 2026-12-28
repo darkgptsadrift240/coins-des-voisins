@@ -2,9 +2,11 @@
 import {NEUF} from './degats.js?v=2612280323';
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* clé, nom, lettre, couleur, adhérence, vitesse d’usure, température idéale */
-export const GOMMES={t:['Tendre','T','#ff4b3a',1.07,1.9,.50],m:['Moyenne','M','#f3c64a',1,1,.55],d:['Dure','D','#eef1f6',.94,.52,.62],g:['Drift','G','#b36bff',.86,.62,.4]};
-export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',usure:1,essence:0,arrets:0,degats:1,penalites:1,ligne:1,aide:1,fantome:1,pp:'libre',ppmax:500,gomme:'m'};
-const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],arrets:[0,3],degats:[0,2],penalites:[0,1],ligne:[0,1],aide:[0,1],fantome:[0,1],ppmax:[380,720]};
+export const GOMMES={t:['Tendre','T','#ff4b3a',1.07,1.9,.50],m:['Moyenne','M','#f3c64a',1,1,.55],d:['Dure','D','#eef1f6',.94,.52,.62],g:['Drift','G','#b36bff',.86,.62,.4],p:['Pluie','P','#3f9dff',.93,1.3,.3]};
+/* l’eau sur la piste (0 à 1) : une slick patauge, une pluie évacue. Une pluie sur le sec fond vite */
+const EAU={t:.42,m:.40,d:.38,g:.30,p:.06};export const mouil=(g,eau)=>1-(EAU[g]??.4)*Math.min(1,eau*1.15);export const useEau=(g,eau)=>g==='p'?1+1.9*(1-Math.min(1,eau*1.6)):1-.35*eau;
+export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',usure:1,essence:0,arrets:0,degats:1,meteo:0,puits:1,radio:1,rembo:0,penalites:1,ligne:1,aide:1,fantome:1,pp:'libre',ppmax:500,gomme:'m'};
+const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],arrets:[0,3],degats:[0,2],meteo:[0,3],puits:[0,1],radio:[0,1],rembo:[0,1],penalites:[0,1],ligne:[0,1],aide:[0,1],fantome:[0,1],ppmax:[380,720]};
 export function options(o){const r={...OPTIONS};if(o&&typeof o==='object'){for(const c in LIMITES)if(Number.isFinite(+o[c]))r[c]=Math.round(borne(+o[c],...LIMITES[c]));if(['course','essai','drift','tandem'].includes(o.mode))r.mode=o.mode;if(['essais','dernier','premier'].includes(o.grille))r.grille=o.grille;if(['libre','limite','egal'].includes(o.pp))r.pp=o.pp;if(GOMMES[o.gomme])r.gomme=o.gomme}return r}
 /* les points de performance : plus le char est fort, léger, turbo pis collé, plus ça monte */
 const BASE={glisse:415,panda:385,rotor:435,turbo:450,auto:460,coupe:430};
@@ -33,7 +35,9 @@ export const autonomie=(o,L)=>Math.max(2,Math.round([99,16000,9000,5200][o.essen
 export const puissance=(e,o)=>(o.essence&&e.essence<=0?.28:1)*(1-.28*e.moteur)*(o.essence?1.02-.05*e.essence:1);
 export const vitesseMax=e=>1-.16*e.moteur-.06*e.caisse;
 /* la durée d’un arrêt selon ce qu’on fait */
-export const dureeArret=({pneus,essence,reparer},e,o)=>Math.max(1.2,(pneus?3.4:0)+0,(o.essence&&essence>e.essence?(essence-e.essence)*7:0))+(reparer?(e.caisse+e.moteur)*3.2:0)+.5;
+/* temps réels : quatre roues à deux changeurs, 13 s ; le gaz coule à 2,3 L/s, en même temps */
+export const partsArret=({pneus,essence},e,o)=>({dp:pneus?(o.puits?11.6:3.0):0,ess:o.essence&&essence>e.essence?(essence-e.essence)*(o.puits?26:7):0});
+export const dureeArret=({pneus,essence,reparer},e,o)=>o.puits?(q=>Math.max(2.2,q.dp?q.dp+1.6:0,q.ess?q.ess+1.4:0))(partsArret({pneus,essence},e,o)):Math.max(1.2,(pneus?3.4:0)+0,(o.essence&&essence>e.essence?(essence-e.essence)*7:0))+(reparer?(e.caisse+e.moteur)*3.2:0)+.5;
 export function servir(e,{pneus,essence,reparer,gomme}){if(pneus){e.pneus=[0,0,0,0];e.gomme=gomme;e.temp=.2}if(essence>e.essence)e.essence=essence;if(reparer)e.caisse=e.moteur=0;e.arrets++}
 export const NOMS=['Ti-Guy','Ginette','Johnny','Manon','Réjean','Lucie','Gaétan'];
 export const NIVEAUX=[['🙂 Relax',.74],['😎 Moyen',.84],['🔥 Fort',.93],['🏆 Pro',1.0]];

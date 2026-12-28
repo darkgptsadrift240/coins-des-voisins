@@ -25,7 +25,7 @@ export const creux=(t,x,z)=>t.lac&&t.eLac(x,z)<1.3?-2.4:0;
 
 /* ---------- la foule ---------- */
 let imFoule=null;const texFoule=()=>imFoule||(imFoule=(()=>{const x=new THREE.TextureLoader().load('m/piste/foule.webp');x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=4;return x})());
-function foule(L){const g=new THREE.PlaneGeometry(1.2,2.073);g.translate(0,1.036,0);const o={t:{value:0},ex:{value:.1}},m=new THREE.MeshLambertMaterial({map:texFoule(),alphaTest:.42,side:THREE.DoubleSide});
+export function foule(L){const g=new THREE.PlaneGeometry(1.2,2.073);g.translate(0,1.036,0);const o={t:{value:0},ex:{value:.1}},m=new THREE.MeshLambertMaterial({map:texFoule(),alphaTest:.42,side:THREE.DoubleSide});
  m.onBeforeCompile=s=>{s.uniforms.t=o.t;s.uniforms.ex=o.ex;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 qui;uniform float t,ex;').replace('#include <uv_vertex>',`#include <uv_vertex>
  float env=fract(sin(qui.y*37.1+floor(t*.23+qui.y*7.))*91.7);float debout=step(1.-ex*.97,env*.75+qui.z*.25);float bat=step(.5,fract(t*(1.1+qui.z*.5)+qui.y*3.));float rg=debout>.5?(ex>.45?2.+bat:1.+bat*step(.5,qui.z)):0.;
  vMapUv=vec2((qui.x+uv.x)/16.,1.-(rg+1.-uv.y)/4.);`).replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',`vec3 ip=(modelMatrix*instanceMatrix[3]).xyz;vec2 vd=normalize(cameraPosition.xz-ip.xz);float pro=step(2.3,distance(cameraPosition,ip+vec3(0.,.9,0.)));vec3 transformed=pro*vec3(vd.y*position.x,position.y+debout*ex*.10*abs(sin(t*5.+qui.y*20.)),-vd.x*position.x);`)};
