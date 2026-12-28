@@ -1,15 +1,16 @@
 /* Le derby de démolition du village : une arène de bouette, des vieux bazous renforcés, pis le dernier qui roule gagne.
    Aucune arme, personne se fait mal : c’est de la tôle contre de la tôle. La mécanique des coups est dans corps2d.js, les dommages dans degats.js, la tôle dans morceaux.js. */
 import * as THREE from 'three';
-import {vehicule} from './vehicules.js?v=2612280828';
-import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe} from './degats.js?v=2612280828';
-import {touche,cogner,mur,pneus,inertie} from './corps2d.js?v=2612280828';
-import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612280828';
-import {croquis} from './croquis.js?v=2612280828';
-import {poudre,fumer} from './poudre.js?v=2612280828';
-import {tas,toile,ecrit} from './tas.js?v=2612280828';
-import {foule} from './paddock.js?v=2612280828';
-import {matSol,plantes} from './nature.js?v=2612280828';
+import {vehicule} from './vehicules.js?v=2612280925';
+import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe} from './degats.js?v=2612280925';
+import {touche,cogner,mur,pneus,inertie} from './corps2d.js?v=2612280925';
+import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612280925';
+import {croquis} from './croquis.js?v=2612280925';
+import {poudre,fumer} from './poudre.js?v=2612280925';
+import {tas,toile,ecrit} from './tas.js?v=2612280925';
+import {foule} from './paddock.js?v=2612280925';
+import {matSol,plantes} from './nature.js?v=2612280925';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612280925';
 export const surDerby=x=>x>15000&&x<18000;
 const X0=16500,LX=42,LZ=28,RC=15,PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,ang=e=>Math.atan2(Math.sin(e),Math.cos(e));
 /* à quelle distance du mur : négatif en dedans */
@@ -43,7 +44,7 @@ export function derby(k){const{scene,dire}=k,petit=matchMedia('(max-width:820px)
   G.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false});pou=poudre(scene,petit?170:420)}
  /* ---------- les bazous ---------- */
  const peindreNumero=(V_,n,c)=>{const t=toile(256,256,(x,w)=>{x.clearRect(0,0,w,w);x.fillStyle=c;x.globalAlpha=.94;x.beginPath();x.arc(128,128,112,0,7);x.fill();x.globalAlpha=1;ecrit(x,String(n),128,136,170,'#111',210,'900','"Arial Black",system-ui,sans-serif')}),m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});const g=new THREE.PlaneGeometry(.78,.78);g.rotateX(-PI/2);const o=new THREE.Mesh(g,m);o.name='roue-numero';/* sur le toit */o.position.set(0,V_.h+.012,-.05);o.rotation.y=PI;V_.g.add(o)};
- async function preparer(){for(const b of B)b.V.ote();B=[];const ordre=[...BAZOUS].sort(()=>Math.random()-.5),n=OPT.autres;for(let i=0;i<n;i++){const[m,kg,hp]=ordre[i%ordre.length],co=PEINT[(i*3+1)%PEINT.length];let V_;try{V_=await vehicule(m,{coul:co,ombre:!petit})}catch(e){continue}const bon=V_.asseoir(i*7+3);if(bon){V_.g.remove(bon)}const{bonhomme}=await import('./bonshommes.js?v=2612280323');if(bon){const q=bonhomme({casque:PEINT[(i*3+4)%PEINT.length],linge:'#22252b'});q.position.copy(bon.position);V_.g.add(q)}/* les vitres sont enlevées, comme dans un vrai derby */V_.g.traverse(o=>{if(o.isMesh&&/^vitre/.test(o.material.name))o.visible=false});peindreNumero(V_,(i*17+7)%90+9,['#ffffff','#ffd36b','#9fe3ff'][i%3]);G.add(V_.g);const P=hp/kg*150,m_=kg+180,L=V_.L/2,l=V_.l/2*.94;B.push({V:V_,nom:NOMS[i],teinte:co,D:NEUF(),tole:tolerie(V_.g),c:{x:0,z:0,cap:0,vx:0,vz:0,w:0,m:m_,L,l,I:inertie(m_,L,l)},P,a0:3.1,style:['fonce','recule','fonce','esquive','recule'][i%5],etat:'cherche',t:0,colle:0,pts:0,coup:0,vivant:true,eau:88,eff:null,mou:0})}}
+ async function preparer(){for(const b of B)b.V.ote();B=[];const ordre=[...BAZOUS].sort(()=>Math.random()-.5),n=OPT.autres;for(let i=0;i<n;i++){const[m,kg,hp]=ordre[i%ordre.length],co=PEINT[(i*3+1)%PEINT.length];let V_;try{V_=await vehicule(m,{coul:co,ombre:!petit})}catch(e){continue}const bon=V_.asseoir(i*7+3);if(bon){V_.g.remove(bon)}const{bonhomme}=await import('./bonshommes.js?v=2612280323');if(bon){const q=bonhomme({casque:PEINT[(i*3+4)%PEINT.length],linge:'#22252b'});q.position.copy(bon.position);V_.g.add(q)}/* les vitres sont enlevées, comme dans un vrai derby */V_.g.traverse(o=>{if(o.isMesh&&/^vitre/.test(o.material.name))o.visible=false});peindreNumero(V_,(i*17+7)%90+9,['#ffffff','#ffd36b','#9fe3ff'][i%3]);{const e=k.rendu&&envD(k.rendu,moment,0,'#4a3322');if(e)refleter(V_.g,e,.8)}G.add(V_.g);const P=hp/kg*150,m_=kg+180,L=V_.L/2,l=V_.l/2*.94;B.push({V:V_,nom:NOMS[i],teinte:co,D:NEUF(),tole:tolerie(V_.g),c:{x:0,z:0,cap:0,vx:0,vz:0,w:0,m:m_,L,l,I:inertie(m_,L,l)},P,a0:3.1,style:['fonce','recule','fonce','esquive','recule'][i%5],etat:'cherche',t:0,colle:0,pts:0,coup:0,vivant:true,eau:88,eff:null,mou:0})}}
  function placerTous(){const n=B.length+1,tout=[moi,...B];tout.forEach((b,i)=>{const a=i/n*6.283+PI/2,x=Math.cos(a)*(LX-9),z=Math.sin(a)*(LZ-7),cap=Math.atan2(x,z);/* le derrière vers le milieu, comme au vrai départ */if(b===moi){k.placer(X0+x,z,cap)}else{Object.assign(b.c,{x,z,cap,vx:0,vz:0,w:0});poser(b,0)}})}
  function poser(b,dt){const c=b.c,g=b.V.g;g.position.set(c.x,0,c.z);const e=b.eff;g.rotation.set(e?e.pique:0,c.cap,(e?e.penche:0)+bo(-(c.w||0)*(c.f||0)*.004,-.05,.05),'YXZ');b.V.tourner((c.f||0)*dt);b.V.braquer(b.vo*.5||0)}
  /* ---------- les coups ---------- */
@@ -68,10 +69,11 @@ export function derby(k){const{scene,dire}=k,petit=matchMedia('(max-width:820px)
   el('p',pan,{textContent:'La cage prêtée sert juste ici. Pour en avoir une à toi partout, c’est « Renforts » dans ton garage : ça protège, mais ça pèse.'});bt('🏠 Rentrer chez moi','',()=>{pan.hidden=true;k.rentrer()});pan.hidden=false;pan.scrollTop=0}
  function eclairer(){k.air.entrer(moment);k.air.lumiere(moment==='jour'?1:1.6);if(moment!=='jour'&&!k.phares.on())k.phares.mettre();if(G)G.userData.mf.color.set(moment==='jour'?'#9da2a8':'#fff7e0');pou?.lumiere(moment==='jour'?1:moment==='soir'?.75:.5)}
  /* ---------- la partie ---------- */
- const neufMoi=()=>{moi?.tole?.neuf();const o=k.objet?.();moi={moi:true,D:NEUF(),tole:o?tolerie(o.userData.int||o):null,eff:null,c:{x:0,z:0,cap:0,vx:0,vz:0},pts:0,coup:0,vivant:true,nom:'Toi',eau:88};return moi};
+ let monRef=null,mRef='';const neufMoi=()=>{moi?.tole?.neuf();const o=k.objet?.();moi={moi:true,D:NEUF(),tole:o?tolerie(o.userData.int||o):null,eff:null,c:{x:0,z:0,cap:0,vx:0,vz:0},pts:0,coup:0,vivant:true,nom:'Toi',eau:88};return moi};
  async function partir(){pan.hidden=true;phase='attend';balayer_();rangs=[];fin=null;neufMoi();dire('Les bazous s’en viennent…',2500);await preparer();if(!la)return;moi.dg={get D(){return moi.D},tole:moi.tole,eff:null,reel:[1.0,1.75][OPT.reel],renf:0,apres(r){moi.eff=effetsD(moi.D);for(const[c,n]of r.L)if(!/^mir/.test(c)){dire(n,2600);break}}};placerTous();T=0;dep=4.2;phase='depart';k.debut?.();hud.hidden=map.hidden=false}
  function finir(){phase='fini';for(const b of[moi,...B])if(b.vivant&&!rangs.includes(b))rangs.unshift(b);const r=rangs.indexOf(moi)+1,n=rangs.length,p=Math.round((n-r+1)/n*320*[1,1.35,1.8][OPT.niveau]+moi.pts*.8),g=k.gagner?.(p)||p;setTimeout(()=>{if(la)panneau((r===1?'🏆 T’es le dernier debout !':'💥 '+r+(r===1?'ᵉʳ':'ᵉ')+' sur '+n)+' · +'+Math.round(g)+' points',rangs)},1800);if(r===1){G.userData.foule.ex.value=1;vagues=6}}
- function maj(p,dt){const ici=surDerby(p.x);if(ici!==la){la=ici;document.body.classList.toggle('circuit',la);document.body.classList.toggle('derby',la);if(la){batir();G.visible=true;eclairer()}else{moi?.tole?.neuf();moi=null;for(const b of B)b.V.ote();B=[];phase='';hud.hidden=map.hidden=pan.hidden=true;gros.textContent='';croq?.cacher();balayer_();if(G)G.visible=false;pou?.vider();k.air.sortir()}}if(!la)return;
+ function maj(p,dt){const ici=surDerby(p.x);if(ici!==la){la=ici;document.body.classList.toggle('circuit',la);document.body.classList.toggle('derby',la);if(la){batir();G.visible=true;eclairer()}else{sansReflet(monRef);monRef=null;moi?.tole?.neuf();moi=null;for(const b of B)b.V.ote();B=[];phase='';hud.hidden=map.hidden=pan.hidden=true;gros.textContent='';croq?.cacher();balayer_();if(G)G.visible=false;pou?.vider();k.air.sortir()}}if(!la)return;
+  {const o=k.objet?.();if(k.rendu&&(o!==monRef||moment!==mRef)){if(o!==monRef)sansReflet(monRef);monRef=o;mRef=moment;const e=envD(k.rendu,moment,0,'#4a3322');if(e){refleter(o,e,.8);for(const b of B)refleter(b.V.g,e,.8)}}}
   T+=dt;k.air.maj(p.x,p.z,T);for(const q of G.userData.gyro||[])q.maj(dt);{const u=G.userData.foule;u.t.value=T;vagues=Math.max(0,vagues-dt);u.ex.value+=((vagues>0?1:phase==='roule'?.30:.12)-u.ex.value)*Math.min(1,dt*1.4)}morceauxDans(scene);volent(dt);pou.maj(dt,k.cam());if(gros.textContent&&gros.className==='p'&&T>grosT)gros.textContent='';
   if(!moi||!phase||phase==='attend')return;const M=k.masse();if(M)Object.assign(moi.c,M,{x:M.x-X0});
   if(phase==='depart'){const a=Math.ceil(dep-.6);dep-=dt;gros.className='';const n=dep<=0?'GO !':a>0&&a<=3?String(a):'';if(gros.textContent!==n){gros.textContent=n;if(n)k.sons?.bip(n==='GO !'?1040:520,n==='GO !'?.55:.2,.2)}if(dep<=0){phase='roule';T=0;moi.coup=0;for(const b of B)b.coup=0;setTimeout(()=>{if(gros.textContent==='GO !')gros.textContent=''},900);vagues=2.5}}

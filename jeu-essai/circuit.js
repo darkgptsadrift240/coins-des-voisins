@@ -1,30 +1,31 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {regimeSimple} from './boite.js?v=2612280828';
-import {TRACES,AUTOUR} from './traces.js?v=2612280828';
-import {ambiance} from './ambiance.js?v=2612280828';
-import {matSol,plantes} from './nature.js?v=2612280828';
-import {asseoir} from './bonshommes.js?v=2612280828';
-import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2612280828';
-import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2612280828';
-import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612280828';
-import {croquis} from './croquis.js?v=2612280828';
-import {surDerby} from './derby.js?v=2612280828';
-import {meteo as meteoP} from './meteo.js?v=2612280828';
-import {MOMENTS} from './nature.js?v=2612280828';
-import {mouiller,uEau,uCiel,uHeure,bruitPluie} from './mouille.js?v=2612280828';
-import {poudre,fumer} from './poudre.js?v=2612280828';
-import {realisateur} from './realisateur.js?v=2612280828';
-import {radio} from './radio.js?v=2612280828';
-import {equipe} from './equipe.js?v=2612280828';
-import {telemetrie} from './telemetrie.js?v=2612280828';
-import {reel} from './specs.js?v=2612280828';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2612280828';
-import {stand} from './stand.js?v=2612280828';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612280828';
+import {regimeSimple} from './boite.js?v=2612280925';
+import {TRACES,AUTOUR} from './traces.js?v=2612280925';
+import {ambiance} from './ambiance.js?v=2612280925';
+import {matSol,plantes} from './nature.js?v=2612280925';
+import {asseoir} from './bonshommes.js?v=2612280925';
+import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2612280925';
+import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2612280925';
+import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612280925';
+import {croquis} from './croquis.js?v=2612280925';
+import {surDerby} from './derby.js?v=2612280925';
+import {meteo as meteoP} from './meteo.js?v=2612280925';
+import {MOMENTS} from './nature.js?v=2612280925';
+import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2612280925';
+import {poudre,fumer} from './poudre.js?v=2612280925';
+import {realisateur} from './realisateur.js?v=2612280925';
+import {radio} from './radio.js?v=2612280925';
+import {equipe} from './equipe.js?v=2612280925';
+import {telemetrie} from './telemetrie.js?v=2612280925';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612280925';
+import {reel} from './specs.js?v=2612280925';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2612280925';
+import {stand} from './stand.js?v=2612280925';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612280925';
 export const surCircuit=x=>x>15000;
-export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5],['derby','💥 Arène du Village','derby de démolition','La bouette, les vieux bazous, pis le dernier qui roule gagne',0,0]];
+export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5],['rallye','🏔️ Rallye du Coin','six spéciales · 2 à 4 km','De vrais chemins de campagne, un copilote, pis le chrono',0,0],['derby','💥 Arène du Village','derby de démolition','La bouette, les vieux bazous, pis le dernier qui roule gagne',0,0]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const petit=matchMedia('(max-width:820px)').matches;
 /* ---------- la géométrie de la piste ---------- */
@@ -128,7 +129,8 @@ function amorcer(i){etat={i,av:i,prog:i>T.n/2?-(T.n-i)*T.pas:i*T.pas,tours:0,deb
 let pluie=0,eau=0,graineM=0,tM=0,meteoD=null,pou=null,equi=null;const bruitP=bruitPluie(),REA=realisateur(),RAD=radio(t=>{if(la&&jeu)dire(t,3600)}),TL=telemetrie();let RB=[],tRB=0;
 const prevue=t=>[0,.40,.95,Math.max(0,Math.min(1,(Math.sin(t/41+graineM)+.7*Math.sin(t/97+graineM*2.3)-.45)*1.1))][O.meteo]||0;
 function neufTemps(){tM=0;for(let i=0;i<40;i++){graineM=Math.random()*20;if(O.meteo!==3||prevue(0)<.02&&prevue(20)<.3)break}pluie=prevue(0);eau=[0,.5,1,0][O.meteo]||0}
-function tempsMaj(dt,p){tM+=dt;const v=prevue(tM);pluie+=(v-pluie)*Math.min(1,dt*.35);eau=Math.max(0,Math.min(1,eau+dt*(pluie>.04?pluie/34*(1.15-eau):-(1+.35*autos.length)/150)));if(O.meteo===1)eau=Math.min(eau,.62);const c=k.cam?.();uEau.value=eau;uHeure.value=temps;uCiel.value.set(moment==='nuit'?'#141c2e':moment==='soir'?'#85778c':pluie>.2?'#8f9ba6':'#aebccb');
+/* la gomme que les pneus laissent : la ligne fonce tour après tour, elle colle un peu plus au sec, pis elle devient glissante sous la pluie */let pJ=null;const effetGomme=()=>{const g=T?.go||0;if(!g||!pJ)return 1;const q=T.proche(pJ.x-X,pJ.z);if(!q||q.d>9)return 1;const l=1-Math.min(1,Math.max(0,Math.abs(q.l-T.o[q.i])-1.1)/1.6);return 1+g*(eau>.25?-.055*l:.028*l-.022*(1-l))};
+function tempsMaj(dt,p){tM+=dt;pJ=p;T.go=Math.max(0,Math.min(1,(T.go??.12)+dt*(pluie>.1?-.004*pluie:.0007*(autos.length+(Math.abs(k.vitesse())>8?1:0)))));uGomme.value=T.go;const v=prevue(tM);pluie+=(v-pluie)*Math.min(1,dt*.35);eau=Math.max(0,Math.min(1,eau+dt*(pluie>.04?pluie/34*(1.15-eau):-(1+.35*autos.length)/150)));if(O.meteo===1)eau=Math.min(eau,.62);const c=k.cam?.();uEau.value=eau;uHeure.value=temps;uCiel.value.set(moment==='nuit'?'#141c2e':moment==='soir'?'#85778c':pluie>.2?'#8f9ba6':'#aebccb');
  if(!meteoD&&(pluie>.01||eau>.01))meteoD=meteoP({scene,petit,fixe:()=>[Math.min(1,pluie*.75+(O.meteo===3?.25:O.meteo?.30:0)+eau*.15),pluie*.20,0,pluie*.62,1],base:()=>(MOMENTS[moment]||MOMENTS.jour).sol[1]});if(meteoD&&c)meteoD.maj(dt,la,c,moment,innerHeight,true);bruitP.maj(k.ctx?.(),la&&jeu&&!document.hidden?pluie*(k.dedansVue?.()?1:.65):0);
  if(!pou)pou=poudre(scene,petit?150:360);pou.lumiere(moment==='nuit'?.4:moment==='soir'?.7:pluie>.3?.8:1);pou.maj(dt,c);
  /* l’eau que les pneus lèvent en arrière */const cx=c?.position.x??p.x,cz=c?.position.z??p.z,lever=(x,z,cap,v)=>{if(eau<.12||v<7||Math.hypot(x-cx,z-cz)>70)return;const S=Math.sin(cap),C=Math.cos(cap);if(Math.random()<dt*v*eau*(petit?1.1:2.4))for(const s of[-1,1])pou.met({x:x-S*1.9+C*.65*s,y:.25,z:z-C*1.9-S*.65*s,vx:S*v*.35+(Math.random()-.5)*1.4,vy:.9+Math.random()*1.2,vz:C*v*.35+(Math.random()-.5)*1.4,t:.35,gros:2.1,vie:.9+.5*eau,coul:'#c9d3db',a:.10+.13*eau,poids:.5,frein:1.6})};
@@ -178,7 +180,7 @@ async function partir(ph){panneau.fermer();vue=null;if(jeu?.phase==='pied'){vie.
 async function partirNet(o){if(!O_)O_=O;O=options({...o.O,mode:'course',autres:0});moment=o.moment;panneau.fermer();vue=null;barreVue();if(jeu?.phase==='pied'){vie.fermer();document.body.classList.remove('apied');k.reprendreChar?.()}neuf();for(const m of modeles)m.v.obj.removeFromParent();for(const a of autos){a.o.removeFromParent();a.jeter?.()}autos=[];let lieu=null,rg=0;for(const j of o.joueurs){const g=grille(T,j.q);if(j.moi){lieu=g;rg=j.q;continue}const v=k.vehicule(j.f.c,j.f.r);if(!v)continue;v.obj.traverse(q=>{if(q.isMesh)q.castShadow=!petit});G.add(v.obj);asseoir(v.obj.children[0],{casque:j.teinte||'#e9e9e6',linge:'#22252b'});const a={id:j.q+1,nid:j.id,net:true,nom:j.nom,char:j.f.c,o:v.obj,int:v.obj.children[0],x:0,z:0,cap:g.cap,teinte:j.teinte,s:0,v:0,l:0,b:0,force:1,ph:0,e:etatChar('m'),arrets:0,stand:0,attente:0,fin:0,pen:0,jeter:()=>v.ote()};surLigne(a,-(T.n-g.i)*T.pas,g.l);a.n={x:a.x,z:a.z,cap:a.cap,vx:0,vz:0,s:a.s,vo:0,fl:0,t:performance.now()};autos.push(a)}
  amorcer(lieu.i);jeu={t:0,tour:0,tours:O.tours,best:lire().tours?.[T.cle]||0,fini:false,pts:0,reste:75,pen:0,propre:true,mode:'grille',phase:'grille',dep:99,rangDepart:rg+1,net:o};gros.textContent='';bande.hidden=true;fantome.oublier();k.debut?.();eclairerApres=true;const P={x:X+lieu.x,z:lieu.z,cap:lieu.cap};k.placer(P.x,P.z,P.cap);return P}
 function finNet(){if(O_){O=O_;O_=null}for(const a of autos)if(a.net)a.jeter?.();autos=autos.filter(a=>!a.net);vue=null;barreVue()}
-function quitter(){bTele=false;document.body.classList.remove('tele');tele.hidden=true;E.dg?.tole?.neuf();E.dg=null;for(const a of autos)a.tole?.neuf();balayer_();croq?.cacher();const N=jeu?.net;if(N){finNet();N.parti()}vie.fermer();document.body.classList.remove('apied');jeu=null;vue=null;hud.hidden=bande.hidden=barv.hidden=barp.hidden=true;gros.textContent='';panneau.fermer();for(const a of autos)a.o.removeFromParent();autos=[];fantome.cacher();k.sons?.autres([]);k.sons?.foule(0);$('haut').classList.remove('ouvert')}
+let tRef=0,monRef=null;function quitter(){sansReflet(monRef);monRef=null;bTele=false;document.body.classList.remove('tele');tele.hidden=true;E.dg?.tole?.neuf();E.dg=null;for(const a of autos)a.tole?.neuf();balayer_();croq?.cacher();const N=jeu?.net;if(N){finNet();N.parti()}vie.fermer();document.body.classList.remove('apied');jeu=null;vue=null;hud.hidden=bande.hidden=barv.hidden=barp.hidden=true;gros.textContent='';panneau.fermer();for(const a of autos)a.o.removeFromParent();autos=[];fantome.cacher();k.sons?.autres([]);k.sons?.foule(0);$('haut').classList.remove('ouvert')}
 
 /* ---------- la fin : le classement pis la reprise ---------- */
 function finir(titre,l,gain,table){jeu.fini=true;const p=gain&&k.gagner?.(gain)||0;jeu.apres=jeu.phase;panneau.resultats({titre,l,p,table,dessin:TL.dessin(T)});if(film?.L.length>30){jeu.phase='reprise';jeu.r=Math.max(0,film.L.length-1-24*12);k.debut?.()}else jeu.phase='fini'}
@@ -201,6 +203,8 @@ function conduireAutos(dt,m){const go=jeu&&!(jeu.dep>0),tandem=jeu.phase==='tand
    a.b+=((tournant&&!a.stand?T.k[i]*2.2:0)-a.b)*Math.min(1,dt*3);a.voie=voie;if(go&&!a.stand)user(a.e,O,dt,{dist:a.v*dt*useEau(a.e.gomme,eau),lat:Math.min(1,a.v*a.v*Math.abs(T.k[i])/((T.ay||6)*1.25)),cote:Math.sign(T.k[i]),gl:0,sous:0,fr:vise<a.v-1?1:0,gaz:.8,L:T.L,prudent:.92})}
   if(!go)vise=0;a.gaz=vise>a.v-.4?1:0;a.v+=Math.max(-(T.br||5)*1.25*dt,Math.min((go?(calP?Math.max(.3,Math.min(calP.a0,calP.P/Math.max(1,a.v))-calP.D*a.v*a.v):3)*(.96+.10*a.force)*fort:0)*dt,vise-a.v));a.v=Math.max(0,a.v);const l0=a.l,vo=a.voie||2.6;a.l+=Math.max(-vo*dt,Math.min(vo*dt,l-a.l))*Math.min(1,a.v/6);a.pente=Math.atan2(a.l-l0,Math.max(.05,a.v*dt))*.8;a.s+=a.v*dt;placer(a,a.b);a.int?.userData.rouler?.(a.v*dt,THREE.MathUtils.clamp(T.k[(i+3)%n]*14-a.b*1.1,-1,1));a.int?.userData.lumieres?.(moment==='jour'?0:1,false,vise<a.v-1);
   if(Math.abs(a.b)>.2&&a.v>6&&tandem){const s=Math.sin(a.cap),c=Math.cos(a.cap),vx=Math.sin(a.dir)*a.v,vz=Math.cos(a.dir)*a.v;for(const q of[-1,1])if(Math.random()<dt*34)k.fumee(X+a.x+q*.62*c-1.2*s,.14,a.z-q*.62*s-1.2*c,vx,vz,Math.min(1,Math.abs(a.b)*1.6))}}}
+/* à la télé pis comme spectateur, l’oreille est à la caméra : on les entend arriver, passer pis s’en aller */
+let oX=null,oZ=0,oV=[0,0];const oD=new THREE.Vector3();function ecouter(dt){const c=k.cam?.();if(!c)return;const p=c.position;if(oX!==null&&dt>0&&Math.hypot(p.x-oX,p.z-oZ)<6){const f=Math.min(1,dt*8);oV[0]+=((p.x-oX)/dt-oV[0])*f;oV[1]+=((p.z-oZ)/dt-oV[1])*f}else oV=[0,0];oX=p.x;oZ=p.z;c.getWorldDirection(oD);sonsAutres(p,Math.atan2(oD.x,oD.z),oV)}
 /* ce qu’on entend des autres */
 function sonsAutres(p,cap,moi){if(!k.sons)return;const L=[];for(const a of autos){const dx=a.x-(p.x-X),dz=a.z-p.z,d=Math.hypot(dx,dz);if(d>150)continue;const vx=Math.sin(a.dir)*a.v-moi[0],vz=Math.cos(a.dir)*a.v-moi[1];L.push({id:a.id,char:a.char,part:a.attente>0&&a.stand===1&&a.v<.3?.05:regimeSimple(a,a.v/29.7,a.gaz??1),gaz:a.gaz??1,d,vr:(dx*vx+dz*vz)/Math.max(1,d),cote:-(dx*Math.cos(cap)-dz*Math.sin(cap))/Math.max(4,d),glisse:Math.abs(a.b)>.25?Math.min(1,Math.abs(a.b)*1.5):0})}L.sort((a,b)=>a.d-b.d);k.sons.autres(L.slice(0,petit?2:4))}
 
@@ -215,7 +219,7 @@ function ligneIdeale(on){if(!T)return;if(on&&!T.ligne){const g=new THREE.Color('
 
 /* ---------- ce que la course change dans mon char ---------- */
 let moiPuits=false,dernierX=null,coupe=null,contactT=0;
-function course(){if(!la||!T||!jeu)return null;const a0_=adherence(E),W_=mouil(E.gomme,eau)*(/* l’aquaplanage */E.gomme!=='p'&&eau>.7&&Math.abs(k.vitesse())>24?.86:1),a={av:a0_.av*W_,ar:a0_.ar*W_},r=reglePP(O,k.pp?.(O.gomme)||470),libre=['drift','tandem'].includes(jeu.phase);let aide=0;if(O.aide&&!libre&&!moiPuits){const g=Math.sqrt(1.06*a.av),v=k.vitesse(),n=T.n,fr_=(T.br||5)*1.12;let m=99;for(let q=1;q<16;q++){const w=T.vm[(etat.av+q)%n]*g;m=Math.min(m,Math.sqrt(w*w+2*fr_*q*T.pas))}aide=v>m?m:0}
+function course(){if(!la||!T||!jeu)return null;const a0_=adherence(E),W_=mouil(E.gomme,eau)*effetGomme()*(/* l’aquaplanage */E.gomme!=='p'&&eau>.7&&Math.abs(k.vitesse())>24?.86:1),a={av:a0_.av*W_,ar:a0_.ar*W_},r=reglePP(O,k.pp?.(O.gomme)||470),libre=['drift','tandem'].includes(jeu.phase);let aide=0;if(O.aide&&!libre&&!moiPuits){const g=Math.sqrt(1.06*a.av),v=k.vitesse(),n=T.n,fr_=(T.br||5)*1.12;let m=99;for(let q=1;q<16;q++){const w=T.vm[(etat.av+q)%n]*g;m=Math.min(m,Math.sqrt(w*w+2*fr_*q*T.pas))}aide=v>m?m:0}
  return{av:a.av,ar:a.ar,p:puissance(E,O)*r,vm:vitesseMax(E),lim:moiPuits?9.7:0,aide,gomme:{t:'douce',m:'moyenne',d:'dure',g:'drift',p:'pluie'}[E.gomme],ext:pluie>.2?15:22,mouille:eau}}
 function frapper(f){if(!jeu||!enPiste())return;/* les dommages eux autres passent par autos.js, avec l’endroit exact du coup */if(f>.35)jeu.propre=false}
 function punir(s,t){if(!O.penalites||jeu.phase!=='course'||temps<contactT)return;contactT=temps+4;jeu.pen+=s;jeu.propre=false;montrer('🚫 '+t+' : +'+s+' s','r',3.5)}
@@ -268,13 +272,13 @@ return Object.defineProperties(api,Object.getOwnPropertyDescriptors({menu:()=>la
   const x=p.x-X,q=T.proche(x,p.z),r=faits.get(T.cle);
   if(lum[0].visible){const c=vue&&autos[vue.i]?autos[vue.i]:{x,z:p.z},L=r.lampes.map(a=>[a,Math.hypot(a[0]-c.x,a[1]-c.z)]).sort((a,b)=>a[1]-b[1]);lum.forEach((l,i)=>{const a=L[i];if(a)l.position.set(X+a[0][0],11,a[0][1])})}
   {/* le monde crie quand un char passe devant */let e=.1;if(jeu&&T){const p0=T.p[0],pr=[...autos.map(a=>[a.x,a.z,a.v]),...(enPiste()?[[x,p.z,Math.abs(k.vitesse())]]:[])];for(const[a,b,v_]of pr)if(v_>5&&Math.hypot(a-p0.x,b-p0.z)<62)e=Math.max(e,jeu.phase==='course'?.62:.4);if(jeu.go>0||jeu.phase==='fini'||jeu.phase==='reprise')e=1}vie.maj(dt,jeu?.phase==='pied',e)}
-  {const q=!!jeu&&jeu.phase==='tele';if(q!==bTele){bTele=q;document.body.classList.toggle('tele',q);if(!q)tele.hidden=true}}if(!jeu){hud.hidden=true;return}tempsMaj(dt,p);const v=k.vitesse(),D=k.derive?.();mini.hidden=['stand','reprise','fini','pied'].includes(jeu.phase)&&!vue;
+  {const q=!!jeu&&jeu.phase==='tele';if(q!==bTele){bTele=q;document.body.classList.toggle('tele',q);if(!q)tele.hidden=true}}if((tRef-=dt)<0){tRef=1.2;const e=k.rendu&&envD(k.rendu,moment,uEau.value),o=k.objet?.();if(o!==monRef){sansReflet(monRef);monRef=o}if(e){refleter(o,e);for(const a of autos)refleter(a.o,e)}}if(!jeu){hud.hidden=true;return}tempsMaj(dt,p);const v=k.vitesse(),D=k.derive?.();mini.hidden=['stand','reprise','fini','pied'].includes(jeu.phase)&&!vue;
   if(jeu.phase==='reprise'){rejouer(dt);const c=film.vue;if(c)sonsAutres({x:c.x,z:c.z},c.cap,[0,0]);hud.hidden=true;bande.hidden=true;return}
   if(q&&q.d<T.large/2+16){let di=q.i-etat.av;if(di>T.n/2)di-=T.n;if(di<-T.n/2)di+=T.n;if(Math.abs(di)<60){etat.prog+=di*T.pas;etat.av=q.i}m_.l=q.l}m_.v=v;m_.s=etat.prog;moiPuits=!!q&&T.dansPuits(q.i,q.l);if(jeu.phase==='essais'&&!moiPuits)jeu.sorti=true;
   /* le départ */if(jeu.dep>0){const a0=jeu.dep,a=Math.ceil(jeu.dep-.6);jeu.dep=jeu.net?Math.max(0,jeu.net.reste()):jeu.dep-dt;const muet=!['grille','drift','tandem'].includes(jeu.phase),n=muet?'':jeu.dep<=0?'GO !':a>0&&a<=3?String(a):'';if(gros.textContent!==n){gros.textContent=n;if(n&&k.sons)k.sons.bip(n==='GO !'?1040:520,n==='GO !'?.55:.2,.2)}T.feux.forEach((f,i)=>f.material.color.set(jeu.dep<=0?'#2be06a':a<=3-i?'#ff2a1c':'#2a0a0a'));if(jeu.dep<=0){jeu.go=1;if(jeu.phase==='grille')jeu.phase='course'}void a0}else if(jeu.go>0){jeu.go-=dt;if(jeu.go<=0)gros.textContent=''}
   const go=!(jeu.dep>0);if(go&&!jeu.fini)jeu.t=jeu.net?Math.max(0,-jeu.net.reste()):jeu.t+dt;direMoi(dt,x,p.z,v,D);conduireAutos(dt,jeu.phase==='tele'?NaN:etat.prog);
-  if(jeu.phase==='tele'){contacts(dt,p,0);morceauxDans(k.scene);volent(dt);equipeAutos(dt);const a=autos[vue?.i??0];if(a)sonsAutres({x:X+a.x,z:a.z},a.cap,[0,0]);k.sons?.foule(.3);bande.hidden=true;teleMaj(dt);return}
-  if(['stand','fini','pied'].includes(jeu.phase)){hud.hidden=true;sonsAutres(vue?{x:X+autos[vue.i].x,z:autos[vue.i].z}:p,vue?autos[vue.i].cap:k.cap?.()||0,[0,0]);if(jeu.phase==='pied'&&vie.assis)k.sons?.foule(.5);else if(vue){hud.hidden=false;hb.textContent='👀 '+autos[vue.i].nom;h1.textContent=Math.round(autos[vue.i].v*6.2)+' km/h';h2.textContent='';hcl.textContent='';if(temps-badge>.1){badge=temps;dessinMini()}}k.sons?.foule(.25);bande.hidden=true;return}
+  if(jeu.phase==='tele'){contacts(dt,p,0);morceauxDans(k.scene);volent(dt);equipeAutos(dt);ecouter(dt);k.sons?.foule(.3);bande.hidden=true;teleMaj(dt);return}
+  if(['stand','fini','pied'].includes(jeu.phase)){hud.hidden=true;if(vue)ecouter(dt);else sonsAutres(p,k.cap?.()||0,[0,0]);if(jeu.phase==='pied'&&vie.assis)k.sons?.foule(.5);else if(vue){hud.hidden=false;hb.textContent='👀 '+autos[vue.i].nom;h1.textContent=Math.round(autos[vue.i].v*6.2)+' km/h';h2.textContent='';hcl.textContent='';if(temps-badge>.1){badge=temps;dessinMini()}}k.sons?.foule(.25);bande.hidden=true;return}
   contacts(dt,p,v);morceauxDans(k.scene);volent(dt);{const q=monDegat();if(q||croq)(croq||(croq=croquis(document.body))).maj(q&&q.D.coups?q.D:null,k.chaleur?.().etat.eau)}
   /* l’usure, l’essence */{const F=k.effort?.(),dd=dernierX?Math.hypot(p.x-dernierX[0],p.z-dernierX[1]):0;dernierX=[p.x,p.z];if(F&&go&&dd<3&&!jeu.fini){const lat=Math.min(1,Math.abs(F.rot*F.v)/12.5),e0=E.essence;user(E,O,dt,{dist:dd*(k.chaleur?.().eff.use||1)*useEau(E.gomme,eau),lat,cote:Math.sign(F.rot),gl:F.glisse?Math.min(1,Math.abs(F.lat)/6):0,sous:F.sous,fr:F.frein,gaz:F.gaz,L:T.L,herbe:D?.herbe});if(O.essence){const A=autonomie(O,T.L);if(e0*A>1&&E.essence*A<=1)montrer('⛽ Il te reste un tour d’essence','j',4);if(e0>0&&E.essence<=0)montrer('⛽ Panne sèche ! Traîne-toi aux puits','r',6)}if(O.usure&&!jeu.avisP&&usureMoy(E)>.7){jeu.avisP=true;montrer('🛞 Tes pneus achèvent','j',4)}if(usureMoy(E)<.5)jeu.avisP=false}}
   arret(dt,p);equipeAutos(dt);radioMaj(dt,p,v);

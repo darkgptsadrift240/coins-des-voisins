@@ -1,9 +1,10 @@
 /* Les chars de drift, montés pièce par pièce. Carrosseries allégées, sans écussons ni plaques, toutes en CC BY 4.0 :
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
+import {lustrer} from './lustre.js?v=2612280925';
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2612280828';
-import {pentures} from './portes.js?v=2612280828';
+import {monter} from './habitacle.js?v=2612280925';
+import {pentures} from './portes.js?v=2612280925';
 
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze 10 branches','Chrome fumé 5 branches','Grillage or','Laque noire 6 branches'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];
@@ -26,7 +27,7 @@ const lire=f=>bins[f]||(bins[f]=fetch('m/'+f+'.bin').then(r=>{if(!r.ok)throw new
 
 const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.2,...o});
 /* la peinture : la livrée est calculée selon la place sur le char */
-function peinture(u){const m=M('#ffffff',{roughness:.26,metalness:.38,side:THREE.DoubleSide});m.onBeforeCompile=q=>{Object.assign(q.uniforms,u);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;');
+function peinture(u){const m=lustrer(M('#ffffff',{roughness:.26,metalness:.38,side:THREE.DoubleSide}));m.onBeforeCompile=q=>{Object.assign(q.uniforms,u);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vK;uniform vec3 col2;uniform float liv;uniform float sale;uniform float graf;
 float hu(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nu(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hu(i),hu(i+vec2(1,0)),f.x),mix(hu(i+vec2(0,1)),hu(i+vec2(1,1)),f.x),f.y);}

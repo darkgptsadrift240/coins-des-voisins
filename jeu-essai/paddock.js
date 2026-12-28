@@ -1,10 +1,10 @@
 /* Autour de la piste, à pied : le paddock en arrière des garages, les grandes estrades avec du vrai monde, le coin DJ, pis le lac avec sa pisciculture.
    La foule : des photos de nos personnages Rocketbox (MIT) cuites dans une seule image. Les commerces pis les écuries sont inventés. */
 import * as THREE from 'three';
-import {soudeur,mat} from './souder.js?v=2612280828';
-import {matSol,matEau,MOMENTS,vague} from './nature.js?v=2612280828';
-import {truite,ESPECES_T} from './truite.js?v=2612280828';
-import {personne,plusDeGestes} from './foule.js?v=2612280828';
+import {soudeur,mat} from './souder.js?v=2612280925';
+import {matSol,matEau,MOMENTS,vague} from './nature.js?v=2612280925';
+import {truite,ESPECES_T} from './truite.js?v=2612280925';
+import {personne,plusDeGestes} from './foule.js?v=2612280925';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},EAU=-.42;
 export const LAC=[24,18],BORD=1.62;/* demi-axes de l’eau ; jusqu’où va la berge */
 const repere=(ox,oz,a)=>{const c=Math.cos(a),s=Math.sin(a);return{ox,oz,a,m:(x,z)=>[ox+x*c+z*s,oz-x*s+z*c],l:(x,z)=>{const u=x-ox,v=z-oz;return[u*c-v*s,u*s+v*c]}}};
@@ -24,8 +24,8 @@ export function placerPaddock(t){const {p,d,n}=t,s=t.puits.s,W=t.large/2;let m=n
 export const creux=(t,x,z)=>t.lac&&t.eLac(x,z)<1.3?-2.4:0;
 
 /* ---------- la foule ---------- */
-let imFoule=null;const texFoule=()=>imFoule||(imFoule=(()=>{const x=new THREE.TextureLoader().load('m/piste/foule.webp');x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=4;return x})());
-export function foule(L){const g=new THREE.PlaneGeometry(1.2,2.073);g.translate(0,1.036,0);const o={t:{value:0},ex:{value:.1}},m=new THREE.MeshLambertMaterial({map:texFoule(),alphaTest:.42,side:THREE.DoubleSide});
+const imFoule={};const texFoule=(h=false)=>{const c=h?'foule_hiver':'foule';return imFoule[c]||(imFoule[c]=(()=>{const x=new THREE.TextureLoader().load('m/piste/'+c+'.webp');x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=4;return x})())};
+/* hiver : les mêmes gens, avec leurs manteaux pis leurs tuques */export function foule(L,hiver=false){const g=new THREE.PlaneGeometry(1.2,2.073);g.translate(0,1.036,0);const o={t:{value:0},ex:{value:.1}},m=new THREE.MeshLambertMaterial({map:texFoule(hiver),alphaTest:.42,side:THREE.DoubleSide});
  m.onBeforeCompile=s=>{s.uniforms.t=o.t;s.uniforms.ex=o.ex;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 qui;uniform float t,ex;').replace('#include <uv_vertex>',`#include <uv_vertex>
  float env=fract(sin(qui.y*37.1+floor(t*.23+qui.y*7.))*91.7);float debout=step(1.-ex*.97,env*.75+qui.z*.25);float bat=step(.5,fract(t*(1.1+qui.z*.5)+qui.y*3.));float rg=debout>.5?(ex>.45?2.+bat:1.+bat*step(.5,qui.z)):0.;
  vMapUv=vec2((qui.x+uv.x)/16.,1.-(rg+1.-uv.y)/4.);`).replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',`vec3 ip=(modelMatrix*instanceMatrix[3]).xyz;vec2 vd=normalize(cameraPosition.xz-ip.xz);float pro=step(2.3,distance(cameraPosition,ip+vec3(0.,.9,0.)));vec3 transformed=pro*vec3(vd.y*position.x,position.y+debout*ex*.10*abs(sin(t*5.+qui.y*20.)),-vd.x*position.x);`)};
