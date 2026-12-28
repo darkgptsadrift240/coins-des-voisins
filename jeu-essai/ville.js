@@ -1,6 +1,7 @@
 /* Le village des Flocons : tout est inventé. On y va par la rue, à pied ou en char.
    Tout est fusionné par matière pour rester léger sur un téléphone. */
 import * as THREE from 'three';
+import {SAISON} from './terrain.js?v=2612281157';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* les rues : [x1,x2,z1,z2] ; la première est celle devant chez vous */
@@ -12,7 +13,7 @@ export const PLACE=[122,20];
 export const permis=(x,z)=>(Math.abs(x)<9&&z>-8&&z<14.2)||(z>9.8&&z<14.2&&x>-55&&x<66)||dansVillage(x,z);
 /* en char, la neige du bord de la rue se traverse : on cale, on ralentit, mais on passe */
 export const permisAutoVille=(x,z)=>permis(x,z)||(z>6.2&&z<18.6&&x>-55&&x<66&&!(Math.abs(x)<9&&z<9.8));
-export const neigeVille=(x,z)=>{if(dansVillage(x,z)||x<=-55||x>=66)return 0;if(Math.abs(x)<9&&z>-8&&z<12)return 0;const d=Math.abs(z-12)-2.15;return d<=0?0:Math.min(.62,d*.24)};
+export const neigeVille=(x,z)=>{if(SAISON.value>.5||dansVillage(x,z)||x<=-55||x>=66)return 0;if(Math.abs(x)<9&&z>-8&&z<12)return 0;const d=Math.abs(z-12)-2.15;return d<=0?0:Math.min(.62,d*.24)};
 export const bloqueVillage=(x,z,m=0)=>x>50&&obstacles.some(o=>x>o.x1-m&&x<o.x2+m&&z>o.z1-m&&z<o.z2+m);
 export const obstacles=[]; /* {x1,x2,z1,z2} : on ne passe pas au travers */
 export const dansVillage=(x,z)=>x>BORNES.x1&&x<BORNES.x2&&z>BORNES.z1&&z<BORNES.z2;
@@ -31,7 +32,7 @@ export function village(scene,{epinettes}){
  const brique=toile(128,128,(x)=>{x.fillStyle='#b9a99c';x.fillRect(0,0,128,128);for(let j=0;j<8;j++)for(let i=-1;i<4;i++){const v=H(-14,14);x.fillStyle=`rgb(${150+v|0},${70+v*.6|0},${55+v*.5|0})`;x.fillRect(i*32+(j%2)*16+1,j*16+1,30,14)}},1.4,1.4);
  const MURS=['#e9e6df','#8a2f2a','#2f4f6b','#3f5f45','#c9a15a','#5c6066','#a8b9c4','#7a5338'].map((c,i)=>mat('mur'+i,{color:c,map:bardeau,roughness:.85}));
  MURS.push(mat('brique',{color:'#ffffff',map:brique,roughness:.9}));
- const TOIT=mat('toit',{color:'#2d3036',roughness:.8}),NEIGE=mat('neige',{color:'#eef3fa',roughness:.85}),CADRE=mat('cadre',{color:'#f4f2ec',roughness:.6}),
+ const TOIT=mat('toit',{color:'#2d3036',roughness:.8}),NEIGE=mat('neige',{color:SAISON.value>.5?'#6d8447':'#eef3fa',roughness:.9}),CADRE=mat('cadre',{color:'#f4f2ec',roughness:.6}),
   VITRE=mat('vitre',{color:'#22303f',roughness:.12,metalness:.6}),CHAUD=mat('chaud',{color:'#ffd9a0',emissive:'#ffb259',emissiveIntensity:1.1,roughness:.4}),
   PORTES=['#6e1f22','#1f3f5c','#20452f','#4a2f1c'].map((c,i)=>mat('porte'+i,{color:c,roughness:.45})),PIERRE=mat('pierre',{color:'#8d8f93',roughness:.95}),
   BOIS=mat('bois',{color:'#6b4a2f',roughness:.9}),ASPHALTE=mat('entree',{color:'#8b929c',roughness:.95}),METAL=mat('metal',{color:'#2a2d33',roughness:.45,metalness:.7}),

@@ -1,8 +1,8 @@
 /* Le vrai sol d’hiver : asphalte mouillée dans les traces, neige tapée entre les deux, bancs de neige ronds.
    Textures tirées de photos libres (Poly Haven, CC0), mélangées pis usées à la main. */
 import * as THREE from 'three';
-import {SAISON,bruit} from './terrain.js?v=2612281113';
-import {uMeteo} from './meteo.js?v=2612281113';
+import {SAISON,bruit} from './terrain.js?v=2612281157';
+import {uMeteo} from './meteo.js?v=2612281157';
 const TL=new THREE.TextureLoader(),T=new Map();
 export function tex(f,couleur=true,ani=8){if(T.has(f))return T.get(f);const t=TL.load('m/sol/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ani;if(couleur)t.colorSpace=THREE.SRGBColorSpace;T.set(f,t);return t}
 /* casse la répétition : on lit la photo deux fois, à deux grosseurs pis deux angles, mélangées par un bruit lent */
@@ -12,10 +12,23 @@ float nm=mix(mix(n00,n10,nf.x),mix(n01,n11,nf.x),nf.y);vec2 nuv2=mat2(.8,.6,-.6,
 export function neigeMat({pas=1,force=1,couleur='#ffffff',brise=true}={}){const m=new THREE.MeshStandardMaterial({color:couleur,map:tex('neige.jpg'),normalMap:tex('neige_n.jpg',false),roughness:.92});m.normalScale.setScalar(force);m.name='neige';
  if(brise)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',BRISE+`
  vec4 sa=texture2D(map,nuv),sb=texture2D(map,nuv2);diffuseColor*=mix(sa,sb,smoothstep(.3,.7,nm))*(.955+.075*nm);`).replace('#include <normal_fragment_maps>',`vec3 mapN=mix(texture2D(normalMap,nuv).xyz,texture2D(normalMap,nuv2).xyz,smoothstep(.3,.7,nm))*2.-1.;mapN.xy*=normalScale;normal=normalize(tbn*mapN);`)};return m}
+/* l’eau par terre : les ronds des gouttes, pis le reflet du ciel. Sert aussi à la rue de chez vous */
+export const RONDS=`/* les ronds que font les gouttes dans l’eau */vec2 ronds(vec2 p,float t){vec2 c=floor(p),f=fract(p)-.5;float h=fract(sin(dot(c,vec2(12.9,78.2)))*43758.5),k=fract(h*57.3),q=fract(t*(.75+.5*h)+k);vec2 o=(vec2(h,k)-.5)*.5,d=f-o;float l=length(d)+1e-4,z=l-q*.42;return d/l*sin(z*62.)*exp(-abs(z)*22.)*(1.-q)*step(l,.5);}`,REFLET=`#if SA!=0
+if(uMou>.01){/* le reflet : le ciel, pis la ligne noire des arbres et des toits en bas */vec3 I=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz),n=vec3(0.,1.,0.);float pz=vViewPosition.z;
+vec2 on=(texture2D(uBr,vSol*.9+uTe*.05).rg-.5)*.012*rEau;if(uPl>.05&&pz<15.){vec2 r=ronds(vSol*3.1,uTe);
+#if !defined(SHADOWMAP_TYPE_BASIC)
+r+=ronds(vSol*4.3+7.3,uTe*1.1+.4);
+#endif
+on+=r*.085*uPl*rEau*(1.-smoothstep(7.,15.,pz));}
+on+=(vec2(texture2D(uAsp,vSol*.62).g,texture2D(uAsp,vSol*.62+.31).g)-.2)*.30*(1.-rEau);n=normalize(vec3(on.x,1.,on.y));
+vec3 r_=reflect(I,n);r_.y=abs(r_.y);float F=.02+.98*pow(1.-clamp(dot(-I,n),0.,1.),5.),az=textureLod(uBr,normalize(r_.xz+1e-4)*.33+vSol*.0009,1.).r,he=.05+.34*az*az;
+vec3 ci=mix(uCb,uCh,sqrt(clamp(r_.y,0.,1.)));ci=mix(mix(uCb,vec3(.045,.05,.04),.72)*vec3(.62,.64,.58),ci,smoothstep(he-.05-.10*(1.-rEau),he+.03+.12*(1.-rEau),r_.y));
+float fo=mix(.10+.34*rFi,1.,rEau)*uMou;outgoingLight=mix(outgoingLight,ci,clamp(F*fo*mix(.75,1.15,rEau),0.,.92));}
+#endif`;
 /* ---------- la rue, une seule recette pour les quatre saisons ----------
    L’asphalte (photo libre, Poly Haven) lue à deux grosseurs, sa vie par-dessus (fissures, goudron, rapiéçages : m/sol/fissures.webp, fait maison), pis ce que la saison y met :
    neige tapée et traces de roues, sable du printemps, feuilles d’automne, pluie et flaques. */
-const uRoute={uMou:null,uCh:uMeteo.uCh,uCb:uMeteo.uCb,uPl:uMeteo.uPl,uTe:uMeteo.uTe,uFi:{value:null},uAsp:{value:null},uNe:{value:null},uNn:{value:null},uBr:{value:null},uFe:{value:null}};
+export const uRoute={uMou:null,uCh:uMeteo.uCh,uCb:uMeteo.uCb,uPl:uMeteo.uPl,uTe:uMeteo.uTe,uFi:{value:null},uAsp:{value:null},uNe:{value:null},uNn:{value:null},uBr:{value:null},uFe:{value:null}};
 /* largeur, neige l’hiver (0 dégagée … 1 pleine), défauts, lignes, matière (0 asphalte, 1 gravier, 2 terre) */
 const SORTE={grande:{L:9.2,ne:.34,vie:1,li:1,ma:0},petite:{L:6.8,ne:.62,vie:.9,li:0,ma:0},entree:{L:3.4,ne:.86,vie:.25,li:0,ma:1},cour:{L:3.6,ne:.80,vie:.45,li:0,ma:0},piste:{L:2,ne:1,vie:0,li:0,ma:2},stat:{L:0,ne:.22,vie:.7,li:0,ma:0,bo:1},/* les stationnements des commerces : la même asphalte que la rue, avec ses flaques */parc:{L:0,ne:.22,vie:.55,li:0,ma:0},gravier:{L:0,ne:.7,vie:0,li:0,ma:1},tas:{L:0,ne:.55,vie:0,li:0,ma:1}};
 export function rueMat(n){const q=SORTE[n]||SORTE.petite,f=x=>x.toFixed(2),hi=SAISON.value<.5;const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.93,metalness:0,envMapIntensity:.9});m.name=n;m.defines={...m.defines,USE_UV:'',SA:SAISON.value.toFixed(0)};
@@ -23,7 +36,7 @@ export function rueMat(n){const q=SORTE[n]||SORTE.petite,f=x=>x.toFixed(2),hi=SA
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,uRoute);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vSol;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSol=(modelMatrix*vec4(position,1.)).xz-vec2(7000.,0.);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D uFi,uAsp,uNe,uNn,uBr,uFe;uniform float uMou,uPl,uTe;uniform vec3 uCh,uCb;varying vec2 vSol;float rBr=0.,rEau=0.,rNe=0.,rFi=0.;
-/* les ronds que font les gouttes dans l’eau */vec2 ronds(vec2 p,float t){vec2 c=floor(p),f=fract(p)-.5;float h=fract(sin(dot(c,vec2(12.9,78.2)))*43758.5),k=fract(h*57.3),q=fract(t*(.75+.5*h)+k);vec2 o=(vec2(h,k)-.5)*.5,d=f-o;float l=length(d)+1e-4,z=l-q*.42;return d/l*sin(z*62.)*exp(-abs(z)*22.)*(1.-q)*step(l,.5);}`).replace('#include <map_fragment>',`{
+${RONDS}`).replace('#include <map_fragment>',`{
 vec2 w=vSol;vec4 b1=texture2D(uBr,w*.0113),b2=texture2D(uBr,w*.067),b3=texture2D(uBr,w*.43);
 /* où on est dans la rue, en mètres : x en travers, y en long */${q.L?`float x=(vUv.x-.5)*${f(q.L)},y=vUv.y*${f(q.L*2)},bd=${f(q.L/2)}-abs(x);`:q.bo?'float x=w.x,y=w.y,bd=vUv.x;':'float x=w.x,y=w.y,bd=4.;'}
 float lo_=.5*log2(max(max(dot(dFdx(w),dFdx(w)),dot(dFdy(w),dFdy(w))),1e-10))+8.;/* le grain : la vraie photo, à deux grosseurs pis deux angles */vec3 g1=texture2D(uAsp,w*.62).rgb;float gr;
@@ -74,18 +87,7 @@ vec3 nn=texture2D(uNn,vSol*.29).xyz*2.-1.;nw+=vec3(nn.x,0.,-nn.y)*.55*rNe*pr;
 #endif
 normal=normalize(normal+(viewMatrix*vec4(nw,0.)).xyz);}}
 #endif`).replace('#include <opaque_fragment>',`
-#if SA!=0
-if(uMou>.01){/* le reflet : le ciel, pis la ligne noire des arbres et des toits en bas */vec3 I=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz),n=vec3(0.,1.,0.);float pz=vViewPosition.z;
-vec2 on=(texture2D(uBr,vSol*.9+uTe*.05).rg-.5)*.012*rEau;if(uPl>.05&&pz<15.){vec2 r=ronds(vSol*3.1,uTe);
-#if !defined(SHADOWMAP_TYPE_BASIC)
-r+=ronds(vSol*4.3+7.3,uTe*1.1+.4);
-#endif
-on+=r*.085*uPl*rEau*(1.-smoothstep(7.,15.,pz));}
-on+=(vec2(texture2D(uAsp,vSol*.62).g,texture2D(uAsp,vSol*.62+.31).g)-.2)*.30*(1.-rEau);n=normalize(vec3(on.x,1.,on.y));
-vec3 r_=reflect(I,n);r_.y=abs(r_.y);float F=.02+.98*pow(1.-clamp(dot(-I,n),0.,1.),5.),az=textureLod(uBr,normalize(r_.xz+1e-4)*.33+vSol*.0009,1.).r,he=.05+.34*az*az;
-vec3 ci=mix(uCb,uCh,sqrt(clamp(r_.y,0.,1.)));ci=mix(mix(uCb,vec3(.045,.05,.04),.72)*vec3(.62,.64,.58),ci,smoothstep(he-.05-.10*(1.-rEau),he+.03+.12*(1.-rEau),r_.y));
-float fo=mix(.10+.34*rFi,1.,rEau)*uMou;outgoingLight=mix(outgoingLight,ci,clamp(F*fo*mix(.75,1.15,rEau),0.,.92));}
-#endif
+${REFLET}
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'rue6'+n;return m}
 /* ce qu’on empile par case : des rubans avec leur texture dans le sens de la rue */
 export function rubans(){const L=new Map();const de=n=>L.get(n)||L.set(n,{p:[],u:[],i:[]}).get(n);

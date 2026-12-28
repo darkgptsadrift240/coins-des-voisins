@@ -1,14 +1,14 @@
 /* Le dépanneur du Gaz du Nord : on rentre pour vrai, on se promène entre les tablettes, on ramasse des affaires pis on va payer Nancy au comptoir.
    Tout est inventé, les marques aussi. Ça se paye avec les points du jeu, jamais avec du vrai argent. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612281113';
-import {personne,plusDeGestes} from './foule.js?v=2612281113';
-import {bulle} from './village.js?v=2612281113';
-import {tas,matiere as mt_} from './tas.js?v=2612281113';
-import {matieres} from './lueur.js?v=2612281113';
-import {rayons} from './rayons.js?v=2612281113';
-import {objet} from './proches.js?v=2612281113';
-import {SAISON} from './terrain.js?v=2612281113';
+import {soudeur} from './souder.js?v=2612281157';
+import {personne,plusDeGestes} from './foule.js?v=2612281157';
+import {bulle} from './village.js?v=2612281157';
+import {tas,matiere as mt_} from './tas.js?v=2612281157';
+import {matieres} from './lueur.js?v=2612281157';
+import {rayons} from './rayons.js?v=2612281157';
+import {objet} from './proches.js?v=2612281157';
+import {SAISON} from './terrain.js?v=2612281157';
 const PI=Math.PI,pige=L=>L[Math.floor(Math.random()*L.length)];
 /* posé loin de la carte : personne y arrive à pied */
 export const DX=4180;const W=4.8,D=3.8,HT=2.9;
@@ -65,7 +65,7 @@ export function depanneur(k){
  async function entrer(r){if(occ)return;occ=true;try{await k.noircir(async()=>{await charger();retour=r;k.aller(X0-2.6,D-1.95,PI)});setTimeout(()=>{if(la)parler(pige(DITS.salut))},900);if(dette())setTimeout(()=>dire('⛽ Va payer ton gaz au comptoir',3500),1600)}catch(e){dire('La porte est barrée. Réessaie.')}finally{occ=false}}
  function sortir(){if(occ)return;if(panier.length){parler(DITS.oubli[0]);panier=[];peindre();return}occ=true;k.noircir(async()=>{const r=retour;k.aller(r.x,r.z,r.cap)}).finally(()=>occ=false)}
  function payer(){const g=dette(),t=total();if(!t)return;if(!k.patron()&&k.solde()<t){if(g&&!panier.length){k.payerGaz(k.solde());parler(DITS.gaz[1]);peindre();return}parler(pige(DITS.pauvre));dire('Il te manque '+(t-k.solde())+' points',3000);return}
-  if(!k.patron())k.depenser(t);const L=panier;panier=[];if(g)k.payerGaz(g);k.ding?.();parler(L.includes('tournee')?DITS.tournee[0]:L.length?pige(DITS.paye):DITS.gaz[0]);dire('💳 Payé : '+t+' points'+(k.patron()?' (gratis, c’est toi le boss)':''),2800);if(L.some(q=>PRODUITS[q][2]==='maison'))setTimeout(()=>dire('🧺 Ton épicerie est rangée à la maison',3200),2900);for(const q of L){const s=PRODUITS[q][2];if(s==='maison')continue;if(s==='mange'){if(file.length<4)file.push(q)}else k.effet(q)}peindre()}
+  if(!k.patron())k.depenser(t);const L=panier;panier=[];if(g)k.payerGaz(g);k.achat?.(L);k.ding?.();parler(L.includes('tournee')?DITS.tournee[0]:L.length?pige(DITS.paye):DITS.gaz[0]);dire('💳 Payé : '+t+' points'+(k.patron()?' (gratis, c’est toi le boss)':''),2800);if(L.some(q=>PRODUITS[q][2]==='maison'))setTimeout(()=>dire('🧺 Ton épicerie est rangée à la maison',3200),2900);for(const q of L){const s=PRODUITS[q][2];if(s==='maison')continue;if(s==='mange'){if(file.length<4)file.push(q)}else k.effet(q)}peindre()}
  const loc=(lx,z)=>[lx-DX,z],pres=lx=>Math.abs(lx-DX)<40;
  return{entrer,charger,actif:()=>la,panier:()=>[...panier],peindre,nancy:()=>nancy,X0,ici:x=>Math.abs(x-X0)<40,
   permis(lx,z){if(!pres(lx))return null;const[x,v]=loc(lx,z);return Math.abs(x)<W-.3&&v>-D+.3&&v<D-.35&&!OBST.some(o=>x>o[0]-.26&&x<o[1]+.26&&v>o[2]-.26&&v<o[3]+.26)},

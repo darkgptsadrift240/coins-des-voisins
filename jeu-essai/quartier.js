@@ -1,9 +1,18 @@
 /* « Ma rue » : le vrai coin (la rue, les maisons, le relief), cuit d'avance dans q/. Chargé seulement quand on y va. */
 import * as THREE from 'three';
-import {foret} from './foret.js?v=2612281113';
-import {preciser,ligne} from './solrue.js?v=2612281113';
+import {foret} from './foret.js?v=2612281157';
+import {preciser,preciserEte,ligne} from './solrue.js?v=2612281157';
+import {SAISON} from './terrain.js?v=2612281157';
+/* hors de l’hiver, la même rue sans sa neige : on ôte tout ce qui est de la couleur exacte de la neige (les bancs, les galettes sur les toits), pis le champ au loin reverdit */
+const ETE=SAISON.value>.5,NEIGE=(C,i)=>{const r=C[i*3],g=C[i*3+1],b=C[i*3+2];return r===238&&(g===242&&b===248||g===243&&b===250)||r===233&&g===238&&b===246},CHAMP=[null,[.150,.155,.060],[.085,.130,.040],[.165,.120,.045]][Math.round(SAISON.value)];
 /* le milieu de la côte, pis de la rue d’en bas */
 const COTE=[[-13.8,134.8],[-13.9,138.1],[-14.2,141.4],[-14.7,144.7],[-15.4,147.9],[-16.6,151.2],[-18.3,154.5],[-20.1,157.8],[-22.1,161.1],[-24.5,164.4],[-26.9,167.6],[-29.1,170.9],[-30.7,174.2],[-32.1,177.5],[-33.2,180.8],[-34.1,184],[-34.6,187.3],[-34.9,190.6],[-35,194]],BAS=[[-92,200],[92,200]];
+
+/* ce que chaque couleur d’hiver devient : le champ au loin, les épinettes du fond avec leur neige, les haies */
+const VERT={[227<<16|233<<8|242]:CHAMP,[44<<16|58<<8|64]:[.030,.060,.026],[185<<16|194<<8|207]:[.050,.092,.036],[52<<16|69<<8|74]:[.040,.078,.030],[180<<16|192<<8|204]:[.050,.092,.036]};
+/* les montagnes : la même image, mais la neige entre les arbres devient du bois vert (ou rouge, l’automne) */
+function verdir(t){try{const im=t.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const I=x.getImageData(0,0,c.width,c.height),d=I.data,s=Math.round(SAISON.value);let g=7;const al=()=>(g=(g*48271)%2147483647)/2147483647,h=(a,b)=>{const v=Math.sin(a*12.9+b*78.2)*43758.5;return v-Math.floor(v)},F=s===3?[[150,62,24],[178,98,30],[120,40,26],[92,96,44],[168,122,48]]:s===1?[[112,128,62],[96,116,56],[128,136,74],[88,104,54],[104,122,60]]:[[62,98,40],[74,110,46],[54,88,38],[84,116,52],[66,102,44]];
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const o=(j*c.width+i)*4,L=(d[o]*.3+d[o+1]*.59+d[o+2]*.11)/255,f=F[Math.floor(h(i>>2,j>>2)*5)],k=.55+.55*L+.12*(al()-.5),m=L<.5?1-L*2:0;d[o]=f[0]*k*(1-m)+34*m;d[o+1]=f[1]*k*(1-m)+56*m;d[o+2]=f[2]*k*(1-m)+30*m}x.putImageData(I,0,0);t.image=c;t.needsUpdate=true}catch(e){console.warn('montagnes',e)}}
 
 /* posé loin de la cour pis du village */
 export const OX=-600;
@@ -28,28 +37,29 @@ export function quartier(k){
  /* la rue pèse 16 Mo ; tassée, 6. Les vieux navigateurs prennent la grosse */
  async function sceneBin(){if(typeof DecompressionStream!=='undefined'){try{const r=await fetch('q/scene.bin.gz');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());return b[0]===31&&b[1]===139?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.buffer}}catch(e){console.warn('rue tassée',e)}}return(await fetch('q/scene.bin')).arrayBuffer()}
  async function lire(){
-  const [infos,liste,bin,obst]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),sceneBin(),fetch('q/obst.bin').then(r=>r.arrayBuffer())]);
+  const [infos,liste,bin,obst,feu]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),sceneBin(),fetch('q/obst.bin').then(r=>r.arrayBuffer()),ETE?fetch('q/feuillus.json').then(r=>r.ok?r.json():[]).catch(()=>[]):[]]);
   /* la carte des chars : 255 = dur (mur, arbre, clôture), sinon la hauteur de la neige aux 2 cm, par carreau de 20 cm */
-  fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}for(let j=0;j<1550;j++){const z=infos.grille.z0+(j+.5)*.2;if(z<-19||z>-12)continue;for(let i=0;i<826;i++){const x=infos.grille.x0+(i+.5)*.2;if(x>-10.7||x<-13.3)continue;const k_=j*826+i;if(m[k_]!==255)m[k_]=Math.round(m[k_]*(1-degage(x,z)))}}mou=m}).catch(()=>{});
+  fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}for(let j=0;j<1550;j++){const z=infos.grille.z0+(j+.5)*.2;if(z<-19||z>-12)continue;for(let i=0;i<826;i++){const x=infos.grille.x0+(i+.5)*.2;if(x>-10.7||x<-13.3)continue;const k_=j*826+i;if(m[k_]!==255)m[k_]=Math.round(m[k_]*(1-degage(x,z)))}}/* pas de neige l’été : juste ce qui est dur reste dur */if(ETE)for(let i=0;i<m.length;i++)if(m[i]!==255)m[i]=0;mou=m}).catch(()=>{});
   const L=new THREE.TextureLoader(),texs={};
   await Promise.all(liste.map(async t=>{const x=await L.loadAsync('q/'+t.id);x.colorSpace=THREE.SRGBColorSpace;x.flipY=t.flipY;x.wrapS=t.wrapS;x.wrapT=t.wrapT;x.repeat.fromArray(t.repeat);x.offset.fromArray(t.offset);x.anisotropy=4;texs[t.id]=x}));
   const grain=await L.loadAsync('q/grain.jpg');grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(60,60);
   const lin=new Float32Array(256);{const c=new THREE.Color();for(let i=0;i<256;i++)lin[i]=c.setRGB(i/255,0,0,THREE.SRGBColorSpace).r}
   const mats=new Map(),TAS=new Map();
-  for(const g of infos.groupes){const n=g.n,P=new Uint16Array(bin,g.p,n*3),No=new Int8Array(bin,g.no,n*3),Co=new Uint8Array(bin,g.c,n*3),pos=new Float32Array(n*3),col=new Float32Array(n*3);
+  /* les arbres nus de l’hiver s’en vont : les vrais feuillus prennent leur place, au même pied */const NUS=feu.length>0,BR=(C,i)=>C[i*3]===74&&C[i*3+1]===57&&C[i*3+2]===48;if(ETE&&texs['t79.jpg'])verdir(texs['t79.jpg']);
+  for(const g of infos.groupes){if(NUS&&(g.tex==='t82.jpg'||g.tex==='t83.jpg'))continue;const n=g.n,P=new Uint16Array(bin,g.p,n*3),No=new Int8Array(bin,g.no,n*3),Co=new Uint8Array(bin,g.c,n*3),pos=new Float32Array(n*3),col=new Float32Array(n*3);
    for(let i=0;i<n*3;i++){pos[i]=g.mn[i%3]+P[i]*g.sc[i%3];col[i]=lin[Co[i]]}
-   if(!g.tex&&!g.glass)adoucir(P,No,n);
+   if(!g.tex&&!g.glass)adoucir(P,No,n);if(ETE&&!g.tex&&!g.sol)for(let i=0;i<n;i++){const v=VERT[Co[i*3]<<16|Co[i*3+1]<<8|Co[i*3+2]];if(v){col[i*3]=v[0];col[i*3+1]=v[1];col[i*3+2]=v[2]}}
    /* devant la vraie porte du garage : l’entrée est pelletée jusqu’à la rue */for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];if(x>-10.75||x<-13.1||y>1.1||y<.012)continue;const d=degage(x,z);if(d>0){pos[i*3+1]=y+(Math.min(y,.02)-y)*d;if(d>.5&&!g.glass){No[i*3]*=1-d;No[i*3+1]=127;No[i*3+2]*=1-d}}}
    let uv=null;if(g.u>=0){const U=new Uint16Array(bin,g.u,n*2);uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=g.um[i%2]+U[i]*g.us[i%2]}
    const cle=[g.tex,g.alpha,g.opacity,g.side,g.em,g.glass,g.sol].join('|');
-   let m=mats.get(cle);if(!m){m=new THREE.MeshStandardMaterial({vertexColors:true,map:g.tex?texs[g.tex]:null,roughness:g.glass?.12:g.sol?.95:.82,metalness:g.glass?.8:0,alphaTest:g.alpha||0,transparent:!!g.opacity,opacity:g.opacity||1,side:g.side===2?THREE.DoubleSide:THREE.FrontSide,emissive:g.em||0});if(g.sol){m.normalMap=grain;m.normalScale.set(.7,.7);preciser(m)}mats.set(cle,m)}
-   const k=cle+'|'+g.cast+'|'+!!uv,t=TAS.get(k)||TAS.set(k,{m,cast:g.cast,L:[]}).get(k);t.L.push({pos,No:No.slice(),col,uv,I:g.big?new Uint32Array(bin,g.i,g.ni):new Uint16Array(bin,g.i,g.ni),n})}
+   let m=mats.get(cle);if(!m){m=new THREE.MeshStandardMaterial({vertexColors:true,map:g.tex?texs[g.tex]:null,roughness:g.glass?.12:g.sol?.95:.82,metalness:g.glass?.8:0,alphaTest:g.alpha||0,transparent:!!g.opacity,opacity:g.opacity||1,side:g.side===2?THREE.DoubleSide:THREE.FrontSide,emissive:g.em||0});if(ETE&&g.tex==='t84.png')m.color.set(['','#a9b56a','#7c9a4a','#b57a3c'][Math.round(SAISON.value)]);if(g.sol){m.normalMap=grain;m.normalScale.set(.7,.7);ETE?preciserEte(m):preciser(m)}mats.set(cle,m)}
+   const k=cle+'|'+g.cast+'|'+!!uv,t=TAS.get(k)||TAS.set(k,{m,cast:g.cast,L:[]}).get(k);let I_=g.big?new Uint32Array(bin,g.i,g.ni):new Uint16Array(bin,g.i,g.ni);if(ETE&&!g.tex&&!g.glass){const J=[];for(let i=0;i<I_.length;i+=3)if(!(NEIGE(Co,I_[i])&&NEIGE(Co,I_[i+1])&&NEIGE(Co,I_[i+2]))&&!(NUS&&BR(Co,I_[i])))J.push(I_[i],I_[i+1],I_[i+2]);I_=J;if(!J.length)continue}t.L.push({pos,No:No.slice(),col,uv,I:I_,n})}
   /* même matière ensemble, pis coupé par carrés de 36 m : on dessine juste les carrés que tu vois */
-  for(const t of TAS.values()){let n=0;for(const q of t.L)n+=q.n;const P=new Float32Array(n*3),N=new Int8Array(n*3),C=new Float32Array(n*3),U=t.L[0].uv?new Float32Array(n*2):null,CA=new Map();let a=0;for(const q of t.L){P.set(q.pos,a*3);N.set(q.No,a*3);C.set(q.col,a*3);U?.set(q.uv,a*2);const I=q.I;for(let i=0;i<I.length;i+=3){const u=I[i],v=I[i+1],w=I[i+2],k=Math.floor((q.pos[u*3]+q.pos[v*3]+q.pos[w*3])/108)*1000+Math.floor((q.pos[u*3+2]+q.pos[v*3+2]+q.pos[w*3+2])/108);let c=CA.get(k);if(!c)CA.set(k,c=[]);c.push(u+a,v+a,w+a)}a+=q.n}
+  for(const t of TAS.values()){if(!t.L.length)continue;let n=0;for(const q of t.L)n+=q.n;const P=new Float32Array(n*3),N=new Int8Array(n*3),C=new Float32Array(n*3),U=t.L[0].uv?new Float32Array(n*2):null,CA=new Map();let a=0;for(const q of t.L){P.set(q.pos,a*3);N.set(q.No,a*3);C.set(q.col,a*3);U?.set(q.uv,a*2);const I=q.I;for(let i=0;i<I.length;i+=3){const u=I[i],v=I[i+1],w=I[i+2],k=Math.floor((q.pos[u*3]+q.pos[v*3]+q.pos[w*3])/108)*1000+Math.floor((q.pos[u*3+2]+q.pos[v*3+2]+q.pos[w*3+2])/108);let c=CA.get(k);if(!c)CA.set(k,c=[]);c.push(u+a,v+a,w+a)}a+=q.n}
    const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3,true),color:new THREE.BufferAttribute(C,3)};if(U)at.uv=new THREE.BufferAttribute(U,2);const cs=[...CA.values()],peu=cs.reduce((s,c)=>s+c.length,0)<7500?[cs.flat()]:cs;
    for(const c of peu){const geo=new THREE.BufferGeometry();for(const k in at)geo.setAttribute(k,at[k]);geo.setIndex(new THREE.BufferAttribute(new Uint32Array(c),1));const b=new THREE.Box3(),v=new THREE.Vector3();for(const i of c)b.expandByPoint(v.fromArray(P,i*3));geo.boundingBox=b;geo.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const o=new THREE.Mesh(geo,t.m);o.castShadow=t.cast;o.receiveShadow=true;o.matrixAutoUpdate=false;groupe.add(o)}}
   ligne(groupe,COTE,hauteur);ligne(groupe,BAS,hauteur,{tirets:[3,6]});
-  bois_=await foret(groupe,infos.arbres.map(([x,z,h,r])=>[x,z,h,r,hauteur(x,z)]),{petit:!!k.petit,niveau:k.niveau});
+  bois_=await foret(groupe,[...infos.arbres.map(([x,z,h,r])=>[x,z,h,r,hauteur(x,z)]),...feu.map(([x,z,h,e])=>[x,z,h*1.04,h*(e===2?.86:.74),hauteur(x,z),e===2?2:Math.floor(Math.abs(x*3.7+z*5.3))%2])],{petit:!!k.petit,niveau:k.niveau});
   G=infos.grille;bits=new Uint8Array(obst)}
 
  const libre=(x,z)=>{const i=Math.floor((x-G.x0)/G.c),j=Math.floor((z-G.z0)/G.c);if(i<0||j<0||i>=G.w||j>=G.h)return false;const n=j*G.w+i;return !(bits[n>>3]&1<<(n&7))};

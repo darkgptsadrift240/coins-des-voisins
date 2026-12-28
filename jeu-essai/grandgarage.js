@@ -2,22 +2,22 @@
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612281113';
-import {objet} from './proches.js?v=2612281113';
-import {matieres} from './lueur.js?v=2612281113';
-import {vitre,placer} from './regard.js?v=2612281113';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612281113';
-import {pieces,mettrePieces} from './bourse.js?v=2612281113';
-import {atelier as formes} from './trail.js?v=2612281113';
-import {coque} from './motoneige.js?v=2612281113';
-import {brasier} from './brasier.js?v=2612281113';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer} from './mecano.js?v=2612281113';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612281113';
-import {chemin,conducteur} from './valet.js?v=2612281113';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612281113';
-import {PALETTE} from './atelier.js?v=2612281113';
-import {OX} from './quartier.js?v=2612281113';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612281113';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612281157';
+import {objet} from './proches.js?v=2612281157';
+import {matieres} from './lueur.js?v=2612281157';
+import {vitre,placer} from './regard.js?v=2612281157';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612281157';
+import {pieces,mettrePieces} from './bourse.js?v=2612281157';
+import {atelier as formes} from './trail.js?v=2612281157';
+import {coque} from './motoneige.js?v=2612281157';
+import {brasier} from './brasier.js?v=2612281157';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer} from './mecano.js?v=2612281157';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612281157';
+import {chemin,conducteur} from './valet.js?v=2612281157';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612281157';
+import {PALETTE} from './atelier.js?v=2612281157';
+import {OX} from './quartier.js?v=2612281157';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612281157';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,W=36,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,PI_=2.95,XI=8.3/* les îlots */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -317,7 +317,7 @@ body.ggmodif #haut,body.ggmodif #mini,body.ggmodif #zoom,body.ggmodif #tbar,body
   maj(dt,p,bouge){T+=dt;if(attente>0)attente-=dt;if((tPat-=dt)<0){tPat=2;activer(patron())}
    if(!la&&!chaud&&patron()&&k.surRue(p.x)&&k.rue.pret()){tChez+=dt;if(tChez>5)prechauffer()}
    if(!la){const s=patron()&&k.surRue(p.x)?(porteRue(),seuil(p)):seuil(p);if(porteR){porteR.g.visible=patron();const v=s?.q==='rue'&&s.d<(k.auto()?(Math.abs(k.vitesse())<4?6.5:0):5.2)?1:0;if(porteR.v!==v&&v&&!occ&&porteR.u<.5)k.sonPorte();porteR.v=v;porteR.u+=Math.max(-dt/1.6,Math.min(dt/1.3,v-porteR.u));porteR.pa.userData.ouvrir(sm(porteR.u))}
-    /* la porte est ouverte pis on avance dedans : on entre, sans bouton */if(s&&s.q==='rue'&&!occ&&attente<=0&&porteR?.u>.8){const a=k.auto(),c=a?a.rotation.y:k.cap(),l=a?k.dim()[1]:.25,nx=p.x+Math.sin(c)*l,nz=p.z+Math.cos(c)*l;const u=(nx-PR.x)*CO-(nz-PR.z)*SI,w=(nx-PR.x)*SI+(nz-PR.z)*CO,vers=-(Math.sin(c)*SI+Math.cos(c)*CO);if(Math.abs(u)<1.2&&w<(a?.9:.7)&&w>-1.5&&vers>(a?.35:.5)&&(a?Math.abs(k.vitesse())>.2:bouge)){avance+=dt;if(avance>.12){avance=0;entrer(s.r,!!a)}}else avance=0}else avance=0;return}
+    /* la porte est ouverte pis on avance dedans : on entre, sans bouton (sauf pendant une job de pelle ou de râteau) */if(!k.occupe?.()&&s&&s.q==='rue'&&!occ&&attente<=0&&porteR?.u>.8){const a=k.auto(),c=a?a.rotation.y:k.cap(),l=a?k.dim()[1]:.25,nx=p.x+Math.sin(c)*l,nz=p.z+Math.cos(c)*l;const u=(nx-PR.x)*CO-(nz-PR.z)*SI,w=(nx-PR.x)*SI+(nz-PR.z)*CO,vers=-(Math.sin(c)*SI+Math.cos(c)*CO);if(Math.abs(u)<1.2&&w<(a?.9:.7)&&w>-1.5&&vers>(a?.35:.5)&&(a?Math.abs(k.vitesse())>.2:bouge)){avance+=dt;if(avance>.12){avance=0;entrer(s.r,!!a)}}else avance=0}else avance=0;return}
    if(!surGar(p.x)){/* parti autrement (téléphone, carte…) */fermer();return}
    majVA(dt);aideBaie(dt);if((tScan-=dt)<=0){tScan=.35;scan(p)}suivreFile(dt);majLift(dt);SE.maj(dt,p,modif?.poste==='montre');for(const O of ouv)if(!O.maj(dt)){ouv.delete(O);SE.change()}else SE.change();if(modif?.poste){const b=document.getElementById('gavance');if(b)b.style.width=Math.round(SE.avance(modif)*100)+'%'}else if(modif?.lift){const b=document.getElementById('gavance');if(b)b.style.width=Math.round((ME.actif()?ME.avance():LI.job?LI.job.t/(LI.job.q==='tout'?4.2:3):0)*100)+'%'}ambiance();if(DY?.p){majDyno(dt);if(DY.run)copierEcran()}
    P.forEach((q,i)=>{if(q.etat!==2||!q.occ)return;const b=q.but??0;if(q.u===b)return;q.u=b>q.u?Math.min(1,q.u+dt/.75):Math.max(0,q.u-dt/.6);if(q.g){q.g.visible=q.u>.02}drap(q,i)});

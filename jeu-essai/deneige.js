@@ -1,7 +1,11 @@
 /* Le déneigement : la rue pis les entrées des voisins sous la neige. On gratte, on ramasse des points, on monte de niveau. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612281113';
-import {MAISONS} from './voisins.js?v=2612281113';
+import {OX} from './quartier.js?v=2612281157';
+import {MAISONS} from './voisins.js?v=2612281157';
+import {SAISON} from './terrain.js?v=2612281157';
+
+/* l’automne, la même job, mais au râteau : des feuilles au lieu de la neige. Le printemps pis l’été, y’a rien à ramasser. */
+const FEUILLES=SAISON.value>2.5,RIEN=SAISON.value>.5&&!FEUILLES,IC=FEUILLES?'🍂':'❄️';
 
 const CLE='chezmoi_neige',DUREE=180,PAS=.95;
 const TITRES=['Pelleteux du dimanche','Pelleteux sérieux','Brasseux de neige','Gratteux du rang','Maître souffleur','Roi de la charrue','Légende de l’hiver'];
@@ -12,7 +16,7 @@ const OUTILS={pied:[1,.8],souffleuse:[1.5,1.1],quad:[1.6,1.3],motoneige:[1.3,1.2
 const AUTO=[1.6,2.1],SEUIL=.9;
 /* une mission à la taille de l’outil, pour que ça rentre dans les 3 minutes */
 const MISSIONS={
- pied:{entrees:['beige','cadres','garage'],pts:30,texte:'Pellette 3 entrées autour de chez toi'},
+ pied:{entrees:['beige','cadres','garage'],pts:30,texte:FEUILLES?'Râtelle 3 entrées autour de chez toi':'Pellette 3 entrées autour de chez toi'},
  souffleuse:{entrees:['beige','cadres','garage','coin','rouge','grise'],pts:20,texte:'Souffle 6 entrées du coin'},
  gratte:{rue:[-34,120],pts:10,seuil:.86,texte:'Gratte la rue : monte, pis recule de l’autre côté'},
  auto:{rue:[-34,60],pts:10,texte:'Dégage le bout de rue près de chez toi'}};
@@ -21,8 +25,8 @@ export function deneigement(k){
 const {$,scene,rue,dire}=k;
 const memoire=()=>{try{const m=JSON.parse(localStorage.getItem(CLE));return{record:+m.record||0,total:+m.total||0}}catch(e){return{record:0,total:0}}};
 const retenir=m=>{try{localStorage.setItem(CLE,JSON.stringify(m))}catch(e){}};
-const groupe=new THREE.Group();scene.add(groupe);
-const geoTas=new THREE.SphereGeometry(.68,12,5,0,6.2832,0,1.5708),matTas=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1});
+const groupe=new THREE.Group();groupe.userData.toujours=true;scene.add(groupe);
+const geoTas=new THREE.SphereGeometry(.68,12,5,0,6.2832,0,1.5708),matTas=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1});if(FEUILLES){const t=new THREE.TextureLoader().load('m/sol/bois_3.webp');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);matTas.map=t;const a=geoTas.attributes.position,u=geoTas.attributes.uv;for(let i=0;i<a.count;i++){u.setXY(i,a.getX(i)*.42,a.getZ(i)*.42);const q=1+.16*Math.sin(a.getX(i)*17+a.getZ(i)*11);a.setXYZ(i,a.getX(i)*q,a.getY(i)*(1+.3*Math.sin(a.getZ(i)*19+a.getX(i)*7)),a.getZ(i)*q)}geoTas.computeVertexNormals()}
 const geoMotte=new THREE.IcosahedronGeometry(.1,0),mottes=new THREE.InstancedMesh(geoMotte,matTas,90);mottes.frustumCulled=false;mottes.visible=false;groupe.add(mottes);
 let tas=null,liste=[],jeu=null,vol=[],suivant=0;
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0);
@@ -43,12 +47,14 @@ function semer(mi){const vu=new Set(),l=[];
     for(let x=a;x<=b;x+=PAS)for(let dz=-1.9;dz<=1.9;dz+=PAS)mettre(x,z+dz)}
   return l}
 function poser(mi){if(tas){groupe.remove(tas);tas.dispose()}liste=semer(mi);tas=new THREE.InstancedMesh(geoTas,matTas,Math.max(1,liste.length));tas.frustumCulled=false;tas.receiveShadow=true;const c=new THREE.Color();
-  liste.forEach((t,i)=>{M.compose(P.set(t.x,rue.hauteur(t.x,t.z)-.02,t.z),Q.setFromEuler(E.set(0,t.a,0)),S.set(1.08,t.h/.68,1.08));tas.setMatrixAt(i,M);tas.setColorAt(i,c.setStyle('#c3d6f0').lerp(new THREE.Color('#eaf1fb'),t.c))});
+  liste.forEach((t,i)=>{M.compose(P.set(t.x,rue.hauteur(t.x,t.z)-.02,t.z),Q.setFromEuler(E.set(0,t.a,0)),FEUILLES?S.set(.86+t.c*.3,(.13+t.h*1.5)/.68,.86+t.c*.3):S.set(1.08,t.h/.68,1.08));tas.setMatrixAt(i,M);tas.setColorAt(i,c.setStyle(FEUILLES?'#e0a058':'#c3d6f0').lerp(new THREE.Color(FEUILLES?'#fff0c0':'#eaf1fb'),t.c))});
   tas.instanceMatrix.needsUpdate=true;if(tas.instanceColor)tas.instanceColor.needsUpdate=true;groupe.add(tas)}
 
 /* ---------- la pelle, la souffleuse, pis la flèche vers la neige qui reste ---------- */
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}),piece=(g,geo,c,x,y,z,rx=0)=>{const o=new THREE.Mesh(geo,mat(c));o.position.set(x,y,z);o.rotation.x=rx;g.add(o);return o},bte=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-const pelle=new THREE.Group();piece(pelle,bte(.62,.3,.05),'#2f66c4',0,.17,.62,-.25);piece(pelle,bte(.62,.05,.22),'#2f66c4',0,.05,.68);piece(pelle,new THREE.CylinderGeometry(.022,.022,1.05,6),'#8a5a32',0,.48,.26,.98);
+const pelle=new THREE.Group();const manche=(l,y,z,c,r)=>{/* du bas (y,z) vers les mains */const a=-.55;return piece(pelle,new THREE.CylinderGeometry(r,r,l,8),c,.14,y+Math.cos(a)*l/2,z+Math.sin(a)*l/2,a)};
+if(FEUILLES){const v='#4d6b3a';for(let i=-7;i<=7;i++){const f=-i*.085,l=.36,d=piece(pelle,new THREE.CylinderGeometry(.005,.005,l,4),v,0,0,0),D=new THREE.Vector3(0,l/2,0);d.rotation.set(1.86,0,f);D.applyEuler(d.rotation);d.position.set(.14+D.x,.13+D.y,.62+D.z)}piece(pelle,bte(.3,.012,.02),v,.14,.075,.82);manche(1.4,.12,.64,'#b98a55',.017)}
+else{piece(pelle,bte(.62,.3,.05),'#2f66c4',.14,.17,.72,-.25);piece(pelle,bte(.62,.05,.22),'#2f66c4',.14,.05,.78);manche(1.12,.16,.68,'#8a5a32',.02);piece(pelle,bte(.2,.035,.04),'#22262c',.14,1.13,.09)}
 const souffleuse=new THREE.Group();piece(souffleuse,bte(.78,.34,.34),'#d9481f',0,.25,.78);piece(souffleuse,new THREE.CylinderGeometry(.11,.11,.68,10),'#2b2b30',0,.2,.96).rotation.z=Math.PI/2;piece(souffleuse,bte(.44,.3,.42),'#d9481f',0,.4,.42);piece(souffleuse,new THREE.CylinderGeometry(.07,.08,.46,8),'#d9481f',0,.72,.66,.35);
 for(const i of[-1,1]){piece(souffleuse,new THREE.CylinderGeometry(.16,.16,.13,12),'#14171c',i*.3,.16,.42).rotation.z=Math.PI/2;piece(souffleuse,new THREE.CylinderGeometry(.022,.022,.75,6),'#2b2b30',i*.19,.68,.1,1)}
 const fleche=new THREE.Mesh(new THREE.ConeGeometry(.45,1,4),new THREE.MeshBasicMaterial({color:'#ffb020',depthTest:false,transparent:true}));fleche.rotation.x=Math.PI;fleche.renderOrder=9;
@@ -66,20 +72,20 @@ const fin=document.createElement('div');fin.id='nfin';fin.hidden=true;document.b
 const bouton=(txt,id,f,p)=>{const b=document.createElement('button');b.id=id;b.textContent=txt;b.onclick=f;p.append(b);return b};
 const ligne=(t,p,gros)=>{const d=document.createElement('div');d.textContent=t;if(gros)d.style.cssText='font-size:20px;font-weight:700;margin-bottom:6px';p.append(d)};
 
-function accueil(){const m=memoire();fin.innerHTML='';ligne('❄️ Déneigement',fin,true);ligne('Il a neigé ! Choisis ton outil. Chacun a sa mission, faisable en 3 minutes.',fin);ligne(`Niveau ${niveau(m.total)} : ${titre(niveau(m.total))} · record ${m.record} pts`,fin);
+function accueil(){const m=memoire();fin.innerHTML='';if(RIEN){ligne('❄️ Déneigement',fin,true);ligne('Y’a pus de neige à pelleter dans cette saison-là. Reviens l’hiver, ou l’automne pour ramasser les feuilles.',fin);ligne(`Niveau ${niveau(m.total)} : ${titre(niveau(m.total))} · record ${m.record} pts`,fin);bouton('Fermer','nnon',()=>fin.hidden=true,fin);fin.hidden=false;return}if(FEUILLES){ligne('🍂 Les feuilles',fin,true);ligne('Le gazon est plein de feuilles ! Prends le râteau pis nettoie les entrées en 3 minutes.',fin);ligne(`Niveau ${niveau(m.total)} : ${titre(niveau(m.total))} · record ${m.record} pts`,fin);bouton('🍂 Râteau : 3 entrées','npelle',()=>commencer(null),fin);bouton('Fermer','nnon',()=>fin.hidden=true,fin);fin.hidden=false;return}ligne('❄️ Déneigement',fin,true);ligne('Il a neigé ! Choisis ton outil. Chacun a sa mission, faisable en 3 minutes.',fin);ligne(`Niveau ${niveau(m.total)} : ${titre(niveau(m.total))} · record ${m.record} pts`,fin);
   bouton('🧍 Pelle : 3 entrées','npelle',()=>commencer(null),fin);bouton('🌨️ Souffleuse : 6 entrées','nsouffleuse',()=>commencer('souffleuse'),fin);bouton('🚜 Gratte : la rue','ngratte',()=>commencer('gratte'),fin);bouton('🚚 Mon véhicule','nauto',()=>commencer('garder'),fin).hidden=!k.auto();bouton('Fermer','nnon',()=>fin.hidden=true,fin);fin.hidden=false}
 let prepare=false;
-async function commencer(avec){if(prepare)return;prepare=true;fin.hidden=true;dire('Je fais tomber la neige…',4000);
+async function commencer(avec){if(prepare)return;prepare=true;fin.hidden=true;dire(FEUILLES?'Les feuilles tombent…':'Je fais tomber la neige…',4000);
   try{await rue.charger();await k.partir(avec,avec==='gratte'?-31:avec==='garder'?null:-15.6,avec===null||avec==='souffleuse'?Math.PI/2:0)}catch(e){console.warn(e);prepare=false;return}
   const outil=avec==='gratte'||avec==='souffleuse'?avec:avec==='garder'?'auto':'pied',mi=MISSIONS[outil];
   graine=7+Math.floor(Math.random()*9999);poser(mi);jeu={reste:DUREE,pts:0,n:0,besoin:Math.ceil(liste.length*(mi.seuil||SEUIL)),outil};hud.hidden=false;vol=[];mottes.visible=false;prepare=false;afficher();dire(mi.texte+(outil==='gratte'||outil==='auto'?' · ▲ gaz, ◀ ▶ volant':' · suis la flèche orange'),6000)}
-function afficher(){const t=Math.ceil(jeu.reste);lignes.textContent=`❄️ ${Math.min(100,Math.floor(jeu.n/Math.max(1,jeu.besoin)*100))} % · ${jeu.pts} pts · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function afficher(){const t=Math.ceil(jeu.reste);lignes.textContent=`${IC} ${Math.min(100,Math.floor(jeu.n/Math.max(1,jeu.besoin)*100))} % · ${jeu.pts} pts · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
 function terminer(fini){const m=memoire(),avantN=niveau(m.total),bonus=fini?Math.ceil(jeu.reste)*20:0,pts=jeu.pts+bonus,neuf=pts>m.record;m.total+=pts;if(neuf)m.record=pts;retenir(m);k.gagner?.(pts);const pct=Math.min(100,Math.floor(jeu.n/Math.max(1,jeu.besoin)*100));
   if(fini){liste.forEach((t,i)=>{if(t.la){t.la=false;tas.setMatrixAt(i,zero)}});tas.instanceMatrix.needsUpdate=true}jeu=null;hud.hidden=true;ranger();k.partager?.();
   fin.innerHTML='';ligne(fini?'🎉 Mission réussie !':'⏱️ C’est fini',fin,true);ligne(`${pct} % · ${pts} points`+(bonus?` (dont ${bonus} de temps restant)`:''),fin);if(neuf)ligne('🏆 Nouveau record !',fin);const n=niveau(m.total);ligne((n>avantN?'⬆️ Tu montes au niveau ':'Niveau ')+n+' : '+titre(n),fin);
   bouton('🔁 Encore','nencore',()=>accueil(),fin);bouton('Fermer','nferme',()=>{fin.hidden=true;effacer()},fin);fin.hidden=false}
 function effacer(){ranger();if(tas){groupe.remove(tas);tas.dispose();tas=null}liste=[];mottes.visible=false}
-bq.onclick=()=>{jeu=null;hud.hidden=true;effacer();dire('Déneigement arrêté')};
+bq.onclick=()=>{jeu=null;hud.hidden=true;effacer();dire(FEUILLES?'Râtelage arrêté':'Déneigement arrêté')};
 
 /* ---------- à chaque image ---------- */
 function maj(dt){groupe.visible=k.mode()==='dehors'&&k.pos().x<-400;if(!tas)return;groupe.position.y=-rue.sol();
@@ -95,6 +101,6 @@ function maj(dt){groupe.visible=k.mode()==='dehors'&&k.pos().x<-400;if(!tas)retu
     fleche.visible=!!pres&&q>36;if(fleche.visible)fleche.position.set(pres.x,rue.hauteur(pres.x,pres.z)+2.6+Math.sin(jeu.reste*5)*.25,pres.z)}
   afficher();if(jeu.n>=jeu.besoin)terminer(true);else if(jeu.reste<=0)terminer(false)}
 
-const bn=document.createElement('button');bn.id='bneige';bn.textContent='❄️ Déneiger (points)';bn.onclick=()=>{k.menu.fermer();accueil()};k.menu.ajouter(bn);
-return{maj,accueil,reste:()=>liste.filter(t=>t.la).map(t=>[t.x,t.z]),stat:()=>{const m=memoire();return{record:m.record,niveau:niveau(m.total)}},etat:()=>jeu&&{...jeu,tas:liste.length}};
+const bn=document.createElement('button');bn.id='bneige';bn.textContent=FEUILLES?'🍂 Ramasser les feuilles (points)':'❄️ Déneiger (points)';bn.hidden=RIEN;bn.onclick=()=>{k.menu.fermer();accueil()};k.menu.ajouter(bn);
+return{maj,accueil,groupe,reste:()=>liste.filter(t=>t.la).map(t=>[t.x,t.z]),stat:()=>{const m=memoire();return{record:m.record,niveau:niveau(m.total)}},etat:()=>jeu&&{...jeu,tas:liste.length}};
 }
