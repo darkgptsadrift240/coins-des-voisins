@@ -18,6 +18,8 @@ async def main():
             for i in (0,1):
                 await ev(A,T[i]);n+=1;await photo(p,'e%d'%n)
             await ev(A,T[2]+40);u=await ev("([c,k])=>JSON.parse(JSON.stringify(__j.grand.ME.actif()?1:0))",[c,q]);await p.wait_for_timeout(50);ok('fini : '+c+' '+q,u==0)
+        # BILAN
+        ok('bilan affiché',await ev("()=>{const b=document.getElementById('bilanm');return !!b&&!b.hidden}"));await photo(p,'e_bilan');await ev("()=>{document.querySelector('#bilanm button')?.click()}")
         ok('roues à leur place',await ev("()=>__j.grand.modif().g.userData.int.userData.roues.every(r=>r.pivot.visible!==false)"))
         ok('aucune erreur',not erreurs(),erreurs()[:5]);print(sum(B),'/',len(B));print('N',n);await b.close()
 jouer(main)

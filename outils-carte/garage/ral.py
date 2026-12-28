@@ -24,7 +24,10 @@ async def main():
         for q in range(PAS):
             r=await ev("n=>rb(40,.033,n)",NIV)
             if q%12==0 or q<3: print(r)
-            if q in(5,14,24,34): await ev("v=>{__j.voirC(v);__j.montrer()}",[0,4,5,7][[5,14,24,34].index(q)]);await p.wait_for_timeout(700);await ev("()=>__j.montrer()");await photo(p,'ral_r%d'%q);await ev("()=>__j.voirC(0)")
+            if q in(5,14,24,34):
+                await ev("v=>{__j.voirC(v);__j.montrer()}",[0,4,5,7][[5,14,24,34].index(q)]);await p.wait_for_timeout(700)
+                for _ in range(8): await ev("()=>{rb(1,.033,.8);__j.montrer()}");await p.wait_for_timeout(250)
+                await photo(p,'ral_r%d'%q);await ev("()=>__j.voirC(0)")
             if r['v']==0 and r['ph']=='roule' and q>8: await photo(p,'ral_pris');print('PRIS',await ev("()=>[__j.char_.pris(),__j.persos.dehors.g.position.x-7000,__j.persos.dehors.g.position.z]"));await ev('()=>__j.rallye.remettre()')
             if r['ph']=='fini': break
             if q%6==0: await p.wait_for_timeout(60)

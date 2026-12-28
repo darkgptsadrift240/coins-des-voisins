@@ -121,3 +121,6 @@ Analyse de photo sur l’appareil : modèles « AIY Vision Classifier » oiseaux
 Carte du guide, sentiers, rues et lacs : © les contributeurs d’OpenStreetMap (ODbL). Relief et hauteur du bois : gouvernement du Québec, CC BY 4.0.
 
 Le gros garage, le dyno, l’écran, les fiches techniques, les quatre motoneiges (Blizzard, Avalanche, Bûcheron, La Vieille Jaune), la souffleuse, la remorque et les kayaks au mur : faits maison pour « Chez moi », noms inventés. Tondeuse et BMX : voir plus haut. Coffres, chariot, tablettes et fauteuils : Poly Haven (CC0).
+
+L’observatoire : bâtisse, coupole, télescope, calculs de la lune, du soleil, des planètes et des lunes de Jupiter faits maison pour « Chez moi » (méthodes publiques de Jean Meeus et du JPL). Étoiles, constellations, objets Messier et éléments des planètes : d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD 3 clauses. Face de la lune et relief : NASA (Lunar Reconnaissance Orbiter, Scientific Visualization Studio), domaine public, par les exemples de globe.gl (MIT, Vasco Asturiano).
+Machines des sentiers « La Tarentule », « Le Grosjean », « Trois-Pattes » et « Le Trappeur » : faites maison, noms inventés.
