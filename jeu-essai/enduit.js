@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const NOTES=new WeakMap();
 /* quelles matières sont de la peinture : c’est elles qui prennent l’apprêt */
-const PEINT=m=>m.name==='peinture'||!!m.userData.u?.tk||m.userData.tole;
+export const PEINT=m=>m.name==='peinture'||!!m.userData.u?.tk||m.userData.tole;
 function envelopper(m,U,peint){const av=m.onBeforeCompile,ck=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{av?.call(m,s,r);Object.assign(s.uniforms,U);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vEn,vEl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEn=(modelMatrix*vec4(position,1.)).xyz;vEl=normalize(mat3(modelMatrix)*normal);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>

@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2612281157';
-import {manetteDirecte} from './hid.js?v=2612281157';
+import {boutonBoite} from './boite.js?v=2612281308';
+import {manetteDirecte} from './hid.js?v=2612281308';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -63,7 +63,7 @@ function traduire(p){if(!p||p.mapping==='standard'||choix.pads[propre(p.id)]||!/
  return{id:p.id,index:p.index,connected:p.connected,mapping:'standard',vibrationActuator:p.vibrationActuator,buttons:V.b.map((_,i)=>{const v=g(i);return{value:v,pressed:v>.5}}),axes:V.a.map(val)}}
 const cleP=p=>{const m=/vendor:\s*([0-9a-f]{4})\s*product:\s*([0-9a-f]{4})/i.exec(p.id)||/^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(p.id);return m?(m[1]+m[2]).toLowerCase():''};
 function lire(){return traduire(lireBrut())}
-function lireBrut(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||directe.lire()}catch(e){if(directe.lire())return directe.lire();bloquee=true;return null}}
+function lireBrut(){const vr=k.casque?.();if(vr)return vr;if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||directe.lire()}catch(e){if(directe.lire())return directe.lire();bloquee=true;return null}}
 const bval=b=>typeof b==='object'?Math.max(b.value||0,b.pressed?1:0):+b||0;
 /* une gâchette peut être un bouton ou un axe qui dort à −1 : on part toujours de sa position de repos */
 function valeur(p,s){if(!s)return 0;if(s[0]==='b')return bval(p.buttons[+s.slice(1)]||0);if(s[0]==='h'){const [i,v]=s.slice(1).split(':'),x=p.axes[+i];return x!==undefined&&Math.abs(x-v)<.18?1:0}
@@ -72,6 +72,15 @@ const source=(p,a)=>{const m=choix.pads[propre(p.id)];return m&&a in m?m[a]:CHAR
 const zone=(v,z)=>v<z?0:Math.min(1,(v-z)/(1-z-.03));
 /* vibre : fort, fin, durée ; plusieurs navigateurs l’offrent pas */
 let vibT=0;function vibrer(f,s,ms=90){const v=choix.confort.vibre;if(!v||performance.now()<vibT)return;const p=lire(),q=p?.vibrationActuator;if(!q?.playEffect)return;vibT=performance.now()+ms*.7;try{q.playEffect('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,f*v),weakMagnitude:Math.min(1,s*v)})?.catch?.(()=>{})}catch(e){}}
+
+/* ce que tes mains sentent en conduisant : chaque affaire a son grain. Le gros moteur (fort) pour ce qui cogne, le p’tit (fin) pour ce qui grince.
+   Sur une manette Xbox récente, les gâchettes vibrent à part : le frein quand ça barre, le gaz quand ça patine */
+let tV=0,rapAv=null,phV=0,coupV=0;
+function toucher(dt,e){const v=choix.confort.vibre;if(!v)return;phV+=dt*(6+Math.min(30,e.vit*1.6));if(e.rapport!==rapAv){if(rapAv!==null&&e.vit>1)coupV=.09;rapAv=e.rapport}coupV=Math.max(0,coupV-dt);if((tV-=dt)>0||performance.now()<vibT)return;tV=.07;
+ const roule=Math.min(1,e.vit/5),cogne=Math.sin(phV)>0?1:.25,barre=e.frein>.82&&e.vit>3.5?1:0,patine=e.gaz>.55&&e.vit>.6?Math.min(1,Math.max(e.glisse*1.1,e.vit<5&&e.gaz>.9?.35:0)):0;let f=0,g=0,tg=0,td=0;
+ if(e.vibreur&&e.vit>3){f+=.55*cogne*roule;g+=.35}if(e.herbe){f+=(.22+Math.random()*.38)*roule;g+=.2*roule}else if(e.trail)f+=(.08+Math.random()*.22)*roule;
+ if(barre){tg=.55*cogne;f+=.16*cogne;g+=.18}if(e.sous>.25)g+=.32*e.sous*roule;if(patine){td=.5*patine;g+=.4*patine}if(e.tours>.975){g+=.42*(Math.sin(phV*2.3)>0?1:.2);td=Math.max(td,.3)}if(coupV>0)f+=.4;
+ f=Math.min(1,f*v);g=Math.min(1,g*v);if(f<.05&&g<.06&&tg<.05&&td<.05)return;const q=lire()?.vibrationActuator;if(!q?.playEffect)return;const G=Array.isArray(q.effects)&&q.effects.includes('trigger-rumble');try{q.playEffect(G?'trigger-rumble':'dual-rumble',{duration:95,strongMagnitude:f,weakMagnitude:g,...(G?{leftTrigger:Math.min(1,tg*v),rightTrigger:Math.min(1,td*v)}:{})})?.catch?.(()=>{})}catch(_){}}
 
 /* ---------- les menus à la croix ---------- */
 const voit=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'};
@@ -93,7 +102,8 @@ function menus(p,neuf,t){const P=panneau();if(!P){viser(null);direction=null;ret
 /* ---------- à chaque image ---------- */
 const mettre=(a,v)=>{v=v?1:0;if(v!==(axes[a]||0)){touches[a]=v;axes[a]=v}},lacher=()=>{for(const a of MARCHE)mettre(a,0);if(k.analog)k.analog.x=k.analog.y=0;etat.actif=false;etat.dir=etat.gaz=etat.frein=etat.rx=0;etat.main=etat.arriere=etat.nitro=false};
 let bouge=0;
-function tour(t){requestAnimationFrame(tour);const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
+function tour(t){requestAnimationFrame(tour);if(k.casque?.())return;/* dans le casque, c’est lui qui bat la mesure */battre(t)}
+function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
  const nom=p?propre(p.id):'';if(nom!==vue_){vue_=nom;repos=p?p.axes.map(v=>v):null;reposDe=nom;avant=[];if(nom){dire('🎮 Manette branchée : '+nomDe(nom)+(p.mapping==='standard'||choix.pads[nom]?'':' · choisis tes boutons dans ☰ Plus → Contrôles'),5000)}else if(reposDe!==undefined)lacher();if(nom&&attendBt){attendBt=false;mot_='';pan.style.display='none'}if(ouvert())dessinerPanneau()}
  if(!p){if(etat.actif)lacher();return}
  const appuye=p.buttons.map(b=>bval(b)>.5),neuf=appuye.map((v,i)=>v&&!avant[i]);avant=appuye;if(neuf.includes(true)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.6)doigt(false);
@@ -154,5 +164,5 @@ function dessinerPanneau(){pan.textContent='';const c=el('div',null,'max-width:6
    b.onclick=()=>{b.blur();base=null;const w=()=>{attente={a,sorte};dessinerPanneau()};sorte==='touche'?w():setTimeout(w,0)};g.append(b)}}c.append(el('p','Bâton gauche : marcher. Bâton droit : regarder autour. Dans les menus : la croix pour bouger, ✕ pour choisir, ○ pour fermer.','opacity:.7;font-size:13px'))}
  const d=el('button','Remettre comme au début','margin-top:12px');d.onclick=()=>{defaut();garder();attente=null;dessinerPanneau()};c.append(d)}
 const b=el('button','🎮 Contrôles');b.id='bctrl';b.onclick=()=>{menu.fermer();pan.style.display='block';dessinerPanneau()};menu.ajouter(b);
-return{etat,vibrer,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
+return{etat,vibrer,toucher,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
 }

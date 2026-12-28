@@ -1,7 +1,7 @@
 /* Le village des Flocons : tout est inventé. On y va par la rue, à pied ou en char.
    Tout est fusionné par matière pour rester léger sur un téléphone. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612281157';
+import {SAISON} from './terrain.js?v=2612281308';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* les rues : [x1,x2,z1,z2] ; la première est celle devant chez vous */

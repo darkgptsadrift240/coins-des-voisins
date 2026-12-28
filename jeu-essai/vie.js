@@ -1,9 +1,9 @@
 /* La vie au party : boire sa bière, manger son blé d’Inde, le bûcheron qui s’occupe du feu, le jongleur de boules de feu. */
 import * as THREE from 'three';
-import {buche as geoBuche,matBuches} from './feu.js?v=2612281157';
-import {personne,plusDeGestes,bras} from './foule.js?v=2612281157';
-import {saisir,poing} from './prise.js?v=2612281157';
-import {bete,ESPECES} from './sauvages.js?v=2612281157';
+import {buche as geoBuche,matBuches} from './feu.js?v=2612281308';
+import {personne,plusDeGestes,bras} from './foule.js?v=2612281308';
+import {saisir,poing} from './prise.js?v=2612281308';
+import {bete,ESPECES} from './sauvages.js?v=2612281308';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),liss=x=>{x=borne(x,0,1);return x*x*(3-2*x)},HAUT=V(0,1,0);
 
 /* ---------- la bouche, pis porter une affaire à sa bouche ---------- */

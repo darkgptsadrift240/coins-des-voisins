@@ -1,12 +1,12 @@
 /* Les règles de la course : gommes, usure, essence, dégâts, points de performance (PP) pis les setups. Tout est maison, réglé pour la conduite de ce jeu-ci. */
-import {NEUF} from './degats.js?v=2612281157';
+import {NEUF} from './degats.js?v=2612281308';
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* clé, nom, lettre, couleur, adhérence, vitesse d’usure, température idéale */
 export const GOMMES={t:['Tendre','T','#ff4b3a',1.07,1.9,.50],m:['Moyenne','M','#f3c64a',1,1,.55],d:['Dure','D','#eef1f6',.94,.52,.62],g:['Drift','G','#b36bff',.86,.62,.4],p:['Pluie','P','#3f9dff',.93,1.3,.3]};
 /* l’eau sur la piste (0 à 1) : une slick patauge, une pluie évacue. Une pluie sur le sec fond vite */
 const EAU={t:.42,m:.40,d:.38,g:.30,p:.06};export const mouil=(g,eau)=>1-(EAU[g]??.4)*Math.min(1,eau*1.15);export const useEau=(g,eau)=>g==='p'?1+1.9*(1-Math.min(1,eau*1.6)):1-.35*eau;
-export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',usure:1,essence:0,arrets:0,degats:1,meteo:0,puits:1,radio:1,rembo:0,penalites:1,ligne:1,aide:1,fantome:1,pp:'libre',ppmax:500,gomme:'m'};
-const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],arrets:[0,3],degats:[0,2],meteo:[0,3],puits:[0,1],radio:[0,1],rembo:[0,1],penalites:[0,1],ligne:[0,1],aide:[0,1],fantome:[0,1],ppmax:[380,720]};
+export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',usure:1,essence:0,arrets:0,degats:1,meteo:0,puits:1,radio:1,rembo:0,penalites:1,ligne:1,aide:1,fantome:1,temps:0,pp:'libre',ppmax:500,gomme:'m'};
+const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],arrets:[0,3],degats:[0,2],meteo:[0,3],puits:[0,1],radio:[0,1],rembo:[0,1],penalites:[0,1],ligne:[0,1],aide:[0,1],fantome:[0,1],temps:[0,3],ppmax:[380,720]};
 export function options(o){const r={...OPTIONS};if(o&&typeof o==='object'){for(const c in LIMITES)if(Number.isFinite(+o[c]))r[c]=Math.round(borne(+o[c],...LIMITES[c]));if(['course','essai','drift','tandem'].includes(o.mode))r.mode=o.mode;if(['essais','dernier','premier'].includes(o.grille))r.grille=o.grille;if(['libre','limite','egal'].includes(o.pp))r.pp=o.pp;if(GOMMES[o.gomme])r.gomme=o.gomme}return r}
 /* les points de performance : plus le char est fort, léger, turbo pis collé, plus ça monte */
 const BASE={glisse:415,panda:385,rotor:435,turbo:450,auto:460,coupe:430};
