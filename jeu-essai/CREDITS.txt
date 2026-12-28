@@ -124,3 +124,5 @@ Le gros garage, le dyno, l’écran, les fiches techniques, les quatre motoneige
 
 L’observatoire : bâtisse, coupole, télescope, calculs de la lune, du soleil, des planètes et des lunes de Jupiter faits maison pour « Chez moi » (méthodes publiques de Jean Meeus et du JPL). Étoiles, constellations, objets Messier et éléments des planètes : d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD 3 clauses. Face de la lune et relief : NASA (Lunar Reconnaissance Orbiter, Scientific Visualization Studio), domaine public, par les exemples de globe.gl (MIT, Vasco Asturiano).
 Machines des sentiers « La Tarentule », « Le Grosjean », « Trois-Pattes » et « Le Trappeur » : faites maison, noms inventés.
+
+Guide pour un vrai télescope : positions calculées avec Astronomy Engine de Don Cross (licence MIT, https://github.com/cosinekitty/astronomy). Écart de la boussole : modèle magnétique mondial (WMM, NOAA et BGS, domaine public).

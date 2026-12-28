@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guide pour ton vrai télescope</title>
+<meta name="theme-color" content="#0b0203">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0203'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle'%3E%F0%9F%94%AD%3C/text%3E%3C/svg%3E">
+<style>
+:root{--fond:#0b0203;--carte:#190507;--trait:#5a1a16;--encre:#ff7a66;--fort:#ffa493;--doux:#c4503f;--acc:#8f2115;--sur:#ffe0d8;--ciel:#060102;--mal:#ff3b24}
+:root.jour{--fond:#f3efe6;--carte:#fffdf8;--trait:#d8cfbd;--encre:#1b2733;--fort:#0c1620;--doux:#56606a;--acc:#0b5394;--sur:#fff;--ciel:#0c1830;--mal:#b3170a}
+*{box-sizing:border-box}
+html{background:var(--fond);color:var(--encre);font:500 17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;padding:env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom))}
+main{max-width:1080px;margin:0 auto;padding:12px 14px;display:grid;gap:14px}
+h1{font-size:20px;margin:0;color:var(--fort)}h2{font-size:17px;margin:0 0 8px;color:var(--fort)}
+.haut{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+#heure{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--fort);line-height:1.1}
+#jour{color:var(--doux)}
+button,select,input{font:inherit;color:inherit}
+button,select,.champ{min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--trait);background:var(--carte);font-weight:700;cursor:pointer}
+button.on,button.go{background:var(--acc);color:var(--sur);border-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--fort);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:14px}
+.bloc .bloc{padding:10px}
+.avis{border:2px solid var(--mal);color:var(--fort);font-weight:600}
+.avis b{color:var(--mal)}
+.petit{font-size:15px;color:var(--doux)}
+.deux{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.deux{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+#nom{font-size:28px;font-weight:800;color:var(--fort);line-height:1.15}
+.gros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.gros div{border:1px solid var(--trait);border-radius:14px;padding:10px 12px;min-width:0}
+.gros i,.lig i{font-style:normal;color:var(--doux);font-size:15px;display:block}
+.gros b{display:block;font-size:clamp(28px,8.6vw,44px);line-height:1.08;font-variant-numeric:tabular-nums;color:var(--fort);white-space:nowrap}
+.gros span{font-size:15px}
+.lig{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px 14px;margin:10px 0}
+.lig b{color:var(--fort);font-variant-numeric:tabular-nums}
+.coord{border-top:1px solid var(--trait);padding-top:12px;margin-top:12px}
+.coord b{font-size:clamp(21px,6vw,28px);font-variant-numeric:tabular-nums;color:var(--fort);white-space:nowrap}
+.coord p{margin:4px 0}
+#carte{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:var(--ciel);touch-action:manipulation;cursor:pointer}
+.liste{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.liste button{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;text-align:left;font-weight:600}
+.liste button small{display:block;font-weight:500;color:var(--doux);font-size:14px}
+.liste button.on small{color:inherit}
+.liste button.bas{opacity:.55}
+.liste .d{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;white-space:nowrap}
+#fleche{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:10px 0}
+#fleche div{border:1px solid var(--trait);border-radius:14px;padding:10px}
+#fleche b{display:block;font-size:44px;line-height:1;color:var(--fort)}#fleche span{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+ol{margin:6px 0;padding-left:22px}li{margin:4px 0}
+details>summary{cursor:pointer;font-weight:700;color:var(--fort);min-height:44px;display:flex;align-items:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="haut"><div><h1>🔭 Guide pour ton vrai télescope</h1><div id="heure">…</div><div id="jour"></div></div>
+  <div class="r"><button id="mode" aria-pressed="false">⚪ Lumière de jour</button><button id="eveil" hidden>🔆 Garder l’écran allumé</button></div></div>
+ <section class="bloc avis" role="note"><b>⚠️ Jamais vers le soleil.</b> Même une seconde, même au chercheur, ça brûle l’œil pour de bon. Le jour, remets les bouchons.</section>
+ <section class="bloc" id="etat" aria-live="polite"></section>
+ <section class="bloc"><div class="r" id="temps"></div><div class="petit" id="prev" style="margin-top:8px"></div></section>
+ <div class="deux" id="ciel">
+  <section class="bloc" id="cible"></section>
+  <section class="bloc"><canvas id="carte" width="900" height="900" role="img" aria-label="Carte du ciel au-dessus de toi"></canvas>
+   <div class="r" style="margin-top:10px"><span class="petit">Je regarde vers :</span><span class="r" id="face"></span></div>
+   <p class="petit" style="margin:8px 0 0">Le bas de la carte, c’est l’horizon devant toi. Le milieu, c’est droit au-dessus de ta tête. Touche un point pour le choisir.</p></section>
+ </div>
+ <section class="bloc" id="mien"></section>
+ <section class="bloc" id="viseur" hidden></section>
+ <section class="bloc" id="listes"></section>
+ <details class="bloc"><summary>Monture équatoriale : la Polaire et les cercles</summary><div id="eq"></div></details>
+ <details class="bloc"><summary>D’où viennent les chiffres, et ta position</summary><div id="pos"></div></details>
+</main>
+<script src="astronomie.js?v=2612280323"></script>
+<script type="module" src="telescope.js?v=2612280323"></script>
+</body>
+</html>
