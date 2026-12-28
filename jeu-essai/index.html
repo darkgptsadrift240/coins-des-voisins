@@ -81,7 +81,7 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 #sel label{font-size:17px;padding:8px 13px}
 </style>
 <div class="pad" id="pg"><button data-k="g" aria-label="Tourner à gauche">◀</button><button data-k="d" aria-label="Tourner à droite">▶</button></div>
-<div class="pad" id="pc" style="right:12px;bottom:96px"><button id="bcourir" aria-label="Courir" aria-pressed="false">🏃</button></div>
+<div class="pad" id="pc" style="right:12px;bottom:96px"><button id="bsaut" aria-label="Sauter">⤴️</button><button id="bcourir" aria-label="Courir" aria-pressed="false">🏃</button></div>
 <div class="pad" id="pd"><button data-k="r" aria-label="Reculer">▼</button><button data-k="a" aria-label="Avancer">▲</button></div>
 
 <style>
@@ -101,101 +101,101 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {realiser} from './realisme.js?v=2612271910';
-import {peupler} from './animaux.js?v=2612271910';
-import {livre} from './livre.js?v=2612271910';
-import {promenade} from './promenade.js?v=2612271910';
-import {bete as sauvage,visites,ESPECES} from './sauvages.js?v=2612271910';
-import {vraieBete,BETES} from './betes.js?v=2612271910';
-import {onde} from './onde.js?v=2612271910';
-import {lift} from './lift.js?v=2612271910';
-import {menu} from './menu.js?v=2612271910';
-import {manette} from './manette.js?v=2612271910';
-import {sauvegarde} from './sauvegarde.js?v=2612271910';
-import {village,permis,bloqueVillage,permisAutoVille,neigeVille} from './ville.js?v=2612271910';
-import {declarer,conduite,VEHICULES,SIMPLES,reglages,poserReglages,nettoyer,temper,traction} from './autos.js?v=2612271910';
-import {monGarage,bloqueGarage} from './garage.js?v=2612271910';
-import {quartier,surMaRue,DEPART,CHEZ} from './quartier.js?v=2612271910';
-import {route,surRoute,DEPART as DEPART_R} from './route.js?v=2612271910';
-import {drift,surLac,DEPART_L} from './drift.js?v=2612271910';
-import {rive,surRive,DEPART_V} from './rive.js?v=2612271910';
-import {circuit,surCircuit} from './circuit.js?v=2612271910';
-import {vraiChat,ROBES} from './chat.js?v=2612271910';
-import {offroad,surTrail} from './offroad.js?v=2612271910';
-import {golf,surGolf} from './golf.js?v=2612271910';
-import {tactile} from './tactile.js?v=2612271910';
-import {panne} from './panne.js?v=2612271910';
-import {debris} from './debris.js?v=2612271910';
-import {fragile,huile} from './boite.js?v=2612271910';
-import {depanneur} from './depanneur.js?v=2612271910';
-import {essence} from './essence.js?v=2612271910';
-import {heureHiver} from './nuithiver.js?v=2612271910';
-import {circulation} from './circulation.js?v=2612271910';
-import {proches} from './proches.js?v=2612271910';
-import {places} from './places.js?v=2612271910';
-import {pompiers} from './pompiers.js?v=2612271910';
-import {guide} from './gps.js?v=2612271910';
-import {regarder} from './regard.js?v=2612271910';
-import {salles} from './salles.js?v=2612271910';
-import {atelier} from './atelier.js?v=2612271910';
-import {passants} from './passants.js?v=2612271910';
-import {matEau,solsPrets} from './nature.js?v=2612271910';
-import {qualite} from './qualite.js?v=2612271910';
-import {gestesPour} from './foule.js?v=2612271910';
-import {gouter} from './gouter.js?v=2612271910';
-import {plan as planMaison} from './maplan.js?v=2612271910';
-import {peche} from './peche.js?v=2612271910';
-import * as bourse from './bourse.js?v=2612271910';
-import {volant} from './volant.js?v=2612271910';
-import {CHARS} from './glisse.js?v=2612271910';
-import {VUES,vues} from './vues.js?v=2612271910';
-import {volume} from './volume.js?v=2612271910';
-import {livraison} from './livraison.js?v=2612271910';
-import {meteo} from './meteo.js?v=2612271910';
-import {ombres,brancherOmbres} from './ombres.js?v=2612271910';
-import {dortoir} from './dormir.js?v=2612271910';
-import {uArbre} from './arbres.js?v=2612271910';
-import {SAISON} from './terrain.js?v=2612271910';
-import {bougerPentures,penturesDe} from './portes.js?v=2612271910';
-import {regler as reglerHabitacles} from './habitacle.js?v=2612271910';
-import {peau as peauTatouee} from './peau.js?v=2612271910';
-import {tableau} from './tableau.js?v=2612271910';
-import {depart as departLeger,preparer as preparerLeger,niveau as nivLeger,tour as tourLeger,enLeger,enAttente,matieresPretes} from './leger.js?v=2612271910';
-import {installer as installerClarte} from './clarte.js?v=2612271910';
-import {pp as ppDe} from './course.js?v=2612271910';
-import {salon} from './salon.js?v=2612271910';
-import {compte} from './compte.js?v=2612271910';
-import {poing,relacherMains} from './prise.js?v=2612271910';
-import {depart as departGuide} from './depart.js?v=2612271910';
-import {accroc} from './accroc.js?v=2612271910';
-import {profil as profilDe,fiche as ficheDe_} from './dyna.js?v=2612271910';
+import {realiser} from './realisme.js?v=2612271949';
+import {peupler} from './animaux.js?v=2612271949';
+import {livre} from './livre.js?v=2612271949';
+import {promenade} from './promenade.js?v=2612271949';
+import {bete as sauvage,visites,ESPECES} from './sauvages.js?v=2612271949';
+import {vraieBete,BETES} from './betes.js?v=2612271949';
+import {onde} from './onde.js?v=2612271949';
+import {lift} from './lift.js?v=2612271949';
+import {menu} from './menu.js?v=2612271949';
+import {manette} from './manette.js?v=2612271949';
+import {sauvegarde} from './sauvegarde.js?v=2612271949';
+import {village,permis,bloqueVillage,permisAutoVille,neigeVille} from './ville.js?v=2612271949';
+import {declarer,conduite,VEHICULES,SIMPLES,reglages,poserReglages,nettoyer,temper,traction} from './autos.js?v=2612271949';
+import {monGarage,bloqueGarage} from './garage.js?v=2612271949';
+import {quartier,surMaRue,DEPART,CHEZ} from './quartier.js?v=2612271949';
+import {route,surRoute,DEPART as DEPART_R} from './route.js?v=2612271949';
+import {drift,surLac,DEPART_L} from './drift.js?v=2612271949';
+import {rive,surRive,DEPART_V} from './rive.js?v=2612271949';
+import {circuit,surCircuit} from './circuit.js?v=2612271949';
+import {vraiChat,ROBES} from './chat.js?v=2612271949';
+import {offroad,surTrail} from './offroad.js?v=2612271949';
+import {golf,surGolf} from './golf.js?v=2612271949';
+import {tactile} from './tactile.js?v=2612271949';
+import {panne} from './panne.js?v=2612271949';
+import {debris} from './debris.js?v=2612271949';
+import {fragile,huile} from './boite.js?v=2612271949';
+import {depanneur} from './depanneur.js?v=2612271949';
+import {essence} from './essence.js?v=2612271949';
+import {heureHiver} from './nuithiver.js?v=2612271949';
+import {circulation} from './circulation.js?v=2612271949';
+import {proches} from './proches.js?v=2612271949';
+import {places} from './places.js?v=2612271949';
+import {pompiers} from './pompiers.js?v=2612271949';
+import {guide} from './gps.js?v=2612271949';
+import {regarder} from './regard.js?v=2612271949';
+import {salles} from './salles.js?v=2612271949';
+import {atelier} from './atelier.js?v=2612271949';
+import {passants} from './passants.js?v=2612271949';
+import {matEau,solsPrets} from './nature.js?v=2612271949';
+import {qualite} from './qualite.js?v=2612271949';
+import {gestesPour} from './foule.js?v=2612271949';
+import {gouter} from './gouter.js?v=2612271949';
+import {plan as planMaison} from './maplan.js?v=2612271949';
+import {peche} from './peche.js?v=2612271949';
+import * as bourse from './bourse.js?v=2612271949';
+import {volant} from './volant.js?v=2612271949';
+import {CHARS} from './glisse.js?v=2612271949';
+import {VUES,vues} from './vues.js?v=2612271949';
+import {volume} from './volume.js?v=2612271949';
+import {livraison} from './livraison.js?v=2612271949';
+import {meteo} from './meteo.js?v=2612271949';
+import {ombres,brancherOmbres} from './ombres.js?v=2612271949';
+import {dortoir} from './dormir.js?v=2612271949';
+import {uArbre} from './arbres.js?v=2612271949';
+import {SAISON} from './terrain.js?v=2612271949';
+import {bougerPentures,penturesDe} from './portes.js?v=2612271949';
+import {regler as reglerHabitacles} from './habitacle.js?v=2612271949';
+import {peau as peauTatouee} from './peau.js?v=2612271949';
+import {tableau} from './tableau.js?v=2612271949';
+import {depart as departLeger,preparer as preparerLeger,niveau as nivLeger,tour as tourLeger,enLeger,enAttente,matieresPretes} from './leger.js?v=2612271949';
+import {installer as installerClarte} from './clarte.js?v=2612271949';
+import {pp as ppDe} from './course.js?v=2612271949';
+import {salon} from './salon.js?v=2612271949';
+import {compte} from './compte.js?v=2612271949';
+import {poing,relacherMains} from './prise.js?v=2612271949';
+import {depart as departGuide} from './depart.js?v=2612271949';
+import {accroc} from './accroc.js?v=2612271949';
+import {profil as profilDe,fiche as ficheDe_} from './dyna.js?v=2612271949';
 bourse.quiEstPatron(()=>identite()?.id==='u-fred');
-import {satellite} from './satellite.js?v=2612271910';
-import {guideJeu} from './guide_jeu.js?v=2612271910';
-import {expedition} from './expedition.js?v=2612271910';
-import {jasette} from './jase.js?v=2612271910';
-import {serviceAuto} from './service.js?v=2612271910';
-import {marcher as corpsMarche,longueur} from './marche.js?v=2612271910';
-import {hauteur as hautMap} from './relief.js?v=2612271910';
-import {carte} from './carte.js?v=2612271910';
-import {jetonSite,voisins,propre,identite} from './voisins.js?v=2612271910';
-import {deneigement} from './deneige.js?v=2612271910';
-import {kayak} from './kayak.js?v=2612271910';
-import {solides} from './camera.js?v=2612271910';
-import {horsRoute,aPetite,aWinch} from './horsroute.js?v=2612271910';
-import {CAMIONS,choisirCamion} from './trail.js?v=2612271910';
-import {chauffeur} from './chauffeur.js?v=2612271910';
-import {bordDeLEau} from './bordeau.js?v=2612271910';
-import {sports} from './sports.js?v=2612271910';
-import {riviere} from './riviere.js?v=2612271910';
-import {surPont as surUnPont} from './ruisseaux.js?v=2612271910';
-import {drone} from './drone.js?v=2612271910';
-import {helico} from './helico.js?v=2612271910';
-import {vehicule as unVehicule} from './vehicules.js?v=2612271910';
-import {flammesEchappement} from './flamme.js?v=2612271910';
-import {vieuxStock} from './vieuxstock.js?v=2612271910';
-import {COURS} from './scrap.js?v=2612271910';
-import {deplacement} from './deplacement.js?v=2612271910';
+import {satellite} from './satellite.js?v=2612271949';
+import {guideJeu} from './guide_jeu.js?v=2612271949';
+import {expedition} from './expedition.js?v=2612271949';
+import {jasette} from './jase.js?v=2612271949';
+import {serviceAuto} from './service.js?v=2612271949';
+import {marcher as corpsMarche,longueur} from './marche.js?v=2612271949';
+import {hauteur as hautMap} from './relief.js?v=2612271949';
+import {carte} from './carte.js?v=2612271949';
+import {jetonSite,voisins,propre,identite} from './voisins.js?v=2612271949';
+import {deneigement} from './deneige.js?v=2612271949';
+import {kayak} from './kayak.js?v=2612271949';
+import {solides} from './camera.js?v=2612271949';
+import {horsRoute,aPetite,aWinch} from './horsroute.js?v=2612271949';
+import {CAMIONS,choisirCamion} from './trail.js?v=2612271949';
+import {chauffeur} from './chauffeur.js?v=2612271949';
+import {bordDeLEau} from './bordeau.js?v=2612271949';
+import {sports} from './sports.js?v=2612271949';
+import {riviere} from './riviere.js?v=2612271949';
+import {surPont as surUnPont} from './ruisseaux.js?v=2612271949';
+import {drone} from './drone.js?v=2612271949';
+import {helico} from './helico.js?v=2612271949';
+import {vehicule as unVehicule} from './vehicules.js?v=2612271949';
+import {flammesEchappement} from './flamme.js?v=2612271949';
+import {vieuxStock} from './vieuxstock.js?v=2612271949';
+import {COURS} from './scrap.js?v=2612271949';
+import {deplacement} from './deplacement.js?v=2612271949';
 /* la porte : sur le site, le jeu est réservé aux voisins inscrits pis approuvés (contrôle dans le navigateur, pas une serrure de banque) */
 if(/\.github\.io$/.test(location.hostname)&&!identite()){const d=document.createElement('div');d.id='porte';d.style.cssText='position:fixed;inset:0;z-index:99;background:#0f1726;color:#eef3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px system-ui,sans-serif';
   d.innerHTML='<b style="font-size:21px">🏡 Réservé aux voisins du Coin</b><span>Connecte-toi sur le site avec ton compte approuvé, puis reviens ici, sur le même appareil.</span><a href="../" style="background:#c85a17;color:#fff;padding:11px 18px;border-radius:12px;text-decoration:none">Aller au site</a><button style="padding:9px 14px;border-radius:12px">C’est fait, ouvrir le jeu</button>';
@@ -749,7 +749,7 @@ function marcher(){marche=!marche;document.body.classList.toggle('marche',marche
 $('bmarche').onclick=()=>{marcher();if(marche)dire('Pousse la manette pour marcher · touche une place pour y aller',5000)};
 const incliner=d=>{penteT=performance.now();pente=THREE.MathUtils.clamp(pente+d,.04,1.42)};
 addEventListener('keydown',e=>{if(marche&&(e.key==='PageUp'||e.key==='PageDown')){incliner(e.key==='PageUp'?.09:-.09);e.preventDefault()}});
-$('bcourir').onclick=()=>{court=!court;$('bcourir').classList.toggle('on',court);$('bcourir').setAttribute('aria-pressed',court)};
+$('bsaut').onclick=()=>sauter();$('bcourir').onclick=()=>{court=!court;$('bcourir').classList.toggle('on',court);$('bcourir').setAttribute('aria-pressed',court)};
 const vueSuivante=()=>{if(char_.actif()){vueC=(vueC+1)%VUES.length;try{localStorage.setItem('chezmoi_vuechar',vueC)}catch(e){}$('byeux').textContent='🎥 Vue : '+VUES[vueC];dire('🎥 '+VUES[vueC],1200)}else{vueN=(vueN+1)%NOMVUE.length;reglerVue()}};$('byeux').onclick=vueSuivante;
 $('bappeler').onclick=appeler;{const b=document.createElement('button');b.id='btel';b.textContent='📱';b.setAttribute('aria-label','Mon cellulaire');b.onclick=()=>appeler();document.body.append(b)}$('vgrand').onclick=()=>agrandir(!$('visio').classList.contains('grand'));
 $('vfin').onclick=()=>{if(tel.etape==='repertoire')raccrocher();else if(tel.etape==='sonne'||tel.etape==='voix'||tel.etape==='video')finAppel()};
@@ -779,7 +779,7 @@ function tituber(dt,va){const c=mode==='dehors'||mode==='dedans'?(bord.croche?.(
  if(Math.abs(pasCote)>.02){const v=pasCote*dt*2.6;pasCote-=pasCote*Math.min(1,dt*3.2);const x=p.x+Math.cos(P.cap)*v,z=p.z-Math.sin(P.cap)*v;if((mode==='dehors'?permisT(x,z)&&!bloqueT(x,z,.2):true)&&!bloque(x,z).length&&!assisIci&&!gesteMoi){p.x=x;p.z=z}}
  const but=(titube*.17+Math.sin(s*1.7)*.035*c+pasCote*.10)*(assisIci?.45:1);penche+=(but-penche)*Math.min(1,dt*4);const r=P.g.rotation;r.order='YXZ';r.z=penche;r.x=(.05+.05*Math.sin(s*.8))*c*(va?1:.6)}
 function bouger(dt){if(heli_.actif()||drone_.actif())return false;if(ciel_.on()){dep.arret();return false}if(mode==='dehors'&&surGolf(persos.dehors.g.position.x)){dep.arret();return false}if(mode==='dehors'&&sports_.actif()&&!sports_.libre()){dep.arret();return sports_.bouger()}if(mode==='dehors'&&chemin.patin()?.actif())return chemin.patin().bouger(dt,regard);if(mode==='dehors'&&chemin.tripes()?.actif()){dep.arret();return chemin.tripes().bouger(dt)}const P=persos[mode],p=P.g.position,tank=touches.a||touches.r||touches.g||touches.d;
- const L=mode==='dedans'?[6.8,5.8]:[9,8];const avant=bloque(p.x,p.z),essai=(x,z)=>{if(!(mode==='dehors'?permisT(x,z)&&!bloqueT(x,z,.2):mode==='dedans'?dansMaison(x,z):Math.abs(x)<=L[0]&&Math.abs(z)<=L[1])||bloque(x,z).some(o=>!avant.includes(o)))return false;p.x=x;p.z=z;return true};
+ const L=mode==='dedans'?[6.8,5.8]:[9,8];const avant=bloque(p.x,p.z),essai=(x,z)=>{if(!(mode==='dehors'?(permisT(x,z)||saut_.air&&surRoute(x)&&chemin.sautable(x,z))&&!bloqueT(x,z,.2):mode==='dedans'?dansMaison(x,z):Math.abs(x)<=L[0]&&Math.abs(z)<=L[1])||bloque(x,z).some(o=>!avant.includes(o)&&!(saut_.h>.05&&o.max&&o.max.y<=saut_.h+.16)))return false;p.x=x;p.z=z;return true};
  if(!tank)return dep.avancer(dt,essai,regard);
  /* clavier pis boutons : tourner, avancer, reculer */
  dep.arret();P.cap+=((touches.g?1:0)-(touches.d?1:0))*dt*2.3;P.yaw=P.cap;const v=((touches.a?1:0)-(touches.r?.6:0))*(court&&touches.a?4.6:2.1)*dt;if(!v)return false;
@@ -826,7 +826,7 @@ function dessiner(_t,dtf,sansImage){tourLeger();if(!sansImage){qual.image(typeof
  if(mode==='dehors'){const F=scenes.dehors.fog,r=marche?(yeux?5:cam.position.distanceTo(persos.dehors.g.position)):v.d,la=ailleurs(persos.dehors.g.position.x),cir=surCircuit(persos.dehors.g.position.x);const tr=surTrail(persos.dehors.g.position.x)?trail.portee(persos.dehors.g.position.z):surGolf(persos.dehors.g.position.x)?golf_.portee():null;const mu=surRoute(persos.dehors.g.position.x)&&chemin.pret()&&!dedans_();F.near=tr?tr[0]:cir?120:mu?170:Math.max(la?55:38,r*1.4);F.far=tr?tr[1]:cir?460:mu?(heure_.moment()==='nuit'?1100:2700):Math.max(la?150:105,r*3+80);if(meteoIci()){const q=meteo_.portee(F.near,F.far);F.near=q[0];F.far=q[1]}{const w=la?bord.portee?.(persos.dehors.g.position.x)||0:0;if(w>0){F.near=55*Math.pow(5,w);F.far=150*Math.pow(24,w)}}ciel_.brume(F);/* on voit loin vers le fleuve, jamais jusqu’à chez nous de l’autre bord *//* rien de dessiné passé la brume : la carte graphique respire */const loin=mu?F.far+300:F.far>1500&&la&&cam.matrixWorld.elements[8]>.35?1500:F.far>185?F.far+40:la?200:F.far+16;if(Math.abs(cam.far-loin)>1){cam.far=loin;cam.updateProjectionMatrix()}}
  for(const g of items[mode])for(const f of g.userData.t)f(s);if(mode==='dehors')for(const f of scenes.dehors.userData.anime||[])f(s);
  P.bouche.scale.y=parle?.25+Math.abs(Math.sin(s*13)*Math.sin(s*5.3))*.9:.28;P.tete.rotation.z=parle?Math.sin(s*3)*.05:0;P.g.rotation.y=marche||pro.occupe()?P.cap:v.a*.7+Math.sin(s*.5)*.2;
- const allure=va?dep.allure():0,ph=allure?dep.phase():null;foulee=(allure?allure>3:court&&touches.a)?12:8.5;const pas=va?Math.sin(ph??s*foulee)*(allure?Math.min(1,.4+allure/2.6):1):0;telephoner(dt,s);if(P.reel){P.reel.phase=ph;P.reel.allure=allure||0;P.reel.marche=!!va;detail(P.reel,qual.niveau>=2&&mode==='dehors'&&cam.position.distanceToSquared(P.g.position)>9?1:0);animerReel(P.reel,s,pas,parle||tel.micro&&(tel.etape==='voix'&&Math.sin(s*.8)>0||tel.etape==='video'&&Math.sin(s*.9)<-.3),salut,tel.etape?tel:null);if(P.assis)poseAssis(P.reel,s,P.assis);if(P.monte)poseGuidon(P.reel,s,P.monte[2],touches.g?1:touches.d?-1:0,P.monte[4]);if(mode==='dehors'&&gesteMoi)gesticuler(dt);if(mode==='dehors'&&bord.la())bord.corps(P.reel,dt);if(mode==='dehors'){if(panne_.repare())panne_.corps(P.reel,P);if(ess_.remplit())ess_.corps(P.reel,P);if(surGolf(P.g.position.x))golf_.corps(P.reel,P);if(chemin.patin()?.actif())chemin.patin().corps(P.reel);if(heli_.actif())heli_.corps(P.reel);if(sports_.actif())sports_.corps(P.reel);if(riv_.actif())riv_.corps(P.reel);if(chemin.tripes()?.actif())chemin.tripes().corps();if(chemin.lieux()?.porte())chemin.lieux().corps(P.reel);if(gouter_.actif())gouter_.corps(P.reel,P.g.position,P.g.rotation.y,dt)}placerTel(P)}P.jambes.forEach((j,i)=>j.rotation.x=pas*(i?-.55:.55));P.bras.forEach((b,i)=>{b.rotation.x=pas*(i?.45:-.45);b.rotation.z=(i?1:-1)*.07});P.torse.scale.x=1+Math.sin(s*1.8)*.008;
+ const allure=va?dep.allure():0,ph=allure?dep.phase():null;foulee=(allure?allure>3:court&&touches.a)?12:8.5;const pas=va?Math.sin(ph??s*foulee)*(allure?Math.min(1,.4+allure/2.6):1):0;telephoner(dt,s);if(P.reel){P.reel.phase=ph;P.reel.allure=allure||0;P.reel.marche=!!va;detail(P.reel,qual.niveau>=2&&mode==='dehors'&&cam.position.distanceToSquared(P.g.position)>9?1:0);animerReel(P.reel,s,pas,parle||tel.micro&&(tel.etape==='voix'&&Math.sin(s*.8)>0||tel.etape==='video'&&Math.sin(s*.9)<-.3),salut,tel.etape?tel:null);if(saut_.actif)saut_.corps(P.reel);if(P.assis)poseAssis(P.reel,s,P.assis);if(P.monte)poseGuidon(P.reel,s,P.monte[2],touches.g?1:touches.d?-1:0,P.monte[4]);if(mode==='dehors'&&gesteMoi)gesticuler(dt);if(mode==='dehors'&&bord.la())bord.corps(P.reel,dt);if(mode==='dehors'){if(panne_.repare())panne_.corps(P.reel,P);if(ess_.remplit())ess_.corps(P.reel,P);if(surGolf(P.g.position.x))golf_.corps(P.reel,P);if(chemin.patin()?.actif())chemin.patin().corps(P.reel);if(heli_.actif())heli_.corps(P.reel);if(sports_.actif())sports_.corps(P.reel);if(riv_.actif())riv_.corps(P.reel);if(chemin.tripes()?.actif())chemin.tripes().corps();if(chemin.lieux()?.porte())chemin.lieux().corps(P.reel);if(gouter_.actif())gouter_.corps(P.reel,P.g.position,P.g.rotation.y,dt)}placerTel(P)}P.jambes.forEach((j,i)=>j.rotation.x=pas*(i?-.55:.55));P.bras.forEach((b,i)=>{b.rotation.x=pas*(i?.45:-.45);b.rotation.z=(i?1:-1)*.07});P.torse.scale.x=1+Math.sin(s*1.8)*.008;
  if(salut>0){salut-=dt;const b=P.bras[0];b.rotation.x=0;b.rotation.z=-2.55+Math.sin(s*11)*.32}
  if(choisi){anneau.visible=true;const mur=choisi.userData.mur;anneau.position.copy(choisi.position);if(!mur)anneau.position.y=.05;anneau.rotation.set(mur?0:Math.PI/2,mur?choisi.rotation.y:0,0,'YXZ');anneau.scale.setScalar((mur?.6:choisi.userData.wall?1.1:.8)*(choisi.userData.wall?1:choisi.scale.x)*(1+.04*Math.sin(s*6)))}
  {const e=mode==='dehors'?char_.derive():null;/* en glisse, la caméra regarde où l’auto s’en va : on la voit de travers */const vise=e?.actif?e.beta*.78:0;biais+=(vise-biais)*Math.min(1,dt*(e?.actif?6:3));if(!e){biais=0;capCam=null}else{/* la caméra suit l’auto avec un peu de retard, comme dans les jeux de char */const c=persos.dehors.cap+biais,d=capCam===null?0:Math.atan2(Math.sin(c-capCam),Math.cos(c-capCam));capCam=capCam===null||Math.abs(d)>1.7?c:capCam+d*Math.min(1,dt*(yeux?14:4.2+Math.abs(d)*4))}force_=e?.actif?Math.min(1,Math.abs(e.beta)*1.8)*Math.min(1,e.vit/6):0;lac.maj(dt,e);
@@ -836,7 +836,7 @@ function dessiner(_t,dtf,sansImage){tourLeger();if(!sansImage){qual.image(typeof
  if(mode==='dehors'&&marche&&surTrail(persos.dehors.g.position.x)&&trail.pret()){const h=trail.hauteur(cam.position.x,cam.position.z)-trail.sol()+(yeux?.4:1.15);if(cam.position.y<h){const c_=persos.dehors.g.position;cam.position.y=h;if(!yeux)cam.lookAt(c_.x,1.1,c_.z)}}
  /* jamais la caméra en dessous de la côte */if(mode==='dehors'&&marche&&surRoute(persos.dehors.g.position.x)&&chemin.pret()&&!dedans_()){const h=chemin.dy(cam.position.x,cam.position.z)+(yeux?.5:.75);if(cam.position.y<h){cam.position.y=h;if(!yeux){const c_=persos.dehors.g.position;cam.lookAt(c_.x,1.1,c_.z)}}}
  if(mini_&&bord.fete){miniT+=dt;if(miniT<.045&&!sansImage)return;miniT=0;bord.fete.camera(cam,miniN)}
- bord.ivresse?.(dt,cam);if(mode==='dehors')rea.majSapins(cam.position,petitEcran,qual.niveau);if(secT>0){secT=Math.max(0,secT-dt);const f=secT*secT*.5;cam.position.x+=(Math.random()-.5)*f;cam.position.y+=(Math.random()-.5)*f;cam.position.z+=(Math.random()-.5)*f}if(!sansImage&&!enPause){/* three r160 : après une image où les ombres sont refaites, les squelettes restaient une image en retard ; on change le numéro d’image pour les forcer à suivre */R.info.render.frame++;rendreFin(scenes[mode],dt)}}
+ bord.ivresse?.(dt,cam);if(mode==='dehors')rea.majSapins(cam.position,petitEcran,qual.niveau);majSaut(dt);if(yeux&&marche&&saut_.h>0)cam.position.y+=saut_.h;if(secT>0){secT=Math.max(0,secT-dt);const f=secT*secT*.5;cam.position.x+=(Math.random()-.5)*f;cam.position.y+=(Math.random()-.5)*f;cam.position.z+=(Math.random()-.5)*f}if(!sansImage&&!enPause){/* three r160 : après une image où les ombres sont refaites, les squelettes restaient une image en retard ; on change le numéro d’image pour les forcer à suivre */R.info.render.frame++;rendreFin(scenes[mode],dt)}}
 const feuPot_=flammesEchappement(scenes.dehors);let nitF_=0;
 const pro=promenade({entree:()=>plan_.actif()?plan_.entree():null,robes:ROBES,changerPelage:(g,r)=>changerPelage(g,r),chez:()=>voisinage?.chez()||null,surRue:x=>surMaRue(x),chargerRue:()=>rue.charger(),ruePrete:()=>rue.pret(),debutRue:yaw=>{persos.dehors.yawVoulu=yaw;if(!penteAv){penteAv=pente;pente=.3}},finRue:()=>{if(penteAv){pente=penteAv;penteAv=0}},dep,creer:(cle,x,z,m)=>{const g=creer(cle,x,z,{mode:m});choisir(null);return g},$,THREE,vue,marche:()=>marche,choisir,choisi:()=>choisi,fermerTel:()=>{if(tel.etape){raccrocher();tel.etape=null;tel.k=0;appareil.visible=false}},items,scenes,persos,aller,marcher,sauver,dire,porte:scenes.dehors.userData.porte,mode:()=>mode,court:()=>court,enAuto:()=>char_.actif(),pot:()=>char_.pot(),vitesse:()=>{const t=char_.tableau();return t?Math.max(.6,t.tours*11+(t.passe?-2:0)):char_.vitesse()},niveau:()=>sonV.bruits(),details:()=>sonV.details()/.6,sonChar:()=>{const e=char_.son();if(!e)return null;const p=persos.dehors.g.position;e.vit=Math.abs(e.vit2);e.vibreur=pistes.la()&&pistes.vibreur(p.x,p.z);e.dedans=vueC===4;e.muet=pistes.jeu?.phase==='reprise';return e},glisse:()=>force_,radioJoue:()=>mode==='dedans'&&radio,petard:(f,g)=>{if(vueC!==4)feuPot_.tirer(char_.objet(),char_.dim(),f,g)}});
 const visite=visites(scenes.dehors,{dire:(m,t)=>{if(mode==='dehors'&&Math.abs(persos.dehors.g.position.x)<60)dire(m,t)}});
@@ -844,7 +844,7 @@ const rue=quartier({scene:scenes.dehors,niveau:()=>qual.niveau,petit:matchMedia(
 /* jour, soir, nuit : pour la cour, la rue, le lac gelé pis le village */
 const heure_=heureHiver({scene:scenes.dehors,dire:(...a)=>dire(...a),petit:matchMedia('(max-width:820px)').matches});
 const meteo_=meteo({scene:scenes.dehors,petit:matchMedia('(max-width:820px)').matches}),meteoIci=()=>{const x=persos.dehors.g.position.x;return mode==='dehors'&&!dedans_()&&(x>-3000&&x<2000||surRoute(x))};
-const ombres_=ombres({scene:scenes.dehors,soleil:scenes.dehors.userData.soleil,petit:matchMedia('(max-width:820px)').matches,racine:()=>[chemin.groupe,rue.groupe],leger:enLeger,sol:()=>rue.sol()});scenes.dehors.updateMatrix();scenes.dehors.matrixAutoUpdate=false;const dortoir_=dortoir(scenes.dehors);const chemin=route({oeil3:()=>cam.position,qual:()=>qual.niveau,monNom:()=>identite()?.nom||identite()?.name||'',vibrer:(...a)=>ctrlR?.vibrer?.(...a),gue:(x,z)=>expe_.gue(x,z),oeil:()=>ciel_.oeil(),kayak:()=>rame.accueil(),ombres:()=>ombres_.refaire(),niveau:()=>qual.niveau,extras:(x,z)=>[...heli_.actions(x+chemin.X,z),...pompiers_.actions(x,z),...bordeau_.actions(x,z),...sports_.actions(x,z),...riv_.actions(x,z)],vehicules:(x,z,m)=>circ_.plein(x,z,m),vrai:(n,q)=>{const g=proches_.deja(n);if(g&&q)g.traverse(o=>{if(o.isMesh&&o.material.name==='peinture'){o.material=o.material.clone();o.material.color.set(q[8])}});return g},interieur:()=>salles_.actif()?salles_:depan_,enAuto:()=>!!char_.actif(),essai:(c,x,z,cap)=>essaiRoutier(c,x,z,cap),entrer:(r,id)=>id==='garage'?atelier_.entrer(r):id?salles_.entrer(id,r):depan_.entrer(r),conduite:()=>char_.actif()?{v:char_.vitesse(),cap:char_.objet().rotation.y}:null,mal:(n,m)=>passants_.mal(n,m),bon:(n,m)=>passants_.bon(n,m),heure:heure_,rendu:()=>R,creerPerso:(...a)=>creerPerso(...a),perso:()=>persos.dehors,touches,pousse:()=>dep.pousse(),gagner:n=>bourse.gagner(n),volume:()=>sonV.bruits(),aPied:()=>marche&&mode==='dehors'&&!char_.actif(),boire:(q,c)=>{if(c!=null){/* dos à la porte, pour que la caméra ait de la place */const P=persos.dehors;dep.arret();P.cap=P.yaw=c;tour=0}gouter_.prendre(q)},debutPatin:()=>{gouter_.finir();faceT=0;tourFace=0;dep.arret();reglerVue()},finPatin:()=>{dep.arret();reposer()},arret:()=>{dep.arret();reglerVue()},assis:v=>{persos.dehors.assis=v?{k:1}:null;if(!v)reposer()},repos:()=>{dep.arret()},vibrer:f=>ctrlR?.vibrer(f,.4*f+.15,130),doigt:()=>matchMedia('(pointer:coarse)').matches,petit:matchMedia('(max-width:820px)').matches,scene:scenes.dehors,epinettes:rea.epinettes,dire:(...a)=>dire(...a)});
+const ombres_=ombres({scene:scenes.dehors,soleil:scenes.dehors.userData.soleil,petit:matchMedia('(max-width:820px)').matches,racine:()=>[chemin.groupe,rue.groupe],leger:enLeger,sol:()=>rue.sol()});scenes.dehors.updateMatrix();scenes.dehors.matrixAutoUpdate=false;const dortoir_=dortoir(scenes.dehors);const chemin=route({oeil3:()=>cam.position,qual:()=>qual.niveau,monNom:()=>identite()?.nom||identite()?.name||'',vibrer:(...a)=>ctrlR?.vibrer?.(...a),gue:(x,z)=>expe_.gue(x,z),oeil:()=>ciel_.oeil(),kayak:()=>rame.accueil(),ombres:()=>ombres_.refaire(),niveau:()=>qual.niveau,extras:(x,z)=>[...heli_.actions(x+chemin.X,z),...pompiers_.actions(x,z),...bordeau_.actions(x,z),...sports_.actions(x,z),...riv_.actions(x,z)],vehicules:(x,z,m)=>circ_.plein(x,z,m),vrai:(n,q)=>{const g=proches_.deja(n);if(g&&q)g.traverse(o=>{if(o.isMesh&&o.material.name==='peinture'){o.material=o.material.clone();o.material.color.set(q[8])}});return g},interieur:()=>salles_.actif()?salles_:depan_,enAuto:()=>!!char_.actif(),essai:(c,x,z,cap)=>essaiRoutier(c,x,z,cap),vendeur:(x,z,cap)=>vendeur_.ouvrir(x,z,cap),entrer:(r,id)=>id==='garage'?atelier_.entrer(r):id?salles_.entrer(id,r):depan_.entrer(r),conduite:()=>char_.actif()?{v:char_.vitesse(),cap:char_.objet().rotation.y}:null,mal:(n,m)=>passants_.mal(n,m),bon:(n,m)=>passants_.bon(n,m),heure:heure_,rendu:()=>R,creerPerso:(...a)=>creerPerso(...a),perso:()=>persos.dehors,touches,pousse:()=>dep.pousse(),gagner:n=>bourse.gagner(n),volume:()=>sonV.bruits(),aPied:()=>marche&&mode==='dehors'&&!char_.actif(),boire:(q,c)=>{if(c!=null){/* dos à la porte, pour que la caméra ait de la place */const P=persos.dehors;dep.arret();P.cap=P.yaw=c;tour=0}gouter_.prendre(q)},debutPatin:()=>{gouter_.finir();faceT=0;tourFace=0;dep.arret();reglerVue()},finPatin:()=>{dep.arret();reposer()},arret:()=>{dep.arret();reglerVue()},assis:v=>{persos.dehors.assis=v?{k:1}:null;if(!v)reposer()},repos:()=>{dep.arret()},vibrer:f=>ctrlR?.vibrer(f,.4*f+.15,130),doigt:()=>matchMedia('(pointer:coarse)').matches,petit:matchMedia('(max-width:820px)').matches,scene:scenes.dehors,epinettes:rea.epinettes,dire:(...a)=>dire(...a)});
 const permisT=(x,z)=>surGolf(x)?false:surTrail(x)?trail.permis(x,z):surCircuit(x)?pistes.permis(x,z):surRive(x)?bord.permis(x,z):surLac(x)?lac.permis(x,z):surRoute(x)?chemin.permis(x,z):surMaRue(x)?rue.permis(x,z):permis(x,z),bloqueT=(x,z,m)=>surGolf(x)||surTrail(x)||surCircuit(x)||surRive(x)||surLac(x)||surRoute(x)||surMaRue(x)?false:bloqueVillage(x,z,m)||bloqueGarage(x,z,m)||murs3d.branches(x,z,.4).length>0;
 const lac=drift({phares:()=>char_.phares(),flasher:()=>char_.flasher(),tableau:()=>char_.tableau(),boite:d=>char_.boite(d),asphalte:()=>pistes.la(),gagner:n=>bourse.gagner(n),scene:scenes.dehors,epinettes:rea.epinettes,dire:(...a)=>dire(...a),$,touches,haut:(x,z)=>surMaRue(x)&&rue.pret()?rue.hauteur(x,z):0,base:()=>surMaRue(persos.dehors.g.position.x)&&rue.pret()?rue.sol():0,la:()=>mode==='dehors'&&surLac(persos.dehors.g.position.x),hauteurEcran:()=>R.domElement.height*1.1});
 let ctrlR=null,vueC=(()=>{try{return Math.max(0,Math.min(7,+localStorage.getItem('chezmoi_vuechar')||0))}catch(e){return 0}})(),dtCam=.016,enVue=false,tourM=0;const tabl=tableau(),VUECH=vues(scenes.dehors,tabl.canvas);let dernierChar=null,grondait=false,penteT=0;let force_=0,biais=0,capCam=null,facile=(()=>{try{return localStorage.getItem('chezmoi_facile')!=='0'}catch(e){return true}})();let roue=null;
@@ -884,7 +884,7 @@ let dernBris=-9;function briser(g,dim,v,lat,dt,boites){const x=g.position.x,z=g.
   /* ce que t'as placé revient à sa place */const revenir_=()=>{const p=persos.dehors.g.position;if(Math.hypot(p.x-X,p.z-Z)<5&&char_.actif())return setTimeout(revenir_,4000);o.visible=true;delete o.userData.revole;b.mort=false;b.min.copy(garde[0]);b.max.copy(garde[1])};setTimeout(revenir_,25000)}
  return r<1?r:0}
 {const b=document.createElement('button');b.id='bfragile';const dit=()=>b.textContent=fragile()?'💥 Moteur : peut sauter':'💪 Moteur : incassable';dit();b.onclick=()=>{fragile(!fragile());dit();dire(fragile()?'Trop longtemps dans le rouge, le moteur saute':'Le moteur saute plus jamais',3500)};plus.ajouter(b)}
-const ctrl=ctrlR=manette({sport:(n,a)=>heli_.actif()?(manH={h:a[7]?1:0,b:a[6]?1:0},n[0]&&heli_.sortir(),n[3]&&document.querySelectorAll('#hebar button')[1].click(),n[9]&&$('bplus').click(),true):!!(mode==='dehors'&&chemin.patin()?.actif()&&chemin.patin().manette(n,a)),enChar:()=>(char_.actif()||surGolf(persos.dehors.g.position.x)&&golf_.auVolant())&&mode==='dehors'&&!rame?.actif(),jeu:()=>!!rame?.actif()||!!truites?.actif()||!!bord.pagaye?.actif(),pivoter:a=>{if(heli_.actif()){heli_.regarder(a,0)}else if(drone_.actif()){drone_.regarder(a,0);return}const P=persos[mode];if(P.yaw!=null)P.yaw+=a;else tour+=a},volant:roue,phares:()=>char_.phares(),flasher:()=>char_.flasher(),boite:d=>char_.boite(d),analog:dep.analog,petite:()=>{if(!char_.actif())return;const x=char_.objet().position.x;if(surTrail(x))trail.basculer();else if(surRoute(x)&&aPetite(char_.quel()))hr_?.basculer()},winch:()=>{if(!char_.actif())return;const x=char_.objet().position.x;if(surTrail(x))trail.actionW();else if(surRoute(x)&&aWinch(char_.quel()))hr_?.etat.winch?hr_.lacher(true):hr_?.treuil()},remettre:()=>char_.actif()&&char_.remettre(),pied:()=>!char_.actif()&&!golf_.auVolant()&&!rame?.actif()&&!bord.pagaye?.actif(),$,touches,marche:()=>marche,incliner,menu:plus,dire});
+const ctrl=ctrlR=manette({sauter:()=>sauter(),sport:(n,a)=>heli_.actif()?(manH={h:a[7]?1:0,b:a[6]?1:0},n[0]&&heli_.sortir(),n[3]&&document.querySelectorAll('#hebar button')[1].click(),n[9]&&$('bplus').click(),true):!!(mode==='dehors'&&chemin.patin()?.actif()&&chemin.patin().manette(n,a)),enChar:()=>(char_.actif()||surGolf(persos.dehors.g.position.x)&&golf_.auVolant())&&mode==='dehors'&&!rame?.actif(),jeu:()=>!!rame?.actif()||!!truites?.actif()||!!bord.pagaye?.actif(),pivoter:a=>{if(heli_.actif()){heli_.regarder(a,0)}else if(drone_.actif()){drone_.regarder(a,0);return}const P=persos[mode];if(P.yaw!=null)P.yaw+=a;else tour+=a},volant:roue,phares:()=>char_.phares(),flasher:()=>char_.flasher(),boite:d=>char_.boite(d),analog:dep.analog,petite:()=>{if(!char_.actif())return;const x=char_.objet().position.x;if(surTrail(x))trail.basculer();else if(surRoute(x)&&aPetite(char_.quel()))hr_?.basculer()},winch:()=>{if(!char_.actif())return;const x=char_.objet().position.x;if(surTrail(x))trail.actionW();else if(surRoute(x)&&aWinch(char_.quel()))hr_?.etat.winch?hr_.lacher(true):hr_?.treuil()},remettre:()=>char_.actif()&&char_.remettre(),pied:()=>!char_.actif()&&!golf_.auVolant()&&!rame?.actif()&&!bord.pagaye?.actif(),$,touches,marche:()=>marche,incliner,menu:plus,dire});
 async function charger(d){choisir(null);if(marche)marcher();for(const m in items){for(const g of items[m])scenes[m].remove(g);items[m].length=0}await depart(d)}
 const copie=sauvegarde({$,menu:plus,bd,sauver,charger,controles:ctrl,dire,enVisite:()=>enVisite,patron:()=>bourse.estPatron(),moi:()=>identite(),jeton:()=>jetonSite(identite())});
 const compte_=compte({moi:()=>identite(),jeton:()=>jetonSite(identite()),copie,dire,pertinent:d=>d?.app==='chezmoi'&&Array.isArray(d.maison?.dehors)});compte_.afficher(()=>copie.direCompte(compte_,compte_.quand));setTimeout(()=>compte_.regarder(),14000);
@@ -912,6 +912,7 @@ function recevoirPret(id,nom,ex){if(!ex||!VEHICULES.has(ex[1]))return;const P=pe
 function ravoir(id,nom){if(pret_?.de===id){dire(nom+' veut ravoir son char',4000);rendrePret()}}
 function voisinParti(id,nom){if(pret_?.de===id){dire(nom+' est parti : son char aussi',4000);rendrePret()}if(prete_?.id===id)charRendu(id,nom)}
 /* l’essai routier : le char de la concession reste à toi tant que t’es proche ; quand tu t’en vas à pied, le vendeur vient le chercher */
+import {vendeur} from './vendeur.js?v=2612271949';const vendeur_=vendeur({defs,garage:()=>monG,essai:(c,x,z,cap)=>essaiRoutier(c,x,z,cap),dire:(...a)=>dire(...a)});
 function essaiRoutier(c,x,z,cap){const f=preter(c,{},x,z,cap);if(pret_)pret_.essai=performance.now();return f.then(()=>{const g=items.dehors.find(g=>g.userData.pret);if(!g)return;char_.prendre(g);if(pret_)pret_.essai=1;dire('🔑 Bon essai routier ! Débarque pis laisse-le là quand t’as fini.',5200)})}
 const essaiGarde=()=>{if(!pret_?.essai)return false;if(pret_.essai>1&&char_.actif()&&char_.objet()?.userData.pret)pret_.essai=1;if(pret_.essai>1)return performance.now()-pret_.essai<30000;const g=items.dehors.find(g=>g.userData.pret),p=persos.dehors.g.position;if(g&&Math.hypot(g.position.x-p.x,g.position.z-p.z)<35)return true;dire(pret_.mot||'🚗 Le vendeur est venu rechercher le char d’essai.',3200);return false};
 function rendrePret(){if(!pret_)return;const q=pret_;if(q.de)voisinage?.envoyerA('rend',q.de);if(char_.actif()&&char_.objet()?.userData.pret)char_.debarquer();for(const g of items.dehors.filter(g=>g.userData.pret)){scenes.dehors.remove(g);items.dehors.splice(items.dehors.indexOf(g),1)}if(q.avant)reglages[q.cle]=q.avant;else delete reglages[q.cle];pret_=null;bord.fete?.ramener();sauver()}
@@ -947,7 +948,7 @@ const guideN=guideJeu({expe:o=>expe_.partir(o),garde:()=>expe_.garde(),reprendre
 async function ouvrirCiel(o={}){if(ciel_.on()||enRoute)return;if(char_.actif()&&Math.abs(char_.vitesse())>1.5){dire('Arrête ton char avant de monter dans le ciel',3500);return}if(mode!=='dehors')aller('dehors');if(!marche)marcher();const p=persos.dehors.g.position,m=gps.ou();let retour=null;if(!surRoute(p.x)||!chemin.pret()){if(char_.actif())char_.debarquer();const a=[p.x,p.z,persos.dehors.cap];dire('🛰️ Je monte dans le ciel…',9000);await allerRoute('route');retour=()=>voyager(...a);if(m)voyager(chemin.X+m.x,m.z,a[2])}ciel_.ouvrir({x:m?.x,z:m?.z,h:420,...o,retour})}
 const bRue=document.createElement('button');bRue.id='brue';bRue.hidden=true;bRue.style.cssText='pointer-events:auto;white-space:nowrap';pro.barre.prepend(bRue);
 bRue.onclick=()=>surMaRue(persos.dehors.g.position.x)&&!surGolf(persos.dehors.g.position.x)?allerCour():ailleurs(persos.dehors.g.position.x)?retourMaison():allerRue();
-function majRue(dt){expe_.maj(dt,mode==='dehors'&&surRoute(persos.dehors.g.position.x)&&!ciel_.on());guideN.maj(dt,mode==='dehors'&&marche&&!char_.actif()&&!ciel_.on()&&!heli_.actif()&&!drone_.actif()&&!document.body.classList.contains('kayak'));const p=persos.dehors.g.position,la=surMaRue(p.x);if(pret_&&!enRoute&&!char_.actif()&&!surRive(p.x)&&!surCircuit(p.x)&&!essaiGarde())rendrePret();rue.maj(p,dt);chemin.maj(p,dt,cam);{const la_=mode==='dehors'&&surRoute(p.x)&&chemin.pret()&&!enRoute&&!dedans_();passants_.maj(dt,mode==='dehors'&&surRoute(p.x)&&chemin.pret()&&!enRoute&&!salles_.actif()&&!atelier_.actif());circ_.maj(dt,la_);stock_.maj(dt,la_&&chemin.pret());proches_.maj(dt,la_);places_.maj(dt,la_);pompiers_.maj(dt,la_,R.domElement.height)}bord.maj(p,dt);trail.maj(p,dt);golf_.maj(p,dt,regard);heure_.maj(dt,!surRive(p.x)&&!surCircuit(p.x)&&!surTrail(p.x)&&!surGolf(p.x),cam);meteo_.maj(dt,meteoIci(),cam,heure_.moment(),R.domElement.height,surRoute(p.x));/* débarquer au party : ton char va se placer à l’expo */{const o=char_.objet();if(o){dernierChar=o}else if(dernierChar){const g=dernierChar;dernierChar=null;if(!g.userData.pret&&surRive(g.position.x)&&items.dehors.includes(g)&&g.position.z>6)bord.fete?.exposer()}else if(!surRive(p.x)&&bord.fete?.maPlace()&&!enRoute&&!surRive(p.x))rentrerChars()}if(char_.actif()&&bord.fete?.maPlace()&&!char_.objet().userData.pret)bord.fete.retirer();pistes.maj(p,dt);const eteV=surGolf(p.x)||surRive(p.x)||surCircuit(p.x)||surTrail(p.x)||/* l’été, au village : pas de tuque ni de manteau */SAISON.value>1.5&&SAISON.value<2.5&&p.x>chemin.X-2600;if(eteV!==ete){ete=eteV;habiller()}
+function majRue(dt){expe_.maj(dt,mode==='dehors'&&surRoute(persos.dehors.g.position.x)&&!ciel_.on());guideN.maj(dt,mode==='dehors'&&marche&&!char_.actif()&&!ciel_.on()&&!heli_.actif()&&!drone_.actif()&&!document.body.classList.contains('kayak'));const p=persos.dehors.g.position,la=surMaRue(p.x);if(pret_&&!enRoute&&!char_.actif()&&!surRive(p.x)&&!surCircuit(p.x)&&!essaiGarde())rendrePret();if(vendeur_.ouvert()&&(char_.actif()||!marche||!vendeur_.proche(p.x,p.z)))vendeur_.fermer();rue.maj(p,dt);chemin.maj(p,dt,cam);{const la_=mode==='dehors'&&surRoute(p.x)&&chemin.pret()&&!enRoute&&!dedans_();passants_.maj(dt,mode==='dehors'&&surRoute(p.x)&&chemin.pret()&&!enRoute&&!salles_.actif()&&!atelier_.actif());circ_.maj(dt,la_);stock_.maj(dt,la_&&chemin.pret());proches_.maj(dt,la_);places_.maj(dt,la_);pompiers_.maj(dt,la_,R.domElement.height)}bord.maj(p,dt);trail.maj(p,dt);golf_.maj(p,dt,regard);heure_.maj(dt,!surRive(p.x)&&!surCircuit(p.x)&&!surTrail(p.x)&&!surGolf(p.x),cam);meteo_.maj(dt,meteoIci(),cam,heure_.moment(),R.domElement.height,surRoute(p.x));/* débarquer au party : ton char va se placer à l’expo */{const o=char_.objet();if(o){dernierChar=o}else if(dernierChar){const g=dernierChar;dernierChar=null;if(!g.userData.pret&&surRive(g.position.x)&&items.dehors.includes(g)&&g.position.z>6)bord.fete?.exposer()}else if(!surRive(p.x)&&bord.fete?.maPlace()&&!enRoute&&!surRive(p.x))rentrerChars()}if(char_.actif()&&bord.fete?.maPlace()&&!char_.objet().userData.pret)bord.fete.retirer();pistes.maj(p,dt);const eteV=surGolf(p.x)||surRive(p.x)||surCircuit(p.x)||surTrail(p.x)||/* l’été, au village : pas de tuque ni de manteau */SAISON.value>1.5&&SAISON.value<2.5&&p.x>chemin.X-2600;if(eteV!==ete){ete=eteV;habiller()}
  if(marche&&!enRoute&&!ailleurs_()){if(la&&rue.pret()&&p.z<-43&&p.x-OX_>-19.5&&p.x-OX_<24)allerRive('Te v’là au bord de l’eau');else if(la&&rue.pret()&&p.z>192)allerRoute('route','Avenue Sainte-Brigitte : suis-la jusqu’au village');else if(chemin.versChezMoi(p.x,p.z))allerRoute('rue','Te v’là sur ta rue')}
  /* à pied près d’un pont : le sol est plus bas que la rue */{const g=persos.dehors.g,la=mode==='dehors'&&surRoute(g.position.x)&&chemin.pret()&&!char_.actif(),f=la?chemin.fond(g.position.x,g.position.z)||(chemin.piste(g.position.x,g.position.z)?.062:0):0;if(la&&(f||solPont_)){solPont_+=(f-solPont_)*Math.min(1,dt*14);if(Math.abs(solPont_)<.004&&f===0)solPont_=0;g.position.y=solPont_}else if(!la)solPont_=0}
  for(const g of items.dehors)if(surMaRue(g.position.x))g.position.y=rue.pret()?rue.hauteur(g.position.x,g.position.z)-rue.sol():0;else if(surRive(g.position.x))g.position.y=bord.groupe()?bord.hauteur(g.position.x,g.position.z)-bord.sol():0;else if(surTrail(g.position.x)&&trail.pret()){g.position.y=trail.hauteur(g.position.x,g.position.z)-trail.sol();if(g!==char_.objet())trail.garer(g)}else if(g.userData.trailOk!==undefined){delete g.userData.trailOk;g.position.y=0;const I=g.userData.int;I.position.y=0;I.rotation.x=I.rotation.z=0}
@@ -1040,6 +1041,13 @@ const salon_=salon({voisinage:()=>voisinage,dire:(...a)=>dire(...a),pistes:()=>p
 let enPause=false;const truites=peche({X:2400,niveau:()=>sonV.bruits(),dire:(...a)=>dire(...a),touches,gagner:n=>bourse.gagner(n),groupe:()=>bord.groupe(),position:()=>persos.dehors.g.position,cap:c=>{const P=persos.dehors;P.cap=P.yaw=c},arret:()=>dep.arret(),repos:()=>reposer(),corps:()=>persos.dehors.reel,sol:()=>0,moment:()=>bord.moment()});
 const riv_=riviere({roches:(x,z,r)=>chemin.troncs(x-chemin.X,z,r),scene:scenes.dehors,RX:chemin.X,dire:(...a)=>dire(...a),touches,perso:()=>persos.dehors,auDoigt:()=>tact.auDoigt(),ac:()=>pro.ctx?.ac,sortie:()=>pro.ctx?.sortie,niveauSon:()=>sonV.bruits(),couleur:()=>CHOIX.manteau[look.manteau],gagner:n=>bourse.gagner(n),nuit:()=>heure_.moment()==='nuit'?1:0,libre:(x,z)=>permisT(x,z)&&!bloqueT(x,z,.12),chez:()=>{const c=guide_.places().find(q=>/^Chez nous/.test(q.n));return c?[c.x,c.z]:[60,60]},lacher:()=>dep.arret(),asseoir:()=>{dep.arret();gesteMoi='sit_chair_breathe_01';tGeste=1;assisIci=null},lever:()=>{gesteMoi=null;reposer()},aller:async(x,z,c)=>{voyager(chemin.X+x,z,c);for(let i=0;i<40&&!chemin.pret();i++)await new Promise(r=>setTimeout(r,120))},chutes:async t=>{await allerRive(t);bord.pagaye?.partir({tache:'chute'});dire(t,6500)},occupe:()=>mode!=='dehors'||!marche||char_.actif()||truites.actif()||sports_.actif()||ailleurs_()||dedans_()});
 const bordeau_=bordDeLEau({RX:chemin.X,scene:scenes.dehors,surPont:surUnPont,cap:()=>persos.dehors.cap,moment:()=>heure_.moment(),occupe:()=>mode!=='dehors'||!marche||char_.actif()||truites.actif()||sports_.actif()||ailleurs_()||dedans_(),partir:o=>{dep.arret();truites.partir(o)}});
+/* ---------- sauter ---------- */
+import {saut} from './saut.js?v=2612271949';
+const saut_=saut({pose:(...a)=>pose(...a),son:f=>pro.poser?.(f)});let bonPas=null;
+/* le dessus de ce qui est assez bas pour se tenir debout dessus */const dessus=(x,z)=>{let y=0;if(mode==='dedans'||mode==='dehors'&&Math.abs(x)<12&&Math.abs(z)<14)for(const b of boites)if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=1.15&&b.max.y<=saut_.h+.18)y=Math.max(y,b.max.y);return y};
+const peutSauter=()=>marche&&(mode==='dehors'||mode==='dedans')&&!char_.actif()&&!pro.occupe()&&!truites.actif()&&!rame.actif()&&!bord.pagaye?.actif()&&!bord.fige&&!ailleurs_()&&!heli_.actif()&&!sports_.actif()&&!persos[mode].assis&&!persos[mode].monte&&!(chemin.patin()?.actif?.())&&!(chemin.tripes()?.actif?.())&&!(surGolf(persos[mode].g.position.x)&&mode==='dehors');
+function sauter(){if(!peutSauter())return false;const v=dep.allure()||(touches.a?(court?4.6:2.1):0);if(gesteMoi)reposer();return saut_.partir(v)}
+function majSaut(dt){if(!saut_.actif)return;const P=persos[mode],p=P.g.position;if(!peutSauter()){saut_.raz(P.reel);bonPas=null;return}const ici=mode!=='dehors'||permisT(p.x,p.z);if(ici)bonPas=[p.x,p.z];if(saut_.maj(dt,dessus(p.x,p.z))&&!ici&&bonPas){/* retombé dans l’eau : on se ramasse sur le bord */p.x=bonPas[0];p.z=bonPas[1];if(surRoute(p.x))dire('💦 Trop large pour sauter d’un coup',1800)}if(!saut_.actif)saut_.raz(P.reel)}
 function reposer(){const I=persos.dehors.reel;if(!I)return;for(const k in I.os)if(I.rest[k])I.os[k].quaternion.copy(I.rest[k].q);if(I.osG){I.osG.racine.position.copy(I.racineP);I.osG.racine.quaternion.copy(I.racineQ)}}
 function gesticuler(dt){const I=persos.dehors.reel;if(!gesteMoi||!I)return;if(!gestuelle){gestuelle='attend';gestesPour().then(g=>gestuelle=g).catch(()=>gestuelle=null)}if(gestuelle==='attend'||!gestuelle)return;if(!I.osG){const r=I.os.racine||I.os.Pelvis.parent;I.osG={...I.os,racine:r};I.racineP=r.position.clone();I.racineQ=r.quaternion.clone()}
  tGeste+=dt;const f=look.genre===1?'f_':'m_';gestuelle.appliquer(gestuelle.a[f+gesteMoi]||gestuelle.a['m_'+gesteMoi],I.osG,tGeste,Math.min(1,tGeste/.4),I.racineP)}
@@ -1048,7 +1056,7 @@ async function allerRive(texte){if(enRoute)return;enRoute=true;try{if(!bord.grou
 async function remonterRue(){if(enRoute)return;enRoute=true;try{await rue.charger();voyager(OX_-13.2,-25.6,-.10);dire('Te v’là en bas de ta rue')}catch(e){}finally{enRoute=false}}
 {const b=document.createElement('button');b.id='brive';b.textContent='🔥 Party au bord de l’eau';b.onclick=()=>{plus.fermer();allerRive('Te v’là au bord de l’eau')};plus.ajouter(b)}
 {const b=document.createElement('button');b.id='bmarue';b.textContent='🏘️ Aller sur ma rue';b.onclick=()=>{plus.fermer();allerRue()};plus.ajouter(b)}
-const monG=monGarage({$,scene:scenes.dehors,defs,items,creer,dire,sauver,vue,mode:()=>mode,aller,marche:()=>marche,marcher,choisir,choisi:()=>choisi});
+let rentreG_=false;const monG=monGarage({/* on arrive en char devant la porte : il rentre au chaud, pis toi tu te retrouves devant */rentrer:([x,z])=>{const g=char_.objet();if(!char_.actif()||!g||rentreG_)return;rentreG_=true;noircir(async()=>{char_.debarquer();const prete=g.userData.pret;if(prete)rendrePret();else{scenes.dehors.remove(g);const i=items.dehors.indexOf(g);if(i>=0)items.dehors.splice(i,1)}voyager(x,z+1.1,0);await new Promise(r=>setTimeout(r,250));sauver();dire(prete?'🔑 Le char prêté est reparti chez son maître.':'🏠 Il est au chaud. Pour le ressortir : 🚗 Mon garage, juste ici.',4500)}).finally(()=>{rentreG_=false})},$,scene:scenes.dehors,defs,items,creer,dire,sauver,vue,mode:()=>mode,aller,marche:()=>marche,marcher,choisir,choisi:()=>choisi});
 {const b=document.createElement('button');b.id='bmongarage';b.textContent='🚗 Mon garage';b.onclick=()=>{plus.fermer();monG.ouvrir()};plus.ajouter(b)}
 function voyager(x,z,cap){qual.souffler(6);if(mode!=='dehors')aller('dehors');if(!marche)marcher();const P=persos.dehors;P.cap=cap;if(char_.actif())char_.placer(x,z,cap);else P.g.position.set(x,0,z)}
 for(const [id,txt,x,z,cap] of[['bville','🗺️ Petit village inventé',114,12,Math.PI/2],['bmaison','🏠 Retour chez moi',0,3,Math.PI]]){const b=document.createElement('button');b.id=id;b.textContent=txt;b.onclick=()=>{plus.fermer();id==='bmaison'&&(maBase()||ailleurs(persos.dehors.g.position.x))?retourMaison():voyager(x,z,cap)};plus.ajouter(b)}
@@ -1117,7 +1125,7 @@ rame=kayak({gagner:n=>bourse.gagner(n),femme:()=>look.genre===1,$,dire,touches,m
 /* pour « Signaler » : une p’tite image de l’écran pis l’endroit exact */
 function photoEcran(max=4800){montrer();const c=R.domElement,k=document.createElement('canvas'),x=k.getContext('2d'),r=c.height/c.width;for(const w of r>1?[150,120,96]:[256,208,160]){k.width=w;k.height=Math.round(w*r);x.drawImage(c,0,0,k.width,k.height);for(const q of[.55,.4,.28,.18,.1])for(const t of['image/webp','image/jpeg']){const u=k.toDataURL(t,q);if(u.startsWith('data:'+t)&&u.length<=max)return u}}return''}
 function ouSuisJe(){const p=persos[mode].g.position,x=p.x,z=p.z,ou=mode==='dedans'?'dans la maison':surGolf(x)?'golf, trou '+(golf_.trouN()+1):surTrail(x)?'chemin des poteaux':surCircuit(x)?'piste de course':surRive(x)?'bord de l’eau':surLac(x)?'lac':surRoute(x)?chemin.nom(x,z):surMaRue(x)?'rue':'cour';return(ou+' ('+Math.round(x)+', '+Math.round(z)+')'+(char_.actif()?' · en char : '+char_.quel():'')).slice(0,72)}
-window.__j={rendreFin,get qual(){return qual},get ultra(){return ult_},get heli(){return heli_},get gouter(){return gouter_},allerPlace:(...a)=>allerPlace(...a),patin:()=>chemin.patin(),creerPerso_:(g,l)=>creerPerso(g,l),get compte(){return compte_},get guideDepart(){return guideD_},get accroc(){return accroc_},allerTrail,trail,get salon(){return salon_},get ciel(){return ciel_},get chauf(){return chauf_},get drone(){return drone_},get bordeau(){return bordeau_},get sports(){return sports_},get riv(){return riv_},get truites(){return truites},appelerChauffeur,get hr(){return hr_},detail,get jase(){return jase_},get serv(){return serv_},get expe(){return expe_},get guideN(){return guideN},ouvrirCiel,voyager_:voyager,stock:stock_,dortoir:dortoir_,ombres:ombres_,meteo:meteo_,debris:debris_,circ:circ_,proches:proches_,places:places_,pompiers:pompiers_,guide:guide_,salles:salles_,atelier:atelier_,ess:ess_,depan:depan_,ouvrirChezNous,allerCour,garerChezNous,tact,panne:panne_,rea,heure:heure_,maMaison,visiter,revenir,plan:plan_,golf:golf_,allerGolf,qual,photoEcran,ouSuisJe,creerVehicule,passants:passants_,chemin,trail,allerTrail,lift:lift_,livr:livr_,peau:peau_,monChar,preterLeMien,charRendu,get prete(){return prete_},get pret(){return pret_},preter,rendrePret,mini3d,get fete(){return bord.fete},pistes,allerCircuit,get roue(){return roue},bord,allerRive,remonterRue,get truites(){return truites},bourse,lac,allerLac,dep,pro,murs3d,cam,rame,neige,voisinage,VUECH,tabl,voirC:n=>{vueC=n},chemin,allerRoute,gps,tourner:a=>{tour=a},voirN:n=>{vueN=n;reglerVue()},zoomer,rue,allerRue,retourMaison,monG,reglages,voyager,char_,avancer,montrer,reprendreBoucle,visite,copie,ctrl,touches,tel,appeler,composer,appareil,REPERTOIRE,habiller,ajouter,aller,items,defs,cats,choisir,vue,sauver,R,persos,look,marcher,parois,toutMurs,remettre,visage,mettrePhoto,decouper,photos,get mode(){return mode}};
+window.__j={rendreFin,sauter,get saut(){return saut_},get qual(){return qual},get ultra(){return ult_},get heli(){return heli_},get gouter(){return gouter_},allerPlace:(...a)=>allerPlace(...a),patin:()=>chemin.patin(),creerPerso_:(g,l)=>creerPerso(g,l),get compte(){return compte_},get guideDepart(){return guideD_},get accroc(){return accroc_},allerTrail,trail,get salon(){return salon_},get ciel(){return ciel_},get chauf(){return chauf_},get drone(){return drone_},get bordeau(){return bordeau_},get sports(){return sports_},get riv(){return riv_},get truites(){return truites},appelerChauffeur,get hr(){return hr_},detail,get jase(){return jase_},get serv(){return serv_},get expe(){return expe_},get guideN(){return guideN},ouvrirCiel,voyager_:voyager,stock:stock_,dortoir:dortoir_,ombres:ombres_,meteo:meteo_,debris:debris_,circ:circ_,proches:proches_,places:places_,pompiers:pompiers_,guide:guide_,salles:salles_,atelier:atelier_,ess:ess_,depan:depan_,ouvrirChezNous,allerCour,garerChezNous,tact,panne:panne_,rea,heure:heure_,maMaison,visiter,revenir,plan:plan_,golf:golf_,allerGolf,qual,photoEcran,ouSuisJe,creerVehicule,passants:passants_,chemin,trail,allerTrail,lift:lift_,livr:livr_,peau:peau_,monChar,preterLeMien,charRendu,get prete(){return prete_},get pret(){return pret_},preter,rendrePret,mini3d,get fete(){return bord.fete},pistes,allerCircuit,get roue(){return roue},bord,allerRive,remonterRue,get truites(){return truites},bourse,lac,allerLac,dep,pro,murs3d,cam,rame,neige,voisinage,VUECH,tabl,voirC:n=>{vueC=n},chemin,allerRoute,gps,tourner:a=>{tour=a},voirN:n=>{vueN=n;reglerVue()},zoomer,rue,allerRue,retourMaison,monG,reglages,voyager,char_,avancer,montrer,reprendreBoucle,visite,copie,ctrl,touches,tel,appeler,composer,appareil,REPERTOIRE,habiller,ajouter,aller,items,defs,cats,choisir,vue,sauver,R,persos,look,marcher,parois,toutMurs,remettre,visage,mettrePhoto,decouper,photos,get mode(){return mode}};
 window.claude?.hot?.snapshot(()=>sauver());
 window.claude?.hot?.ready?window.claude.hot.ready(depart):depart(window.claude?.hot?.data?.dehors?window.claude.hot.data:null).then(ouvrirChezNous);
 </script>

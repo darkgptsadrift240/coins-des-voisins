@@ -1,10 +1,10 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612271910';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612271949';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612271910';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612271910';
-import {profil,fiche} from './dyna.js?v=2612271910';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612271910';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612271949';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612271949';
+import {profil,fiche} from './dyna.js?v=2612271949';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612271949';
 
 export const PLACES_MAX=3;
 const PLACES=[[3.9,5.3],[6.1,5.3],[8.2,5.3],[1.6,5.3],[-1.2,5.6]];
@@ -91,5 +91,5 @@ body.garage #bas,body.garage #sel{display:none!important}
   sauver();peindreListe()};
  /* les autres boutons du haut ferment le garage */
  $('haut').addEventListener('click',e=>{if(!['bplus','bradio','bson'].includes(e.target.id))fermer()},true);
- const porte=document.createElement('button');porte.id='bgarage';porte.textContent='🚗 Mon garage';porte.hidden=true;porte.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:200px;z-index:3';porte.onclick=()=>ouvrir();document.body.append(porte);
- return{ouvrir,fermer,ouvert:()=>ouvert,/* les mêmes choix, montrés au garage du village */dans(el,c,f){cle=c;opts=el;filtre=f||(()=>true);peindreOptions()},horsDe(){opts=opts0;filtre=null},maj(joueur,auto){porte.hidden=!(marche()&&mode()==='dehors'&&!auto&&Math.hypot(joueur.x-PORTE[0],joueur.z-PORTE[1])<2.4)}}}
+ const porte=document.createElement('button');porte.id='bgarage';porte.textContent='🚗 Mon garage';porte.hidden=true;porte.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:200px;z-index:3';porte.onclick=()=>auto_?k.rentrer?.(PORTE):ouvrir();document.body.append(porte);let auto_=false;
+ return{ouvrir,fermer,ouvert:()=>ouvert,/* pour la concession : combien j’en ai, lesquels, pis en faire livrer un */place:()=>[dehors().filter(g=>!g.userData.pret).length,PLACES_MAX],la:c=>dehors().some(g=>g.userData.cle===c&&!g.userData.pret),livrer(c){const D=dehors().filter(g=>!g.userData.pret);if(D.some(g=>g.userData.cle===c))return'Tu en as déjà un dans ta cour';if(D.length>=PLACES_MAX)return'Ta cour est pleine ('+PLACES_MAX+' au plus). Rentres-en un dans 🚗 Mon garage, chez vous.';const l=PLACES.find(([x,z])=>!D.some(g=>Math.hypot(g.position.x-x,g.position.z-z)<1.9))||PLACES[0];creer(c,l[0],l[1],{mode:'dehors',r:0,s:1});sauver();return''},/* les mêmes choix, montrés au garage du village */dans(el,c,f){cle=c;opts=el;filtre=f||(()=>true);peindreOptions()},horsDe(){opts=opts0;filtre=null},maj(joueur,auto){const d=Math.hypot(joueur.x-PORTE[0],joueur.z-PORTE[1]);porte.hidden=!(marche()&&mode()==='dehors'&&d<(auto?5.2:2.4));if(!porte.hidden&&auto!==auto_){auto_=auto;porte.textContent=auto?'🏠 Rentrer le char au garage':'🚗 Mon garage'}}}}

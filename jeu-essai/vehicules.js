@@ -2,7 +2,7 @@
    Modèles libres (voir CREDITS.txt), une seule image par véhicule : six ou sept dessins, pas plus. Chargés seulement quand on en a besoin. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {charger as chargerTrail} from './trail.js?v=2612271910';
+import {charger as chargerTrail} from './trail.js?v=2612271949';
 const pris=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const PEINTURES=['#e9ebee','#aeb4bb','#2a2d33','#8e1b1f','#1f3f73','#365b46','#6d7379','#7a5a3a','#b8b19d','#14161a','#51657c','#a8461f'];
 export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale','berline','leve','pickup'];
