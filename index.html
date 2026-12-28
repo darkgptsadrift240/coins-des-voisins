@@ -3971,16 +3971,18 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
     // L'image, elle, est dans la rangée que les membres connectés peuvent lire ; chaque appareil la prend une fois et la garde. Rien de public.
     function fondEmpreinte(w) { let h = 5381; for (let i = 0; i < w.length; i++) h = (h * 33 ^ w.charCodeAt(i)) >>> 0; return "fond:" + w.length + ":" + h.toString(36); }
     function fondPartage() { const w = state.wallpaperUrl || ""; return state.fondVoulu || (w.startsWith("data:") ? fondEmpreinte(w) : w); }
-    let fondEnCours = false, fondDernier = 0;
+    let fondEnCours = false, fondDernier = 0, fondRates = 0, fondCherche = "";
     async function chercherFond(emp) {
-      if (fondEnCours || Date.now() - fondDernier < 20000) return;
-      fondEnCours = true; fondDernier = Date.now();
+      if (emp !== fondCherche) { fondCherche = emp; fondRates = 0; fondDernier = 0; }
+      // pas la bonne image encore : on réessaie de moins en moins souvent (20 s, 40 s… jusqu'à une heure), pour pas brûler de données
+      if (fondEnCours || Date.now() - fondDernier < Math.min(3600000, 20000 * 2 ** Math.max(0, fondRates - 1))) return;
+      fondEnCours = true; fondDernier = Date.now(); fondRates++;
       try {
         const key = (state.config?.supabaseKey || "").trim();
         const res = await fetch(`${cleanBaseEndpoint(getSupabaseRestEndpoint())}?id=eq.amis_partage&select=w:payload->>wallpaperUrl`, { method: "GET", headers: { "apikey": key, "Authorization": `Bearer ${key}` } });
         const w = res.ok ? (await res.json())[0]?.w : "";
         if (w && w.startsWith("data:image/") && fondEmpreinte(w) === emp && state.fondVoulu === emp) {
-          state.wallpaperUrl = w; state.fondVoulu = "";
+          state.wallpaperUrl = w; state.fondVoulu = ""; fondRates = 0;
           const avant = isApplyingRemoteState; isApplyingRemoteState = true;
           try { saveState(); } catch (e) {} finally { isApplyingRemoteState = avant; }
           applyVisualSettings();
