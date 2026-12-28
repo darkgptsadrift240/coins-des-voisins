@@ -1,4 +1,5 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
+import {boiteDe,siegeDe} from './carrosses.js';
 import {sonsDeChar} from './sons.js';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
@@ -71,6 +72,13 @@ function suivre(m,p,dt){if(!ami||!items[m].includes(ami)){ami=plusProche(m,p);pi
   const [x,z]=piste.length>3?piste[0]:[p.x,p.z],dx=x-d.x,dz=z-d.z,l=Math.hypot(dx,dz);
   if(l>.01){v=Math.min(5,.8+(loin-1.15)*2.6);const av=Math.min(l,v*dt);d.x+=dx/l*av;d.z+=dz/l*av;const cible=Math.atan2(dx,dz);let e=cible-ami.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));ami.rotation.y+=e*Math.min(1,dt*9)}}
  c.vit=v}
+
+/* ---------- il embarque avec toi : dans la boîte du pick-up, sinon sur le banc d’en arrière, ou sur le porte-bagages du 4 roues ---------- */
+let abord=null,dit=false,tPerdu=0;const Pa=new THREE.Vector3(),Qa=new THREE.Quaternion(),Qb=new THREE.Quaternion(),HAUT_=new THREE.Vector3(0,1,0);
+function place(g){const cle=g.userData.cle,b=boiteDe(cle);if(b)return[-.12,b[2],b[0]-.62*Math.max(1,gros()*.8),.35];if(gros()>1)return null;const s=siegeDe(cle);if(s)return/^cote/.test(cle)?null:[0,s[0]+.03,s[1]-.60,0];/* dans un char : assez bas pour que ses oreilles passent pas dans le toit */const B=new THREE.Box3().setFromObject(g.userData.int||g),h=B.max.y-B.min.y,A=new THREE.Box3().setFromObject(ami.userData.int||ami),a=Math.min(1.1,A.max.y-A.min.y);return h>1?[-.34,Math.max(.08,Math.min(.46,h*.86-a)),-.66,.25]:null}
+function monter(){const g=k.char?.();if(!g||!ami||!items.dehors.includes(ami)||Math.hypot(ami.position.x-g.position.x,ami.position.z-g.position.z)>24)return null;const l=place(g);if(!l){if(gros()>1)dire(AMI()[1]+' '+AMI()[2]+' : trop gros pour ce char-là, y t’attend ici',4000);return null}if(!dit){dit=true;dire(AMI()[1]+' '+AMI()[2]+(boiteDe(g.userData.cle)?' saute dans la boîte !':' embarque avec toi !'),2600)}return{g,l}}
+function rouler(){const{g,l}=abord,i=g.userData.int||g,c=etatDe(ami);if(c)c.vit=0;i.updateWorldMatrix(true,false);Pa.set(l[0],l[1],l[2]).applyMatrix4(i.matrixWorld);ami.position.copy(Pa);i.getWorldQuaternion(Qa);ami.quaternion.copy(Qa.multiply(Qb.setFromAxisAngle(HAUT_,l[3])));ami.visible=true}
+function descendre(p,cap){abord=null;if(!ami)return;ami.rotation.set(0,cap,0);ami.position.set(p.x+Math.cos(cap)*.95,0,p.z-Math.sin(cap)*.95);piste=[]}
 
 /* ---------- la porte de la maison ---------- */
 const DEVANT=[-2.2,-4.55];let etape=null,temps=0;
@@ -207,7 +215,9 @@ return{get sons(){return muet?null:sonsChar()},/* les deux pieds qui retombent *
   if((marche||dodo)&&!auto&&bouge&&d<1){distance+=d;const foulee=k.court()?1.05:.68;if(distance>foulee){distance=0;pas(m==='dehors')}}
   if(marche&&avec===true&&!etape&&!auto&&!dodo&&!repas&&!resteHaut)amener();
   const enHaut=marche&&suit&&gros()>1.5&&p.x>2000&&p.x<2900;if(enHaut!==resteHaut){resteHaut=enHaut;if(enHaut){if(ami)ami.visible=false;dire(AMI()[1]+' '+AMI()[2]+' : trop gros pour le party, y t’attend en haut',4500)}else if(ami){ami.visible=true;amener()}}
-  if(enHaut);else if(marche&&suit&&!etape&&!auto&&!repas)suivre(m,p,dt);else if((!marche||auto)&&ami)lacher();
+  if(auto&&!abord&&ami&&suit&&!enHaut&&m==='dehors'&&!etape&&!dodo)abord=monter();if(abord){if(auto&&k.char?.()===abord.g&&items.dehors.includes(ami))rouler();else descendre(p,persos[m].cap)}
+  /* un animal resté loin de la maison (jeu fermé en route) rentre tout seul */if((tPerdu-=dt)<0){tPerdu=6;if(!abord)for(const g of items.dehors)if(g!==ami&&estChien(g)&&(Math.abs(g.position.x)>40||Math.abs(g.position.z)>60)&&Math.hypot(g.position.x-p.x,g.position.z-p.z)>45)g.position.set(2.5,0,3)}
+  if(abord||enHaut);else if(marche&&suit&&!etape&&!auto&&!repas)suivre(m,p,dt);else if((!marche||auto)&&ami)lacher();
   bLit.hidden=!!dodo;
   const rueIci=m==='dehors'&&k.surRue(p.x),pres=m==='dedans'||(rueIci?aSaPorte(p):Math.hypot(p.x-DEVANT[0],p.z-DEVANT[1])<1.9);bPorte.hidden=(m==='dehors'&&!marche)||!pres||!!etape||auto||!!dodo||!!repas||!!k.choisi();bPorte.textContent=rueIci?'🚪 Rentrer chez vous':m==='dehors'?'✊ Cogner et entrer':'🚪 Sortir';
   bManger.hidden=m!=='dedans'||!!etape||!!dodo||!!k.choisi();bManger.textContent=repas?'🧍 Me lever':'🍽️ Manger';bManger.hidden=bManger.hidden||m!=='dedans';

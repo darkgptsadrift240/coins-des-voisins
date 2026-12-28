@@ -1,0 +1,17 @@
+# L’animal embarque : dans la boîte du pick-up, en arrière dans un char, pis débarque avec nous
+exec(open('/home/claude/drift/t.py').read().split("async def main")[0])
+async def main():
+    async with async_playwright() as pw:
+        b,p=await ouvrir(pw,9553,prep="localStorage.setItem('chezmoi_saison','2');localStorage.setItem('chezmoi_heure','jour');localStorage.setItem('chezmoi_chien','1');localStorage.setItem('chezmoi_ami','chien');localStorage.setItem('chezmoi_qualite',JSON.stringify({m:0,n:0}))",larg=1000,haut=640);ev=p.evaluate;er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
+        await ev("()=>{__j.R.setAnimationLoop(null);window.SC=()=>{let s=__j.persos.dehors.g.parent;while(s.parent)s=s.parent;return s};if(!document.body.classList.contains('marche'))__j.marcher();for(const c of['camion','familiale','vtt']){__j.ajouter(c);__j.choisir(null)}const g=__j.items.dehors.slice(-3);g[0].position.set(3.9,0,5.3);g[1].position.set(6.6,0,5.3);g[2].position.set(8.9,0,5.3);window.V_=g;window.__f=0;__j.allerRoute('route').then(()=>window.__f=1)}")
+        await p.wait_for_function("()=>{__j.avancer(1,.05);return window.__f}",polling=400,timeout=240000);await p.wait_for_timeout(2500)
+        # le chien partout avec moi
+        await ev("()=>__j.avancer(30,.05)");await p.wait_for_timeout(2500);await ev("()=>__j.avancer(20,.05)")
+        A="()=>{const a=__j.items.dehors.find(g=>g.userData.int?.userData.chien);const p=__j.persos.dehors.g.position;return a?[+(a.position.x-p.x).toFixed(2),+a.position.y.toFixed(2),+(a.position.z-p.z).toFixed(2)]:null}";a=await ev(A);ok('le chien est avec moi au village',a and abs(a[0])<4 and abs(a[2])<4,a)
+        for i,(n,h) in enumerate([('camion',.4),('familiale',.05),('vtt',.3)]):
+            await ev("i=>{const J=__j,g=V_[i],P=J.persos.dehors.g.position,l=J.chemin.lots().filter(l=>l.sorte==='maison')[100];if(!i){J.voyager(7000+l.x+Math.sin(l.t)*(l.d/2+14),l.z+Math.cos(l.t)*(l.d/2+14),l.t+1.57);J.avancer(30,.05)}if(i){V_[i-1].position.set(4+i*2.5,0,5.3);J.voyager(7000+l.x+Math.sin(l.t)*(l.d/2+14),l.z+Math.cos(l.t)*(l.d/2+14),l.t+1.57);J.avancer(30,.05)}g.position.set(P.x+2.2,0,P.z);g.rotation.y=l.t+1.57;J.char_.prendre(g);J.avancer(3,.05)}",i)
+            r=await ev("i=>{const J=__j,g=V_[i],a=J.items.dehors.find(g=>g.userData.int?.userData.chien);J.touches.a=1;let m=0;const f=()=>{const d=a.position.clone().sub(g.position);return[d.length(),d.y]};for(let k=0;k<50;k++){J.avancer(1,.05);m=Math.max(m,f()[0])}J.touches.a=0;return[m,f()[1],J.char_.vitesse(),J.char_.actif()]}",i);ok(n+' : il roule avec moi, à sa place',r[0]<2.6 and r[1]>h and r[2]>2 and r[3],r)
+            await ev("i=>{const J=__j,g=V_[i],c=g.rotation.y+(i===1?-1.9:-2.2),p=g.position;J.avancer(1,.01);J.montrer();J.cam.clearViewOffset();J.cam.fov=42;J.cam.updateProjectionMatrix();J.cam.position.set(p.x+Math.sin(c)*4.6,p.y+2.1,p.z+Math.cos(c)*4.6);J.cam.lookAt(p.x,p.y+.8,p.z);J.R.shadowMap.needsUpdate=true;J.R.info.render.frame++;J.R.render(SC(),J.cam)}",i);await p.screenshot(path=f'/tmp/w/ani{i}.jpg',type='jpeg',quality=88)
+            await ev("()=>{const J=__j;J.touches.r=1;for(let k=0;k<60&&J.char_.vitesse()>.3;k++)J.avancer(1,.05);J.touches.r=0;J.char_.debarquer();J.avancer(10,.05)}");a=await ev(A);ok(n+' : il débarque à côté de moi',a and abs(a[0])<2.6 and abs(a[2])<2.6 and abs(a[1])<.05,a)
+        ok('aucune erreur',not er,er[:3]);print(f'{sum(B)}/{len(B)}');await b.close()
+asyncio.run(main())
