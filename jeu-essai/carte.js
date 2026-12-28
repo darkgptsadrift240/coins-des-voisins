@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612280458';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612280458';
-import {estPatron} from './bourse.js?v=2612280458';
+import {carteDonnees} from './donnees.js?v=2612280520';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612280520';
+import {estPatron} from './bourse.js?v=2612280520';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -29,7 +29,7 @@ export function carte(k){
 
  /* la p’tite rue du coin, mise bout à bout en partant de l’avenue */
  function preparer(){
-  const bouts=D.rues.filter(r=>r.n==='Rue de l\'Écart').map(r=>r.p.slice());if(!bouts.length)return;
+  const bouts=D.rues.filter(r=>r.n==='Rue du Détour').map(r=>r.p.slice());if(!bouts.length)return;
   const pres=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<2;
   let c=bouts.shift(),bouge=true;
   while(bouge&&bouts.length){bouge=false;for(let i=0;i<bouts.length;i++){const b=bouts[i],fin=c[c.length-1];
@@ -126,6 +126,6 @@ export function carte(k){
    mini.hidden=!visible||!D||!E;if(mini.hidden&&!grande)return;
    const t_=performance.now();if(t_-dernierT<90&&!grande)return;dernierT=t_;const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight,k.guide?.version()].join();
    if(cle===derniere)return;derniere=cle;placer();
-   nom.textContent=k.nomRue?.(p)||(p.x<-400?(p.z>185?'Av. Sainte-Brigitte':'Rue de l’Écart'):'Chez toi');
+   nom.textContent=k.nomRue?.(p)||(p.x<-400?(p.z>185?'Av. Sainte-Brigitte':'Rue du Détour'):'Chez toi');
    dessinerMini(m,v);if(grande)dessinerPlan(m)},
   pret:()=>!!(D&&E),reel,ouverte:()=>grande}}
