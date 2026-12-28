@@ -1,39 +1,39 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {HAUT} from './haut.js?v=2612280305';
-import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612280305';
-import {pylones} from './pylone.js?v=2612280305';
+import {HAUT} from './haut.js?v=2612280318';
+import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2612280318';
+import {pylones} from './pylone.js?v=2612280318';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2612280305';
-import {village,chargerLoin} from './village.js?v=2612280305';
-import {coniferes} from './conifere.js?v=2612280305';
-import {sentier} from './sentier.js?v=2612280305';
-import {patinoire} from './patinoire.js?v=2612280305';
-import {carteDonnees} from './donnees.js?v=2612280305';
-import {glace} from './bordeau.js?v=2612280305';
-import {chargerAxe,duChenal} from './riviere.js?v=2612280305';
-import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy,trou} from './relief.js?v=2612280305';
-import {cyclable} from './cyclable.js?v=2612280305';
-import {egouts} from './egouts.js?v=2612280305';
-import {fleurir} from './fleurs.js?v=2612280305';
-import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2612280305';
-import {epaves} from './epaves.js?v=2612280305';
-import {batirTerre,bosse} from './solcour.js?v=2612280305';
-import {vieCour} from './cour_vie.js?v=2612280305';
-import {caser} from './cases.js?v=2612280305';
-import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612280305';
-import {ranger as rangerParcs,batirParcs,surTerrain,nivelerTerrains} from './parcs.js?v=2612280305';
-import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612280305';
-import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612280305';
-import {menes} from './menes.js?v=2612280305';
-import {tripes} from './tripes.js?v=2612280305';
-import {lieux,preparerLieux} from './lieux.js?v=2612280305';
-import {coinsDuVillage} from './coins.js?v=2612280305';
-import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612280305';
-import {chargerArbres} from './arbres.js?v=2612280305';
-import {herbe,brins} from './herbe.js?v=2612280305';
-import {berges} from './berge.js?v=2612280305';
-import {lointain} from './loin.js?v=2612280305';
+import {signaler} from './signalisation.js?v=2612280318';
+import {village,chargerLoin} from './village.js?v=2612280318';
+import {coniferes} from './conifere.js?v=2612280318';
+import {sentier} from './sentier.js?v=2612280318';
+import {patinoire} from './patinoire.js?v=2612280318';
+import {carteDonnees} from './donnees.js?v=2612280318';
+import {glace} from './bordeau.js?v=2612280318';
+import {chargerAxe,duChenal} from './riviere.js?v=2612280318';
+import {REL,brancher,charger as chargerRelief,finirRelief,aplanir,hauteur,suivre,dy,trou} from './relief.js?v=2612280318';
+import {cyclable} from './cyclable.js?v=2612280318';
+import {egouts} from './egouts.js?v=2612280318';
+import {fleurir} from './fleurs.js?v=2612280318';
+import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2612280318';
+import {epaves} from './epaves.js?v=2612280318';
+import {batirTerre,bosse} from './solcour.js?v=2612280318';
+import {vieCour} from './cour_vie.js?v=2612280318';
+import {caser} from './cases.js?v=2612280318';
+import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2612280318';
+import {ranger as rangerParcs,batirParcs,surTerrain,nivelerTerrains} from './parcs.js?v=2612280318';
+import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2612280318';
+import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain} from './terrain.js?v=2612280318';
+import {menes} from './menes.js?v=2612280318';
+import {tripes} from './tripes.js?v=2612280318';
+import {lieux,preparerLieux} from './lieux.js?v=2612280318';
+import {coinsDuVillage} from './coins.js?v=2612280318';
+import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2612280318';
+import {chargerArbres} from './arbres.js?v=2612280318';
+import {herbe,brins} from './herbe.js?v=2612280318';
+import {berges} from './berge.js?v=2612280318';
+import {lointain} from './loin.js?v=2612280318';
 brancher();
 
 export const RX=7000; /* dans le jeu : x = x de la carte + RX */
@@ -201,7 +201,7 @@ export function route(k){
   const bouquets=(c,L,o)=>{const B=new Map();for(const a of L){const j=Math.floor(a[0]/24)+','+Math.floor(a[1]/24);(B.get(j)||B.set(j,[]).get(j)).push(a)}for(const Q of B.values()){let x=0,z=0;for(const a of Q){x+=a[0]/Q.length;z+=a[1]/Q.length}bosquets.push({c,x,z,L:Q,o,g:null})}};
   /* de proche : le vrai 3D, une espèce à la fois */
   cuireCoin=bâtirCoin;/* une réserve par espèce : on y met les arbres les plus proches, c’est tout */feu3D=[];for(let e=0;e<6;e++){const v=e%3,P=e<3?[[AR.F[v].bois,AR.matBois[v]],[AR.F[v].feuilles,AR.matF]]:[[CO.A[v].g,CO.mat],[CO.A[v].t,CO.matT]];feu3D.push(P.map(([ge,ma])=>{const o=new THREE.InstancedMesh(ge,ma,RES3);o.count=0;o.name='arbre-pres';o.frustumCulled=false;/* son ombre vient de son image : pareille à l’œil, cent fois plus légère */o.castShadow=false;o.receiveShadow=true;o.matrixAutoUpdate=false;o.updateMatrix();groupe.add(o);return o}))}
-  /* les portes : on rentre partout */const ENTRE={resto:['resto','🚪 Entrer chez Ti-Gus'],casse:['casse','🚪 Entrer chez Lulu'],epicerie:['epicerie','🚪 Entrer à l’épicerie'],pharmacie:['pharmacie','🚪 Entrer à la pharmacie'],sousmarin:['sousmarin','🚪 Entrer au Sous-Marin Vert'],quincaillerie:['quincaillerie','🚪 Entrer à la quincaillerie'],moto:['moto','🚪 Entrer voir les motos'],poste:['poste','🚪 Entrer au bureau de poste'],salon:['salon','🚪 Entrer au Gros Dollar'],mairie:['mairie','🚪 Entrer à l’hôtel de ville'],caserne:['caserne','🚪 Entrer à la caserne'],dentiste:[null,'🦷 Sonner chez le dentiste'],veterinaire:[null,'🐾 Sonner chez le vétérinaire'],eglise:['eglise','🚪 Entrer à l’église'],station:[null,'🚪 Entrer au dépanneur'],garage:['garage','🔧 Le garage']};
+  /* les portes : on rentre partout */const ENTRE={resto:['resto','🚪 Entrer chez Ti-Gus'],casse:['casse','🚪 Entrer chez Lulu'],epicerie:['epicerie','🚪 Entrer à l’épicerie'],pharmacie:['pharmacie','🚪 Entrer à la pharmacie'],sousmarin:['sousmarin','🚪 Entrer au Sous-Marin Vert'],quincaillerie:['quincaillerie','🚪 Entrer à la quincaillerie'],moto:['moto','🚪 Entrer voir les motos'],poste:['poste','🚪 Entrer au bureau de poste'],salon:['salon','🚪 Entrer au Gros Dollar'],mairie:['mairie','🚪 Entrer à l’hôtel de ville'],caserne:['caserne','🚪 Entrer à la caserne'],dentiste:[null,'🦷 Sonner chez le dentiste'],veterinaire:[null,'🐾 Sonner chez le vétérinaire'],eglise:['eglise','🚪 Entrer à l’église'],station:[null,'🚪 Entrer à la mini-épicerie'],garage:['garage','🔧 Le garage']};
   portes=lots.filter(l=>(ENTRE[l.sorte]||l.sorte==='cabane')&&proche(l.x,l.z,90)).map(l=>{const eg=l.sorte==='eglise',ca=l.sorte==='caserne',[x,z]=eg?vil.sur(l,0,Math.min(Math.max(l.d,20),30)/2+5.6):ca?vil.sur(l,4.1,l.d/2+1.3):vil.sur(l,l.vrai?l.pe||0:0,l.d/2+(l.sorte==='mairie'?3.5:1.2));const pr=proche(x,z,120);let loin=null;if(pr&&pr.d>14&&!l.vrai){loin={ax:x,az:z,bx:pr.x,bz:pr.z};const L=Math.hypot(pr.x-x,pr.z-z),g_=1;coin(x,z).sol.allee('allee',x,z,pr.x+(pr.x-x)/L*g_,pr.z+(pr.z-z)/L*g_,3.4)}
    const e=ENTRE[l.sorte];return{x,z,loin,lot:l,l:l.sorte==='cabane'?[['🍁 De la tire sur la neige',()=>k.boire?.('tire',l.t)]]:l.sorte==='garage'?[['🔧 Le garage : reviens avec ton char',()=>k.dire?.('🔧 Embarque dans ton char pis avance-le devant une porte',3200)]]:l.sorte==='dentiste'||l.sorte==='veterinaire'?[[e[1],()=>dire(l.sorte==='dentiste'?'🦷 Dre Molaire : « On est complet cette semaine, brosse tes dents en attendant ! »':'🐾 « Votre animal a l’air en pleine forme, y a pas d’urgence icitte ! »',4200)]]:[[e[1],()=>k.entrer?.({x:x+RX,z,cap:l.t},e[0])]]}});
   if(TRI){const p=TRI.porte();portes.push({x:p.x,z:p.z,lot:p.lot,l:[['🍺 Entrer au Bar-Resto La P’tite Vite',()=>k.entrer?.({x:p.x+RX,z:p.z,cap:p.t},'resto')]]})}
