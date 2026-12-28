@@ -20219,7 +20219,11 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
  document.addEventListener("click",e=>{
   if(!actif()||!e.target.closest)return;
   if(e.target.closest(".fp-link")){e.preventDefault();e.stopImmediatePropagation();dire("Mot de passe oublié : parles-en à l’administrateur, il va t’en donner un temporaire.");return}
-  if(e.target.closest("#logout-btn"))setTimeout(async()=>{/* le dernier envoi est parti : la session se ferme pour vrai, pis rien de privé reste sur l’appareil */const s=ses();garder(null);viderPrive(true);if(s)try{await auth("logout?scope=local",undefined,"POST",s.a)}catch(e){}},3000);
+  if(e.target.closest("#logout-btn")){
+   // le dernier envoi part, puis la session se ferme pour vrai et rien de privé reste sur l’appareil ; onglet fermé avant : ça se fait tout de suite
+   let fait=false;const finir=async()=>{if(fait)return;fait=true;removeEventListener("pagehide",finir);const s=ses();garder(null);viderPrive(true);if(s)try{await auth("logout?scope=local",undefined,"POST",s.a)}catch(e){}};
+   addEventListener("pagehide",finir);setTimeout(finir,3000);
+  }
   const rm=e.target.closest(".remove-user-btn");if(rm)statut(rm.dataset.userId,"bloque");
  },true);
 
