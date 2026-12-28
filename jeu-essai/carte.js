@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612280228';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612280228';
-import {estPatron} from './bourse.js?v=2612280228';
+import {carteDonnees} from './donnees.js?v=2612280305';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612280305';
+import {estPatron} from './bourse.js?v=2612280305';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -100,8 +100,7 @@ export function carte(k){
   fleche(g,...P(m.x,m.z),Math.atan2(m.dz,m.dx)+Math.PI/2,11);
   ecrire('N ↑',26,h-52,15,'#d8362a')}
 
- /* quelques repères (positions lues sur la carte) */
- const lat0=46.98,lon0=-71.2,kx=111320*Math.cos(lat0*Math.PI/180),XZ=(la,lo)=>[(lo-lon0)*kx,-(la-lat0)*111320];
+ /* quelques repères (en mètres, sur notre carte) */
  const FIXES=[['🏠 Chez toi',-74.2,-45.1]];const reperes=()=>{const L=k.guide?.places()||[];return[...L.map(p=>[zoom>.24?p.i+' '+p.n:p.i,p.x,p.z]),...FIXES]};
 
  const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estPatron();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'))};

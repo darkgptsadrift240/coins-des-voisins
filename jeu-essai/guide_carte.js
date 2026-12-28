@@ -1,6 +1,6 @@
 /* La carte du guide : dessinée sur l’appareil, marche sans réseau. Relief ombré, bois, eau, rues, sentiers, sorties, places de camp, pis ta position (GPS ou dans le jeu).
    © les contributeurs d’OpenStreetMap (ODbL) ; relief et bois : gouvernement du Québec (CC BY 4.0) */
-const LA0=46.98,LO0=-71.2,KX=111320*Math.cos(LA0*Math.PI/180);export const deGPS=(la,lo)=>[(lo-LO0)*KX,-(la-LA0)*111320];
+export const deGPS=(la,lo)=>[(lo+71.2)*75953.8765+77.701,(47-la)*111320-2649.973];
 const image=u=>new Promise((o,n)=>{const i=new Image;i.onload=()=>o(i);i.onerror=()=>n(Error(u));i.src=u});
 const pixels=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return g.getImageData(0,0,w,h).data};
 let fond=null,D=null;

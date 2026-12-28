@@ -1,9 +1,9 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612280228';
-import {SAISON} from './terrain.js?v=2612280228';
-import {noel} from './saison.js?v=2612280228';
+import {hauteur} from './relief.js?v=2612280305';
+import {SAISON} from './terrain.js?v=2612280305';
+import {noel} from './saison.js?v=2612280305';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
