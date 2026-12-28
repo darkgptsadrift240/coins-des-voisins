@@ -1,5 +1,6 @@
 /* Volant pis pédales (Fanatec, Logitech, Thrustmaster…) : le navigateur les voit comme des manettes, chacune à sa façon.
    On apprend donc les axes en regardant ce qui bouge. Pas de retour de force : les navigateurs ne l’offrent pas. */
+import {boutonBoite} from './boite.js?v=2612280323';
 const CLE='chezmoi_volant';
 const ETAPES=[['centre','Volant droit, lâche les pédales, pis touche « Prêt »'],['gauche','Tourne à GAUCHE jusqu’où tu veux que ce soit le bout, pis tiens'],['droite','Tourne à DROITE pareil, pis tiens'],['gaz','Pèse le GAZ au fond, pis tiens'],['frein','Pèse le FREIN au fond, pis tiens'],['main','FREIN À MAIN : tire le levier ou pèse sur un bouton du volant'],['plus','Vitesse + : la palette de droite'],['moins','Vitesse − : la palette de gauche']];
 const FACULTATIF=['main','plus','moins'];
@@ -26,7 +27,7 @@ function dessiner(){pan.textContent='';barres=null;const c=el('div',null,pan,'ma
  if(cal){const [cle,txt]=ETAPES[cal.i];el('p',(cal.i+1)+' / '+ETAPES.length,c,'opacity:.7;margin-bottom:0');el('h2',txt,c,'margin-top:4px').id='vetape';if(cle==='centre'){const b=el('button','Prêt',c,'font-size:18px;padding:12px 22px');b.id='vpret';b.onclick=()=>{cal.base=lireTout();if(!cal.base.size){dire('Je vois pas encore ton volant : pèse sur un bouton');dessiner();return}suivante()}}
   if(FACULTATIF.includes(cle)){const b=el('button','Passer',c);b.id='vpasser';b.onclick=suivante}return}
  if(r){el('p','Bouge tout : les barres doivent suivre.',c,'opacity:.8');barres={};for(const [n,x] of[['dir','Direction'],['gaz','Gaz'],['frein','Frein']]){el('div',x,c,'font-size:13px;margin-top:6px');const b=el('div',null,c,'height:14px;border-radius:7px;background:#ffffff1f;position:relative;overflow:hidden');barres[n]=el('i',null,b,'position:absolute;top:0;bottom:0;background:#ff9650;border-radius:7px')}boucleBarres()}
- const b=el('button',r?'Recalibrer':'Calibrer mon volant',c,'margin-top:14px;font-size:16px');b.id='vcal';b.onclick=()=>{cal={i:0,n:{},stable:0,der:null};dessiner()};
+ boutonBoite(c,dire);const b=el('button',r?'Recalibrer':'Calibrer mon volant',c,'margin-top:14px;font-size:16px');b.id='vcal';b.onclick=()=>{cal={i:0,n:{},stable:0,der:null};dessiner()};
  if(r){const o=el('button','Oublier ce volant',c,'margin:14px 0 0 8px');o.onclick=()=>{r=null;etat.actif=false;try{localStorage.removeItem(CLE)}catch(e){}dessiner()}}
  el('p','La direction, les pédales pis les palettes marchent. Le retour de force, non : les navigateurs ne l’offrent pas. Mets un peu de ressort de centrage dans le logiciel de ton volant.',c,'opacity:.65;font-size:13px;margin-top:14px')}
 function boucleBarres(){if(!barres||pan.style.display==='none')return;const d=etat.dir;barres.dir.style.left=(d>0?50-d*50:50)+'%';barres.dir.style.width=Math.abs(d)*50+'%';barres.gaz.style.cssText+=';left:0;width:'+etat.gaz*100+'%';barres.frein.style.cssText+=';left:0;width:'+etat.frein*100+'%';requestAnimationFrame(boucleBarres)}
