@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {charger as chargerTrail} from './trail.js?v=2612280323';
+import {dansVehicule} from './bonshommes.js?v=2612280323';
 const pris=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const PEINTURES=['#e9ebee','#aeb4bb','#2a2d33','#8e1b1f','#1f3f73','#365b46','#6d7379','#7a5a3a','#b8b19d','#14161a','#51657c','#a8461f'];
 export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale','berline','leve','pickup'];
@@ -30,6 +31,7 @@ const affiches=new Map();
 /* le nom de la compagnie, peint sur les deux bords */
 function affiche([nom,sous,fond,encre]){const c0=nom+fond;if(affiches.has(c0))return affiches.get(c0);const c=document.createElement('canvas');c.width=512;c.height=224;const x=c.getContext('2d');x.clearRect(0,0,512,224);x.fillStyle=fond;x.beginPath();x.roundRect(6,150,500,20,10);x.fill();x.textAlign='center';x.textBaseline='middle';let p=78;do{x.font=`italic 900 ${p}px system-ui,sans-serif`;p-=2}while(x.measureText(nom).width>490);x.fillStyle=encre;x.fillText(nom,256,84);x.font='700 30px system-ui,sans-serif';x.fillText(sous,256,200,490);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});affiches.set(c0,m);return m}
 export const COMPAGNIES=[['Plomberie Tremblée','Ça coule ? On arrive.','#1f63b5','#123c70'],['Déménagement Ti-Bras','On lève tout, sauf le coude','#d8752a','#5a2a0c'],['Boulangerie du Rang','Pain chaud à tous les matins','#b98a3a','#4a2f14'],['Électro Survolté','Maître électricien','#e0b21a','#23262b'],['Colis Pressés','Rendu avant ton café','#b3221c','#5c0f0c'],['Meubles Chez Gérard','Le divan, c’est nous','#2f7d4a','#143d22']];
+const claires=new Map();function vitreClaire(m){let q=claires.get(m);if(!q){q=m.clone();q.name='vitre-claire';q.opacity=.60;q.roughness=.08;claires.set(m,q)}return q}
 /* un exemplaire : { g, tourner(distance), braquer(angle), feux(actif), phares(nuit), L, l, h } */
 export async function vehicule(n,{coul=null,compagnie=null,ombre=true}={}){const M=await charger(n),g=new THREE.Group(),corps=M.corps.clone(),roues=[];g.name='vehicule-'+n;g.add(corps);
  for(const r of M.roues){const p=new THREE.Group(),q=new THREE.Group(),m=r.o.clone();p.position.copy(r.c);m.position.sub(r.c);q.add(m);p.add(q);g.add(p);roues.push({p,q,r:r.r,av:r.c.z>0})}
@@ -39,8 +41,8 @@ export async function vehicule(n,{coul=null,compagnie=null,ombre=true}={}){const
  if(compagnie&&M.flanc){const m=affiche(compagnie),bas=n==='panel',w=bas?2.0:Math.min(3.4,M.L*.5),h=w*224/512;for(const s of[1,-1]){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(s*(M.flanc+.012),bas?1.28:M.h*.56,bas?-M.L*.2:-M.L*.18);o.rotation.y=s*Math.PI/2;o.renderOrder=2;g.add(o)}}
  const F=[];for(const[c,x,y,z,t]of FEUX[n]||[])for(const s of x>0?[1,-1]:[1]){const o=halo(c,n==='police'?.95:1.25);o.position.set(x*s,y,z);o.visible=false;g.add(o);F.push([o,(t+(s<0?.5:0))%1])}
  const P=[];for(const s of[1,-1]){const a=halo('#fff2cf',1.15);a.position.set(s*M.l*.34,M.h>2.4?1.0:.68,M.L/2+.04);const b=halo('#ff2a1c',.7);b.position.set(s*M.l*.36,M.h>2.4?1.05:.8,-M.L/2-.04);a.visible=b.visible=false;g.add(a,b);P.push([a,b])}
- let ang=0,gyro=false,T=Math.random(),frein=false,nuit=0;
- return{nom:n,g,L:M.L,l:M.l,h:M.h,roues,
+ let ang=0,gyro=false,T=Math.random(),frein=false,nuit=0,bon=null;
+ return{/* quelqu’un au volant : juste pour ceux qui roulent */asseoir(gr=Math.floor(Math.random()*40)){if(!bon)try{bon=dansVehicule(M,corps,gr);if(bon){g.add(bon);/* la vitre un peu moins noire, pour qu’on le devine */corps.traverse(o=>{if(o.isMesh&&o.material.name==='vitre')o.material=vitreClaire(o.material)})}}catch(e){console.warn('bonhomme',e)}return bon},get bon(){return bon},nom:n,g,L:M.L,l:M.l,h:M.h,roues,
   tourner(d){ang+=d;for(const r of roues)r.q.rotation.x=ang/r.r%6.2831853},braquer(a){for(const r of roues)if(r.av)r.p.rotation.y=a},
   feux(v){gyro=v;if(!v)for(const[o]of F)o.visible=false},gyro:()=>gyro,
   phares(n_,f=false){if(n_===nuit&&f===frein)return;nuit=n_;frein=f;for(const[a,b]of P){a.visible=n_>.25;b.visible=n_>.25||f;a.material.opacity=Math.min(1,n_);b.material.opacity=f?1:.55;b.scale.setScalar(f?1.05:.7)}},
