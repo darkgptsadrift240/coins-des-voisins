@@ -1,12 +1,12 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2612280442';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612280442';
-import {neigeMat,tex} from './sol.js?v=2612280442';
-import {pits} from './donnees.js?v=2612280442';
-import {ondes} from './nature.js?v=2612280442';
-import {avantImage} from './clarte.js?v=2612280442';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2612280449';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612280449';
+import {neigeMat,tex} from './sol.js?v=2612280449';
+import {pits} from './donnees.js?v=2612280449';
+import {ondes} from './nature.js?v=2612280449';
+import {avantImage} from './clarte.js?v=2612280449';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison')}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
