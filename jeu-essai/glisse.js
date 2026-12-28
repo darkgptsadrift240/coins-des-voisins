@@ -27,7 +27,7 @@ const lire=f=>bins[f]||(bins[f]=fetch('m/'+f+'.bin').then(r=>{if(!r.ok)throw new
 
 const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.2,...o});
 /* la peinture : la livrée est calculée selon la place sur le char */
-function peinture(u){const m=lustrer(M('#ffffff',{roughness:.26,metalness:.38,side:THREE.DoubleSide}));m.onBeforeCompile=q=>{Object.assign(q.uniforms,u);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;');
+function peinture(u){const m=lustrer(M('#ffffff',{roughness:.26,metalness:.38,side:THREE.DoubleSide}));m.userData.peintLi=1;m.onBeforeCompile=q=>{Object.assign(q.uniforms,u);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vK;uniform vec3 col2;uniform float liv;uniform float sale;uniform float graf;
 float hu(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nu(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hu(i),hu(i+vec2(1,0)),f.x),mix(hu(i+vec2(0,1)),hu(i+vec2(1,1)),f.x),f.y);}
