@@ -1,4 +1,5 @@
 /* Le chemin des poteaux : de Sainte-Brigitte à Beauport par la ligne électrique. Du relief pour vrai, de la bouette, un gué, un p’tit pont, une côte à pic, des roches, pis un winch pour s’en sortir. Tout est inventé pis fait maison. */
+import {prendreLumiere,rendreLumiere} from './lumieres.js';
 import * as THREE from 'three';
 import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js';
 import {soudeur,deuxCotes} from './souder.js';
@@ -93,8 +94,8 @@ async function batir(){G=new THREE.Group();G.position.x=TX;G.visible=false;G.nam
  cable=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(17*3),3)),new THREE.LineBasicMaterial({color:'#e8e8ea'}));cable.frustumCulled=false;cable.visible=false;G.add(cable);tiguy().catch(e=>console.warn('ti-guy',e))}
 function charger(){return pret||(pret=batir().catch(e=>{pret=null;if(G){G.removeFromParent();G=null}throw e}))}
 /* ---------- la lumière ---------- */
-function entrer(){if(!avant){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avant={bg:scene.background,env:scene.environment,fog:scene.fog.color.clone(),sc:soleil.color.clone(),si:soleil.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity}}scene.background=null;scene.environment=null;regler(moment,{ciel,eau:eauM,soleil,hemi,fog:scene.fog});vue.l.material.opacity=moment==='nuit'?1:moment==='soir'?.6:0;vue.l.visible=moment!=='jour'}
-function sortir(){if(!avant)return;const a=avant;scene.background=a.bg;scene.environment=a.env;scene.fog.color.copy(a.fog);soleil.color.copy(a.sc);soleil.intensity=a.si;hemi.color.copy(a.hc);hemi.groundColor.copy(a.hg);hemi.intensity=a.hi;avant=null}
+function entrer(){if(!avant){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avant=true;prendreLumiere('trail',scene,soleil,hemi)}scene.background=null;scene.environment=null;regler(moment,{ciel,eau:eauM,soleil,hemi,fog:scene.fog});vue.l.material.opacity=moment==='nuit'?1:moment==='soir'?.6:0;vue.l.visible=moment!=='jour'}
+function sortir(){if(!avant)return;rendreLumiere('trail',scene,soleil,hemi);avant=null}
 function choisirMoment(m){moment=m;try{localStorage.setItem('chezmoi_trail_m',m)}catch(e){}if(la)entrer()}
 /* ---------- l’écran ---------- */
 const st=document.createElement('style');st.textContent=`#trail[hidden]{display:none!important}#trail{position:fixed;left:8px;top:calc(94px + env(safe-area-inset-top,0px));z-index:4;background:#0f1726e0;border:1px solid #ffffff2b;border-radius:12px;padding:6px 12px;color:#eef3ff;font:600 14px system-ui,sans-serif;white-space:nowrap;text-align:center}#trail i{display:block;height:5px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}#trail i b{display:block;height:100%;width:0;background:#8a5a2a}body.autrail #mini{display:none!important}#tbar[hidden]{display:none!important}#tbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw}#tbar button{font-size:15px;padding:10px 14px;font-weight:700}@media(max-width:700px){#tbar{bottom:calc(250px + env(safe-area-inset-bottom,0px))}}#tbar button.fort{background:#b8541a}`;document.head.append(st);

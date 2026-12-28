@@ -1,4 +1,5 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
+import {prendreLumiere,rendreLumiere} from './lumieres.js';
 import * as THREE from 'three';
 import {foyer as batirFeu,troncs} from './feu.js';
 import {roche as uneRoche,matRoche} from './nature.js';
@@ -108,12 +109,12 @@ function voute(){ciel=new THREE.Mesh(new THREE.SphereGeometry(150,40,20),new THR
   float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9988,.9992,l)*mix(1.6,1.1,nuit)+pow(max(0.,l),mix(60.,340.,nuit))*.45+pow(max(0.,l),6.)*mix(.22,.05,nuit));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));ciel.renderOrder=-10;ciel.frustumCulled=false;G.add(ciel)}
 let soleil=null,hemi=null;
 function choisirMoment(m){moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
-function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel={bg:scene.background,env:scene.environment,fog:scene.fog.color.clone(),sc:soleil.color.clone(),si:soleil.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity}}
+function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;
  const c=ciel.material.uniforms;c.h.value.set(o.h);c.b.value.set(o.b);c.et.value=o.et;c.ld.value.fromArray(o.lune[2]);c.lc.value.set(o.lune[0]).multiplyScalar(o.lune[1]);c.nuit.value=moment==='nuit'?1:0;
  const e=lampes.eau.uniforms;e.bas.value.set(o.b);e.hautc.value.set(o.h);e.fond.value.set(o.m);e.luneD.value.fromArray(o.lune[2]);e.luneC.value.set(o.lune[0]).multiplyScalar(o.lune[1]);
  for(const l of lampes.guir||[])l.intensity=l.userData.i*o.guir;if(lampes.ampoules)lampes.ampoules.color.setScalar(o.guir?1:.55);Z?.choisirMoment(moment)}
-function quitter(){if(!avantCiel)return;const a=avantCiel;scene.background=a.bg;scene.environment=a.env;scene.fog.color.copy(a.fog);soleil.color.copy(a.sc);soleil.intensity=a.si;hemi.color.copy(a.hc);hemi.groundColor.copy(a.hg);hemi.intensity=a.hi;avantCiel=null}
+function quitter(){if(!avantCiel)return;rendreLumiere('rive',scene,soleil,hemi);avantCiel=null}
 
 /* ---------- le feu ---------- */
 const FEU=[6.8,-5.9];/* sur le bord de l’eau, en face de la scène */

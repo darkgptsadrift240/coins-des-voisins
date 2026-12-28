@@ -12,7 +12,18 @@ canvas{display:block;touch-action:none}
 button,label.b{font:600 14px system-ui,sans-serif;color:#fff;background:rgba(15,23,38,.85);border:1px solid rgba(255,255,255,.25);border-radius:11px;padding:9px 12px;cursor:pointer}
 button.on{background:#c8561a;border-color:#ffb37a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:700px){.bprom{bottom:312px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}.bprom button{font-size:12.5px;padding:7px 9px}.bauto{bottom:264px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}}</style>
+@media(max-width:700px){.bprom{bottom:312px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}.bprom button{font-size:12.5px;padding:7px 9px}.bauto{bottom:264px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}}
+/* téléphone : à pied, on zoome à deux doigts, ça libère le bord ; couché, tout se tasse dans les coins pis le milieu reste clair */
+body.touche.marche #zoom,body.touche.marche #compte{display:none!important}
+body.touche #pguide{top:calc(92px + env(safe-area-inset-top,0px))}@media(max-width:560px){#pguide{top:calc(98px + env(safe-area-inset-top,0px))!important;left:8px!important;transform:none!important;max-width:calc(100vw - 196px);white-space:normal!important;text-align:left;font-size:12.5px!important;line-height:1.25;padding:6px 10px!important}}
+body.touche.aurive #bguide{right:60px!important;top:calc(45% - 108px)!important}
+@media(max-width:560px){body.touche.marche:not(.auto):not(.circuit):not(.kayak):not(.golf) #toast{left:8px;transform:none;text-align:left;font-size:13.5px;padding:8px 11px;max-width:calc(100vw - 186px)}body.touche.golf #toast{top:226px!important;font-size:14px}}
+@media(max-height:480px){body.touche.golf #toast{left:47%;font-size:14px;padding:8px 12px}body.touche.golf #btel{right:60px;top:calc(56px + env(safe-area-inset-top,0px))}body.touche #golf canvas{right:136px}body.touche #golf .p{bottom:calc(8px + env(safe-area-inset-bottom,0px))}body.touche.auto:not(.circuit) #toast{left:160px!important;top:calc(92px + env(safe-area-inset-top,0px))!important;max-width:min(320px,calc(100vw - 340px))}body.touche.aurive #pguide{top:calc(90px + env(safe-area-inset-top,0px))}body.touche #trail{top:calc(48px + env(safe-area-inset-top,0px))}body.touche #tbar{bottom:auto!important;top:calc(48px + env(safe-area-inset-top,0px));left:52%}body.touche #tbar button{font-size:13px;padding:8px 11px}body.touche #pguide{top:calc(50px + env(safe-area-inset-top,0px))}body.marche #haut{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;right:0;padding-right:8px}body.marche #haut::-webkit-scrollbar{display:none}body.marche #haut>button{flex:none}
+body.touche #mini,body.touche #mini canvas{width:96px}body.touche #mini canvas{height:96px}body.touche #bguide{right:166px}
+body.touche.marche #pc{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+body.touche.marche:not(.auto):not(.aurive) .bprom,body.touche.marche:not(.auto):not(.aurive) .bauto{left:164px!important;right:176px!important;justify-content:center!important;padding:0!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+body.touche.marche:not(.auto):not(.aurive) .bauto{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
+body.touche.marche:not(.auto):not(.aurive) .bprom button,body.touche.marche:not(.auto):not(.aurive) .bauto button{font-size:12.5px;padding:7px 10px}}</style>
 </head>
 <body>
 <style>
