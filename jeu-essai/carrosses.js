@@ -1,12 +1,12 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe} from './cabosse.js?v=2612280520';
+import {usureTole,embouable,boueDe} from './cabosse.js?v=2612280535';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612280520';
-import {ouvrants} from './ouvrants.js?v=2612280520';
-import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612280520';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2612280520';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612280535';
+import {ouvrants} from './ouvrants.js?v=2612280535';
+import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612280535';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2612280535';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -81,7 +81,7 @@ export function engin(p,cle,o){const N=ENGINS[cle],K=N.e;const reserve=new THREE
   const jante=G.caisse?.[0]||Object.values(G)[0][0],roues=M.roues.map(r=>{const pivot=new THREE.Group(),tourne=new THREE.Group();pivot.position.copy(r.c).multiplyScalar(K);pivot.add(tourne);r.o.updateMatrixWorld(true);r.o.traverse(q=>{if(!q.isMesh)return;const w=new THREE.Mesh(enFlot(q.geometry).applyMatrix4(q.matrixWorld).translate(-r.c.x,-r.c.y,-r.c.z).applyMatrix4(E),jante);w.castShadow=w.receiveShadow=true;tourne.add(w)});p.add(pivot);return{pivot,tourne,r:r.r*K,av:r.c.z>0,ang:0,y0:pivot.position.y}});
   /* le guidon pis les skis : ils suivent la direction */const tourne=M.tourne.map(r=>{const pivot=new THREE.Group();pivot.position.copy(r.c).multiplyScalar(K);r.o.updateMatrixWorld(true);r.o.traverse(q=>{if(!q.isMesh)return;const w=new THREE.Mesh(enFlot(q.geometry).applyMatrix4(q.matrixWorld).translate(-r.c.x,-r.c.y,-r.c.z).applyMatrix4(E),mats[q.material.name]||q.material);w.castShadow=w.receiveShadow=true;pivot.add(w)});p.add(pivot);return{pivot,k:r.ski?.42:.62}});
   /* les bras pis leurs ressorts ; chaque roue suit son bout de terrain */const bras=(M.bras||[]).map(b=>{const g=b.g.clone();g.position.multiplyScalar(K);g.scale.setScalar(K);const o=b.ressort.clone();p.add(g,o);return{...b,g,o}}),Y=V(0,1,0),d_=[0,0,0,0];const placerB=()=>{for(const b of bras){const d=d_[(b.av?0:2)+(b.s>0?0:1)],a=Math.atan2(d,b.l*K);b.g.rotation.z=b.s*a;const B=V(b.bas[0],b.bas[1]+d/K*.62,b.bas[2]).multiplyScalar(K),H=V(...b.haut).multiplyScalar(K),n=H.clone().sub(B),l=n.length();b.o.position.copy(B);b.o.quaternion.setFromUnitVectors(Y,n.divideScalar(l));b.o.scale.set(K,l/.44,K)}};placerB();
-  p.userData.articuler=(t,u=1)=>{const lim=M.bras?.18:.10;let b=false;for(let i=0;i<4;i++){const n=d_[i]+(Math.max(-lim,Math.min(lim*.8,t[i]))-d_[i])*u;if(Math.abs(n-d_[i])>2e-4)b=true;d_[i]=n}if(!b)return;for(const r of roues)r.pivot.position.y=r.y0+d_[(r.av?0:2)+(r.pivot.position.x>0?0:1)];placerB()};
+  p.userData.roues=roues;p.userData.articuler=(t,u=1)=>{const lim=M.bras?.18:.10;let b=false;for(let i=0;i<4;i++){const n=d_[i]+(Math.max(-lim,Math.min(lim*.8,t[i]))-d_[i])*u;if(Math.abs(n-d_[i])>2e-4)b=true;d_[i]=n}if(!b)return;for(const r of roues)r.pivot.position.y=r.y0+d_[(r.av?0:2)+(r.pivot.position.x>0?0:1)];placerB()};
   const uBo={value:p.userData.fixe?0:boueDe(cle)};for(const n in mats)embouable(mats[n],uBo,n==='vitre'?'vitre':'caisse');p.userData.usure={...usureTole(p,{boue:uBo,cle:p.userData.fixe?null:cle}),cogner(){},laver(){this.embouer(-1)}};
   const L=M.L*K,l=M.l*K;{const q=new THREE.Mesh(geoOmbre(L,l*.8),matOmbre());q.name='ombre';q.renderOrder=-1;q.geometry.boundingBox=new THREE.Box3();p.add(q)}
   const g=new THREE.Group(),av=halo('#fff2cf',.9),ar=halo('#ff2015',.45);av.position.set(0,N.ph*K,L*.36);ar.position.set(0,N.fr*K,-L/2-.02);const sg=new THREE.PlaneGeometry(4,8).rotateX(-Math.PI/2).translate(0,.05,L/2+4);sg.boundingBox=new THREE.Box3();const sol=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:av.material.map,color:'#ffe9bd',transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));g.add(av,ar,sol);
