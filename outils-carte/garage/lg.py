@@ -14,6 +14,6 @@ async def main():
             await ev("([x,z])=>{__j.voyager_(920+x,z,0);__j.touches.a=0}",[x,z])
             for _ in range(9): await ev(A,2);await p.wait_for_timeout(90)
             await ev("([x,y,z,a,b,c])=>{const c_=__j.cam;__j.persos.dehors.g.visible=false;c_.position.set(920+x,y,z);c_.lookAt(920+a,b,c);c_.updateMatrixWorld();__j.R.shadowMap.needsUpdate=true;__j.R.render(__j.grand.ME?__j.persos.dehors.g.parent:null,c_)}",[x,y,z,tx,ty,tz])
-            print(q,await ev("()=>{const r=__j.R.info.render;return[r.calls,r.triangles]}"));await p.screenshot(path=f'/tmp/im/g_{q}.jpg',type='jpeg',quality=86)
+            await ev("()=>{if(!document.getElementById('nu_')){const s=document.createElement('style');s.id='nu_';s.textContent='body>*:not(canvas):not(script){visibility:hidden!important}';document.head.append(s)}}");print(q,await ev("()=>{const r=__j.R.info.render;return[r.calls,r.triangles]}"));await p.screenshot(path=f'/tmp/im/g_{q}.jpg',type='jpeg',quality=86)
         print(erreurs()[:6]);await b.close()
 jouer(main)
