@@ -1,5 +1,6 @@
 /* Les vrais véhicules du village : autos, camions de compagnie, police, ambulance, autobus, vidanges, pompiers…
    Modèles libres (voir CREDITS.txt), une seule image par véhicule : six ou sept dessins, pas plus. Chargés seulement quand on en a besoin. */
+import {lustrer} from './lustre.js?v=2612280323';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {charger as chargerTrail} from './trail.js?v=2612280323';
@@ -21,7 +22,7 @@ export function enFlot(g){const q=new THREE.BufferGeometry(),G=['getX','getY','g
 export function charger(n){if(/^(trail|cote)_|^moto/.test(n))return chargerTrail(n);if(pris.has(n))return pris.get(n);const p=new GLTFLoader().loadAsync('m/v/'+n+'.glb').then(G=>{const s=G.scene;s.updateMatrixWorld(true);const M={nom:n,corps:new THREE.Group(),roues:[],tourne:[],peint:null},bt=new THREE.Box3();
   for(const o of [...s.children]){const b=new THREE.Box3().setFromObject(o,true);bt.union(b);if(/^roue/.test(o.name)){const c=b.getCenter(V());M.roues.push({o,c,r:(b.max.y-b.min.y)/2})}else if(/^(ski|guidon)/.test(o.name)){M.tourne.push({o,c:b.getCenter(V()),ski:/^ski/.test(o.name)})}else M.corps.add(o)}
   /* le modèle a les roues d’en avant tournées : on les remet droites, sinon elles dépassent des ailes */for(const r of M.roues)redresser(r);
-  const t=bt.getSize(V());M.L=t.z;M.l=t.x;M.h=t.y;/* la caisse est déjà rendue dans son groupe à elle : on passe les deux */for(const G_ of[s,M.corps])G_.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.name==='peinture'){M.peint=m;m.roughness=.34;m.metalness=.12;m.roughnessMap=m.metalnessMap=null}if(m.name==='vitre'){m.depthWrite=true;o.renderOrder=1}else o.castShadow=true;o.receiveShadow=m.name!=='vitre'});
+  const t=bt.getSize(V());M.L=t.z;M.l=t.x;M.h=t.y;/* la caisse est déjà rendue dans son groupe à elle : on passe les deux */for(const G_ of[s,M.corps])G_.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.name==='peinture'){M.peint=m;m.roughness=.34;m.metalness=.12;m.roughnessMap=m.metalnessMap=null;lustrer(m)}else if(m.name==='caisse')lustrer(m);if(m.name==='vitre'){m.depthWrite=true;o.renderOrder=1}else o.castShadow=true;o.receiveShadow=m.name!=='vitre'});
   /* les bords plats d’un camion, pour y poser le nom de la compagnie */if(/^cube|^panel/.test(n)){const v=V();let mx=0;M.corps.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(v.z<-.4&&v.z>-M.L/2+.5&&v.y>1.3&&v.y<M.h-.35)mx=Math.max(mx,Math.abs(v.x))}});M.flanc=mx}
   return M}).catch(e=>{pris.delete(n);throw e});pris.set(n,p);return p}
 /* l’ombre douce en dessous : sans ça, un char a l’air de flotter */
