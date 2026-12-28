@@ -16,6 +16,12 @@ const lire=()=>{try{const d=JSON.parse(localStorage.getItem(CLE));return d&&type
 const M=lire(),garder=()=>{try{localStorage.setItem(CLE,JSON.stringify({mort:M.mort,fragile:M.fragile?1:0,huile:M.huile}))}catch(e){}};
 export const moteurMort=c=>!!M.mort[c],reparerMoteur=c=>{if(M.mort[c]){delete M.mort[c];garder()}},/* une bouteille d'huile sauve le moteur une fois */huile=n=>{if(n){M.huile=Math.min(9,M.huile+n);garder()}return M.huile},fragile=v=>{if(v!==undefined){M.fragile=!!v;garder()}return M.fragile};
 
+/* automatique (AT) ou manuelle (MA) : un choix gardé sur l’appareil, bon pour tous les chars. Les motos et les 4 roues restent automatiques */
+const CLB='chezmoi_boite';let MANU=false;try{MANU=localStorage.getItem(CLB)==='m'}catch(e){}
+export const modeManuel=v=>{if(v!==undefined){MANU=!!v;try{localStorage.setItem(CLB,MANU?'m':'a')}catch(e){}}return MANU},manuelPossible=c=>!/^(moto|quad|vtt|cote)/.test(c||'');
+/* le bouton, pareil au volant pis à la manette */
+export function boutonBoite(hote,dire){const b=document.createElement('button'),m=document.createElement('p');b.id='bboite';m.style.cssText='opacity:.75;font-size:13px;margin:4px 0 10px';const p=()=>{b.textContent=MANU?'⚙️ Boîte : manuelle (MA)':'⚙️ Boîte : automatique (AT)';b.className=MANU?'on':'';m.textContent=MANU?'L1 descend, R1 monte. Au volant : les palettes. Au clavier : Z descend, X monte. Pèse pour revenir en automatique.':'Le char change ses vitesses tout seul. Pèse pour les passer toi-même.'};b.onclick=()=>{modeManuel(!MANU);p();dire?.(MANU?'⚙️ Manuelle : L1 descend, R1 monte':'⚙️ Automatique',2600)};p();hote.append(b,m)}
+
 export function boite(){
  let r=1,passe=0,attente=0,pousse=0,tr=RALENTI,phase=0,coupe=false,coupeR=false,manuelle=false,cvt=false,chaud=0,saute=false,avis=0,cle='',vAv=0,acc=0,tenu=0;
  const changer=n=>{n=borne(n,1,DERNIER);if(n===r)return false;passe=n>r?.20:.15;attente=n>r?.42:.20;r=n;return true};
@@ -38,7 +44,7 @@ export function boite(){
    manuelle=man;cvt=variateur;passe=Math.max(0,passe-dt);attente=Math.max(0,attente-dt);const a=Math.abs(v),vit=q=>a/(ref*RAPPORTS[q]),mort=moteurMort(cle);if(mort)gaz=0;
    /* pousse : est-ce qu'on accélère pour vrai ? à vitesse stable ça retombe, pis la boîte monte tranquillement */
    {const g=dt>0?(a-vAv)/dt:0;vAv=a;acc+=(borne(g,-6,6)-acc)*Math.min(1,dt/.8);tenu=gaz>.8?tenu+dt:0}let veut=gaz*Math.max(borne(acc/1.5),tenu>.7&&a<max*.9?1:0);if(gl>.15)veut=Math.max(veut,.9*gaz);if(sport)veut=Math.max(veut,gaz>.3?.72:0,frein>.3?.95:0);else veut=Math.max(veut,frein*.45);pousse+=(veut-pousse)*Math.min(1,dt/(veut>pousse?.22:1.1));
-   if(v<-.1){r=1;}
+   if(v<-.1||man&&a<.3&&gaz<.05){r=1;}/* arrêté, elle revient en première toute seule */
    else if(!man&&!attente){const up=.50+.40*pousse,ba=.28+.42*pousse;if(r<DERNIER&&vit(r)>up)changer(r+1);else if(r>1&&vit(r-1)<ba)changer(r-1)}
    /* où l'aiguille s'en va */
    let but;if(mort)but=0;else if(cvt)but=Math.max(RALENTI,Math.min(.9,gaz*(.30+.28*pousse)+.42*a/max));
