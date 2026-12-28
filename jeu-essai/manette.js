@@ -73,6 +73,15 @@ const zone=(v,z)=>v<z?0:Math.min(1,(v-z)/(1-z-.03));
 /* vibre : fort, fin, durée ; plusieurs navigateurs l’offrent pas */
 let vibT=0;function vibrer(f,s,ms=90){const v=choix.confort.vibre;if(!v||performance.now()<vibT)return;const p=lire(),q=p?.vibrationActuator;if(!q?.playEffect)return;vibT=performance.now()+ms*.7;try{q.playEffect('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,f*v),weakMagnitude:Math.min(1,s*v)})?.catch?.(()=>{})}catch(e){}}
 
+/* ce que tes mains sentent en conduisant : chaque affaire a son grain. Le gros moteur (fort) pour ce qui cogne, le p’tit (fin) pour ce qui grince.
+   Sur une manette Xbox récente, les gâchettes vibrent à part : le frein quand ça barre, le gaz quand ça patine */
+let tV=0,rapAv=null,phV=0,coupV=0;
+function toucher(dt,e){const v=choix.confort.vibre;if(!v)return;phV+=dt*(6+Math.min(30,e.vit*1.6));if(e.rapport!==rapAv){if(rapAv!==null&&e.vit>1)coupV=.09;rapAv=e.rapport}coupV=Math.max(0,coupV-dt);if((tV-=dt)>0||performance.now()<vibT)return;tV=.07;
+ const roule=Math.min(1,e.vit/5),cogne=Math.sin(phV)>0?1:.25,barre=e.frein>.82&&e.vit>3.5?1:0,patine=e.gaz>.55&&e.vit>.6?Math.min(1,Math.max(e.glisse*1.1,e.vit<5&&e.gaz>.9?.35:0)):0;let f=0,g=0,tg=0,td=0;
+ if(e.vibreur&&e.vit>3){f+=.55*cogne*roule;g+=.35}if(e.herbe){f+=(.22+Math.random()*.38)*roule;g+=.2*roule}else if(e.trail)f+=(.08+Math.random()*.22)*roule;
+ if(barre){tg=.55*cogne;f+=.16*cogne;g+=.18}if(e.sous>.25)g+=.32*e.sous*roule;if(patine){td=.5*patine;g+=.4*patine}if(e.tours>.975){g+=.42*(Math.sin(phV*2.3)>0?1:.2);td=Math.max(td,.3)}if(coupV>0)f+=.4;
+ f=Math.min(1,f*v);g=Math.min(1,g*v);if(f<.05&&g<.06&&tg<.05&&td<.05)return;const q=lire()?.vibrationActuator;if(!q?.playEffect)return;const G=Array.isArray(q.effects)&&q.effects.includes('trigger-rumble');try{q.playEffect(G?'trigger-rumble':'dual-rumble',{duration:95,strongMagnitude:f,weakMagnitude:g,...(G?{leftTrigger:Math.min(1,tg*v),rightTrigger:Math.min(1,td*v)}:{})})?.catch?.(()=>{})}catch(_){}}
+
 /* ---------- les menus à la croix ---------- */
 const voit=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'};
 function panneau(){let m=null,mz=4;for(const e of document.body.children){if(!(e instanceof HTMLElement)||e.hidden||['SCRIPT','STYLE','CANVAS'].includes(e.tagName))continue;const s=getComputedStyle(e);if(s.display==='none'||s.position!=='fixed'||s.pointerEvents==='none')continue;const z=+s.zIndex||0;if(z<5||z<mz)continue;if(e.querySelectorAll('button,input,select,a').length<1||!voit(e)||e.getBoundingClientRect().height<80&&e.id!=='plus')continue;m=e;mz=z}return m}
@@ -155,5 +164,5 @@ function dessinerPanneau(){pan.textContent='';const c=el('div',null,'max-width:6
    b.onclick=()=>{b.blur();base=null;const w=()=>{attente={a,sorte};dessinerPanneau()};sorte==='touche'?w():setTimeout(w,0)};g.append(b)}}c.append(el('p','Bâton gauche : marcher. Bâton droit : regarder autour. Dans les menus : la croix pour bouger, ✕ pour choisir, ○ pour fermer.','opacity:.7;font-size:13px'))}
  const d=el('button','Remettre comme au début','margin-top:12px');d.onclick=()=>{defaut();garder();attente=null;dessinerPanneau()};c.append(d)}
 const b=el('button','🎮 Contrôles');b.id='bctrl';b.onclick=()=>{menu.fermer();pan.style.display='block';dessinerPanneau()};menu.ajouter(b);
-return{etat,vibrer,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
+return{etat,vibrer,toucher,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),donnees:()=>choix,charger(d){appliquer(d);garder()}};
 }
