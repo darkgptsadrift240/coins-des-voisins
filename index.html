@@ -4761,21 +4761,22 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 
       if (attachment && attachment.dataUrl) {
         const name = escapeHTML(attachment.name || "fichier");
+        const srcData = /^data:(image|audio)\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$/i.test(attachment.dataUrl) ? escapeHTML(attachment.dataUrl) : "";
         if ((attachment.type || "").startsWith("image/")) {
           parts.push(`
-            <img src="${attachment.dataUrl}" alt="${name}" class="mt-2 rounded-xl max-h-72 w-auto object-cover border border-white/15" />
+            <img src="${srcData}" alt="${name}" class="mt-2 rounded-xl max-h-72 w-auto object-cover border border-white/15" />
           `);
         } else if ((attachment.type || "").startsWith("audio/")) {
           parts.push(`
             <div class="mt-2 glass-card-inner p-2.5">
               <div class="text-xs text-slate-200 mb-1">🎵 ${name}</div>
-              <audio controls src="${attachment.dataUrl}" class="w-full h-9"></audio>
+              <audio controls src="${srcData}" class="w-full h-9"></audio>
             </div>
           `);
         } else {
           parts.push(`
             <div class="mt-2">
-              <a href="${/^data:/i.test(attachment.dataUrl) ? attachment.dataUrl : '#'}" download="${name}" class="inline-flex items-center gap-2 glass-card-inner px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-white/10">
+              <a href="${srcData || '#'}" download="${name}" class="inline-flex items-center gap-2 glass-card-inner px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-white/10">
                 📄 ${name} (Télécharger)
               </a>
             </div>
