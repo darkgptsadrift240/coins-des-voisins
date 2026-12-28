@@ -1,16 +1,16 @@
 /* Le derby de démolition du village : une arène de bouette, des vieux bazous renforcés, pis le dernier qui roule gagne.
    Aucune arme, personne se fait mal : c’est de la tôle contre de la tôle. La mécanique des coups est dans corps2d.js, les dommages dans degats.js, la tôle dans morceaux.js. */
 import * as THREE from 'three';
-import {vehicule} from './vehicules.js?v=2612281308';
-import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe} from './degats.js?v=2612281308';
-import {touche,cogner,mur,pneus,inertie} from './corps2d.js?v=2612281308';
-import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612281308';
-import {croquis} from './croquis.js?v=2612281308';
-import {poudre,fumer} from './poudre.js?v=2612281308';
-import {tas,toile,ecrit} from './tas.js?v=2612281308';
-import {foule} from './paddock.js?v=2612281308';
-import {matSol,plantes} from './nature.js?v=2612281308';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612281308';
+import {vehicule} from './vehicules.js?v=2612281349';
+import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe} from './degats.js?v=2612281349';
+import {touche,cogner,mur,pneus,inertie} from './corps2d.js?v=2612281349';
+import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612281349';
+import {croquis} from './croquis.js?v=2612281349';
+import {poudre,fumer} from './poudre.js?v=2612281349';
+import {tas,toile,ecrit} from './tas.js?v=2612281349';
+import {foule} from './paddock.js?v=2612281349';
+import {matSol,plantes} from './nature.js?v=2612281349';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612281349';
 export const surDerby=x=>x>15000&&x<18000;
 const X0=16500,LX=42,LZ=28,RC=15,PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,ang=e=>Math.atan2(Math.sin(e),Math.cos(e));
 /* à quelle distance du mur : négatif en dedans */

@@ -1,9 +1,10 @@
 /* Les p’tits coins de Sainte-Brigitte qui étaient vides sur la carte : le cimetière, le camping, les belvédères, l’observatoire, les tours pis les chutes de la rivière aux Pins.
    Emplacements © les contributeurs d’OpenStreetMap ; tout le reste est inventé et fait maison. Le cimetière : aucun nom sur les pierres. */
 import * as THREE from 'three';
-import {SAISON,uTerrain,eauA} from './terrain.js?v=2612281308';
-import {matiere,cadre} from './parcs.js?v=2612281308';
-import {neiger} from './ponts.js?v=2612281308';
+import {SAISON,uTerrain,eauA} from './terrain.js?v=2612281349';
+import {matiere,cadre} from './parcs.js?v=2612281349';
+import {neiger} from './ponts.js?v=2612281349';
+import {placerGranges} from './granges.js?v=2612281349';
 /* du solide : tout à la même hauteur que le centre */const droit=(k,x,z,f)=>A=>{const h=k.hauteur(x,z);A.decal=(a,b)=>h-k.hauteur(a,b);f(A);A.decal=null};
 const PI=Math.PI,S=()=>SAISON.value;
 const dedans=(P,x,z)=>{let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)o=!o}return o};
@@ -11,7 +12,7 @@ const hasard=g=>{let s=g*7919+17;return()=>{s=(s*16807)%2147483647;return s/2147
 /* l’eau blanche qui dévale : la même horloge que la rivière */
 function matChute(){const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.28,transparent:true,side:THREE.DoubleSide});m.name='cascade';m.defines={USE_UV:''};m.onBeforeCompile=s=>{s.uniforms.uT=uTerrain.uT;s.uniforms.uSa=SAISON;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float fo;varying float vFo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFo=fo;');s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vFo;uniform float uT,uSa;float hc_(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vc_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hc_(i),hc_(i+vec2(1,0)),f.x),mix(hc_(i+vec2(0,1)),hc_(i+vec2(1,1)),f.x),f.y);}`).replace('#include <map_fragment>',`{vec2 p=vUv;float r=vc_(vec2(p.x*7.,p.y*1.5-uT*2.6))*.55+vc_(vec2(p.x*17.,p.y*3.4-uT*4.1))*.45,b=smoothstep(0.,.16,p.x+(r-.5)*.10)*smoothstep(1.,.84,p.x-(r-.5)*.10),ch=vFo*vFo*(3.-2.*vFo);vec3 e=mix(vec3(.16,.21,.20),vec3(.86,.90,.92),smoothstep(.34,.70,r));if(uSa<.5)e=mix(e,vec3(.80,.90,.97),.45);diffuseColor.rgb=e;diffuseColor.a=b*ch*mix(.62,1.,smoothstep(.3,.6,r));}`)};m.customProgramCacheKey=()=>'cascade1';return m}
-export function coinsDuVillage(k){const {D,RX}=k;const L=[];let camp=null,obs=null;
+export function coinsDuVillage(k){const {D,RX}=k;const L=[];let camp=null,obs=null,GR=[];
  function ranger({coin,maisons,troncs,pancarte}){matiere('cascade',matChute());{const t=new THREE.TextureLoader().load('m/sol/beton.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);t.colorSpace=THREE.SRGBColorSpace;matiere('roc',neiger(new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,map:t,roughness:.85}),'rc',.8))}{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='#2a2c30';x.fillRect(29.5,26,5,230);/* la pointe de lance */x.beginPath();x.moveTo(32,2);x.lineTo(39,18);x.lineTo(32,32);x.lineTo(25,18);x.fill();x.beginPath();x.arc(32,120,6,0,7);x.fill();const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;matiere('fer',new THREE.MeshStandardMaterial({map:t,alphaTest:.32,side:THREE.DoubleSide,roughness:.55,metalness:.4}))}matiere('granit',new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:.38}));
   {const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#24513a';x.fillRect(0,0,1024,256);x.strokeStyle='#f2e8cf';x.lineWidth=8;x.strokeRect(14,14,996,228);x.fillStyle='#fbf4e0';x.textAlign='center';x.textBaseline='middle';x.font='800 108px Georgia,serif';x.fillText('CAMPING',512,96);x.font='600 46px system-ui,sans-serif';x.fillText('Tentes · Roulottes · Piscine',512,190);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;matiere('ens_camp',new THREE.MeshStandardMaterial({map:t,roughness:.7}))}
   const met=(x,z,t,f)=>{const c=coin(x,z);(c.jeux||(c.jeux=[])).push({x,z,t,f})},zone=(x,z,t,w,d,m=0)=>{const r=Math.hypot(w,d)/2+m;maisons.mettre(x-r,z-r,x+r,z+r,{x,z,t,w,d,r,libre:true,dans:(X,Z,e=0)=>{const s=Math.sin(t),c=Math.cos(t),u=X-x,v=Z-z;return Math.abs(u*c-v*s)<w/2+e&&Math.abs(u*s+v*c)<d/2+e}})},mur=(x,z,t,w,d)=>{const r=Math.hypot(w,d)/2;maisons.mettre(x-r,z-r,x+r,z+r,{x,z,t,w,d,r,sorte:'cabane'})},dur=(x,z)=>troncs.mettre(x,z,x,z,{x,z});
@@ -21,7 +22,8 @@ export function coinsDuVillage(k){const {D,RX}=k;const L=[];let camp=null,obs=nu
    else if(q.s==='vue')belvedere(P[0][0],P[0][1],met,zone,pancarte);
    else if(q.s==='tour'){const[x,z]=P[0];zone(x,z,0,13,13);met(x,z,n,droit(k,x,z,A=>antenne(A,38+(n%3)*5)));for(const a of[-1.6,1.6])for(const b of[-1.6,1.6])dur(x+a,z+b);L.push({s:'tour',x,z})}
    else if(q.s==='observatoire'){/* la place la plus plate autour */let m=null;for(let a=0;a<24;a++)for(const r of[0,12,24,36,48]){const x=P[0][0]+Math.sin(a/24*2*PI)*r,z=P[0][1]+Math.cos(a/24*2*PI)*r,h=k.hauteur(x,z);let e=0;for(let b=0;b<8;b++)e=Math.max(e,Math.abs(k.hauteur(x+Math.sin(b*PI/4)*6,z+Math.cos(b*PI/4)*6)-h));e+=r*.02;if(!m||e<m[0])m=[e,x,z]}const x=m[1],z=m[2];/* une vraie clairière : aucun arbre autour, le ciel est dégagé de tous bords */zone(x,z,.4,74,74);mur(x,z,.4,8,8);met(x,z,.4,droit(k,x,z,observatoire));obs={x:x+Math.sin(.4)*8.5,z:z+Math.cos(.4)*8.5,cap:.4+PI,porte:[x+Math.sin(.4)*5.2,z+Math.cos(.4)*5.2]};L.push({s:'observatoire',x,z})}
-   else if(q.s==='chute')eau(q.s,P[0][0],P[0][1],met,zone,rnd)}}
+   else if(q.s==='chute')eau(q.s,P[0][0],P[0][1],met,zone,rnd)}
+  try{GR=placerGranges({D,k,maisons,met,zone,mur,proche:k.proche})}catch(e){console.warn('granges',e)}}
  /* ---------- le cimetière : des rangées de pierres, la grande croix, la clôture de fer ---------- */
  function cimetiere(P,met,zone,rnd){const c=cadre(P),s=Math.sin(c.t),q=Math.cos(c.t),W=(a,b)=>[c.x+q*a+s*b,c.z-s*a+q*b];zone(c.x,c.z,c.t,c.w+2,c.l+2);const G=['#8d8f92','#6d6f73','#a9a6a1','#8a7470','#3c3e42','#b9b6b0'],fl=['#d94f6b','#f2c94c','#f4f1ea','#8e5bc0','#e8843a'];
   const nl=Math.max(1,Math.floor((c.l-9)/5.0));for(let i=0;i<nl;i++){const L_=[];const b=-c.l/2+5+i*((c.l-10)/Math.max(1,nl-1));for(let a=-c.w/2+3.5;a<c.w/2-3;a+=2.5){if(Math.abs(a)<2.6||Math.abs(a)<5&&Math.abs(b)<4)continue;const[x,z]=W(a,b);if(!dedans(P,x,z)||rnd()<.17)continue;L_.push([a+(rnd()-.5)*.25,rnd(),rnd(),rnd(),rnd()])}
@@ -72,4 +74,4 @@ export function coinsDuVillage(k){const {D,RX}=k;const L=[];let camp=null,obs=nu
      if(hiv)for(let j=0;j<6;j++){const q=vers(u+.5,(j/5-.5)*w,(y+b)/2+.1);A.met('granit',new THREE.ConeGeometry(.07+rnd()*.08,.45+rnd()*.35,6).rotateX(PI).translate(...q),'#dfeef6')}}}
    A.decal=null});L.push({s:'chute',x:cx,z:cz,t,H:+(G(-9)-G(9)).toFixed(1)})}
  matiere('feu_r',new THREE.MeshStandardMaterial({color:'#5a0d0a',emissive:'#ff2a18',emissiveIntensity:2.2}));
- return{ranger,liste:()=>L,entree:id=>id==='camping'?camp:id==='observatoire'?obs:null}}
+ return{granges:()=>GR,ranger,liste:()=>L,entree:id=>id==='camping'?camp:id==='observatoire'?obs:null}}

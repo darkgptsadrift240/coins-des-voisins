@@ -1,8 +1,8 @@
 /* La mécanique : chaque pièce s’use pour vrai quand on roule, pis on la change sur le lift, étape par étape (dévisser, sortir, remettre, visser).
    L’usure est gardée char par char, seulement pour celui qui a le garage : les voisins, eux, ont des chars qui s’usent pas. */
 import * as THREE from 'three';
-import {atelier as formes,ressort} from './trail.js?v=2612281308';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612281308';
+import {atelier as formes,ressort} from './trail.js?v=2612281349';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612281349';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},CL='chezmoi_mecanique';
 /* vie : combien de kilomètres au cadran avant que ça soit fini. ou : comment on y touche */
 const L_=[['huile','🛢️','Huile et filtre',70,'dessous'],['bougies','⚡','Bougies',150,'capot'],['batterie','🔋','Batterie',320,'capot'],['moteur','🔧','Moteur',520,'capot'],['embr','⚙️','Embrayage',180,'dessous'],['echap','💨','Échappement',300,'dessous'],['freav','🛑','Freins avant',95,'roue'],['frear','🛑','Freins arrière',130,'roue'],['pneus','🛞','Pneus',120,'roue'],['susp','🔩','Amortisseurs',260,'roue'],['anti','🧊','Antigel',340,'capot'],['liq','💧','Liquide à freins',280,'capot']];
@@ -17,7 +17,8 @@ export function cogner(c,f){if(!qui||f<.25)return;const e=tout()[c]||(tout()[c]=
 /* ce que ça change au volant : rien avant le tiers de l’usure, pis tranquillement après. p : puissance, g : tenue, fr : freins */
 const mord=x=>Math.max(0,(x-.35)/.65);export function effets(c){if(!qui)return null;const e=tout()[c];if(!e)return null;const m=k=>mord(usure(c,k)),p=1-.09*m('moteur')-.05*m('huile')-.05*m('bougies')-.03*m('echap')-.03*m('embr')-.03*m('anti'),g=1-.10*m('pneus')-.03*m('susp'),fr=1-.10*m('freav')-.06*m('frear')-.05*m('liq');return p>.999&&g>.999&&fr>.999?null:{p,g,fr,cle:[p,g,fr].map(v=>v.toFixed(2)).join()}}
 export const etatGeneral=c=>{const L=listeMeca(c);let s=0;for(const q of L)s+=usure(c,q.k);return Math.round(100*(1-s/L.length))};
-export const aNeuf=(c,k)=>{const e=tout()[c];if(k){if(e)delete e[k];if(k==='moteur')reparerMoteur(c)}else{delete tout()[c];reparerMoteur(c)}garder()};
+let surPiece=null;export const quandPiece=f=>{surPiece=f};
+export const aNeuf=(c,k)=>{const e=tout()[c];if(k){surPiece?.(k);if(e)delete e[k];if(k==='moteur')reparerMoteur(c)}else{delete tout()[c];reparerMoteur(c)}garder()};
 
 /* ---------- les pièces, bâties une fois ---------- */
 const faites=new Map();function piece(k,vieux,cle=''){if(k==='pneus'&&/^moto/.test(cle))k='chenille';const c=k+(vieux?'v':'');if(faites.has(c))return faites.get(c).clone();const A=formes(),ac=vieux?'rouille':'gris',cl=vieux?'fond':'chrome';
