@@ -19417,7 +19417,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const reste=[["contacts","📇 Bons contacts"],["give","🎁 À donner"],["sell","🏷️ À vendre"],["appointments","📅 Rendez-vous"],["bottom","📁 "+rmBas()],["ville","🏛️ Liens de la ville"],["tv","📺 Télé"],["live","📡 Télé en direct"],["support","💝 Soutenir"],["guide","❓ Comment ça marche"]];
   $("jour-tete").innerHTML='<section class="glass-panel j-card"><p class="j-salut">'+(h>=18||h<4?"Bonsoir":"Bonjour")+' '+esc(String(me.name||"").split(" ")[0])+' 👋</p><div class="j-date">'+esc(jourLong(cle(new Date())))+'</div>'
    +'<div class="j-btns">'+haut.map(b=>bouton(b[0],b[1])).join("")+(window.rmIsFriend&&window.rmIsFriend(me)?'':'<a class="j-btn" id="j-jouer" href="jeu-essai/" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center">🎮 Jouer en 3D</a>')+'</div></section>';
-  $("jour-corps").innerHTML=nouvelles()+photos()
+  $("jour-corps").innerHTML='<div id="j-nouv" style="display:contents">'+nouvelles()+photos()+'</div>'
    +'<div class="j-grid"><section class="glass-panel j-card" id="j-meteo"><h2>🌡️ Météo</h2><div class="j-petit">Chargement…</div></section><section class="glass-panel j-card" id="j-eau"><h2>🌊 Rivière Montmorency</h2><div class="j-petit">Chargement…</div></section></div>'
    +'<section class="glass-panel j-card"><h2>🧭 Tout le reste du site</h2><div class="j-tuiles">'+reste.map(b=>bouton(b[0],b[1])).join("")+'<button type="button" class="j-btn" data-signaler>🐞 Signaler un problème</button></div></section>';
   meteo();eau();
@@ -19428,6 +19428,8 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
   const b=document.querySelector('[data-nav-mode="'+t.dataset.jVa+'"]');if(b){b.click();window.scrollTo(0,0)}
  });
  window.openJourTab=dessiner;
+ // du nouveau vient d'arriver de la base : on refait juste les nouvelles et les photos, sans redemander la météo
+ document.addEventListener("rm:textes",()=>{const v=$("jour-view"),z=$("j-nouv");if(!z||!v||v.classList.contains("hidden"))return;try{const h=nouvelles()+photos();if(z.dataset.h!==h){z.dataset.h=h;z.innerHTML=h}}catch(e){}});
  dessiner();
 })();
 </script>
