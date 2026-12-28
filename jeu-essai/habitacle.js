@@ -2,9 +2,9 @@
    De proche : une version légère derrière la vitre. Assis dedans : la complète, avec le volant qui tourne pis le vrai cadran. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {couper} from './portes.js?v=2612280746';
-import {cockpit,VOLANT} from './cockpit.js?v=2612280746';
-import {cadrans,STYLE} from './cadrans.js?v=2612280746';
+import {couper} from './portes.js?v=2612280812';
+import {cockpit,VOLANT} from './cockpit.js?v=2612280812';
+import {cadrans,STYLE} from './cadrans.js?v=2612280812';
 /* un seul jeu de cadrans : celui du char où on est assis */let KA=null;export const compteurs=()=>KA||(KA=cadrans());
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* v : la vitre du char d’origine ; r : centre du volant ; p : son angle ; c : où va le cadran [y, z, largeur] */
