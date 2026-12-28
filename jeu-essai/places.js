@@ -1,11 +1,11 @@
 /* Les vraies places du village : commerces avec de vraies façades, stations-service avec leur marquise, la caserne.
    Bâties quand t’arrives proche, défaites quand t’es loin : la carte graphique respire. Noms, enseignes pis prix inventés. */
 import * as THREE from 'three';
-import {PAVE} from './terrain.js?v=2612280812';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612280812';
-import {objet} from './proches.js?v=2612280812';
-import {neigeMat} from './sol.js?v=2612280812';
-import {mairie,fenetre,nuitCivique,planche,carreau,pierre,tole} from './civique.js?v=2612280812';
+import {PAVE} from './terrain.js?v=2612280828';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612280828';
+import {objet} from './proches.js?v=2612280828';
+import {neigeMat} from './sol.js?v=2612280828';
+import {mairie,fenetre,nuitCivique,planche,carreau,pierre,tole} from './civique.js?v=2612280828';
 const PI=Math.PI;
 let nM=null;const neige=()=>nM||(nM=neigeMat({force:.9,brise:false}));
 const SCR='"Brush Script MT","Segoe Script",cursive';

@@ -1,8 +1,8 @@
 /* La mécanique : chaque pièce s’use pour vrai quand on roule, pis on la change sur le lift, étape par étape (dévisser, sortir, remettre, visser).
    L’usure est gardée char par char, seulement pour celui qui a le garage : les voisins, eux, ont des chars qui s’usent pas. */
 import * as THREE from 'three';
-import {atelier as formes,ressort} from './trail.js?v=2612280812';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612280812';
+import {atelier as formes,ressort} from './trail.js?v=2612280828';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612280828';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},CL='chezmoi_mecanique';
 /* vie : combien de kilomètres au cadran avant que ça soit fini. ou : comment on y touche */
 const L_=[['huile','🛢️','Huile et filtre',70,'dessous'],['bougies','⚡','Bougies',150,'capot'],['batterie','🔋','Batterie',320,'capot'],['moteur','🔧','Moteur',520,'capot'],['embr','⚙️','Embrayage',180,'dessous'],['echap','💨','Échappement',300,'dessous'],['freav','🛑','Freins avant',95,'roue'],['frear','🛑','Freins arrière',130,'roue'],['pneus','🛞','Pneus',120,'roue'],['susp','🔩','Amortisseurs',260,'roue']];

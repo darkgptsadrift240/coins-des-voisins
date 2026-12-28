@@ -1,7 +1,7 @@
 /* Les cadrans de chaque char, comme dans le vrai : cinq ronds pour la Turbo 75, le muscle des années 60, les japonaises des années 80, le rotatif avec les tours dans le milieu,
    l’écran des chars d’aujourd’hui, le panneau de trail avec l’inclinomètre, pis l’écran de course. Tout est dessiné maison : pas de marque, pas de logo.
    Les fonds sont peints une fois ; à chaque image, juste les aiguilles pis les chiffres. */
-import {reel} from './specs.js?v=2612280812';
+import {reel} from './specs.js?v=2612280828';
 const PI=Math.PI,L=1024,H=436,TX='system-ui,"Segoe UI",sans-serif',TC='"Arial Narrow","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif',borne=(v,a=0,b=1)=>v<a?a:v>b?b:v,vir=n=>String(n).replace('.',',');
 const A0=PI*.75,A1=PI*2.25,P=(cx,cy,a,r)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
 /* le style de chaque char */

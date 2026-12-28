@@ -1,6 +1,6 @@
 /* la copie de sûreté : un fichier avec la maison, le bonhomme, les photos, les 3D pis les contrôles */
-import {relire} from './bourse.js?v=2612280812';
-import {copieQuartier} from './copie_quartier.js?v=2612280812';
+import {relire} from './bourse.js?v=2612280828';
+import {copieQuartier} from './copie_quartier.js?v=2612280828';
 const POINTS=['chezmoi_bourse','chezmoi_versions','chezmoi_garage','chezmoi_mecanique','chezmoi_essais','chezmoi_drift','chezmoi_volant','chezmoi_usure','chezmoi_kayak','chezmoi_peche','chezmoi_circuit','chezmoi_fantome','chezmoi_fete','chezmoi_volume','chezmoi_tatou','chezmoi_ami','chezmoi_echecs','chezmoi_trail','chezmoi_sports','chezmoi_carnet','chezmoi_golf','chezmoi_citoyen','chezmoi_kermesse','chezmoi_epluchette','chezmoi_chute','chezmoi_chien','chezmoi_robe','chezmoi_moteur','chezmoi_gaz','chezmoi_stock','chezmoi_sac','chezmoi_tripes','chezmoi_expe','chezmoi_frigo','chezmoi_camion','chezmoi_decor','chezmoi_boue'];
 export function sauvegarde(k){
 const {$,menu,bd,sauver,charger,controles,dire}=k;

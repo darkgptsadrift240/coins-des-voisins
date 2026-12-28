@@ -27,7 +27,7 @@ export function boite(){
  const changer=n=>{n=borne(n,1,DERNIER);if(n===r)return false;passe=n>r?.20:.15;attente=n>r?.42:.20;r=n;return true};
  return{
   /* on embarque */debut(c){cle=c;r=1;passe=attente=pousse=chaud=avis=vAv=acc=tenu=0;tr=RALENTI;saute=false;coupe=false},
-  passer(d){return changer(r+d)},
+  passer(d){return changer(r+d)},/* un levier en H : direct dans le rapport */mettre(n){return changer(n)},
   get rapport(){return r},get tours(){return tr},get passe(){return passe},get coupe(){return coupe},get pousse(){return pousse},get chaud(){return chaud},get manuelle(){return manuelle},get cvt(){return cvt},
   mort:()=>moteurMort(cle),
   /* le moteur vient de sauter : vrai une seule fois */vientDeSauter(){const s=saute;saute=false;return s},
