@@ -1,10 +1,10 @@
 /* Les sections du gros garage, en arrière des places : lave-auto, chambre à peinture, salle de montre. Bâties à part, elles s’éteignent quand on est loin.
    Tout est à nous : les arches, les rouleaux, les fusils, le plateau qui tourne pis son miroir. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612280535';
-import {atelier as formes} from './trail.js?v=2612280535';
-import {enduire,essuyer} from './enduit.js?v=2612280535';
-import {PALETTE} from './atelier.js?v=2612280535';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612280553';
+import {atelier as formes} from './trail.js?v=2612280553';
+import {enduire,essuyer} from './enduit.js?v=2612280553';
+import {PALETTE} from './atelier.js?v=2612280553';
 const PI=Math.PI,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},mel=(a,b,t)=>a+(b-a)*t,H_=(a,b)=>a+Math.random()*(b-a);
 /* les mesures partent du mur du fond, en mètres */
 export const PLAN={fond:47,lave:39.6,meca:27.4,montre:15,portails:[45.6,33.4,20.7],XL:-6.6,XP:6.6,R:3.3};

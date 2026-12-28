@@ -2,21 +2,21 @@
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612280535';
-import {objet} from './proches.js?v=2612280535';
-import {matieres} from './lueur.js?v=2612280535';
-import {vitre,placer} from './regard.js?v=2612280535';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612280535';
-import {pieces,mettrePieces} from './bourse.js?v=2612280535';
-import {atelier as formes} from './trail.js?v=2612280535';
-import {coque} from './motoneige.js?v=2612280535';
-import {brasier} from './brasier.js?v=2612280535';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer} from './mecano.js?v=2612280535';
-import {sections,PLAN,SECTIONS} from './sections.js?v=2612280535';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612280535';
-import {PALETTE} from './atelier.js?v=2612280535';
-import {OX} from './quartier.js?v=2612280535';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612280535';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612280553';
+import {objet} from './proches.js?v=2612280553';
+import {matieres} from './lueur.js?v=2612280553';
+import {vitre,placer} from './regard.js?v=2612280553';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612280553';
+import {pieces,mettrePieces} from './bourse.js?v=2612280553';
+import {atelier as formes} from './trail.js?v=2612280553';
+import {coque} from './motoneige.js?v=2612280553';
+import {brasier} from './brasier.js?v=2612280553';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer} from './mecano.js?v=2612280553';
+import {sections,PLAN,SECTIONS} from './sections.js?v=2612280553';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612280553';
+import {PALETTE} from './atelier.js?v=2612280553';
+import {OX} from './quartier.js?v=2612280553';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612280553';
 const PI=Math.PI,X0=920,W=10.6,H=5.4,FOND=PLAN.fond,XD=-5.2,XL=5.4,DEV=8.2,LIBRES=8,PENCHE=.32,LP=4.6,HP=3.5,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
 /* qui va où, dans l’ordre en partant de la porte. Un char ajouté plus tard se range tout seul dans la dernière rangée */

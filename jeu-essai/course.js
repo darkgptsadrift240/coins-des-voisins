@@ -35,4 +35,4 @@ export const vitesseMax=e=>1-.16*e.moteur-.06*e.caisse;
 export const dureeArret=({pneus,essence,reparer},e,o)=>Math.max(1.2,(pneus?3.4:0)+0,(o.essence&&essence>e.essence?(essence-e.essence)*7:0))+(reparer?(e.caisse+e.moteur)*3.2:0)+.5;
 export function servir(e,{pneus,essence,reparer,gomme}){if(pneus){e.pneus=[0,0,0,0];e.gomme=gomme;e.temp=.2}if(essence>e.essence)e.essence=essence;if(reparer)e.caisse=e.moteur=0;e.arrets++}
 export const NOMS=['Ti-Guy','Ginette','Johnny','Manon','Réjean','Lucie','Gaétan'];
-export const NIVEAUX=[['🙂 Relax',.80],['😎 Moyen',.92],['🔥 Fort',1.02],['🏆 Pro',1.11]];
+export const NIVEAUX=[['🙂 Relax',.74],['😎 Moyen',.84],['🔥 Fort',.93],['🏆 Pro',1.0]];

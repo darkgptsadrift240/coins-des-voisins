@@ -2,13 +2,13 @@
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2612280535';
-import {pentures} from './portes.js?v=2612280535';
+import {monter} from './habitacle.js?v=2612280553';
+import {pentures} from './portes.js?v=2612280553';
 
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze 10 branches','Chrome fumé 5 branches','Grillage or','Laque noire 6 branches'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];
 /* les réglages : gratuits, ils changent la conduite */
-export const REGLES=[['bt','🕹️ Boîte',['Automatique','Manuelle']],['pu','🔥 Puissance',['D’origine','+20 %','+40 %','+60 %']],['po','⚖️ Poids',['D’origine','Allégé','Poids plume']],['rp','⚙️ Rapports',['Normaux','Courts','Longs']],['pn','🛞 Pression des pneus',['Normale','Molle : colle','Dure : glisse']],['df','🔩 Différentiel',['Ouvert','Autobloquant','Soudé']],['br','↩️ Braquage',['D’origine','Grand angle']],['ap','🛬 Appui',['Aucun','Léger','Moyen','Gros']],['fr','🛑 Freins',['D’origine','Sport','Course']]];
+export const REGLES=[['bt','🕹️ Boîte',['Automatique','Manuelle']],['pu','🔥 Puissance',['D’origine','+7 %','+14 %','+21 %']],['po','⚖️ Poids',['D’origine','Allégé','Poids plume']],['rp','⚙️ Rapports',['Normaux','Courts','Longs']],['pn','🛞 Pression des pneus',['Normale','Molle : colle','Dure : glisse']],['df','🔩 Différentiel',['Ouvert','Autobloquant','Soudé']],['br','↩️ Braquage',['D’origine','Grand angle']],['ap','🛬 Appui',['Aucun','Léger','Moyen','Gros']],['fr','🛑 Freins',['D’origine','Sport','Course']]];
 /* l’usure de chaque char, gardée sur l’appareil : bosses, saleté, grafignes */
 const CU='chezmoi_usure';const USURE=(()=>{try{const d=JSON.parse(localStorage.getItem(CU))||{},r={};for(const c in d){const u=d[c];if(!u)continue;const b=v=>Math.max(0,Math.min(1,+v||0));r[c]={s:b(u.s),g:b(u.g),d:(Array.isArray(u.d)?u.d:[]).filter(x=>Array.isArray(x)&&x.length===4&&x.every(Number.isFinite)).slice(0,12)}}return r}catch(e){return{}}})();
 let attenteU=0;const garderU=()=>{clearTimeout(attenteU);attenteU=setTimeout(()=>{try{localStorage.setItem(CU,JSON.stringify(USURE))}catch(e){}},1500)};
