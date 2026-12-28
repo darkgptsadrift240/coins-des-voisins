@@ -1,7 +1,7 @@
 /* « Ma rue » : le vrai coin (la rue, les maisons, le relief), cuit d'avance dans q/. Chargé seulement quand on y va. */
 import * as THREE from 'three';
-import {foret} from './foret.js?v=2612272316';
-import {preciser,ligne} from './solrue.js?v=2612272316';
+import {foret} from './foret.js?v=2612280010';
+import {preciser,ligne} from './solrue.js?v=2612280010';
 /* le milieu de la côte, pis de la rue d’en bas */
 const COTE=[[-13.8,134.8],[-13.9,138.1],[-14.2,141.4],[-14.7,144.7],[-15.4,147.9],[-16.6,151.2],[-18.3,154.5],[-20.1,157.8],[-22.1,161.1],[-24.5,164.4],[-26.9,167.6],[-29.1,170.9],[-30.7,174.2],[-32.1,177.5],[-33.2,180.8],[-34.1,184],[-34.6,187.3],[-34.9,190.6],[-35,194]],BAS=[[-92,200],[92,200]];
 

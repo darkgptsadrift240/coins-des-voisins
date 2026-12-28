@@ -1,25 +1,25 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612272316';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612280010';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612272316';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612272316';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612272316';
-import {ecouter as entendre,graphe} from './basse.js?v=2612272316';
-import {bar} from './bar.js?v=2612272316';
-import {chute} from './chute.js?v=2612272316';
-import {feux} from './feux.js?v=2612272316';
-import {epluchette} from './epluchette.js?v=2612272316';
-import {kermesse} from './kermesse.js?v=2612272316';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612280010';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612280010';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612280010';
+import {ecouter as entendre,graphe} from './basse.js?v=2612280010';
+import {bar} from './bar.js?v=2612280010';
+import {chute} from './chute.js?v=2612280010';
+import {feux} from './feux.js?v=2612280010';
+import {epluchette} from './epluchette.js?v=2612280010';
+import {kermesse} from './kermesse.js?v=2612280010';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612272316';
-import {dansLaMain} from './prise.js?v=2612272316';
-import {fete} from './fete.js?v=2612272316';
-import {vie,porter,epi,serrer} from './vie.js?v=2612272316';
-import {tatou,LIEU} from './tatou.js?v=2612272316';
-import {festival} from './festival.js?v=2612272316';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612272316';
-import {pagayer} from './pagayer.js?v=2612272316';
-import {tableEchecs} from './tableechecs.js?v=2612272316';
+import {plusDeGestes,personne} from './foule.js?v=2612280010';
+import {dansLaMain} from './prise.js?v=2612280010';
+import {fete} from './fete.js?v=2612280010';
+import {vie,porter,epi,serrer} from './vie.js?v=2612280010';
+import {tatou,LIEU} from './tatou.js?v=2612280010';
+import {festival} from './festival.js?v=2612280010';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612280010';
+import {pagayer} from './pagayer.js?v=2612280010';
+import {tableEchecs} from './tableechecs.js?v=2612280010';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -31,7 +31,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612272316';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612280010';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
