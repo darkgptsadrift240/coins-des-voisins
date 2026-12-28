@@ -17,7 +17,8 @@ export function cogner(c,f){if(!qui||f<.25)return;const e=tout()[c]||(tout()[c]=
 /* ce que ça change au volant : rien avant le tiers de l’usure, pis tranquillement après. p : puissance, g : tenue, fr : freins */
 const mord=x=>Math.max(0,(x-.35)/.65);export function effets(c){if(!qui)return null;const e=tout()[c];if(!e)return null;const m=k=>mord(usure(c,k)),p=1-.09*m('moteur')-.05*m('huile')-.05*m('bougies')-.03*m('echap')-.03*m('embr')-.03*m('anti'),g=1-.10*m('pneus')-.03*m('susp'),fr=1-.10*m('freav')-.06*m('frear')-.05*m('liq');return p>.999&&g>.999&&fr>.999?null:{p,g,fr,cle:[p,g,fr].map(v=>v.toFixed(2)).join()}}
 export const etatGeneral=c=>{const L=listeMeca(c);let s=0;for(const q of L)s+=usure(c,q.k);return Math.round(100*(1-s/L.length))};
-export const aNeuf=(c,k)=>{const e=tout()[c];if(k){if(e)delete e[k];if(k==='moteur')reparerMoteur(c)}else{delete tout()[c];reparerMoteur(c)}garder()};
+let surPiece=null;export const quandPiece=f=>{surPiece=f};
+export const aNeuf=(c,k)=>{const e=tout()[c];if(k){surPiece?.(k);if(e)delete e[k];if(k==='moteur')reparerMoteur(c)}else{delete tout()[c];reparerMoteur(c)}garder()};
 
 /* ---------- les pièces, bâties une fois ---------- */
 const faites=new Map();function piece(k,vieux,cle=''){if(k==='pneus'&&/^moto/.test(cle))k='chenille';const c=k+(vieux?'v':'');if(faites.has(c))return faites.get(c).clone();const A=formes(),ac=vieux?'rouille':'gris',cl=vieux?'fond':'chrome';

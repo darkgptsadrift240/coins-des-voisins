@@ -16,10 +16,11 @@ async def main():
                 await ev("()=>{__j.avancer(4,.03)}")
                 if await ev("()=>__j.pistes.jeu?.phase==='course'"):break
             await ev("()=>__j.voirC(0)")
-            for q in range(4):
-                await ev("()=>{for(let i=0;i<40;i++)robot(1,.033)}")
-                await ev("()=>{__j.montrer()}");await p.wait_for_timeout(250);await ev("()=>{robot(1,.033);__j.montrer()}");await p.screenshot(path=f"/tmp/im/hl{q}.jpg",type="jpeg",quality=88)
-                print(q,await ev("()=>[__j.pistes.jeu?.t,__j.scene?.fog?.color?.getHexString(),__j.R.info.programs.length]"))
-                await ev("()=>{for(let i=0;i<40;i++)robot(1,.033)}")
+            await p.wait_for_timeout(500);await ev("()=>{for(let i=0;i<70;i++)robot(1,.033)}")
+            import base64
+            for q,k_ in enumerate((0,1,2,3)):
+                await ev("""i=>{const a=__j.pistes.autos[i],X=__j.pistes.X();__j.avancer(1,.01);__j.montrer();const c=__j.cam,s_=Math.sin(a.cap),k=Math.cos(a.cap);let s=__j.persos.dehors.g;while(s.parent)s=s.parent;c.position.set(X+a.x+k*2.9+s_*1.5,1.5,a.z-s_*2.9+k*1.5);c.lookAt(X+a.x,.5,a.z);c.fov=44;c.updateProjectionMatrix();c.updateMatrixWorld();__j.R.render(s,c);__j.R.render(s,c);window.im_=__j.R.domElement.toDataURL('image/jpeg',.9)}""",k_)
+                open(f'/tmp/im/hl{q}.jpg','wb').write(base64.b64decode((await ev("()=>im_")).split(',')[1]))
+            print(await ev("()=>__j.pistes.autos.map(a=>[a.nom,a.char,a.livre])"))
         print(erreurs()[:4]);await b.close()
 jouer(main)
