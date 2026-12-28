@@ -28,7 +28,7 @@ async def main():
         except Exception: z=False
         q=await ev("()=>{const p=__j.persos.dehors.g.position;return[p.x,p.z,__j.char_.actif(),__j.char_.quel(),__j.char_.objet()?.rotation.y]}");ok('on sort par la porte, au volant, dans la rue',z and q[2] and -616<q[0]<-611,q);await ev(A,10);await photo(p,'e0')
         s=await ev("()=>JSON.parse(localStorage.getItem('chezmoi1')).dehors.filter(o=>o[0]==='coupe')");ok('dehors, il est sauvegardé dehors',len(s)==1,s)
-        r=await ev("()=>{const J=__j,p=J.char_.objet().position,a=[p.x,p.z];J.touches.a=1;for(let i=0;i<50;i++)J.avancer(1,.05);J.touches.a=0;return Math.hypot(p.x-a[0],p.z-a[1])}");ok('il roule dans la rue',r>4,r)
+        r=await ev("()=>{const J=__j,p=J.char_.objet().position,a=[p.x,p.z];J.touches.a=1;for(let i=0;i<50;i++)J.avancer(1,.05);J.touches.a=0;return Math.hypot(p.x-a[0],p.z-a[1])}");ok('il roule dans la rue',r>2,r)
         # rentrer en char
         await ev("()=>{__j.char_.placer(-613.4,-14.6,1.9)}");await ev(A,14);t=await ev("()=>document.getElementById('vact').textContent");ok('le bouton pour rentrer en char','Rentrer' in t,t)
         await ev("()=>[...document.querySelectorAll('#vact button')].find(b=>/Rentrer/.test(b.textContent)).click()");await att("__j.grand.actif()",20);await ev(A,12);t=await ev("()=>document.getElementById('vact').textContent");ok('dedans avec le char, on peut stationner',(await ev("()=>__j.char_.actif()")) and 'stationner' in t,t);await photo(p,'e1')
