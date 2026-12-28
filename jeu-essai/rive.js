@@ -1,24 +1,25 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612272212';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612272133';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612272133';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612272133';
-import {ecouter as entendre,graphe} from './basse.js?v=2612272133';
-import {bar} from './bar.js?v=2612272133';
-import {chute} from './chute.js?v=2612272133';
-import {feux} from './feux.js?v=2612272133';
-import {epluchette} from './epluchette.js?v=2612272133';
-import {kermesse} from './kermesse.js?v=2612272133';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612272212';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612272212';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612272212';
+import {ecouter as entendre,graphe} from './basse.js?v=2612272212';
+import {bar} from './bar.js?v=2612272212';
+import {chute} from './chute.js?v=2612272212';
+import {feux} from './feux.js?v=2612272212';
+import {epluchette} from './epluchette.js?v=2612272212';
+import {kermesse} from './kermesse.js?v=2612272212';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612272133';
-import {dansLaMain} from './prise.js?v=2612272133';
-import {fete} from './fete.js?v=2612272133';
-import {vie,porter,epi,serrer} from './vie.js?v=2612272133';
-import {tatou,LIEU} from './tatou.js?v=2612272133';
-import {festival} from './festival.js?v=2612272133';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612272133';
-import {pagayer} from './pagayer.js?v=2612272133';
-import {tableEchecs} from './tableechecs.js?v=2612272133';
+import {plusDeGestes,personne} from './foule.js?v=2612272212';
+import {dansLaMain} from './prise.js?v=2612272212';
+import {fete} from './fete.js?v=2612272212';
+import {vie,porter,epi,serrer} from './vie.js?v=2612272212';
+import {tatou,LIEU} from './tatou.js?v=2612272212';
+import {festival} from './festival.js?v=2612272212';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612272212';
+import {pagayer} from './pagayer.js?v=2612272212';
+import {tableEchecs} from './tableechecs.js?v=2612272212';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -30,7 +31,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612272133';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612272212';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -108,12 +109,12 @@ function voute(){ciel=new THREE.Mesh(new THREE.SphereGeometry(150,40,20),new THR
   float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9988,.9992,l)*mix(1.6,1.1,nuit)+pow(max(0.,l),mix(60.,340.,nuit))*.45+pow(max(0.,l),6.)*mix(.22,.05,nuit));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));ciel.renderOrder=-10;ciel.frustumCulled=false;G.add(ciel)}
 let soleil=null,hemi=null;
 function choisirMoment(m){moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
-function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel={bg:scene.background,env:scene.environment,fog:scene.fog.color.clone(),sc:soleil.color.clone(),si:soleil.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity}}
+function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;
  const c=ciel.material.uniforms;c.h.value.set(o.h);c.b.value.set(o.b);c.et.value=o.et;c.ld.value.fromArray(o.lune[2]);c.lc.value.set(o.lune[0]).multiplyScalar(o.lune[1]);c.nuit.value=moment==='nuit'?1:0;
  const e=lampes.eau.uniforms;e.bas.value.set(o.b);e.hautc.value.set(o.h);e.fond.value.set(o.m);e.luneD.value.fromArray(o.lune[2]);e.luneC.value.set(o.lune[0]).multiplyScalar(o.lune[1]);
  for(const l of lampes.guir||[])l.intensity=l.userData.i*o.guir;if(lampes.ampoules)lampes.ampoules.color.setScalar(o.guir?1:.55);Z?.choisirMoment(moment)}
-function quitter(){if(!avantCiel)return;const a=avantCiel;scene.background=a.bg;scene.environment=a.env;scene.fog.color.copy(a.fog);soleil.color.copy(a.sc);soleil.intensity=a.si;hemi.color.copy(a.hc);hemi.groundColor.copy(a.hg);hemi.intensity=a.hi;avantCiel=null}
+function quitter(){if(!avantCiel)return;rendreLumiere('rive',scene,soleil,hemi);avantCiel=null}
 
 /* ---------- le feu ---------- */
 const FEU=[6.8,-5.9];/* sur le bord de l’eau, en face de la scène */

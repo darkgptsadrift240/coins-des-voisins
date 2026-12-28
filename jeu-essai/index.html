@@ -12,7 +12,18 @@ canvas{display:block;touch-action:none}
 button,label.b{font:600 14px system-ui,sans-serif;color:#fff;background:rgba(15,23,38,.85);border:1px solid rgba(255,255,255,.25);border-radius:11px;padding:9px 12px;cursor:pointer}
 button.on{background:#c8561a;border-color:#ffb37a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:700px){.bprom{bottom:312px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}.bprom button{font-size:12.5px;padding:7px 9px}.bauto{bottom:264px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}}</style>
+@media(max-width:700px){.bprom{bottom:312px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}.bprom button{font-size:12.5px;padding:7px 9px}.bauto{bottom:264px!important;right:96px!important;justify-content:flex-start!important;padding-left:8px}}
+/* téléphone : à pied, on zoome à deux doigts, ça libère le bord ; couché, tout se tasse dans les coins pis le milieu reste clair */
+body.touche.marche #zoom,body.touche.marche #compte{display:none!important}
+body.touche #pguide{top:calc(92px + env(safe-area-inset-top,0px))}@media(max-width:560px){#pguide{top:calc(98px + env(safe-area-inset-top,0px))!important;left:8px!important;transform:none!important;max-width:calc(100vw - 196px);white-space:normal!important;text-align:left;font-size:12.5px!important;line-height:1.25;padding:6px 10px!important}}
+body.touche.aurive #bguide{right:60px!important;top:calc(45% - 108px)!important}
+@media(max-width:560px){body.touche.marche:not(.auto):not(.circuit):not(.kayak):not(.golf) #toast{left:8px;transform:none;text-align:left;font-size:13.5px;padding:8px 11px;max-width:calc(100vw - 186px)}body.touche.golf #toast{top:226px!important;font-size:14px}}
+@media(max-height:480px){body.touche.golf #toast{left:47%;font-size:14px;padding:8px 12px}body.touche.golf #btel{right:60px;top:calc(56px + env(safe-area-inset-top,0px))}body.touche #golf canvas{right:136px}body.touche #golf .p{bottom:calc(8px + env(safe-area-inset-bottom,0px))}body.touche.auto:not(.circuit) #toast{left:160px!important;top:calc(92px + env(safe-area-inset-top,0px))!important;max-width:min(320px,calc(100vw - 340px))}body.touche.aurive #pguide{top:calc(90px + env(safe-area-inset-top,0px))}body.touche #trail{top:calc(48px + env(safe-area-inset-top,0px))}body.touche #tbar{bottom:auto!important;top:calc(48px + env(safe-area-inset-top,0px));left:52%}body.touche #tbar button{font-size:13px;padding:8px 11px}body.touche #pguide{top:calc(50px + env(safe-area-inset-top,0px))}body.marche #haut{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;right:0;padding-right:8px}body.marche #haut::-webkit-scrollbar{display:none}body.marche #haut>button{flex:none}
+body.touche #mini,body.touche #mini canvas{width:96px}body.touche #mini canvas{height:96px}body.touche #bguide{right:166px}
+body.touche.marche #pc{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+body.touche.marche:not(.auto):not(.aurive) .bprom,body.touche.marche:not(.auto):not(.aurive) .bauto{left:164px!important;right:176px!important;justify-content:center!important;padding:0!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+body.touche.marche:not(.auto):not(.aurive) .bauto{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
+body.touche.marche:not(.auto):not(.aurive) .bprom button,body.touche.marche:not(.auto):not(.aurive) .bauto button{font-size:12.5px;padding:7px 10px}}</style>
 </head>
 <body>
 <style>
@@ -101,101 +112,101 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {realiser} from './realisme.js?v=2612272133';
-import {peupler} from './animaux.js?v=2612272133';
-import {livre} from './livre.js?v=2612272133';
-import {promenade} from './promenade.js?v=2612272133';
-import {bete as sauvage,visites,ESPECES} from './sauvages.js?v=2612272133';
-import {vraieBete,BETES} from './betes.js?v=2612272133';
-import {onde} from './onde.js?v=2612272133';
-import {lift} from './lift.js?v=2612272133';
-import {menu} from './menu.js?v=2612272133';
-import {manette} from './manette.js?v=2612272133';
-import {sauvegarde} from './sauvegarde.js?v=2612272133';
-import {village,permis,bloqueVillage,permisAutoVille,neigeVille} from './ville.js?v=2612272133';
-import {declarer,conduite,VEHICULES,SIMPLES,reglages,poserReglages,nettoyer,temper,traction} from './autos.js?v=2612272133';
-import {monGarage,bloqueGarage} from './garage.js?v=2612272133';
-import {quartier,surMaRue,DEPART,CHEZ} from './quartier.js?v=2612272133';
-import {route,surRoute,DEPART as DEPART_R} from './route.js?v=2612272133';
-import {drift,surLac,DEPART_L} from './drift.js?v=2612272133';
-import {rive,surRive,DEPART_V} from './rive.js?v=2612272133';
-import {circuit,surCircuit} from './circuit.js?v=2612272133';
-import {vraiChat,ROBES} from './chat.js?v=2612272133';
-import {offroad,surTrail} from './offroad.js?v=2612272133';
-import {golf,surGolf} from './golf.js?v=2612272133';
-import {tactile} from './tactile.js?v=2612272133';
-import {panne} from './panne.js?v=2612272133';
-import {debris} from './debris.js?v=2612272133';
-import {fragile,huile} from './boite.js?v=2612272133';
-import {depanneur} from './depanneur.js?v=2612272133';
-import {essence} from './essence.js?v=2612272133';
-import {heureHiver} from './nuithiver.js?v=2612272133';
-import {circulation} from './circulation.js?v=2612272133';
-import {proches} from './proches.js?v=2612272133';
-import {places} from './places.js?v=2612272133';
-import {pompiers} from './pompiers.js?v=2612272133';
-import {guide} from './gps.js?v=2612272133';
-import {regarder} from './regard.js?v=2612272133';
-import {salles} from './salles.js?v=2612272133';
-import {atelier} from './atelier.js?v=2612272133';
-import {passants} from './passants.js?v=2612272133';
-import {matEau,solsPrets} from './nature.js?v=2612272133';
-import {qualite} from './qualite.js?v=2612272133';
-import {gestesPour} from './foule.js?v=2612272133';
-import {gouter} from './gouter.js?v=2612272133';
-import {plan as planMaison} from './maplan.js?v=2612272133';
-import {peche} from './peche.js?v=2612272133';
-import * as bourse from './bourse.js?v=2612272133';
-import {volant} from './volant.js?v=2612272133';
-import {CHARS} from './glisse.js?v=2612272133';
-import {VUES,vues} from './vues.js?v=2612272133';
-import {volume} from './volume.js?v=2612272133';
-import {livraison} from './livraison.js?v=2612272133';
-import {meteo} from './meteo.js?v=2612272133';
-import {ombres,brancherOmbres} from './ombres.js?v=2612272133';
-import {dortoir} from './dormir.js?v=2612272133';
-import {uArbre} from './arbres.js?v=2612272133';
-import {SAISON} from './terrain.js?v=2612272133';
-import {bougerPentures,penturesDe} from './portes.js?v=2612272133';
-import {regler as reglerHabitacles} from './habitacle.js?v=2612272133';
-import {peau as peauTatouee} from './peau.js?v=2612272133';
-import {tableau} from './tableau.js?v=2612272133';
-import {depart as departLeger,preparer as preparerLeger,niveau as nivLeger,tour as tourLeger,enLeger,enAttente,matieresPretes} from './leger.js?v=2612272133';
-import {installer as installerClarte} from './clarte.js?v=2612272133';
-import {pp as ppDe} from './course.js?v=2612272133';
-import {salon} from './salon.js?v=2612272133';
-import {compte} from './compte.js?v=2612272133';
-import {poing,relacherMains} from './prise.js?v=2612272133';
-import {depart as departGuide} from './depart.js?v=2612272133';
-import {accroc} from './accroc.js?v=2612272133';
-import {profil as profilDe,fiche as ficheDe_} from './dyna.js?v=2612272133';
+import {realiser} from './realisme.js?v=2612272212';
+import {peupler} from './animaux.js?v=2612272212';
+import {livre} from './livre.js?v=2612272212';
+import {promenade} from './promenade.js?v=2612272212';
+import {bete as sauvage,visites,ESPECES} from './sauvages.js?v=2612272212';
+import {vraieBete,BETES} from './betes.js?v=2612272212';
+import {onde} from './onde.js?v=2612272212';
+import {lift} from './lift.js?v=2612272212';
+import {menu} from './menu.js?v=2612272212';
+import {manette} from './manette.js?v=2612272212';
+import {sauvegarde} from './sauvegarde.js?v=2612272212';
+import {village,permis,bloqueVillage,permisAutoVille,neigeVille} from './ville.js?v=2612272212';
+import {declarer,conduite,VEHICULES,SIMPLES,reglages,poserReglages,nettoyer,temper,traction} from './autos.js?v=2612272212';
+import {monGarage,bloqueGarage} from './garage.js?v=2612272212';
+import {quartier,surMaRue,DEPART,CHEZ} from './quartier.js?v=2612272212';
+import {route,surRoute,DEPART as DEPART_R} from './route.js?v=2612272212';
+import {drift,surLac,DEPART_L} from './drift.js?v=2612272212';
+import {rive,surRive,DEPART_V} from './rive.js?v=2612272212';
+import {circuit,surCircuit} from './circuit.js?v=2612272212';
+import {vraiChat,ROBES} from './chat.js?v=2612272212';
+import {offroad,surTrail} from './offroad.js?v=2612272212';
+import {golf,surGolf} from './golf.js?v=2612272212';
+import {tactile} from './tactile.js?v=2612272212';
+import {panne} from './panne.js?v=2612272212';
+import {debris} from './debris.js?v=2612272212';
+import {fragile,huile} from './boite.js?v=2612272212';
+import {depanneur} from './depanneur.js?v=2612272212';
+import {essence} from './essence.js?v=2612272212';
+import {heureHiver} from './nuithiver.js?v=2612272212';
+import {circulation} from './circulation.js?v=2612272212';
+import {proches} from './proches.js?v=2612272212';
+import {places} from './places.js?v=2612272212';
+import {pompiers} from './pompiers.js?v=2612272212';
+import {guide} from './gps.js?v=2612272212';
+import {regarder} from './regard.js?v=2612272212';
+import {salles} from './salles.js?v=2612272212';
+import {atelier} from './atelier.js?v=2612272212';
+import {passants} from './passants.js?v=2612272212';
+import {matEau,solsPrets} from './nature.js?v=2612272212';
+import {qualite} from './qualite.js?v=2612272212';
+import {gestesPour} from './foule.js?v=2612272212';
+import {gouter} from './gouter.js?v=2612272212';
+import {plan as planMaison} from './maplan.js?v=2612272212';
+import {peche} from './peche.js?v=2612272212';
+import * as bourse from './bourse.js?v=2612272212';
+import {volant} from './volant.js?v=2612272212';
+import {CHARS} from './glisse.js?v=2612272212';
+import {VUES,vues} from './vues.js?v=2612272212';
+import {volume} from './volume.js?v=2612272212';
+import {livraison} from './livraison.js?v=2612272212';
+import {meteo} from './meteo.js?v=2612272212';
+import {ombres,brancherOmbres} from './ombres.js?v=2612272212';
+import {dortoir} from './dormir.js?v=2612272212';
+import {uArbre} from './arbres.js?v=2612272212';
+import {SAISON} from './terrain.js?v=2612272212';
+import {bougerPentures,penturesDe} from './portes.js?v=2612272212';
+import {regler as reglerHabitacles} from './habitacle.js?v=2612272212';
+import {peau as peauTatouee} from './peau.js?v=2612272212';
+import {tableau} from './tableau.js?v=2612272212';
+import {depart as departLeger,preparer as preparerLeger,niveau as nivLeger,tour as tourLeger,enLeger,enAttente,matieresPretes} from './leger.js?v=2612272212';
+import {installer as installerClarte} from './clarte.js?v=2612272212';
+import {pp as ppDe} from './course.js?v=2612272212';
+import {salon} from './salon.js?v=2612272212';
+import {compte} from './compte.js?v=2612272212';
+import {poing,relacherMains} from './prise.js?v=2612272212';
+import {depart as departGuide} from './depart.js?v=2612272212';
+import {accroc} from './accroc.js?v=2612272212';
+import {profil as profilDe,fiche as ficheDe_} from './dyna.js?v=2612272212';
 bourse.quiEstPatron(()=>identite()?.id==='u-fred');
-import {satellite} from './satellite.js?v=2612272133';
-import {guideJeu} from './guide_jeu.js?v=2612272133';
-import {expedition} from './expedition.js?v=2612272133';
-import {jasette} from './jase.js?v=2612272133';
-import {serviceAuto} from './service.js?v=2612272133';
-import {marcher as corpsMarche,longueur} from './marche.js?v=2612272133';
-import {hauteur as hautMap} from './relief.js?v=2612272133';
-import {carte} from './carte.js?v=2612272133';
-import {jetonSite,voisins,propre,identite} from './voisins.js?v=2612272133';
-import {deneigement} from './deneige.js?v=2612272133';
-import {kayak} from './kayak.js?v=2612272133';
-import {solides} from './camera.js?v=2612272133';
-import {horsRoute,aPetite,aWinch} from './horsroute.js?v=2612272133';
-import {CAMIONS,choisirCamion} from './trail.js?v=2612272133';
-import {chauffeur} from './chauffeur.js?v=2612272133';
-import {bordDeLEau} from './bordeau.js?v=2612272133';
-import {sports} from './sports.js?v=2612272133';
-import {riviere} from './riviere.js?v=2612272133';
-import {surPont as surUnPont} from './ruisseaux.js?v=2612272133';
-import {drone} from './drone.js?v=2612272133';
-import {helico} from './helico.js?v=2612272133';
-import {vehicule as unVehicule} from './vehicules.js?v=2612272133';
-import {flammesEchappement} from './flamme.js?v=2612272133';
-import {vieuxStock} from './vieuxstock.js?v=2612272133';
-import {COURS} from './scrap.js?v=2612272133';
-import {deplacement} from './deplacement.js?v=2612272133';
+import {satellite} from './satellite.js?v=2612272212';
+import {guideJeu} from './guide_jeu.js?v=2612272212';
+import {expedition} from './expedition.js?v=2612272212';
+import {jasette} from './jase.js?v=2612272212';
+import {serviceAuto} from './service.js?v=2612272212';
+import {marcher as corpsMarche,longueur} from './marche.js?v=2612272212';
+import {hauteur as hautMap} from './relief.js?v=2612272212';
+import {carte} from './carte.js?v=2612272212';
+import {jetonSite,voisins,propre,identite} from './voisins.js?v=2612272212';
+import {deneigement} from './deneige.js?v=2612272212';
+import {kayak} from './kayak.js?v=2612272212';
+import {solides} from './camera.js?v=2612272212';
+import {horsRoute,aPetite,aWinch} from './horsroute.js?v=2612272212';
+import {CAMIONS,choisirCamion} from './trail.js?v=2612272212';
+import {chauffeur} from './chauffeur.js?v=2612272212';
+import {bordDeLEau} from './bordeau.js?v=2612272212';
+import {sports} from './sports.js?v=2612272212';
+import {riviere} from './riviere.js?v=2612272212';
+import {surPont as surUnPont} from './ruisseaux.js?v=2612272212';
+import {drone} from './drone.js?v=2612272212';
+import {helico} from './helico.js?v=2612272212';
+import {vehicule as unVehicule} from './vehicules.js?v=2612272212';
+import {flammesEchappement} from './flamme.js?v=2612272212';
+import {vieuxStock} from './vieuxstock.js?v=2612272212';
+import {COURS} from './scrap.js?v=2612272212';
+import {deplacement} from './deplacement.js?v=2612272212';
 /* la porte : sur le site, le jeu est réservé aux voisins inscrits pis approuvés (contrôle dans le navigateur, pas une serrure de banque) */
 if(/\.github\.io$/.test(location.hostname)&&!identite()){const d=document.createElement('div');d.id='porte';d.style.cssText='position:fixed;inset:0;z-index:99;background:#0f1726;color:#eef3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px system-ui,sans-serif';
   d.innerHTML='<b style="font-size:21px">🏡 Réservé aux voisins du Coin</b><span>Connecte-toi sur le site avec ton compte approuvé, puis reviens ici, sur le même appareil.</span><a href="../" style="background:#c85a17;color:#fff;padding:11px 18px;border-radius:12px;text-decoration:none">Aller au site</a><button style="padding:9px 14px;border-radius:12px">C’est fait, ouvrir le jeu</button>';
@@ -912,7 +923,7 @@ function recevoirPret(id,nom,ex){if(!ex||!VEHICULES.has(ex[1]))return;const P=pe
 function ravoir(id,nom){if(pret_?.de===id){dire(nom+' veut ravoir son char',4000);rendrePret()}}
 function voisinParti(id,nom){if(pret_?.de===id){dire(nom+' est parti : son char aussi',4000);rendrePret()}if(prete_?.id===id)charRendu(id,nom)}
 /* l’essai routier : le char de la concession reste à toi tant que t’es proche ; quand tu t’en vas à pied, le vendeur vient le chercher */
-import {vendeur} from './vendeur.js?v=2612272133';const vendeur_=vendeur({defs,garage:()=>monG,essai:(c,x,z,cap)=>essaiRoutier(c,x,z,cap),dire:(...a)=>dire(...a)});
+import {vendeur} from './vendeur.js?v=2612272212';const vendeur_=vendeur({defs,garage:()=>monG,essai:(c,x,z,cap)=>essaiRoutier(c,x,z,cap),dire:(...a)=>dire(...a)});
 function essaiRoutier(c,x,z,cap){const f=preter(c,{},x,z,cap);if(pret_)pret_.essai=performance.now();return f.then(()=>{const g=items.dehors.find(g=>g.userData.pret);if(!g)return;char_.prendre(g);if(pret_)pret_.essai=1;dire('🔑 Bon essai routier ! Débarque pis laisse-le là quand t’as fini.',5200)})}
 const essaiGarde=()=>{if(!pret_?.essai)return false;if(pret_.essai>1&&char_.actif()&&char_.objet()?.userData.pret)pret_.essai=1;if(pret_.essai>1)return performance.now()-pret_.essai<30000;const g=items.dehors.find(g=>g.userData.pret),p=persos.dehors.g.position;if(g&&Math.hypot(g.position.x-p.x,g.position.z-p.z)<35)return true;dire(pret_.mot||'🚗 Le vendeur est venu rechercher le char d’essai.',3200);return false};
 function rendrePret(){if(!pret_)return;const q=pret_;if(q.de)voisinage?.envoyerA('rend',q.de);if(char_.actif()&&char_.objet()?.userData.pret)char_.debarquer();for(const g of items.dehors.filter(g=>g.userData.pret)){scenes.dehors.remove(g);items.dehors.splice(items.dehors.indexOf(g),1)}if(q.avant)reglages[q.cle]=q.avant;else delete reglages[q.cle];pret_=null;bord.fete?.ramener();sauver()}
@@ -1042,7 +1053,7 @@ let enPause=false;const truites=peche({X:2400,niveau:()=>sonV.bruits(),dire:(...
 const riv_=riviere({roches:(x,z,r)=>chemin.troncs(x-chemin.X,z,r),scene:scenes.dehors,RX:chemin.X,dire:(...a)=>dire(...a),touches,perso:()=>persos.dehors,auDoigt:()=>tact.auDoigt(),ac:()=>pro.ctx?.ac,sortie:()=>pro.ctx?.sortie,niveauSon:()=>sonV.bruits(),couleur:()=>CHOIX.manteau[look.manteau],gagner:n=>bourse.gagner(n),nuit:()=>heure_.moment()==='nuit'?1:0,libre:(x,z)=>permisT(x,z)&&!bloqueT(x,z,.12),chez:()=>{const c=guide_.places().find(q=>/^Chez nous/.test(q.n));return c?[c.x,c.z]:[60,60]},lacher:()=>dep.arret(),asseoir:()=>{dep.arret();gesteMoi='sit_chair_breathe_01';tGeste=1;assisIci=null},lever:()=>{gesteMoi=null;reposer()},aller:async(x,z,c)=>{voyager(chemin.X+x,z,c);for(let i=0;i<40&&!chemin.pret();i++)await new Promise(r=>setTimeout(r,120))},chutes:async t=>{await allerRive(t);bord.pagaye?.partir({tache:'chute'});dire(t,6500)},occupe:()=>mode!=='dehors'||!marche||char_.actif()||truites.actif()||sports_.actif()||ailleurs_()||dedans_()});
 const bordeau_=bordDeLEau({RX:chemin.X,scene:scenes.dehors,surPont:surUnPont,cap:()=>persos.dehors.cap,moment:()=>heure_.moment(),occupe:()=>mode!=='dehors'||!marche||char_.actif()||truites.actif()||sports_.actif()||ailleurs_()||dedans_(),partir:o=>{dep.arret();truites.partir(o)}});
 /* ---------- sauter ---------- */
-import {saut} from './saut.js?v=2612272133';
+import {saut} from './saut.js?v=2612272212';
 const saut_=saut({pose:(...a)=>pose(...a),son:f=>pro.poser?.(f)});let bonPas=null;
 /* le dessus de ce qui est assez bas pour se tenir debout dessus */const dessus=(x,z)=>{let y=0;if(mode==='dedans'||mode==='dehors'&&Math.abs(x)<12&&Math.abs(z)<14)for(const b of boites)if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=1.15&&b.max.y<=saut_.h+.18)y=Math.max(y,b.max.y);return y};
 const peutSauter=()=>marche&&(mode==='dehors'||mode==='dedans')&&!char_.actif()&&!pro.occupe()&&!truites.actif()&&!rame.actif()&&!bord.pagaye?.actif()&&!bord.fige&&!ailleurs_()&&!heli_.actif()&&!sports_.actif()&&!persos[mode].assis&&!persos[mode].monte&&!(chemin.patin()?.actif?.())&&!(chemin.tripes()?.actif?.())&&!(surGolf(persos[mode].g.position.x)&&mode==='dehors');

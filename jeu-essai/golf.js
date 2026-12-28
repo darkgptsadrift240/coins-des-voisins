@@ -1,10 +1,11 @@
 /* Le golf du Boisé : neuf trous inventés. Tu vises, tu tires vers le bas pour prendre ton élan, tu remontes d'un coup sec. Vent, pente, sable, eau, roulé.
    Entre les coups, tu chauffes ta voiturette toi-même : jusqu'à ta balle, pis par le sentier jusqu'au prochain départ. */
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612272212';
 import * as THREE from 'three';
-import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2612272133';
-import {soudeur,deuxCotes} from './souder.js?v=2612272133';
-import {bras} from './foule.js?v=2612272133';
-import {saisir} from './prise.js?v=2612272133';
+import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2612272212';
+import {soudeur,deuxCotes} from './souder.js?v=2612272212';
+import {bras} from './foule.js?v=2612272212';
+import {saisir} from './prise.js?v=2612272212';
 export const GX=-6000;export const surGolf=x=>x<-3000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),CLE='chezmoi_golf',verges=m=>Math.round(m*1.094);
 /* chaque trou : normale, l'axe [x,z] du départ au vert, largeur, sable [x,z,rx,rz], eau [x,z,rx,rz], relief [montée, bosses], le vert [rx,rz] */
@@ -83,8 +84,8 @@ export function golf(k){
   /* la balise : où s'en aller en voiturette */{phare=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide,fog:false}),c=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,28,1,true).translate(0,.5,0),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float y;void main(){gl_FragColor=vec4(1.,.86,.42,.42*pow(max(0.,1.-y),2.2));}'})),f=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4).rotateX(PI),m),a=new THREE.Mesh(new THREE.RingGeometry(.86,1,44).rotateX(-PI/2),m);phare.add(c,f,a);phare.userData={c,f,a};phare.visible=false;G.add(phare)}
   batirTrou(0)}
  const charger=()=>pret||(pret=Promise.resolve().then(batir).catch(e=>{pret=null;if(G){G.removeFromParent();G=null}throw e}));
- function entrer(){if(!avant){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avant={bg:scene.background,env:scene.environment,fog:scene.fog.color.clone(),sc:soleil.color.clone(),si:soleil.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity}}scene.background=null;scene.environment=null;const e=[];terrain.traverse(o=>{if(o.userData.eau)e.push(o.userData.eau)});regler('jour',{ciel,eau:null,soleil,hemi,fog:scene.fog});for(const w of e)regler('jour',{ciel,eau:w})}
- function sortir(){if(!avant)return;const a=avant;scene.background=a.bg;scene.environment=a.env;scene.fog.color.copy(a.fog);soleil.color.copy(a.sc);soleil.intensity=a.si;hemi.color.copy(a.hc);hemi.groundColor.copy(a.hg);hemi.intensity=a.hi;avant=null;baton.visible=false}
+ function entrer(){if(!avant){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avant=true;prendreLumiere('golf',scene,soleil,hemi)}scene.background=null;scene.environment=null;const e=[];terrain.traverse(o=>{if(o.userData.eau)e.push(o.userData.eau)});regler('jour',{ciel,eau:null,soleil,hemi,fog:scene.fog});for(const w of e)regler('jour',{ciel,eau:w})}
+ function sortir(){if(!avant)return;rendreLumiere('golf',scene,soleil,hemi);avant=null;baton.visible=false}
  /* ---------- les sons ---------- */
  const son=f=>{try{const v=k.niveau?.()??.8;if(v<.02)return;const a=k.ac?.();if(!a)return;f(a,a.currentTime,v)}catch(e){}},bruit=(d,f0,f1,g0,ty='lowpass')=>son((a,t,v)=>{const n=a.sampleRate*d|0,B=a.createBuffer(1,n,a.sampleRate),D=B.getChannelData(0);for(let i=0;i<n;i++)D[i]=(Math.random()*2-1)*Math.exp(-i/n*5);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=B;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.value=g0*v;s.connect(f).connect(g).connect(a.destination);s.start(t)}),note=(h,d,g0,ty='sine')=>son((a,t,v)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=h;g.gain.setValueAtTime(g0*v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}),bravo=n=>{for(let i=0;i<n;i++)setTimeout(()=>bruit(.05,2600+Math.random()*1800,900,.10+Math.random()*.10,'bandpass'),i*34+Math.random()*40)};
  /* ---------- la physique ---------- */
