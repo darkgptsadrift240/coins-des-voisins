@@ -6,6 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612280323';
 import {ouvrants} from './ouvrants.js?v=2612280323';
 import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612280323';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2612280323';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -58,13 +59,13 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   /* les phares pis les feux : attachés juste quand c’est allumé */const lg=new THREE.Group(),av=[],ar=[];for(const s of[1,-1]){const a=halo('#fff2cf',1);a.position.set(s*larg*.36,N.ph*K,b.max.z+.05);const r=halo('#ff2015',.6);r.position.set(s*larg*.38,N.fr*K,b.min.z-.05);lg.add(a,r);av.push(a);ar.push(r)}const sg=new THREE.PlaneGeometry(6,10).rotateX(-Math.PI/2).translate(0,.05,b.max.z+5);sg.boundingBox=new THREE.Box3();const sol=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:av[0].material.map,color:'#ffe9bd',transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));lg.add(sol);
   let ou=null;if(N.S){const S={};for(const k in N.S){const v=N.S[k];S[k]=k==='k'?{x:v.x*K,y:v.y*K,z:v.z.map(q=>q*K)}:Array.isArray(v)?v.map(q=>q*K):typeof v==='number'?v*K:v}try{ou=ouvrants(p,cab,corps,verre,S,{couleur:()=>(o.reglage()||{}).in??N.in??0,teinte:()=>(o.reglage()||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}}
   pret={peint:mats.peinture||null,rep:N.t?mats.caisse:null,vitre,jante,j0:[jante.metalness,jante.roughness],roues,acc,serie,cab,I,ou,lum:{g:lg,av,ar,sol},dy:0};p.userData.roues=roues;/* les bosses */const uBo={value:p.userData.fixe?0:boueDe(cle)};embouable(mats.peinture,uBo);embouable(mats.caisse,uBo);embouable(jante,uBo,'roue');embouable(vitre,uBo,'vitre');cab.traverse(q=>{if(q.name==='vitres-ar')embouable(q.material,uBo,'vitre')});p.userData.usure=usureTole(p,{boue:uBo,cle:p.userData.fixe?null:cle,avant:()=>ou?.tailler?.(),sauf:q=>roues.some(r=>r.pivot===q)||q===serie||q===lg||q===I||q.name==='interieur'});habiller()}).catch(e=>console.warn('carrosse',cle,e))}
-/* ---------- les 4 roues ---------- (les motoneiges reviennent quand on aura un vrai beau modèle) */
+/* ---------- les 4 roues pis les motoneiges ---------- */
 /* L : longueur, s : [hauteur du siège, recul], pe : inclinaison du dos, g : hauteur du guidon au-dessus du siège */
 export const ENGINS={
  vtt:{f:'vtt1',emo:'🏍️',nom:'4 roues de travail',e:1.02,col:'#4d6b3c',t:'gris',s:[.82,-.16],g:.24,ph:.72,fr:.72},
  vttsport:{f:'vtt2',emo:'🏍️',nom:'4 roues sport',e:1,col:'#e8c21a',s:[.76,-.26],g:.30,ph:.62,fr:.70},
  vttcourse:{f:'vtt3',emo:'🏍️',nom:'4 roues de course',e:1,col:'#c01822',s:[.80,-.22],g:.28,ph:.66,fr:.72}};
-for(const c in COTES)ENGINS[c]=ficheCote(c);
+for(const c in COTES)ENGINS[c]=ficheCote(c);for(const c in MOTOS)ENGINS[c]=ficheMoto(c);
 /* tout ce qui se conduit à califourchon : pas d’intérieur, pas de portes */
 export const SIMPLES=new Set(['quad',...Object.keys(ENGINS)]);
 /* où s’assoit le conducteur : [hauteur du siège, recul, guidon] ; le 4 roues d’origine a déjà son monsieur */
@@ -74,7 +75,7 @@ export function engin(p,cle,o){const N=ENGINS[cle],K=N.e;const reserve=new THREE
   /* roues ou chenilles */if(chenillable(cle))for(const r of pret.roues){if(c.ch&&!r.ch){r.ch=chenille();r.ch.g.scale.setScalar(Math.max(.72,r.r/r.ch.r));r.ch.g.position.y=r.ch.r*r.ch.g.scale.x-r.r;r.pivot.add(r.ch.g)}if(r.ch)r.ch.g.visible=!!c.ch;r.tourne.visible=!c.ch}};
  let on_='';p.userData.lumieres=(on,eclat,frein)=>{if(!pret)return;const n=eclat?2:on,c=n+'|'+frein;if(c===on_)return;on_=c;const{g,av,ar,sol}=pret.lum;if(n||frein)p.add(g);else g.removeFromParent();av.visible=!!n;av.scale.setScalar(n===2?1.4:.9);sol.visible=!!n;ar.visible=!!n||frein;ar.material.opacity=frein?1:.45};
  p.userData.patiner=(d,av)=>{if(!pret)return;for(const r of pret.roues)if(!!r.av===av){r.ang=(r.ang+d/r.r)%6.2831853;r.tourne.rotation.x=r.ang;if(r.ch?.g.visible)r.ch.rouler(d)}};
- p.userData.rouler=(d,v)=>{if(!pret)return;for(const r of pret.roues){r.ang=(r.ang+d/r.r)%6.2831853;r.tourne.rotation.x=r.ang;if(r.ch?.g.visible)r.ch.rouler(d);if(r.av)r.pivot.rotation.y+=(v*.5-r.pivot.rotation.y)*.3}for(const t of pret.tourne)t.pivot.rotation.y+=(v*t.k-t.pivot.rotation.y)*.3};
+ p.userData.rouler=(d,v)=>{if(!pret)return;for(const r of pret.roues){r.ang=(r.ang+d/r.r)%6.2831853;r.tourne.rotation.x=r.ang;if(r.ch?.g.visible)r.ch.rouler(d);if(r.av)r.pivot.rotation.y+=(v*.5-r.pivot.rotation.y)*.3}for(const t of pret.tourne)t.pivot.rotation.y+=(v*t.k-t.pivot.rotation.y)*.3;pret.piste?.rouler(d)};
  charger(N.f).then(M=>{const E=new THREE.Matrix4().makeScale(K,K,K),G={},mats={};M.corps.updateMatrixWorld(true);M.corps.traverse(q=>{if(q.isMesh)(G[q.material.name]||=[q.material,[]])[1].push(enFlot(q.geometry).applyMatrix4(q.matrixWorld).applyMatrix4(E))});
   const cab=new THREE.Group();for(const n in G){const m=mats[n]=G[n][0].clone();for(const g of G[n][1]){const q=new THREE.Mesh(g,m);q.castShadow=n!=='vitre';q.receiveShadow=true;if(n==='vitre'){m.transparent=true;m.opacity=.34;m.color.set('#8fa3ad');m.depthWrite=false;q.renderOrder=3}cab.add(q)}}if(N.t&&mats.caisse)repeint(mats.caisse,N.t);p.add(cab);p.remove(reserve);
   const jante=G.caisse?.[0]||Object.values(G)[0][0],roues=M.roues.map(r=>{const pivot=new THREE.Group(),tourne=new THREE.Group();pivot.position.copy(r.c).multiplyScalar(K);pivot.add(tourne);r.o.updateMatrixWorld(true);r.o.traverse(q=>{if(!q.isMesh)return;const w=new THREE.Mesh(enFlot(q.geometry).applyMatrix4(q.matrixWorld).translate(-r.c.x,-r.c.y,-r.c.z).applyMatrix4(E),jante);w.castShadow=w.receiveShadow=true;tourne.add(w)});p.add(pivot);return{pivot,tourne,r:r.r*K,av:r.c.z>0,ang:0,y0:pivot.position.y}});
@@ -84,4 +85,5 @@ export function engin(p,cle,o){const N=ENGINS[cle],K=N.e;const reserve=new THREE
   const uBo={value:p.userData.fixe?0:boueDe(cle)};for(const n in mats)embouable(mats[n],uBo,n==='vitre'?'vitre':'caisse');p.userData.usure={...usureTole(p,{boue:uBo,cle:p.userData.fixe?null:cle}),cogner(){},laver(){this.embouer(-1)}};
   const L=M.L*K,l=M.l*K;{const q=new THREE.Mesh(geoOmbre(L,l*.8),matOmbre());q.name='ombre';q.renderOrder=-1;q.geometry.boundingBox=new THREE.Box3();p.add(q)}
   const g=new THREE.Group(),av=halo('#fff2cf',.9),ar=halo('#ff2015',.45);av.position.set(0,N.ph*K,L*.36);ar.position.set(0,N.fr*K,-L/2-.02);const sg=new THREE.PlaneGeometry(4,8).rotateX(-Math.PI/2).translate(0,.05,L/2+4);sg.boundingBox=new THREE.Box3();const sol=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:av.material.map,color:'#ffe9bd',transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));g.add(av,ar,sol);
-  pret={peint:mats.peinture||null,rep:N.t?mats.caisse:null,roues,tourne,cab,L,l:Math.min(l,1.25),lum:{g,av,ar,sol}};p.userData.habiller()}).catch(e=>console.warn('engin',cle,e))}
+  const pi_=M.piste?.();if(pi_){pi_.g.scale.setScalar(K);p.add(pi_.g)}
+  pret={piste:pi_,peint:mats.peinture||null,rep:N.t?mats.caisse:null,roues,tourne,cab,L,l:Math.min(l,1.25),lum:{g,av,ar,sol}};p.userData.habiller()}).catch(e=>console.warn('engin',cle,e))}

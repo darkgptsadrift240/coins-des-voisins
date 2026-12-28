@@ -108,6 +108,7 @@ function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   else if(m.t==='mot')ligne(g.nom,texte(m.m,200));
   else if(m.t==='fin')finJase('a fermé la porte');
   else if(m.t==='invite'){const d=m.maison||{};jase.invite={dehors:propre(d.dehors),dedans:propre(d.dedans),veh:d.veh,plan:d.plan};ligne('',g.nom+' t’invite à entrer.');majJase()}
+  else if(m.t==='garage'){jase.garage=m.g&&typeof m.g==='object'?m.g:{};ligne('',g.nom+' t’invite à voir son garage.');majJase()}
   else if(m.t&&m.t.startsWith('v-'))voix(m)}
 
 /* ---------- ma position, envoyée juste quand elle change ---------- */
@@ -216,6 +217,8 @@ function majJase(){const r=$('jboutons');if(!r||!jase)return;r.innerHTML='';cons
   else if(v==='offre'){bouton('🎤 Accepter de parler',accepterVoix,r).id='jaccepter';bouton('Non merci',()=>finVoix(true),r)}
   else{bouton(jase.muet?'🔇 Ton micro est coupé':'🎙️ Couper ton micro',()=>{jase.muet=!jase.muet;flux?.getAudioTracks().forEach(t=>t.enabled=!jase.muet);majJase()},r);bouton('📴 Arrêter la voix',()=>finVoix(true),r).id='jstop'}
   if(jase.chezMoi)bouton('🏠 Inviter chez moi',()=>{diffuser({t:'invite',a:jase.id,maison:k.maMaison(true)});ligne('','Invitation envoyée.')},r).id='jinviter';
+  if(k.garage?.peut())bouton('🚗 L’inviter dans mon garage',()=>{diffuser({t:'garage',a:jase.id,g:k.garage.donner()});ligne('','Invité à voir ton garage. Il peut regarder, pas toucher.')},r).id='jgarage';
+  if(jase.garage)bouton('🚗 Voir le garage de '+jase.nom,()=>{k.garage?.visiter(jase.garage,jase.nom);$('jmini').click()},r).id='jvoirgarage';
   if(jase.invite&&!hote)bouton('🚪 Entrer chez '+jase.nom,()=>{visiter(jase.invite,jase.id,jase.nom);$('jmini').click()},r).id='jentrer'}
 function finJase(pourquoi){if(!jase)return;const n=jase.nom;finVoix(false);if(hote===jase.id)quitterVisite();jase=null;log=null;carteJase.hidden=true;carteJase.classList.remove('mini');if(pourquoi)dire(n+' '+pourquoi,4000);rendre()}
 

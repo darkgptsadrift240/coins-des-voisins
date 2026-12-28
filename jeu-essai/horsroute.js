@@ -7,7 +7,7 @@ const borne=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=borne((x-a)/(b-a));retur
 import {APTITUDE} from './trail.js?v=2612280323';
 import {reglages,chenillable} from './autos.js?v=2612280323';
 /* la p’tite vitesse des 4x4 : tout le couple, au pas ; elle retient toute seule en descendant */export const petite={on:false,mx:2.6};export const aPetite=c=>/^(trail|cote|toutterrain|camion|gratte)/.test(c);
-export const capable=c=>chenillable(c)&&reglages[c]?.ch?.97:/^trail/.test(c)?.86+.10*((APTITUDE[c]?.m||1.2)-1.1)/.26:/^cote/.test(c)?.90:({toutterrain:.78,quad:.85,vtt:.88,vttsport:.70,vttcourse:.66,motoneige:.80,motosport:.55,camion:.58,vus:.50,gratte:.46,remorqueuse:.42})[c]??0;
+const capable0=c=>chenillable(c)&&reglages[c]?.ch?.97:/^trail/.test(c)?.86+.10*((APTITUDE[c]?.m||1.2)-1.1)/.26:/^cote/.test(c)?.90:({toutterrain:.78,quad:.85,vtt:.88,vttsport:.70,vttcourse:.66,motoneige:.88,motosport:.95,mototravail:.92,motoancienne:.74,camion:.58,vus:.50,gratte:.46,remorqueuse:.42})[c]??0;/* les gros pneus pis la caisse levée aident pour vrai dans le mou */export const capable=c=>{const b=capable0(c),r=reglages[c];return b?Math.min(.97,b+(r?.p?.07:0)+(r?.h===1?.05:0)):0};
 export const aWinch=c=>/^(trail|cote|toutterrain|camion|vus|gratte|remorqueuse|quad|vtt)/.test(c);
 let D_=null;/* la même image de bruit que le sol, lue pareil */function lire(u,v){D_=D_||bruit().image.data;u=(u-Math.floor(u))*256-.5;v=(v-Math.floor(v))*256-.5;const i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,q=(a,b)=>D_[(((j+b+256)%256)*256+(i+a+256)%256)*4+1]/255;return(q(0,0)*(1-f)+q(1,0)*f)*(1-g)+(q(0,1)*(1-f)+q(1,1)*f)*g}
 /* un trou de bouette ici ? 0 à 1 (coordonnées de la carte). L’hiver, c’est gelé */
