@@ -6,7 +6,7 @@ const CLE='chezmoi_meteo',NOMS={auto:'🌦️ Météo : ça change tout seul',be
 const T={beau:[0,0,0,0,.5],nuage:[.50,.05,0,0,.8],neige:[.55,.28,.60,0,.8],pluie:[.68,.26,0,.60,1],brume:[.40,.52,0,0,.2]};
 /* ce que l’eau par terre reflète : le haut du ciel, l’horizon, pis la pluie qui tombe dedans */
 export const uMeteo={uMouille:{value:0},uCh:{value:new THREE.Color('#7fa6d6')},uCb:{value:new THREE.Color('#cfdbe6')},uPl:{value:0},uTe:{value:0}};
-const CIEL={jour:['#6f9ad0','#cddbe8'],soir:['#2b3a66','#f2a06c'],nuit:['#040814','#142240']};
+const CIEL={jour:['#6f9ad0','#cddbe8'],soir:['#2b3a66','#f2a06c'],/* la nuit, l’eau attrape la lune pis les lampadaires */nuit:['#22355c','#4a6694']};
 /* fixe : pour les pistes de course, où c’est le règlement qui décide du temps ; base : la force du soleil à cette heure-là */
 export function meteo({scene,petit,fixe=null,base=null}){let choix='auto',E=T.beau.slice(),V=T.beau,quoi='beau',tq=0,H=0,neige=null,pluie=null,voile=null;if(!fixe)try{const c=localStorage.getItem(CLE);if(NOMS[c])choix=c}catch(e){}
  const h=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
@@ -33,6 +33,6 @@ vec2 d=(D.xy/D.w-A.xy/A.w)*ec;d=length(d)>.01?normalize(d):vec2(0.,1.);vec4 e=po
    const o=oeil.position,s=scene.userData.soleil,g=E[0];if(!fixe)uMeteo.uMouille.value+=((E[3]>.1?1:0)-uMeteo.uMouille.value)*Math.min(1,dt*.12);
    /* le soleil se cache */if(s&&fixe)s.intensity=base()*(1-(mo==='nuit'?.30:.72)*g);else if(s){if(s.userData.i0===undefined)s.userData.i0=s.intensity;s.intensity=s.userData.i0*(1-(mo==='nuit'?.30:.72)*g)}
    if(g>.02){voile=voile||coupole();if(fixe)voile.renderOrder=-9;const u=voile.material.uniforms;voile.visible=true;voile.position.copy(o);u.g.value=g;u.t.value=H;K.copy(mo==='nuit'?N:mo==='soir'?S_:J);u.c.value.copy(K);u.b.value.copy(scene.fog.color);}else if(voile)voile.visible=false;
-   if(!fixe){const C_=CIEL[mo]||CIEL.jour,h_=uMeteo.uCh.value,b_=uMeteo.uCb.value;h_.set(C_[0]);b_.set(C_[1]);K.copy(mo==='nuit'?N:mo==='soir'?S_:J);h_.lerp(K,g);b_.lerp(scene.fog.color,Math.min(1,g*1.4));uMeteo.uPl.value=E[3];uMeteo.uTe.value=H%600}
+   if(!fixe){const C_=CIEL[mo]||CIEL.jour,h_=uMeteo.uCh.value,b_=uMeteo.uCb.value;h_.set(C_[0]);b_.set(C_[1]);K.copy(mo==='nuit'?N:mo==='soir'?S_:J);const g_=mo==='nuit'?g*.45:g;h_.lerp(K,g_);b_.lerp(scene.fog.color,Math.min(1,g_*1.4));uMeteo.uPl.value=E[3];uMeteo.uTe.value=H%600}
    if(E[2]>.02){neige=neige||flocons();const u=neige.material.uniforms;neige.visible=true;u.o.value.copy(o);u.t.value=H;u.v.value.set(E[4],E[4]*.35);u.q.value=E[2];u.ph.value=haut||700;u.c.value.set(mo==='nuit'?'#8fa0bd':mo==='soir'?'#e8d9d6':'#ffffff')}else if(neige)neige.visible=false;
    if(E[3]>.02){pluie=pluie||gouttes();const u=pluie.material.uniforms;pluie.visible=true;u.o.value.copy(o);u.t.value=H;u.v.value.set(E[4],E[4]*.4);u.q.value=E[3]*1.6;u.ec.value.set((haut||720)*(oeil.aspect||1.7),haut||720);u.c.value.set(mo==='nuit'?'#6d7f9c':mo==='soir'?'#d9cfd0':'#dfe7ee')}else if(pluie)pluie.visible=false}}}
