@@ -27,6 +27,7 @@ async def main():
         servir2(PORT);b=await pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);er=[]
         etat_['ouverte']=False;A,re=await app(b,er);await A.evaluate("()=>__j.compte.regarder()");await A.evaluate("()=>document.getElementById('bsauve').click()");ok('la base a pas la table : rien paraît, rien casse',await A.evaluate("()=>document.getElementById('ccompte').hidden&&__j.compte.etat.marche===false"))
         etat_['ouverte']=True
+        await A.evaluate("()=>__j.compte.regarder()");await A.wait_for_timeout(400);ok('une partie toute neuve part pas dans le compte',not base_,str(base_)[:200])
         await A.evaluate("()=>{const J=__j;J.bourse.gagner(4321);J.ajouter('trail_tetu');J.reglages.trail_tetu={c:3};J.choisir(null);J.look.tuque=3;localStorage.setItem('chezmoi_trail',JSON.stringify({record:99}))}")
         await A.evaluate("()=>__j.compte.regarder()");await A.wait_for_timeout(500);x=base_.get('u-a');ok('ma partie est gardée dans mon compte',bool(x) and any(o[0]=='trail_tetu' for o in dz(x)['maison']['dehors']) and '4321' in dz(x)['points']['chezmoi_bourse'],str(x)[:300]);ok('avec mon jeton à moi',etat_.get('jeton')=='Bearer jeton-a',etat_);print('taille',len(json.dumps(x)),'au lieu de',len(json.dumps(dz(x))))
         n=etat_['n'];r=await A.evaluate("()=>__j.compte.envoyer()");ok('rien envoyé si rien a changé',r is False and etat_['n']==n,[r,etat_['n'],n]);await A.screenshot(path='/tmp/w/cpt0.jpg',type='jpeg',quality=88)
