@@ -126,3 +126,21 @@ L’observatoire : bâtisse, coupole, télescope, calculs de la lune, du soleil,
 Machines des sentiers « La Tarentule », « Le Grosjean », « Trois-Pattes » et « Le Trappeur » : faites maison, noms inventés.
 
 Guide pour un vrai télescope : positions calculées avec Astronomy Engine de Don Cross (licence MIT, https://github.com/cosinekitty/astronomy). Écart de la boussole : modèle magnétique mondial (WMM, NOAA et BGS, domaine public).
+
+LE CIEL DE L’ESPACE AU PARTY ET LES FICHES DU CIEL (photos prises sur Wikimedia Commons ; recadrées, réduites, fondues dans un même ciel)
+Télescope spatial Hubble :
+- Nébuleuse d’Orion M42 : NASA, ESA, M. Robberto (STScI/ESA) et l’équipe Hubble Space Telescope Orion Treasury Project, domaine public
+- M51 : NASA, ESA, S. Beckwith (STScI) et The Hubble Heritage Team, domaine public
+- M104 : NASA/ESA et The Hubble Heritage Team (STScI/AURA), domaine public
+- M1 : NASA, ESA, J. Hester et A. Loll (Arizona State University), domaine public
+- M57, M81, M27 : NASA, ESA et The Hubble Heritage Team (AURA/STScI), domaine public
+- M13, M5 : ESA/Hubble et NASA, domaine public ; M22 : ESA/Hubble et NASA, CC BY 4.0 ; M11 : ESA/Hubble et NASA, P. Dobbie et autres, CC BY 4.0
+- M8 : NASA, ESA et STScI, CC BY 4.0
+- M31 : NASA, ESA, J. Dalcanton, B.F. Williams, L.C. Johnson (University of Washington), l’équipe PHAT et R. Gendler, CC BY 4.0 (retouchée : un repère blanc enlevé)
+- Jupiter : NASA, Hubble, 2017, CC BY 2.0 ; Saturne : NASA, ESA, A. Simon (GSFC), M.H. Wong (UC Berkeley) et l’équipe OPAL, 2019, domaine public ; Mars : NASA, ESA et STScI, 2018, domaine public ; Uranus : ESA/Hubble, 2021, CC BY 2.0 ; Neptune : NASA, ESA, Amy Simon, Michael H. Wong et Alyssa Pagan, 2021, domaine public
+Télescope spatial James-Webb :
+- M57 : ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson, CC BY 4.0 ; M1 : NASA, ESA, CSA, STScI, T. Temim, CC BY 4.0 ; M104 : NASA, ESA, CSA, STScI, CC BY 4.0 ; M51 : ESA/Webb, NASA et CSA, A. Adamo et l’équipe FEAST JWST, CC BY 4.0
+- Barre d’Orion : NASA, ESA, CSA, STScI, domaine public ; Jupiter : NASA, ESA, CSA, traitement par Judy Schmidt, domaine public ; Saturne : NASA, ESA, CSA, James-Webb, 2024, CC BY 4.0 ; Uranus : NASA, ESA, CSA, STScI, CC BY 4.0 ; Neptune : NASA, ESA, CSA, STScI, Joseph DePasquale, domaine public
+Autres sondes : Mercure, NASA/Johns Hopkins University Applied Physics Laboratory/Arizona State University/Carnegie Institution of Washington (MESSENGER), domaine public ; Vénus, NASA/JPL-Caltech (Mariner 10), domaine public ; la Terre, NASA, équipage d’Apollo 17, domaine public
+Licences : CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
+Textes des fiches : écrits pour « Chez moi » ; articles au complet : Wikipédia, CC BY-SA 4.0. La NASA, l’ESA et les autres organismes n’appuient pas ce jeu.
