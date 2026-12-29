@@ -1,8 +1,8 @@
 /* Le p’tit champ de tir, au bord du vieux champ : des cibles à la bonne distance, pis ça te dit où t’as frappé et pourquoi. */
 import * as THREE from 'three';
-import {atelier} from './parcs.js?v=2612290618';
-import {hauteur,CHAMP} from './ch_monde.js?v=2612290618';
-import {table} from './ch_armes.js?v=2612290618';
+import {atelier} from './parcs.js?v=2612290634';
+import {hauteur,CHAMP} from './ch_monde.js?v=2612290634';
+import {table} from './ch_armes.js?v=2612290634';
 const PI=Math.PI,X0=CHAMP.x-76,Z0=CHAMP.z;export const LIGNE={x:X0,z:Z0};
 /* [mètres, côté, demi-grandeur du papier en m, sorte] */
 const CI=[[10,-7,.35,'r'],[20,-4.4,.35,'r'],[30,-1.8,.40,'r'],[40,4.6,1.0,'c'],[50,.9,.40,'r'],[100,9,.55,'r'],[150,12.5,.75,'r']];

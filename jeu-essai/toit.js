@@ -1,6 +1,6 @@
 /* Ce qu’on met sur le toit d’un char : des vrais skis avec leurs fixations, des planches à neige, ou un vélo debout sur son rack. Dessiné par nous, marques inventées. */
 import * as THREE from 'three';
-import {atelier} from './parcs.js?v=2612290618';
+import {atelier} from './parcs.js?v=2612290634';
 const PI=Math.PI,MT=new Map();
 /* le dessus d’un ski ou d’une planche : dessin imprimé, nom inventé */
 function dessus(k){if(MT.has(k))return MT.get(k);const[f,a,b,nom,encre]={ski1:['#15171b','#1fa39a','#e9e4d6','BORÉAL','#f2efe6'],ski2:['#e8e2d2','#b9793c','#23272d','RANG 9','#23272d'],pl1:['#1b1f27','#e07b2a','#f0d9a8','ÉCUREUIL','#f6ead0'],pl2:['#dcd6c6','#2f6b5a','#c9a24a','P’TIT NORD','#1f2a26']}[k],pl=k[0]==='p',c=document.createElement('canvas');c.width=pl?256:96;c.height=1024;const x=c.getContext('2d'),W=c.width,H=1024;x.fillStyle=f;x.fillRect(0,0,W,H);

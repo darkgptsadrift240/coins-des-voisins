@@ -1,23 +1,23 @@
 /* « Chasse et survie » : le jeu dans le jeu. Toi à la première personne dans 1,2 km de bois. Rien d’ici roule tant que t’es pas dedans.
    Mode Chasse : la vraie loi (saisons, armes, heures, une bête par coupon). Mode Survie : tout, tout le temps. */
 import * as THREE from 'three';
-import * as M from './ch_monde.js?v=2612290618';
-import {decor} from './ch_decor.js?v=2612290618';
-import {ARMES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,trait,avance,air,angleZero,permise} from './ch_armes.js?v=2612290618';
-import {ESPECES,loi,trappable,present,SAISON_DE,TRAPPE,DROIT} from './ch_especes.js?v=2612290618';
-import {faune as fauneDe,traces} from './ch_faune.js?v=2612290618';
-import {mains as mainsDe,fleche3,batirArme} from './ch_mains.js?v=2612290618';
-import {neuf,corps,signes,LINGE,OBJETS,MORTS} from './ch_corps.js?v=2612290618';
-import {degatsMonde,sorteDeM} from './ch_degats.js?v=2612290618';
-import {camp as campDe} from './ch_camp.js?v=2612290618';
-import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612290618';
-import {PETITS,batir,dessous,UTILE,ambiance} from './ch_petits.js?v=2612290618';
-import {sonsBois} from './ch_sons.js?v=2612290618';
-import {beteOs} from './faune3d.js?v=2612290618';
-import {uPerce} from './conifere.js?v=2612290618';
-import {planques,dresser,caisseDe,GENRE} from './ch_planques.js?v=2612290618';
-import {champDeTir,LIGNE} from './ch_tir.js?v=2612290618';
-import {interfaceBois} from './ch_ui.js?v=2612290618';
+import * as M from './ch_monde.js?v=2612290634';
+import {decor} from './ch_decor.js?v=2612290634';
+import {ARMES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,trait,avance,air,angleZero,permise} from './ch_armes.js?v=2612290634';
+import {ESPECES,loi,trappable,present,SAISON_DE,TRAPPE,DROIT} from './ch_especes.js?v=2612290634';
+import {faune as fauneDe,traces} from './ch_faune.js?v=2612290634';
+import {mains as mainsDe,fleche3,batirArme} from './ch_mains.js?v=2612290634';
+import {neuf,corps,signes,LINGE,OBJETS,MORTS} from './ch_corps.js?v=2612290634';
+import {degatsMonde,sorteDeM} from './ch_degats.js?v=2612290634';
+import {camp as campDe} from './ch_camp.js?v=2612290634';
+import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612290634';
+import {PETITS,batir,dessous,UTILE,ambiance} from './ch_petits.js?v=2612290634';
+import {sonsBois} from './ch_sons.js?v=2612290634';
+import {beteOs} from './faune3d.js?v=2612290634';
+import {uPerce} from './conifere.js?v=2612290634';
+import {planques,dresser,caisseDe,GENRE} from './ch_planques.js?v=2612290634';
+import {champDeTir,LIGNE} from './ch_tir.js?v=2612290634';
+import {interfaceBois} from './ch_ui.js?v=2612290634';
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},al=(a,b)=>a+Math.random()*(b-a),tour=a=>Math.atan2(Math.sin(a),Math.cos(a)),un=L=>L[Math.random()*L.length|0];
 export const CLE='chezmoi_chasse_v1';
 const JM=[31,28,31,30,31,30,31,31,30,31,30,31],T_=[[-18,-8],[-16,-6],[-9,0],[-1,8],[5,17],[11,22],[14,25],[13,23],[8,18],[2,11],[-4,3],[-13,-4]];
@@ -180,13 +180,14 @@ const feuPres=()=>{let m=null,d=6;for(const f of K.feux){const q=Math.hypot(f.x-
  /* ---------- ce que les bêtes font ---------- */
  function evenement(k,b){const s=ouSon(b.x,b.z);if(k==='envol'){if(s.d<90){son.envol(b.s.m>1.5,s);if(s.d<14&&/gelinotte|tetras/.test(b.e)){E.secousse=Math.max(E.secousse,.35);if(!G.vus.flush){G.vus.flush=1;msg('😱 Une perdrix ! C’est de même qu’elles partent, sous tes pieds.')}}}}else if(k==='queue')son.dire('queue',s);else if(k==='alerte'&&/cerf|biche/.test(b.e)&&s.d<70&&Math.random()<.5)son.dire('cerf',s);else if(k==='fuite'){if(/cerf|biche/.test(b.e))son.dire('cerf',s);if(/ecureuil/.test(b.e)&&s.d<40)son.dire('ecureuil',s);if(G.aide&&s.d<140&&b.s.gros)msg({nez:'👃 '+b.s.n+' t’a senti. Regarde ton vent.',ouie:'👂 '+b.s.n+' t’a entendu.',vue:'👁️ '+b.s.n+' t’a vu bouger.'}[b.quoi]||'',3600)}else if(k==='repond'){if(b.e==='orignal')son.dire('orignal',s);else if(b.e==='cerf')son.dire('grogne',s);else if(b.e==='dindon'||b.e==='bernache')son.dire(b.e,s)}
   else if(k==='charge'){charge=b;son.dire(b.e.startsWith('ori')?'orignal':'ours',s);son.dire(b.e==='ours'?'claque':'grogne',s);msg(b.e==='ours'?'🐻 L’OURS CHARGE ! Cours pas. Fais-toi gros, parle, recule. Ton poivre.':b.e.startsWith('ori')?'🫎 L’ORIGNAL CHARGE ! Mets un gros arbre entre lui pis toi. Vite.':'⚠️ '+b.s.n+' te charge !',5200,'danger')}
+  else if(k==='gronde'){son.dire(b.e==='ours'?'ours':/lynx|pekan|raton|loutre|martre|vison/.test(b.e)?'feule':'gronde',s);if(!G.vus['gr'+b.e]){G.vus['gr'+b.e]=1;msg('😬 '+(/^[aeiouéèh]/i.test(b.s.n)?'L’':'Le ')+b.s.n[0].toLowerCase()+b.s.n.slice(1)+' te montre les dents. T’es trop proche : recule doucement, sans courir.',4600)}}
   else if(k==='bluff'){msg('😮‍💨 Il a freiné sec : une fausse charge. Recule doucement, sans lui tourner le dos.',5000);son.dire('claque',s)}
   else if(k==='arrose'){G.C.odeur=1.35;G.pue=G.abs+30;son.balle('eau',s);msg('🦨 En pleine face ! Tu pues pour une journée. Peroxyde, bicarbonate, savon à vaisselle. Les bêtes te sentent d’un kilomètre.',7000)}
   else if(k==='attaque'){const g=b.e==='ours'?[.34,.26,'ours']:b.e.startsWith('ori')?[.42,.10,'orignal']:[.10,.05,'autre'];G.C.sante-=g[0]*al(.7,1.2);G.C.plaies.push({k:g[2],saigne:g[1]*al(.6,1.2),guerit:0});E.rouge=1;E.secousse=1.2;if(b.e==='renard'||b.e==='raton')msg('🦷 Mordu ! La rage : lave 15 minutes au savon, pis l’hôpital tout de suite.',7000);if(G.C.sante<=0)G.C.mort=MORTS[g[2]]?g[2]:'hemorragie'}
   else if(k==='relevee'&&s.d<90){msg('Il était couché, il se relève. Tu l’as suivi trop vite.')}
   else if(k==='mort'&&s.d<160&&!b.piege&&b.blesse){if(b.s.m>20&&!b.sonne)son.branche(s);if(s.d<70)msg('🍂 Un gros bruit de branches… pis plus rien.')}}
  /* les cris du bois, selon l’heure pis la saison */let criT=4;
- function crier(dt){if((criT-=dt)>0)return;criT=al(3,11)*(D.temps.E[3]>.4?2.5:1);const n=nuit(),m=Math.floor(G.date/100),NU=['grandduc','chouette','nyctale','loup','coyote','huard'],so=soleilDe(G.date);const L=F.L.filter(b=>!b.mort&&!b.fini&&son.VOIX[b.e]&&b.loin<({loup:900,coyote:700,huard:600,grandduc:450,chouette:450,nyctale:300,bernache:350,corbeau:260,corneille:260})[b.e]||(!b.mort&&!b.fini&&son.VOIX[b.e]&&b.loin<120));const M_=L.filter(b=>{if(NU.includes(b.e))return n>.45||b.e==='huard'&&Math.random()<.25;if(b.s.gros)return false;if(n>.35)return false;if(b.e==='gelinotte')return m>=4&&m<=5&&G.h<so.lev+3;if(['bruant','merle'].includes(b.e))return m>=4&&m<=7;return true});if(!M_.length)return;const b=un(M_);let v=b.e;if(b.e==='grandpic'&&Math.random()<.5||b.e==='picmineur'&&Math.random()<.4)v='tambour';son.dire(v,ouSon(b.x,b.z))}
+ function crier(dt){if((criT-=dt)>0)return;criT=al(3,11)*(D.temps.E[3]>.4?2.5:1);const n=nuit(),m=Math.floor(G.date/100),NU=['grandduc','chouette','nyctale','loup','coyote','huard'],so=soleilDe(G.date);const L=F.L.filter(b=>!b.mort&&!b.fini&&son.VOIX[b.e]&&b.loin<({loup:900,coyote:700,huard:600,grandduc:450,chouette:450,nyctale:300,bernache:350,corbeau:260,corneille:260})[b.e]||(!b.mort&&!b.fini&&son.VOIX[b.e]&&b.loin<120));const M_=L.filter(b=>{if(NU.includes(b.e))return n>.45||b.e==='huard'&&Math.random()<.25;if(b.s.gros)return false;if(n>.35)return false;if(b.e==='gelinotte')return m>=4&&m<=5&&G.h<so.lev+3;if(['bruant','merle'].includes(b.e))return m>=4&&m<=7;return true});if(!M_.length)return;const b=un(M_);let v=b.e;if(b.e==='grandpic'&&Math.random()<.5||b.e==='picmineur'&&Math.random()<.4)v='tambour';if(/loup|coyote/.test(v))b.hurle_=4;son.dire(v,ouSon(b.x,b.z))}
  function mortOuVif(){for(const k of['coeur','eau','faim','forces','sommeil','mouille','sang','sante','odeur'])if(!Number.isFinite(G.C[k])){console.warn('corps',k);G.C[k]=neuf()[k]}const c=G.C.mort;if(!c||G.fini)return;G.fini=1;pause=true;lacher();ui.mort(MORTS[c]||MORTS.infection,G);try{localStorage.removeItem(CLE)}catch(e){}}
  /* ---------- marcher ---------- */
  const lacher=()=>{if(document.pointerLockElement)document.exitPointerLock?.()};

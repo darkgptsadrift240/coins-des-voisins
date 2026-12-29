@@ -1,7 +1,7 @@
 /* L’ordi de l’observatoire : magasiner un vrai télescope, voir les géants du monde, lire la fiche de tout ce qu’il y a dans le ciel.
    Les liens vont sur le site du marchand ou du fabricant. Aucune commission, aucun lien payé. Marche aussi dans le guide du vrai télescope. */
-import {GROUPES,MODELES,MONDE,VU,prixDe,mien,choisir,oculaires,limite,maxG,SORTES,POINTE} from './modeles.js?v=2612290618';
-import {FICHES,ouvrirFiche,photo} from './fiches_ciel.js?v=2612290618';
+import {GROUPES,MODELES,MONDE,VU,prixDe,mien,choisir,oculaires,limite,maxG,SORTES,POINTE} from './modeles.js?v=2612290634';
+import {FICHES,ouvrirFiche,photo} from './fiches_ciel.js?v=2612290634';
 const el=(t,p,o={})=>{const e=document.createElement(t);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);p?.append(e);return e},n1=(v,d=1)=>v.toLocaleString('fr-CA',{maximumFractionDigits:d});
 let css=0;const style=()=>{if(css)return;css=1;el('style',document.head,{textContent:`
 .cata{position:fixed;inset:0;z-index:50;background:var(--fond,#0b101d);color:var(--encre,#e7eeff);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;touch-action:auto;text-align:left}
