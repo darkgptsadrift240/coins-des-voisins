@@ -150,3 +150,8 @@ Chasse et survie (côté admin seulement, pour l’instant) :
 - Petites bêtes, armes, camp, pièges, territoire et sons : faits pour « Chez moi ». Les armes ont des noms inventés et aucun logo.
 - Vraies photos des fiches : Wikimedia Commons, par Wikipédia ; le photographe et la licence s’ouvrent sous chaque photo.
 - Règles et conseils, reformulés : Gouvernement du Québec (chasse, piégeage, viande de gibier, liste de la faune), guide des meilleures pratiques de piégeage 2025, Petit guide de l’apprenti trappeur, INSPQ, Société de sauvetage, Croix-Rouge canadienne, Santé Canada, MAPAQ. Ces organismes n’appuient pas ce jeu. Avant d’aller à la chasse pour vrai, vérifier sur quebec.ca.
+
+Chasse et survie, le guide :
+- Photos « En vrai » : observations publiques d’iNaturalist (inaturalist.org), licences CC0 et CC BY seulement. Le nom du photographe et le lien sont sous chaque photo.
+- Photos des armes et des balles : Wikimedia Commons, chargées en direct ; le lien « Photographe et licence » est sous chaque photo (Tikka T3, ShotgunAction, Recurve crossbow with bolts, Compound bow, Longbow, Recurve bow, Flintlock, RoundNoseSoftPointBullets, Bullets 270 Sierra, Expanding bullet after firing, Aufbau Schrotpatrone L, Cartouche de chevrotine 9 grains calibre 12, 22LR-9-45-223-3006-12gu-LipGloss, Cartridge .30-30 Winchester).
+- Dessins explicatifs, champ de tir, planques, les deux lynx : faits maison.

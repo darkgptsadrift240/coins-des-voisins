@@ -1,8 +1,8 @@
 /* Ce qu’on bâtit dans le bois : le camp en bois rond, le feu, l’appentis, la cache, le mirador, les pièges ; pis la hutte du castor. */
 import * as THREE from 'three';
-import {atelier as atelier_} from './parcs.js?v=2612290112';
-import {brasier} from './brasier.js?v=2612290112';
-import {hauteur,CAMP,ETANG,LAC,niveauEau,h2} from './ch_monde.js?v=2612290112';
+import {atelier as atelier_} from './parcs.js?v=2612290359';
+import {brasier} from './brasier.js?v=2612290359';
+import {hauteur,CAMP,ETANG,LAC,niveauEau,h2} from './ch_monde.js?v=2612290359';
 const PI=Math.PI,E=(...a)=>new THREE.Euler(...a),bois=['#8a6b4a','#7b5e40','#94744f'];
 const branche=(A,x,y,z,ry,l=.9,rx=PI/2,c='#2f4a2c')=>{const q=new THREE.ConeGeometry(.17*l,.95*l,5).scale(1,1,.34).rotateX(rx).rotateY(ry).translate(x,y,z);A.met('plast',q,c)};
 export function camp({scene,saison,petit}){/* l’hiver, la neige tient dessus ; les autres saisons, non, même si c’est l’hiver au village */const atelier=()=>{const A=atelier_();if(saison!==0){const m=A.met;A.met=(k,g,c)=>m(/^(plast|bois|beton)$/.test(k)?'sec':k,g,c||(k==='beton'?'#8b8a84':'#8a6b4a'))}return A};const B=brasier(scene,petit),feux=[],lampes=[];const neige=saison===0;
@@ -39,5 +39,5 @@ export function camp({scene,saison,petit}){/* l’hiver, la neige tient dessus ;
  /* ---------- la hutte et le barrage du castor ---------- */
  function castor(){const A=atelier(),x0=ETANG.x+14,z0=ETANG.z-6,n=ETANG.n;for(let i=0;i<150;i++){const a=h2(i,3)*6.28,t=h2(i,7),r=2.3*Math.sqrt(t),y=1.45*(1-t)+.0,l=.6+.9*h2(i,9),u=a+PI/2+(h2(i,5)-.5)*1.4;A.bar('bois',['#6d5a44','#8a7558','#5a4a38','#9a8a6c'][i%4],[Math.cos(a)*r-Math.cos(u)*l/2,y-.1,Math.sin(a)*r-Math.sin(u)*l/2],[Math.cos(a)*r+Math.cos(u)*l/2,y+.14,Math.sin(a)*r+Math.sin(u)*l/2],.028+.03*h2(i,1),5)}A.met('plast',new THREE.SphereGeometry(2.1,16,8,0,2*PI,0,PI/2).scale(1,.62,1),neige?'#dfe6ec':'#4d4030');const g=new THREE.Group();A.finir(g,true);g.position.set(x0,n-.08,z0);scene.add(g);
   const D=atelier();for(let i=0;i<120;i++){const t=(h2(i,2)-.5)*15,y=.5*h2(i,4),l=.8+1.3*h2(i,6),u=(h2(i,8)-.5)*1.3+1.57;D.bar('bois',['#6d5a44','#8a7558','#5a4a38'][i%3],[t-Math.sin(u)*l/2*.3,y-.35,-Math.cos(u)*.2-l/2],[t+Math.sin(u)*l/2*.3,y,Math.cos(u)*.2+l/2],.03+.03*h2(i,1),5)}const b=new THREE.Group();D.finir(b,true);b.position.set(236,n-.05,-250);b.rotation.y=-1.0;scene.add(b);/* le quai du lac pis la chaloupe */const Q=atelier();for(let i=0;i<20;i++)Q.b('bois',bois[i%3],1.3,.05,.28,0,.42,-i*.31);for(const z of[-.3,-2.8,-5.6])for(const s of[-.6,.6])Q.bar('bois','#6f5338',[s,-1.6,z],[s,.5,z],.06);const q=new THREE.Group();Q.finir(q,true);q.position.set(-170,LAC.n,-55);let z=-55;while(niveauEau(-170,z)<-90&&z>-90)z-=1;q.position.z=z+1.6;scene.add(q);return{hutte:[x0,z0],quai:[-170,z+1.6]}}
- let T=0;return{cabane,feu,chaudron,appentis,tente,cache,mirador:poserMirador,piege,appat,suspendre,castor,feux,B,
+ let T=0;return{outils:{atelier,finir,palmes,neige},cabane,feu,chaudron,appentis,tente,cache,mirador:poserMirador,piege,appat,suspendre,castor,feux,B,
   /* nuit 0-1 */maj(dt,h,nuit,C,x,z){T+=dt;for(const l of lampes)l.intensity=nuit>.25?6*nuit*(.94+.06*Math.sin(T*7)):0;if(C)C.vitre.material.opacity=nuit*.95;for(const f of feux){const k=f.allume?Math.min(1,.35+f.bois*.35):0,d=Math.hypot(f.x-x,f.z-z);f.l.intensity=k*(6+9*nuit)*(.86+.09*Math.sin(T*11)+.07*Math.sin(T*23+1));f.b.material.opacity=k*(.75+.2*Math.sin(T*3));if(k&&d<60)B.bruler(f.P,k*.34,dt,.20,.36);f.k=k}B.maj(dt,h)}}}
