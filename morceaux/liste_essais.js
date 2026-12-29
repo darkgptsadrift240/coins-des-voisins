@@ -163,7 +163,7 @@ window.rmListeEssais=[
 ["his10","Sortir la Grise","Après le chapitre 5, dans la fenêtre de l’histoire : « Sortir la Grise ».","Elle arrive à côté de toi avec son 14.","bhist"]]},
 {i:"ang",e:"🌐",t:"Le jeu en anglais",m:15,L:[
 ["ang1","Passer en anglais","☰ Plus, Réglages, « English ».","Le jeu repart en anglais."],
-["ang2","Se promener dans les menus","Ouvre tes menus préférés, fais une course, parle à du monde.","Tout se lit bien en anglais. Les pancartes du village restent en français, c’est voulu."],
+["ang2","Se promener dans les menus","Ouvre tes menus préférés, fais une course, parle à du monde.","Tout se lit bien en anglais. Les pancartes du village pis le guide du bois restent en français."],
 ["ang3","Revenir en français","Même place, « Français ».","Tout redevient comme avant, tes points pis tes chars avec."]]},
 {i:"vx",e:"🎧",t:"Se parler au casque",m:15,L:[
 ["vx1","Essayer ton micro","☰ Plus, « Se parler au casque », pis « Essayer mon micro ».","Tu t’entends clairement.","bvoix"],
