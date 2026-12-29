@@ -3292,6 +3292,13 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
         <button type="button" id="close-admin-modal" class="btn-soft !px-3 !py-1">Fermer</button>
       </div>
 
+      <!-- LA CHASSE AU TRÉSOR (codes QR à imprimer) : morceaux/tresor.js -->
+      <div class="glass-card-inner p-4 flex flex-wrap items-center justify-between gap-3 border border-amber-400/25">
+        <div style="flex:1 1 220px"><h4 class="font-bold text-sm text-amber-300">Chasse au trésor</h4>
+        <p class="text-xs text-slate-300">Écris les indices, imprime les codes QR. Les voisins voient rien tant que t'as rien collé dehors.</p></div>
+        <button type="button" id="admin-tresor-btn" class="btn-primary" onclick="const b=this,t=b.textContent;b.textContent='Ça ouvre…';rmMorceau('tresor').then(()=>rmChasse.ouvrir()).catch(()=>{try{showToast('Ça n’a pas chargé. Vérifie ton internet.')}catch(e){}}).finally(()=>{b.textContent=t})">🗺️ Préparer une chasse</button>
+      </div>
+
       <!-- STATUTS & TESTS DE CONNEXION + CLOUDFLARE / SUPABASE -->
       <div class="glass-card-inner p-4 space-y-3 border border-sky-400/25">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -7193,7 +7200,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=c9d0c505"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"}};
+ const M={radio:{f:"morceaux/radio.js?v=c9d0c505"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
@@ -8077,14 +8084,14 @@ void main(){
   const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
   function gen(n){let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i])}g=ng}return g}
   function rs(data,n){const g=gen(n),r=new Array(n).fill(0);for(const b of data){const f=b^r[0];r.shift();r.push(0);for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f)}return r}
-  // niveau de correction M, versions 1 à 10 : [octets de correction par bloc, [[nombre de blocs, octets de données]…]]
-  const VT=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]],[18,[[4,31]]],[22,[[2,38],[2,39]]],[22,[[3,36],[2,37]]],[26,[[4,43],[1,44]]]];
-  const AP=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  // niveau de correction M, versions 1 à 15 : [octets de correction par bloc, [[nombre de blocs, octets de données]…]]
+  const VT=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]],[18,[[4,31]]],[22,[[2,38],[2,39]]],[22,[[3,36],[2,37]]],[26,[[4,43],[1,44]]],[30,[[1,50],[4,51]]],[22,[[6,36],[2,37]]],[22,[[8,37],[1,38]]],[24,[[4,40],[5,41]]],[24,[[5,41],[5,42]]]];
+  const AP=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70]];
   const cap=v=>VT[v][1].reduce((a,b)=>a+b[0]*b[1],0);
   function make(text){
    const bytes=Array.from(new TextEncoder().encode(text));
    let v=0;
-   for(let k=1;k<=10;k++){if(4+(k<10?8:16)+bytes.length*8<=cap(k)*8){v=k;break}}
+   for(let k=1;k<=15;k++){if(4+(k<10?8:16)+bytes.length*8<=cap(k)*8){v=k;break}}
    if(!v)return null;
    const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
    put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));

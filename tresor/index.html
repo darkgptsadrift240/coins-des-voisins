@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10302b">
+<title>Chasse au trésor · Le Coin des Voisins</title>
+<link rel="icon" href="../icone-192.png">
+<style>
+*{box-sizing:border-box}
+html{background:#10302b;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));color:#eef6ef;font:500 18px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;background:radial-gradient(120% 60% at 50% 0,#1f5a4b 0,#143c35 45%,#0c2420 100%) fixed}
+main{width:100%;max-width:560px;display:grid;gap:14px}
+h1{margin:4px 0 0;font-size:clamp(24px,7vw,34px);line-height:1.12;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.ou{margin:0;text-align:center;color:#b9d6c8;font-size:16px}
+svg.piste{display:block;width:100%;height:auto}
+.carte{background:#f3e7c4;color:#2c2112;border-radius:18px;padding:20px 18px;box-shadow:0 14px 34px #0007,inset 0 0 0 2px #c9a96188,inset 0 0 46px #b98f4a44;display:grid;gap:12px}
+.carte h2{margin:0;font-size:16px;letter-spacing:.02em;color:#8a4a16}
+.indice{margin:0;font-size:clamp(21px,6vw,27px);line-height:1.36;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
+.ico{font-size:52px;line-height:1;text-align:center}
+button,a.b{font:700 17px/1.2 inherit;font-family:inherit;min-height:50px;border-radius:14px;border:1px solid #7b5420;background:#8a4a16;color:#fff7e6;padding:12px 16px;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%}
+button.s{background:#fff8e4;color:#5a3512;border-color:#b98f4a}
+button:focus-visible,a:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+.avis{margin:0;background:#ffdf9b;border-radius:12px;padding:10px 13px;font-size:17px;font-weight:600}
+footer{margin-top:auto;padding-top:22px;text-align:center;font-size:14px;color:#a5c4b6;max-width:46ch}
+footer a{color:#e8f4ec}
+[hidden]{display:none!important}
+.conf{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;animation:tombe linear forwards}
+@keyframes tombe{to{transform:translate3d(var(--x),112vh,0) rotate(var(--r))}}
+@keyframes pouls{50%{r:15}}
+.ici{animation:pouls 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.ici{animation:none}}
+</style>
+</head>
+<body>
+<main id="m">
+ <h1 id="t">Chasse au trésor</h1>
+ <p class="ou" id="ou"></p>
+ <svg class="piste" id="p" viewBox="0 0 340 120" role="img" hidden></svg>
+ <section class="carte" aria-live="polite">
+  <div class="ico" id="i" aria-hidden="true">🗺️</div>
+  <p class="avis" id="a" hidden></p>
+  <h2 id="s"></h2>
+  <p class="indice" id="x"></p>
+  <button type="button" id="v" hidden>Montre-moi l’indice pareil</button>
+  <button type="button" class="s" id="l" hidden>🔊 Lis-moi l’indice</button>
+ </section>
+</main>
+<footer>Rien à installer, rien à inscrire. Ton avancement reste dans ton téléphone, il est envoyé à personne.<br><a href="../">Le Coin des Voisins</a></footer>
+<script src="lire.js?v=99291daa"></script>
+</body>
+</html>
