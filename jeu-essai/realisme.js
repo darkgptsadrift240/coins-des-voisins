@@ -1,13 +1,13 @@
 /* Rendu réaliste de « Chez moi » : lumière, matières, meubles et cour.
    Les modèles et textures du dossier m/ sont crédités dans CREDITS.txt */
-import {cielCharge} from './lumieres.js?v=2612291808';
+import {cielCharge} from './lumieres.js?v=2612291851';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612291808';
-import {SAISON} from './terrain.js?v=2612291808';
+import {silhouette} from './silhouette.js?v=2612291851';
+import {SAISON} from './terrain.js?v=2612291851';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -32,8 +32,9 @@ function eclairer(S,dedans){S.children.filter(o=>o.isLight).forEach(o=>S.remove(
  const d=new THREE.DirectionalLight(dedans?'#ffe6c4':'#ffe2bc',dedans?1.25:2.3);if(!dedans)S.userData.soleil=d;d.position.set(dedans?5:-9,dedans?11:9,dedans?7:9);d.castShadow=true;d.shadow.mapSize.setScalar(petit?1024:2048);
  Object.assign(d.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:45});d.shadow.bias=-.0004;d.shadow.normalBias=.025;S.add(d)}
 eclairer(scenes.dedans,true);eclairer(scenes.dehors,false);
+/* le dedans de la maison attend son tour : les meubles pis le plancher se chargent une fois la rue affichée, ou dès que tu rentres */let ouvre_=null;const dedansVoulu=new Promise(r=>ouvre_=r),TARD=/^(divan|lampe|pouf|plante|chaise|tasse|poisson)/;
 const pm=new THREE.PMREMGenerator(R);
-new RGBELoader().load('m/piece.hdr',t=>{scenes.dedans.environment=pm.fromEquirectangular(t).texture;t.dispose()});
+dedansVoulu.then(()=>new RGBELoader().load('m/piece.hdr',t=>{scenes.dedans.environment=pm.fromEquirectangular(t).texture;t.dispose()}));
 /* les reflets : une copie de 1024 de large suffit. Avec l’image pleine grandeur, la carte graphique gardait 200 Mo de reflets pour rien, pis elle gelait le temps de les flouter */
 const poserCiel=t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;let r=t;try{const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t.image,0,0,1024,512);r=new THREE.CanvasTexture(c);r.colorSpace=THREE.SRGBColorSpace;r.mapping=THREE.EquirectangularReflectionMapping}catch(e){r=t}cielCharge(scenes.dehors,t,pm.fromEquirectangular(r).texture);if(r!==t)r.dispose()};
 /* passé l’hiver : un vrai ciel de saison (moitié haute en photo, le bas prend la couleur du sol) */
@@ -42,7 +43,7 @@ else TL.load(petit?'m/ciel_p.jpg':'m/ciel_h.jpg',poserCiel);
 scenes.dehors.background=new THREE.Color('#9fb6d4');scenes.dehors.fog=new THREE.Fog('#c3cedb',38,105);
 
 /* ---------- textures ---------- */
-function charger(f,rx=1,ry=1,couleur=true){const t=TL.load('m/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(couleur)t.colorSpace=THREE.SRGBColorSpace;return t}
+function charger(f,rx=1,ry=1,couleur=true){const tard=/^(brique|plancher)/.test(f),t=tard?new THREE.Texture():TL.load('m/'+f);if(tard)dedansVoulu.then(()=>new THREE.ImageLoader().load('m/'+f,i=>{t.image=i;t.needsUpdate=true}));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(couleur)t.colorSpace=THREE.SRGBColorSpace;return t}
 function toileT(n,f,couleur=true){const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d',{willReadFrequently:true}),n);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(couleur)t.colorSpace=THREE.SRGBColorSpace;return t}
 /* relief (normal map) tiré d'une fonction de hauteur */
 function relief(n,h,force,rx=1,ry=1){const t=toileT(n,x=>{const im=x.createImageData(n,n),d=im.data,v=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)v[j*n+i]=h(i,j);
@@ -67,7 +68,7 @@ const pieds=(p,w,d,h,m,r=.035)=>{for(const i of[-1,1])for(const j of[-1,1]){cons
 const tour=(p,pts,m,x=0,y=0,z=0)=>mesh(new THREE.LatheGeometry(pts.map(a=>new THREE.Vector2(a[0],a[1])),32),m,p,x,y,z);
 
 /* ---------- modèles photo-réalistes ---------- */
-const cache={};const modele=f=>cache[f]||(cache[f]=GL.loadAsync('m/'+f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);/* une vitre « réfractante » force la carte graphique à dessiner toute la scène deux fois : une vitre ordinaire fait pareil à l’œil */g.scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.28;m.depthWrite=false}});return g.scene}));
+const cache={};const modele=f=>cache[f]||(cache[f]=(TARD.test(f)?dedansVoulu:Promise.resolve()).then(()=>GL.loadAsync('m/'+f+'.glb')).then(g=>{g.scene.updateMatrixWorld(true);/* une vitre « réfractante » force la carte graphique à dessiner toute la scène deux fois : une vitre ordinaire fait pareil à l’œil */g.scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.28;m.depthWrite=false}});return g.scene}));
 /* pose un modèle : largeur (ou hauteur) voulue, centré, le dessous à y */
 function poser(p,f,{l,h,y=0,x=0,z=0,ry=0,dos=false,reserve}){const boiteR=reserve&&new THREE.Mesh(new THREE.BoxGeometry(...reserve),new THREE.MeshBasicMaterial({visible:false}));
  if(boiteR){boiteR.position.set(x,y+reserve[1]/2,z+(dos?reserve[2]/2:0));p.add(boiteR)}
@@ -317,4 +318,4 @@ function etoffer(o){const m=o.material;if(!m?.isMeshStandardMaterial||m.map||m.n
  if(!couleurs[cle]){m.color.getHSL(hsl,THREE.SRGBColorSpace);const brun=hsl.h>.04&&hsl.h<.12&&hsl.s>.25&&hsl.l>.15&&hsl.l<.56;if(brun)couleurs[cle]=bois('#'+cle,{roughness:.65});else{const n=m.clone();n.normalMap=bruitN;n.normalScale.set(.12,.12);couleurs[cle]=n}}o.material=couleurs[cle]}
 for(const cle in defs){if(faits.has(cle))continue;const fab=defs[cle].fab;if(!fab)continue;defs[cle].fab=(p,t)=>{fab(p,t);p.traverse(o=>{if(o.isMesh)etoffer(o)})}}
 
-return{majSapins,sapinsLOD:LOD,fusionner,epinettes,decorDehors,decorDedans,petit,poser,modele,remplace,roche,boite,cyl,boule,bois,std,noirMat}}
+return{laisserDedans:()=>ouvre_(),majSapins,sapinsLOD:LOD,fusionner,epinettes,decorDehors,decorDedans,petit,poser,modele,remplace,roche,boite,cyl,boule,bois,std,noirMat}}

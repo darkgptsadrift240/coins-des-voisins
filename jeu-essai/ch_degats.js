@@ -1,6 +1,6 @@
 /* Ce que tes balles font au monde : un trou dans la terre, l’écorce qui éclate, la vitre qui fend pis qui tombe, un chaudron qui sonne en revolant. */
 import * as THREE from 'three';
-import {toile} from './tas.js?v=2612291808';
+import {toile} from './tas.js?v=2612291851';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,al=(a,b)=>a+Math.random()*(b-a),Z=new THREE.Vector3(0,0,1);
 /* la sorte, selon le nom de la matière touchée */
 export const sorteDeM=n=>/vitre|verre/.test(n)?'vitre':/metal|fonte|tole|alu|galva|inox|acier|fer/.test(n)?'metal':/pierre|beton|roche/.test(n)?'roche':/terre|sable|neige|sol/.test(n)?'terre':/laine|linge|papier|corde/.test(n)?'tissu':'bois';

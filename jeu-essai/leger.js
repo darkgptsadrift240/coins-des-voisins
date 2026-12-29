@@ -2,7 +2,7 @@
    Même jeu, mêmes places : juste les calculs que l’œil voit presque pas en moins (relief des matières, ombres lues 17 fois, reflets sur du mat).
    Le signal, c’est le type d’ombre « basic » : il change tout seul la recette de chaque matière. */
 import * as THREE from 'three';
-import {lisse} from './relief.js?v=2612291808';
+import {lisse} from './relief.js?v=2612291851';
 const MATS=new Set();let file=[],pret=false,R=null,compte=0;
 /* chaque matière passe ici quand elle se fabrique (relief.js) */
 export const inscrire=m=>{if(m&&!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};
@@ -10,7 +10,9 @@ export const NIV_LEGER=3;
 export const enLeger=()=>R?.shadowMap.type===THREE.BasicShadowMap;
 /* la première fois, la carte graphique doit fabriquer chaque matière : on la laisse faire en arrière, sans geler l’ordi. Après, c’est gardé. */
 let attend=0;export const enAttente=()=>attend>0;
-export async function matieresPretes(scene,cam,max=15000){if(!R?.compileAsync||!R.extensions.has('KHR_parallel_shader_compile'))return;attend++;try{const vue={traverse:f=>scene.traverseVisible(f),traverseVisible(){}};await Promise.race([R.compileAsync(vue,cam,scene),new Promise(r=>setTimeout(r,max))])}catch(e){console.warn('matières',e)}finally{attend--}}
+export async function matieresPretes(scene,cam,max=15000){if(!R?.compileAsync||!R.extensions.has('KHR_parallel_shader_compile'))return;attend++;try{const vue={traverse:f=>scene.traverseVisible(f),traverseVisible(){}};await Promise.race([R.compileAsync(vue,cam,scene),new Promise(r=>setTimeout(r,max))]);await imagesPretes(scene)}catch(e){console.warn('matières',e)}finally{attend--}}
+/* pareil pour les photos des matières : on les envoie par p’tits paquets, au lieu de toutes d’un coup à la première image */
+const CARTES=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','bumpMap','aoMap'];async function imagesPretes(scene){if(!R?.initTexture)return;const V=new Set();scene.traverseVisible(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material])for(const c of CARTES){const t=m?.[c];if(t?.isTexture&&t.image&&!t.isRenderTargetTexture&&!t.isCompressedTexture&&!t.isVideoTexture&&(t.image.complete!==false)&&t.version>0&&R.properties.get(t).__version!==t.version)V.add(t)}});let t0=performance.now();for(const t of V){try{R.initTexture(t)}catch(e){}if(performance.now()-t0>9){await new Promise(r=>setTimeout(r));t0=performance.now()}}}
 /* avant de créer l’image : la qualité gardée, ou bien ce qu’on devine de la carte graphique */
 export function depart(){let n=null;try{const q=JSON.parse(localStorage.getItem('chezmoi_qualite'));if(q)n=Number.isInteger(q.m)?q.m:q.n|0}catch(e){}const P=new URLSearchParams(location.search);
  if(n===null){try{const c=document.createElement('canvas').getContext('webgl2'),x=c?.getExtension('WEBGL_debug_renderer_info'),g=x?String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';c?.getExtension('WEBGL_lose_context')?.loseContext();if(/HD Graphics|GMA|Mali-[4GT]?[1-6]\d?\b|Adreno \(TM\) [3-5]\d\d|PowerVR|Radeon\(TM\) R[2-5]/i.test(g)){n=3;localStorage.setItem('chezmoi_qualite',JSON.stringify({m:'auto',n:3}))}}catch(e){}}

@@ -6895,13 +6895,13 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
         me.updatedAt = Date.now();
         const newPwd = document.getElementById("profile-new-password-input")?.value || "";
         if (newPwd.trim().length > 0) {
-          await setUserPassword(me, newPwd.trim(), true);
+          if ((await setUserPassword(me, newPwd.trim(), true)) === false) { saveState(); renderAll(); return; } // refusé : on laisse le message pis la fenêtre ouverte
         }
         saveState();
         document.getElementById("profile-modal")?.classList.add("hidden");
         document.getElementById("profile-modal")?.classList.remove("flex");
         renderAll();
-        showToast("Profil et photo enregistrés!");
+        showToast(newPwd.trim() ? "Nouveau mot de passe enregistré ✅" : "Profil et photo enregistrés!");
       });
 
       document.getElementById("open-admin-btn")?.addEventListener("click", () => {
@@ -14011,7 +14011,8 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   if(!nom||!mdp){dire("Écris ton nom et ton mot de passe.");return false}
   occupe=true;
   try{
-   const r=await auth("token?grant_type=password",{email:courriel(nom,porte),password:mdp});
+   let r=await auth("token?grant_type=password",{email:courriel(nom,porte),password:mdp});
+   if(r.status===400&&mdp!==mdp.trim()&&mdp.trim())r=await auth("token?grant_type=password",{email:courriel(nom,porte),password:mdp.trim()}); // un espace de trop au bout, comme quand on colle ou qu’on dicte
    if(!r.ok){
     if(r.status===400){try{rmStat("m")}catch(e){}}
     dire(r.status===400?"Nom ou mot de passe incorrect.":r.status===429?"⏳ Trop d’essais. Attends un peu.":"⏸️ La connexion est en pause pour le moment.");
@@ -14100,7 +14101,7 @@ html.mode-amis #al-zone,html.mode-amis #al-badge,html.mode-amis #contacts-view,h
   const moi=u.id===s.code;
   const r=moi?await auth("user",{password:clair},"PUT",s.a)
    :await appel("/rest/v1/rpc/mot_de_passe_temporaire",{methode:"POST",jeton:s.a,corps:{qui:u.id,nouveau:clair}});
-  if(!r.ok){if(moi){dire("⚠️ Ton mot de passe n’a pas été changé. Réessaie.");return}dire("⚠️ Mot de passe temporaire refusé.");throw new Error("refus")}
+  if(!r.ok){if(moi){const e=await r.json().catch(()=>({})),c=String(e.error_code||e.msg||"");dire(/same_password|different from/i.test(c)?"⚠️ C’est déjà ton mot de passe. Choisis-en un autre si tu veux le changer.":/weak/i.test(c)?"⚠️ Mot de passe trop facile : pas changé. Mets-en un plus long.":"⚠️ Ton mot de passe n’a pas été changé. Réessaie.");return false}dire("⚠️ Mot de passe temporaire refusé.");throw new Error("refus")}
   delete u.password;delete u.pwHash;delete u.pwSalt;delete u.pwIter;delete u.tmpPw;
  };
  window.auditWeakPasswords=async function(){return actif()?[]:audit0.apply(this,arguments)};
