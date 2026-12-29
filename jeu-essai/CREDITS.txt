@@ -160,3 +160,9 @@ Vrais sons enregistrés (domaine public, CC0), découpés, ajustés et regroupé
 - Pas, herbe, vitre, métal, planches, portes, chaudrons : « Impact Sounds » et « RPG Audio » de Kenney (kenney.nl)
 - OpenGameArt.org : qubodup (pas dans la neige, avec Corsica_S ; portes, feuilles sèches, bois qui craque avec Independent.nu, grondements), TinyWorlds (pas sur le bois, les feuilles, la vase, le gravier), mikeask (plancher de bois), laleksic (portes et planchers qui grincent, allumette), w.forster.1 (penture), AntumDeluge (ours, feu), PagDev (foyer), bonebrah (grondement), fvcalderan (hache)
 - Carabines et fusils : « The Free Firearm Sound Library », Ben Jaszczak, Brian Nelson, Kevin Heras et Matthew Nanney (Still North Media), CC0
+
+Mécano du lift : un personnage de la bibliothèque Microsoft Rocketbox (licence MIT), déjà créditée plus haut, rhabillé par nous. Son fusil à impact, les boulons à visser et les démos : faits maison.
+La tôle qui plie : notre propre calcul (positions liées par des ressorts, méthode « position based dynamics »), aucun code ni modèle d’un autre jeu.
+Potager, serre, kiosque, épouvantail, chalet, remorque, cabane à sucre et leurs sons de marteau : dessinés et fabriqués ici.
+Terrains à vendre, maisons à livrer et places de la cabane : choisis au hasard sur la carte, © les contributeurs d’OpenStreetMap (ODbL). Lots et clients inventés.
+Petits films de l’écran de départ (demos/) : tournés dans le jeu lui-même.

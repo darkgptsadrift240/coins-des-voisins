@@ -1,7 +1,7 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Vrais sons enregistrés (vraissons.js) ; fabriqués ici tant qu’ils sont pas arrivés. */
-import {vrais} from './vraissons.js?v=2612290940';
-import {boiteDe,siegeDe} from './carrosses.js?v=2612290940';
-import {sonsDeChar} from './sons.js?v=2612290940';
+import {vrais} from './vraissons.js?v=2612291143';
+import {boiteDe,siegeDe} from './carrosses.js?v=2612291143';
+import {sonsDeChar} from './sons.js?v=2612291143';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -147,7 +147,7 @@ bLit.onclick=coucher;
 function reveiller(){if(!dodo)return;const couche=dodo.etape==='couche'||dodo.etape==='dort',P=persos.dedans,lit=trouverLit();scenes.dedans.remove(couverte);P.g.rotation.x=0;nuit(false);voile.style.display='none';
  if(!couche){dodo=null;return}
  if(lit){const c=Math.cos(lit.rotation.y),s=Math.sin(lit.rotation.y);P.g.position.set(lit.position.x-c*1.15,0,lit.position.z+s*1.15)}else P.g.position.y=0;
- if(dodo.chien?.userData.int.userData.chien)dodo.chien.userData.int.userData.chien.dort=false;dodo=null;dire('Bon matin !')}
+ if(dodo.chien?.userData.int.userData.chien)dodo.chien.userData.int.userData.chien.dort=false;dodo=null;dire('Bon matin !');k.matin?.()}
 voile.querySelector('button').onclick=reveiller;
 /* toucher à un bouton d’en haut réveille (sauf la radio) */
 $('haut').addEventListener('click',e=>{const b=e.target.closest('button');if(dodo&&b&&b!==bLit&&!['bradio','bplus'].includes(b.id))reveiller()},true);

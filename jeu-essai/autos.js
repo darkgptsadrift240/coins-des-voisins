@@ -1,20 +1,21 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612290940';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612290940';
-import {surToit} from './toit.js?v=2612290940';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612290940';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612290940';
+import {plierRue} from './morceaux.js?v=2612291143';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612291143';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612291143';
+import {surToit} from './toit.js?v=2612291143';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612291143';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612291143';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612290940';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612291143';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612290940';
-import {chaleur} from './chaleur.js?v=2612290940';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612290940';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612290940';
-import {SAISON as SA_} from './terrain.js?v=2612290940';
-import {reel as reel_} from './specs.js?v=2612290940';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612290940';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612291143';
+import {chaleur} from './chaleur.js?v=2612291143';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612291143';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612291143';
+import {SAISON as SA_} from './terrain.js?v=2612291143';
+import {reel as reel_} from './specs.js?v=2612291143';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612291143';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -182,7 +183,7 @@ export function conduite(k){
    /* en tournant il prend plus de place : on l’éloigne jusqu’à ce que les tôles se touchent plus */
    const dedans=()=>[[-1,1],[-.5,1],[0,1],[.5,1],[1,1],[-1,0],[1,0],[-1,-1],[0,-1],[1,-1],[-1,.5],[1,.5]].some(([a,e])=>{const px=x+a*we*.9*c+e*l*.94*s,pz=z-a*we*.9*s+e*l*.94*c;return px>b.min.x&&px<b.max.x&&pz>b.min.z&&pz<b.max.z}),ux=dx/f*.05,uz=dz/f*.05;
    for(let i=0;i<14&&dedans();i++){const X=(b.min.x+b.max.x)/2+ux,Z=(b.min.z+b.max.z)/2+uz;if(!dansTerrain(X,Z))break;g.position.x+=ux;g.position.z+=uz;b.min.x+=ux;b.max.x+=ux;b.min.z+=uz;b.max.z+=uz}
-   if(vit>2.2&&bosseA<=0){dc=Math.max(dc,Math.min(1,vit/13));bosseA=.5;const q=Math.min(1,vit/13);auto.userData.int?.userData.usure?.cogner(touche[2],touche[3],q);if(vit>2.8)secouer(touche[2],touche[3],vit);const lx=(touche[0]-g.position.x),lz=(touche[1]-g.position.z),S=Math.sin(g.rotation.y),C=Math.cos(g.rotation.y),[w2,l2]=taille(g);g.userData.int?.userData.usure?.cogner(THREE.MathUtils.clamp((lx*C-lz*S)/w2,-1,1),THREE.MathUtils.clamp((lx*S+lz*C)/l2,-1,1),q*.8)}
+   if(vit>2.2&&bosseA<=0){dc=Math.max(dc,Math.min(1,vit/13));bosseA=.5;const q=Math.min(1,vit/13);auto.userData.int?.userData.usure?.cogner(touche[2],touche[3],q);if(!k.degats?.())plierRue(auto.userData.int,touche[2],touche[3],q);if(vit>2.8)secouer(touche[2],touche[3],vit);const lx=(touche[0]-g.position.x),lz=(touche[1]-g.position.z),S=Math.sin(g.rotation.y),C=Math.cos(g.rotation.y),[w2,l2]=taille(g);{const A_=THREE.MathUtils.clamp((lx*C-lz*S)/w2,-1,1),B_=THREE.MathUtils.clamp((lx*S+lz*C)/l2,-1,1);g.userData.int?.userData.usure?.cogner(A_,B_,q*.8);if(!k.degats?.())plierRue(g.userData.int,A_,B_,q*.8)}}
    v*=Math.max(0,1-dt*2.6);lat*=Math.max(0,1-dt*2.6);if(vit>4)v*=.82;return}}
 
  /* ---------- avancer sans rester pogné : on glisse le long de l’obstacle, pis si on est coincé pour vrai, on se fait dégager ---------- */
@@ -200,9 +201,9 @@ export function conduite(k){
   /* déjà collé : on laisse sortir */
   if(cogne(A.x,A.z,c0)&&dansTerrain(x,z)&&coince>.15){A.x=x;A.z=z;auto.rotation.y=cap;return true}
   if(l>1e-5)for(const e of essais){const s=Math.sin(e),c=Math.cos(e),nx=A.x+(dx*c+dz*s)*c,nz=A.z+(dz*c-dx*s)*c;for(const cc of[cap,c0,c0+Math.sign(e)*Math.min(.05,l*.35)*(v<0?-1:1)])if(!cogne(nx,nz,cc)){A.x=nx;A.z=nz;auto.rotation.y=cc;
-    /* frotter : on perd de la vitesse selon l’angle */const perte=Math.sin(Math.abs(e));if(touche&&fc*perte>1.6&&performance.now()>abT){abT=performance.now()+320;abimer(touche[0],touche[1],fc*perte*.8)}if(fc>4&&perte>.45)dc=Math.max(dc,Math.min(1,fc*perte/19));if(fc>3.5&&perte>.5&&touche){usure?.cogner(touche[0],touche[1],Math.min(1,fc*perte/15));if(fc*perte>3)secouer(touche[0],touche[1],fc*perte)}else if(fc>1.5)usure?.frotter?.(dt*fc*.12);const f=Math.max(0,1-perte*perte*dt*(3+fc*1.1));v*=f;lat*=f;return true}}
+    /* frotter : on perd de la vitesse selon l’angle */const perte=Math.sin(Math.abs(e));if(touche&&fc*perte>1.6&&performance.now()>abT){abT=performance.now()+320;abimer(touche[0],touche[1],fc*perte*.8)}if(fc>4&&perte>.45)dc=Math.max(dc,Math.min(1,fc*perte/19));if(fc>3.5&&perte>.5&&touche){usure?.cogner(touche[0],touche[1],Math.min(1,fc*perte/15));if(!k.degats?.())plierRue(auto.userData.int,touche[0],touche[1],Math.min(1,fc*perte/15),'mur');if(fc*perte>3)secouer(touche[0],touche[1],fc*perte)}else if(fc>1.5)usure?.frotter?.(dt*fc*.12);const f=Math.max(0,1-perte*perte*dt*(3+fc*1.1));v*=f;lat*=f;return true}}
   if(!cogne(A.x,A.z,cap))auto.rotation.y=cap;
-  if(touche&&fc>1.2)usure?.cogner(touche[0],touche[1],Math.min(1,fc/13));if(touche&&fc>2.8)secouer(touche[0],touche[1],fc);if(touche&&fc>1.4&&performance.now()>abT){abT=performance.now()+320;abimer(touche[0],touche[1],fc*1.08)}if(fc>2.5)choc=true;if(fc>1.2)dc=Math.max(dc,Math.min(1,fc/15));/* on rebondit pour vrai, pis on repart */v*=fc>2?(k.course?.()?-.12:-.32):0;lat=0;rot*=.3;glisse=false;return false}
+  if(touche&&fc>1.2){usure?.cogner(touche[0],touche[1],Math.min(1,fc/13));if(!k.degats?.())plierRue(auto.userData.int,touche[0],touche[1],Math.min(1,fc/13),'mur')}if(touche&&fc>2.8)secouer(touche[0],touche[1],fc);if(touche&&fc>1.4&&performance.now()>abT){abT=performance.now()+320;abimer(touche[0],touche[1],fc*1.08)}if(fc>2.5)choc=true;if(fc>1.2)dc=Math.max(dc,Math.min(1,fc/15));/* on rebondit pour vrai, pis on repart */v*=fc>2?(k.course?.()?-.12:-.32):0;lat=0;rot*=.3;glisse=false;return false}
  function degager(dt){/* gaz ou recul pesé, mais ça bouge pas : on trouve la place libre la plus proche */coince+=dt;if(coince<.8||!auto)return;const A=auto.position,c0=auto.rotation.y;
   if(coince<1.1||coince>1.3)for(let r=.45;r<4.2;r+=.15)for(let i=0;i<16;i++){const a=i/16*6.283+c0,x=A.x+Math.sin(a)*r,z=A.z+Math.cos(a)*r;for(const q of[0,.15,-.15,.35,-.35])if(dansTerrain(x,z)&&!cogne(x,z,c0+q)){A.x=x;A.z=z;auto.rotation.y=c0+q;coince=0;repere=null;v=0;return}}
   /* rien trouvé autour : on te remet sur la rue */if(coince>1.6)remettre()}

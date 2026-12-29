@@ -3,7 +3,11 @@ window.rmListeEssais=[
 {i:"dep",e:"🏁",t:"Avant de commencer",m:5,L:[
 ["dep1","Ton appareil","Écris ton nom en haut, pis choisis ordinateur, téléphone ou tablette.","Le reste se remplit tout seul."],
 ["dep2","Le son","Monte le son à moitié. Des écouteurs, c’est encore mieux.","T’entends la radio ou les bruits du jeu."],
-["dep3","Le Kodak","Dans le jeu, pèse sur le 📸 dans le coin.","La photo sort tout de suite, pis elle s’en va dans la liste."]]},
+["dep3","Le Kodak","Dans le jeu, pèse sur le 📸 dans le coin.","La photo sort tout de suite, pis elle s’en va dans la liste."],
+["dep4","L’écran de départ","Ouvre le jeu. Touche une des quatre grosses images, reviens, essaie les autres.","Tu sais quoi faire tout de suite, pis « Continuer où j’étais » te laisse tranquille.","baccueil"],
+["dep5","Quoi faire asteure ?","☰ Plus, « Quoi faire asteure ? ». Demande d’autres idées.","Trois idées que t’as pas faites, pis elles t’amènent à la bonne place.","bquoi"],
+["dep6","Les p’tites démos","Pèse sur un bouton du menu pour la première fois. Essaie « J’veux pus de démos ».","Un p’tit film te montre c’est quoi, pis il revient pas t’achaler."],
+["dep7","🎬 Regarder le jeu","Sur l’écran de départ, regarde le film au complet.","Les scènes s’enchaînent, tu peux passer."]]},
 {i:"sit",e:"🏘️",t:"Le site",m:40,L:[
 ["sit1","Entrer pis sortir","Connecte-toi, quitte, reviens.","Ça entre du premier coup, pis ça te dit clairement si le mot de passe est pas bon."],
 ["sit2","Le fil du quartier","Écris une publication avec une photo pis un émoticône. Commente-la. Efface-la.","Tout apparaît sans recharger la page, pis ça disparaît quand tu l’effaces."],
@@ -76,7 +80,7 @@ window.rmListeEssais=[
 ["con1","Embarquer pis partir","Embarque, démarre, pars, recule, débarque.","Le démarreur sonne vrai, le chauffeur est assis comme du monde."],
 ["con2","Toutes les vues du char","Dehors, capot, en dedans.","Le tableau de bord marche : vitesse, tours, essence."],
 ["con3","Trois sortes de char","Une p’tite traction, un gros V8, un pick-up.","Ils se conduisent pas pareil, pis ils sonnent pas pareil."],
-["con4","Accrocher quelque chose","Frappe un arbre à 30 pis à 80.","La tôle plie à la bonne place, le dessin des dommages est bon."],
+["con4","Accrocher quelque chose","Frappe un arbre à 30 pis à 80.","La tôle plie pour vrai, un peu plus chaque coup, le capot pis le moteur aussi."],
 ["con5","La manette","Branche une manette, conduis, marche.","Tous les boutons répondent.","bctrl"],
 ["con6","Le volant","Si t’as un volant : règle-le pis fais un tour.","Le volant force dans les courbes.","bvolant"],
 ["con7","Neige pis pluie","Conduis dans les deux.","Ça glisse plus, pis les essuie-glaces marchent."]]},
@@ -105,6 +109,21 @@ window.rmListeEssais=[
 ["jeu4","Soccer, basket, tennis, baseball","Joue à chacun.","La balle suit une vraie courbe."],
 ["jeu5","Le hockey","Fais une partie sur la patinoire.","Le gardien arrête pas tout."],
 ["jeu6","Les échecs dehors","Une partie à la table.","Les pièces tombent pas."]]},
+{i:"job",e:"💵",t:"Gagner sa vie",m:45,L:[
+["job1","Livrer de la poutine","☰ Plus, « Gagner sa vie », prends une livraison.","Le GPS t’amène à la bonne porte. Plus c’est chaud, plus le pourboire est gros.","bjob"],
+["job2","Vendre du bois de chauffage","Prends une corde de bois, va la livrer avec la remorque.","La remorque suit comme une vraie, même de reculons."],
+["job3","La ferraille","Va chercher la ferraille pis ramène-la.","Le poids se sent, l’argent arrive."],
+["job4","Gager sur une course","Gage des points, fais la course.","Tu gagnes, ça double. Tu perds, c’est parti."],
+["job6","Tirer mon char à la piste","Choisis un char pis une piste, amène-le sur la remorque.","La caméra recule, le char est vraiment dessus, pis tu pars la course avec."],
+["job5","La cabane à sucre","Au printemps, sur le rang : ramasse l’eau d’érable, bouille-la, mets-la en canne.","Le thermomètre monte, c’est prêt autour de 104, tu vends tes cannes."]]},
+{i:"jar",e:"🥕",t:"Potager pis terrains",m:60,L:[
+["jar1","Mon potager","✏️ Aménager, « 🥕 Jardin », mets un carré de potager. Approche, sème, arrose.","Le p’tit panneau te dit combien de temps il reste, ça pousse même quand t’es parti."],
+["jar2","La serre","Mets une serre, fais pousser des tomates en plein hiver.","Dehors la terre est gelée, dans la serre ça pousse."],
+["jar3","Ramasser pis vendre","Ramasse, ouvre « Mon panier », vends. Mets-en au kiosque, reviens plus tard.","L’argent est dans la canne du kiosque."],
+["jar4","Acheter un terrain","☰ Plus, « Mes terrains ». Vas-y, trouve la pancarte, achète.","La pancarte change, le terrain est à toi.","bterrain"],
+["jar5","Bâtir le chalet","Les six étapes, une par une. Change les couleurs.","Les morceaux arrivent un par un, tu peux entrer à la fin."],
+["jar6","Vivre au chalet","Allume le poêle, ferme la lumière, dors.","La caméra reste en dedans avec toi, la fumée sort de la cheminée."],
+["jar7","Placer mes affaires","« Aménager mon terrain » : ajoute, tourne, déplace, enlève.","Tout est encore là quand tu reviens."]]},
 {i:"dro",e:"🛸",t:"Le drone",m:10,L:[
 ["dro1","Voler","☰ Plus, « Mon drone ». Monte, avance, tourne, tout en même temps.","Il répond à la manette, au clavier, à la souris pis au doigt.","bdrone"],
 ["dro2","Regarder pis revenir","Change de vue, prends une photo, pèse « Revenir ».","Il revient tout seul dans ta main."],
@@ -134,7 +153,9 @@ window.rmListeEssais=[
 {i:"gar",e:"🔧",t:"Le gros garage",m:75,p:1,L:[
 ["gar1","Entrer dans le garage","Entre à pied, pis en char.","La porte ouvre, tous tes chars sont à leur place.","bmongarage"],
 ["gar2","Changer un char","Peinture, roues, moteur, pneus. Sauvegarde une version.","Les chevaux changent, la version revient quand tu la choisis."],
-["gar3","Le lift","Fais changer les pneus, les freins, l’huile, le moteur.","Tu vois chaque étape, le prix est bon."],
+["gar3","Le lift","Onglet Méca. Fais changer les pneus, les freins, l’huile, le moteur.","Le mécano marche jusqu’à la roue, dévisse, sort la pièce, met la neuve. Le prix est bon."],
+["gar9","Les démos du lift","Sur une pièce à 100 %, pèse « ▶️ Démo ». Essaie « Plus vite » pis « Passer ».","Tu vois la job au complet, pis ça coûte rien."],
+["gar10","Visser mes boulons","Mets « Je visse mes boulons » à oui, fais une roue. Remets à non après.","Tiens pour serrer, lâche dans le vert. « Laisse faire le mécano » marche n’importe quand."],
 ["gar4","Le dyno","Fais une passe avant, pis une après une grosse turbo.","La courbe monte, les chiffres ont de l’allure."],
 ["gar5","La peinture pis le lave-auto","Passe un char dans les deux.","La couleur est la bonne à la sortie."],
 ["gar6","La salle de montre pis le salon","Fais tourner un char, assis-toi.","Rien scintille."],
@@ -181,6 +202,8 @@ window.rmListeEssais=[
 ];
 /* pas besoin de tout refaire sur chaque appareil : si ça marche sur l'ordi, on refait juste ce qui peut être différent */
 window.rmEssaisPour={
-"téléphone":"dep1 dep2 dep3 sit1 sit2 sit3 sit6 sit12 sit15 rad1 rad5 rad8 rad11 sal5 mai1 mai2 mai3 mai5 mai12 vil1 vil2 vil16 con1 con4 pis1 pis8 pis9 hor1 jeu1 jeu2 par1 par3 obs1 obs5 gar1 gar3 cha1 cha4 cha6 cha7 cha12 tel1 tel2 tel3 tel4 tel5 fin2 fin3 fin4".split(" "),
-"mac":"dep1 dep2 dep3 sit1 sit3 rad1 rad5 rad8 mai1 mai2 mai5 vil1 con1 con5 pis1 pis8 par1 obs1 gar1 cha1 cha6 cha7 fin4".split(" ")};
+"téléphone":"dep1 dep2 dep3 dep4 dep6 sit1 sit2 sit3 sit6 sit12 sit15 rad1 rad5 rad8 rad11 sal5 mai1 mai2 mai3 mai5 mai12 vil1 vil2 vil16 con1 con4 pis1 pis8 pis9 hor1 jeu1 jeu2 par1 par3 obs1 obs5 gar1 gar3 gar10 job1 job5 jar1 jar4 jar7 cha1 cha4 cha6 cha7 cha12 tel1 tel2 tel3 tel4 tel5 fin2 fin3 fin4".split(" "),
+"mac":"dep1 dep2 dep3 dep4 sit1 sit3 rad1 rad5 rad8 mai1 mai2 mai5 vil1 con1 con5 pis1 pis8 par1 obs1 gar1 cha1 cha6 cha7 fin4".split(" ")};
 window.rmEssaisPour.tablette=window.rmEssaisPour["téléphone"];
+/* les p’tits films du jeu (jeu-essai/demos/) : quel film va avec quelle ligne de la liste */
+window.rmDemos={vil1:"village",vil14:"village",con4:"derby",pis1:"course",pis4:"course",pis8:"derby",pis9:"drift",hor1:"trail",jeu1:"golf",jeu2:"kayak",dro1:"drone",air1:"helico",par1:"party",par3:"party",obs1:"observatoire",mai4:"maison",mai5:"maison",gar3:"mecano",gar9:"mecano",job2:"remorque",job6:"remorque",job5:"sucre",cha15:"bucheron"};

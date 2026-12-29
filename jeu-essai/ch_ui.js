@@ -1,13 +1,13 @@
 /* L’habillage de « Chasse et survie » : le départ, ce que tu vois à l’écran, le sac, la carte, le feu, le camp, l’apprêt, les boutons du téléphone. */
-import {ARMES,FAMILLES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,genreDe} from './ch_armes.js?v=2612290940';
-import {ESPECES,SAISON_DE,jourDit} from './ch_especes.js?v=2612290940';
-import {LINGE,OBJETS} from './ch_corps.js?v=2612290940';
-import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612290940';
-import {APPRET,sorteAppret,RIEN,ARBRES} from './ch_savoir.js?v=2612290940';
-import {PETITS} from './ch_petits.js?v=2612290940';
-import {guideBois} from './ch_guide.js?v=2612290940';
-import {ecrans,GENRE} from './ch_planques.js?v=2612290940';
-import {CIEL,soleilDe,heureTxt} from './ch_jeu.js?v=2612290940';
+import {ARMES,FAMILLES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,genreDe} from './ch_armes.js?v=2612291143';
+import {ESPECES,SAISON_DE,jourDit} from './ch_especes.js?v=2612291143';
+import {LINGE,OBJETS} from './ch_corps.js?v=2612291143';
+import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612291143';
+import {APPRET,sorteAppret,RIEN,ARBRES} from './ch_savoir.js?v=2612291143';
+import {PETITS} from './ch_petits.js?v=2612291143';
+import {guideBois} from './ch_guide.js?v=2612291143';
+import {ecrans,GENRE} from './ch_planques.js?v=2612291143';
+import {CIEL,soleilDe,heureTxt} from './ch_jeu.js?v=2612291143';
 const el=(t,p,o={})=>{const e=document.createElement(t);for(const k in o)k==='css'?e.style.cssText=o[k]:k in e?e[k]=o[k]:e.setAttribute(k,o[k]);p?.append(e);return e},borne=(x,a,b)=>x<a?a:x>b?b:x;
 const CSS=`body.chasse>*:not(#chui):not(.chR):not(:has(.chR)):not(script):not(style){visibility:hidden!important}
 #chui{position:fixed;inset:0;z-index:2147480000;font:15px/1.4 system-ui,sans-serif;color:#f6eee0;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}#chui[hidden]{display:none}#chui .toile{position:absolute;inset:0;touch-action:none}#chui button{font:inherit;color:inherit}

@@ -1,25 +1,25 @@
 /* Le gros garage : une vraie salle où on entre à pied (ou en char). Tous les véhicules sont stationnés dedans, à leur place.
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612290940';
-import {editeur} from './livree.js?v=2612290940';
+import {tissu} from './housse.js?v=2612291143';
+import {editeur} from './livree.js?v=2612291143';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612290940';
-import {objet} from './proches.js?v=2612290940';
-import {matieres} from './lueur.js?v=2612290940';
-import {vitre,placer} from './regard.js?v=2612290940';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612290940';
-import {pieces,mettrePieces} from './bourse.js?v=2612290940';
-import {atelier as formes} from './trail.js?v=2612290940';
-import {coque} from './motoneige.js?v=2612290940';
-import {brasier} from './brasier.js?v=2612290940';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612290940';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612290940';
-import {chemin,conducteur} from './valet.js?v=2612290940';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612290940';
-import {PALETTE} from './atelier.js?v=2612290940';
-import {OX} from './quartier.js?v=2612290940';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612290940';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612291143';
+import {objet} from './proches.js?v=2612291143';
+import {matieres} from './lueur.js?v=2612291143';
+import {vitre,placer} from './regard.js?v=2612291143';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612291143';
+import {pieces,mettrePieces} from './bourse.js?v=2612291143';
+import {atelier as formes} from './trail.js?v=2612291143';
+import {coque} from './motoneige.js?v=2612291143';
+import {brasier} from './brasier.js?v=2612291143';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612291143';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612291143';
+import {chemin,conducteur} from './valet.js?v=2612291143';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612291143';
+import {PALETTE} from './atelier.js?v=2612291143';
+import {OX} from './quartier.js?v=2612291143';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612291143';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,W=36,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,PI_=2.95,XI=8.3/* les îlots */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -233,7 +233,7 @@ body.ggmodif #haut,body.ggmodif #mini,body.ggmodif #zoom,body.ggmodif #tbar,body
   fiche:c=>{const f=courbes(c,regl(c),pieces(c)).f,X=maxi();return{nom:defs[c].nom.replace(/ \(.*/,''),genre:genreDe(c),version:nomVersion(c),moteur:moteurDe(c),hp:f.hp,t100:f.t100,barres:[['Puissance',f.hp/X.hp,f.hp+' ch'],['Couple',f.couple/X.couple,f.couple+' lb-pi'],['Légèreté',X.kg/f.kg,f.kg+' kg'],['Accélération',f.t100?X.t100/f.t100:.05,f.t100?String(f.t100).replace('.',',')+' s':'—'],['Pointe',f.vmax/X.vmax,f.vmax+' km/h'],['Tenue de route',f.g/X.g,String(f.g).replace('.',',')+' g'],['Freinage',f.frein?X.frein/f.frein:.3,f.frein?f.frein+' m':'—']].map(b=>b)}}});
  let maxi_=null;const maxi=()=>{if(maxi_)return maxi_;const X={hp:1,couple:1,kg:1e9,t100:1e9,vmax:1,g:.1,frein:1e9};for(const p of P){try{const f=courbes(p.cle,{},{}).f;X.hp=Math.max(X.hp,f.hp*1.6);X.couple=Math.max(X.couple,f.couple*1.4);if(f.kg)X.kg=Math.min(X.kg,Math.max(700,f.kg));if(f.t100)X.t100=Math.min(X.t100,f.t100);X.vmax=Math.max(X.vmax,f.vmax*1.1);X.g=Math.max(X.g,f.g*1.1);if(f.frein)X.frein=Math.min(X.frein,f.frein)}catch(e){}}return maxi_=X};
  const teinteE=v=>v>.65?'#7fe0a0':v>.4?'#ffcf5a':v>.2?'#ff9d5c':'#ff6b5a';
- const ME=mecanique({LI:()=>LI,nom:c=>defs[c]?.nom?.replace(/ \(.*/,'')||'',X0,et:()=>et,son:q=>k.son(q),dire,ding:()=>k.ding?.(),rafraichir:()=>{if(modif)peindre()},apres:c=>{fiches(c);k.sauver()},vue:(a,e,d)=>{orb.ba=orb.a+ang(a+(LI?.p?.cap||0)-orb.a);orb.be=e;orb.bd=d;k.son('lift')}});
+ const ME=mecanique({LI:()=>LI,nom:c=>defs[c]?.nom?.replace(/ \(.*/,'')||'',X0,et:()=>et,son:q=>k.son(q),dire,ding:()=>k.ding?.(),gagner:n=>k.gagner?.(n),rafraichir:()=>{if(modif)peindre()},apres:c=>{fiches(c);k.sauver()},vue:(a,e,d)=>{orb.ba=orb.a+ang(a+(LI?.p?.cap||0)-orb.a);orb.be=e;orb.bd=d;k.son('lift')}});
  const minute=t=>{const m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0').replace('.',',')};
  /* l’essai libre : on embarque, on s’en va, pis on revient à la même place avec le temps */
  async function partirEssai(p,id){if(occ||visite)return;const v=nomVersion(p.cle);await embarquer(p,true);for(let i=0;i<60&&!k.auto();i++)await new Promise(r=>setTimeout(r,60));if(!k.auto())return;k.essai.partir(p.cle,id,v)}
@@ -252,9 +252,10 @@ body.ggmodif #haut,body.ggmodif #mini,body.ggmodif #zoom,body.ggmodif #tbar,body
   else if(page==='rep'){const sur=LI?.p===p,j=LI?.job,mj=ME.actif(),occupe=!!(j||mj),eg=etatGeneral(cle),L=listeMeca(cle),us=usures(cle)[0]?.etat?.();
    {const h=el('div',null,'eg');h.append(el('b','État mécanique'),el('strong',eg+' %'));h.lastChild.style.color=teinteE(eg/100);c.append(h)}
    if(!sur){c.append(el('div','Monte-le sur le lift : tu vois en dessous, tu démontes, tu remplaces.'));const b=el('button','⬆️ Le mettre sur le lift','gros');b.id='glift';b.onclick=()=>monterLift(p);c.append(b)}
-   if(occupe){const b=el('div',null,'barre'),i_=el('i');i_.style.width='0%';i_.id='gavance';b.append(i_);c.append(el('div',mj?mj.q.e+' '+mj.q.n+' : je démonte, je remplace, je revisse…'+(ME.reste()?' (encore '+ME.reste()+' après)':''):'⏳ Ça travaille…'),b)}
-   const faire=f=>{if(sur)f();else monterLift(p).then(()=>setTimeout(f,700))},T=el('div',null,'pm');for(const q of L){const u=usureM(cle,q.k),v=Math.round((1-u)*100),r_=el('div',null,'pi'),n=el('span',q.e+' '+q.n),ba=el('div',null,'barre'),i_=el('i'),pc=el('em',v+' %'),b=el('button',u<.02?'Neuf':'Changer');i_.style.width=v+'%';i_.style.background=teinteE(1-u);ba.append(i_);pc.style.color=teinteE(1-u);b.dataset.piece=q.k;b.disabled=occupe||u<.02;b.onclick=()=>faire(()=>ME.changer(p,q.k));r_.append(n,b,ba,pc);T.append(r_)}c.append(T);
+   if(occupe){const b=el('div',null,'barre'),i_=el('i');i_.style.width='0%';i_.id='gavance';b.append(i_);c.append(el('div',mj?mj.q.e+' '+mj.q.n+' : je démonte, je remplace, je revisse…'+(ME.reste()?' (encore '+ME.reste()+' après)':''):'⏳ Ça travaille…'),b);if(mj){const l=el('div',null,'li'),v=el('button',ME.rapide?'🐢 Vitesse normale':'⏩ Plus vite'),x=el('button','⏭️ Passer');v.id='gvite';x.id='gpasser';v.onclick=()=>{ME.vite();v.textContent=ME.rapide?'🐢 Vitesse normale':'⏩ Plus vite'};x.onclick=()=>ME.passer();l.append(v,x);c.append(l)}}
+   const faire=f=>{if(sur)f();else monterLift(p).then(()=>setTimeout(f,700))},T=el('div',null,'pm');for(const q of L){const u=usureM(cle,q.k),v=Math.round((1-u)*100),r_=el('div',null,'pi'),n=el('span',q.e+' '+q.n),ba=el('div',null,'barre'),i_=el('i'),pc=el('em',v+' %'),b=el('button',u<.02?'▶️ Démo':'Changer');if(u<.02)b.title='Pièce neuve : regarde le mécano faire, gratuit';i_.style.width=v+'%';i_.style.background=teinteE(1-u);ba.append(i_);pc.style.color=teinteE(1-u);b.dataset.piece=q.k;b.disabled=occupe;b.onclick=()=>faire(()=>u<.02?ME.demo(p,q.k):ME.changer(p,q.k));r_.append(n,b,ba,pc);T.append(r_)}c.append(T);
    const use=L.filter(q=>usureM(cle,q.k)>.35).map(q=>q.k),g_=el('div',null,'li'),bt=(n,id,ok_,f)=>{const b=el('button',n);b.id=id;b.disabled=occupe||!ok_;b.onclick=()=>faire(f);g_.append(b)};bt('🔧 Changer ce qui est usé'+(use.length?' ('+use.length+')':''),'gruse',use.length,()=>ME.toutChanger(p,use));bt('🔨 Débosseler et peinturer'+(us?.d?.length?' ('+us.d.length+')':''),'grtol',true,()=>travailler('tole'));bt('🧽 Laver ici','grlav',true,()=>travailler('laver'));bt('✨ Tout remettre à neuf','grtout',true,()=>travailler('tout'));c.append(g_);
+   {const l=el('div',null,'li'),b=el('button',ME.moi?'🔩 Je visse mes boulons : oui':'🔩 Je visse mes boulons : non',ME.moi?'on':'');b.id='gmoi';b.title='Pour les roues, les freins pis la suspension';b.onclick=()=>{ME.moiMeme(!ME.moi);peindre()};l.append(b);c.append(l)}
    c.append(el('div','L’usure se sent au volant quand une pièce passe en bas de 65 % : moins de chevaux, moins de freins ou moins d’adhérence.'));
    if(sur){const l=el('div',null,'li'),u=el('button',LI.but>.3?'⬇️ Descendre le lift':'⬆️ Monter le lift');u.id='gliftb';u.disabled=occupe;u.onclick=()=>{LI.but=LI.but>.3?0:1.55;k.son('lift');peindre()};const x=el('button','🅿️ Le remettre à sa place');x.id='gliftx';x.disabled=occupe;x.onclick=()=>remettre(p);l.append(u,x);c.append(l)}}
   else if(page==='essai'){const L=k.essai?.lieux(cle)||[],H=lireJ('chezmoi_essais',{})[cle]||[];c.append(el('div','Choisis où tu veux l’essayer. Il part tel quel, avec les réglages que t’as là. Quand t’as fini, « Retour au garage » te ramène ici.'));const g_=el('div',null,'li2');for(const[id,n,s,ch]of L){const b=el('button');b.dataset.essai=id;b.append(el('b',n),el('small',s));if(ch)b.append(el('em',ch));b.onclick=()=>partirEssai(p,id);g_.append(b)}c.append(g_);
