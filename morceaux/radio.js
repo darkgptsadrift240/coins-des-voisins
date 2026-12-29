@@ -2,7 +2,7 @@
 (function(){
 const MIN=88,MAX=108,NB=32,$=id=>document.getElementById("rd-"+id),DEMO=!!window.RADIO_DEMO;
 const SERVERS=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info"];
-const PATH="/json/stations/search?countrycode=CA&state=quebec&hidebroken=true&order=clickcount&reversed=true&limit=400";
+const PATH="/json/stations/search?countrycode=CA&state=quebec&hidebroken=true&order=clickcount&reverse=true&limit=400";
 const ALIAS=[[/ckoi/i,96.9,"mtl"],[/rouge/i,107.3,"mtl"],[/\bchoi\b|radio x/i,98.1,"qc"],[/fm\s?93/i,93.3,"qc"]];
 const CITY={mtl:[45.50,-73.57],qc:[46.81,-71.21]};
 const DEMOS=[{n:"CKOI",f:96.9,s:220,r:"mtl",tg:["hip hop","pop"]},{n:"98,5 FM",f:98.5,s:262,r:"mtl",tg:["talk","news"]},{n:"Rouge FM",f:107.3,s:196,r:"mtl",tg:["pop"]},{n:"Énergie",f:94.3,s:330,r:"mtl"},{n:"ICI Musique",f:100.7,s:247,r:"mtl",tg:["classical","jazz"]},{n:"FM93",f:93.3,s:294,r:"qc"},{n:"CHOI Radio X",f:98.1,s:175,r:"qc",tg:["rock"]}];
@@ -72,7 +72,7 @@ async function load(){
  }catch(e){}}
  return[]}
 async function genFetch(b,tag,exact,byName){const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
- const r=await fetch(b+"/json/stations/search?"+(byName?"name=":"tag=")+encodeURIComponent(tag)+(byName?"":"&tagExact="+(exact?"true":"false"))+"&hidebroken=true&order=clickcount&reversed=true&limit=80",{signal:ctl.signal});return r.ok?r.json():[]}
+ const r=await fetch(b+"/json/stations/search?"+(byName?"name=":"tag=")+encodeURIComponent(tag)+(byName?"":"&tagExact="+(exact?"true":"false"))+"&hidebroken=true&order=clickcount&reverse=true&limit=80",{signal:ctl.signal});return r.ok?r.json():[]}
 async function loadGenre(tag,loose){const art=!!ARTLAB[tag],key="rm_genre_v1_"+(art?"a":"")+(loose?"~":"")+tag;
  try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.ts<864e5&&c.l.length)return c.l}catch(e){}
  if(DEMO){const base=tag.length*37;return[1,2,3,4,5].map(i=>({n:tag.toUpperCase()+" Radio "+i,f:null,s:150+((base+i*53)%220),u:"demo:"+tag+i,r:"gen",g:tag}))}
@@ -816,6 +816,9 @@ function platBtn(){plt.forEach(p=>{const d=decks[p.i],k=scKind(d),w=p.el.parentE
  const end=e=>{if(e.pointerId!==id)return;clearTimeout(tm);id=null;if(go){go=false;z.classList.remove("dn");scEnd(i)}};
  z.addEventListener("pointerup",end);z.addEventListener("pointercancel",end);z.addEventListener("lostpointercapture",end);
  z.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();if(scBegin(i,null)){scMove(i,e.key==="ArrowRight"?.18:-.18);setTimeout(()=>{if(id===null)scEnd(i)},260)}else scNon(i)})});
+/* le globe (morceaux/globe.js) passe par ici pour jouer un poste */
+window.rmRadioPoste={jouer(p){let s=allSt().find(e=>e.u===p.u);if(!s){s={n:p.n,f:null,u:p.u,r:"gen",g:"monde",tg:[]};extras.push(s)}if(!on){$("power").click();clearTimeout(dwellT);dwellT=null}if(!on)return"avis";if(uiMode==="adv")loadDeck(decks[tgt],s,false);else simpPlay(s);return"ok"},
+ etat(){const d=decks.find(d=>d.st&&d.st===decks[audible()].st)||decks[0],s=d.st;return s&&on?{u:s.u,n:s.n,ok:!!d.ok,panne:!!d.bad}:{}},arreter(){const d=decks[audible()];if(d&&d.st)stopDeck(d,true);renderDecks()},favoris:()=>favs(),favori(p){let s=allSt().find(e=>e.u===p.u)||{n:p.n,f:null,u:p.u,r:"gen",g:"monde",tg:[]};toggleFav(s.n,s)}};
 window.__radioScratch={prep:()=>{if(ctx){scLoad();decks.forEach(d=>{if(loc(d))scPrep(d)})}},etat:()=>[0,1].map(i=>({kind:scKind(decks[i]),on:!!(decks[i].sc&&decks[i].sc.on),pos:decks[i].sc?decks[i].sc.pos:0,sg:decks[i].sg?decks[i].sg.gain.value:null,niv:decks[i].an?(()=>{const f=new Float32Array(decks[i].an.fftSize);decks[i].an.getFloatTimeDomainData(f);return Math.round(Math.sqrt(f.reduce((t,x)=>t+x*x,0)/f.length)*1000)/1000})():null}))};
 function platUpd(){platBtn();plt.forEach(p=>{const d=decks[p.i],sp=!!(d.st&&live(d)&&!d.paused),tx=!d.st?"Pas de musique ici":d.cued?"Musique en attente":loc(d)?"Vrai scratch · "+d.st.n.slice(0,16):scKind(d)?"Vrai scratch · "+d.st.n.slice(0,16):d.mode==="cors"?"Presque prêt…":"Ce poste : bruit seulement",m=tx+"|"+sp;
  if(m===p.memo)return;p.memo=m;$("pld"+p.i).textContent=tx;p.el.classList.toggle("on",sp)})}
