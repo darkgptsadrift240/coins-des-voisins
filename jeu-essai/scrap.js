@@ -3,10 +3,10 @@
    B, chemin du Lac-des-Roches : les vieux modèles en tas, la presse, la ferraille.
    Contours © les contributeurs d’OpenStreetMap ; les noms sont inventés, l’aménagement est à nous. */
 import * as THREE from 'three';
-import {matiere} from './parcs.js?v=2612291143';
-import {neiger} from './ponts.js?v=2612291143';
-import {terreBattue,bosse} from './solcour.js?v=2612291143';
-import {matieresCour,batisse,grange,poteauxPorte,plateforme,porteChar,presse,benne,conteneur,depot,rack,cloture,barriere,panneau,grueBas,TRAVEE,ETAGE} from './coupieces.js?v=2612291143';
+import {matiere} from './parcs.js?v=2612291305';
+import {neiger} from './ponts.js?v=2612291305';
+import {terreBattue,bosse} from './solcour.js?v=2612291305';
+import {matieresCour,batisse,grange,poteauxPorte,plateforme,porteChar,presse,benne,conteneur,depot,rack,cloture,barriere,panneau,grueBas,TRAVEE,ETAGE} from './coupieces.js?v=2612291305';
 const PI=Math.PI;
 /* le repère d’une cour : u, v le long de ses rangées */
 const repere=t=>{const s=Math.sin(t),c=Math.cos(t);return(u,v)=>[u*c+v*s,-u*s+v*c]};

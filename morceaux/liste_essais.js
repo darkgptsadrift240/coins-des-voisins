@@ -150,6 +150,20 @@ window.rmListeEssais=[
 ["obs3","Le guide du ciel","Ouvre 📍 Guide pour mon vrai télescope.","Il propose juste des affaires visibles ce soir.","bscope"],
 ["obs4","Le guide de la nature","Ouvre-le dans le bois pis au bord de l’eau.","Les espèces sont celles de la place."],
 ["obs5","Mode photo","Prends une belle photo.","Elle se télécharge, pis elle est nette.","bphoto"]]},
+{i:"his",e:"✉️",t:"L’histoire de mon oncle Réal",m:40,p:1,L:[
+["his1","Chapitre 1, au complet","☰ Plus, « L’histoire de mon oncle Réal ». Joue-le d’un bout à l’autre.","Tu sais toujours quoi faire, pis c’est drôle.","bhist"],
+["his2","Les voix de l’ordi","Pendant qu’un personnage parle, pèse sur « Voix ».","L’ordi lit les répliques à voix haute."],
+["his3","La poursuite","Sème les Grondin jusqu’au garage à Manon.","C’est tendu, mais ça se gagne en dedans de deux ou trois essais."],
+["his4","Mettre sur pause","Arrête en plein milieu, ferme le jeu, reviens.","L’histoire reprend à la même place."],
+["his5","Chapitre 2, au printemps","La cabane à sucre, la grange grise, pis la remorque jusque chez Manon.","Tu trouves la grange avec ton nez, pis la Grise suit bien dans la remorque.","bhist"],
+["his6","Chapitre 3, l’été","Le golf, la danse au party, la rivière, pis serrer la culasse.","Tout s’enchaîne, pis la Grise part.","bhist"],
+["his7","Le studio de voix","Dans la fenêtre de l’histoire : « Faire les voix des personnages ». Enregistre deux ou trois répliques.","Ta voix est claire, pis le jeu la joue à la place de l’ordi."]]},
+{i:"vx",e:"🎧",t:"Se parler au casque",m:15,L:[
+["vx1","Essayer ton micro","☰ Plus, « Se parler au casque », pis « Essayer mon micro ».","Tu t’entends clairement.","bvoix"],
+["vx2","Jaser à deux","Embarquez tous les deux, un à côté de l’autre dans le jeu.","Vous vous entendez bien, sans écho."],
+["vx3","S’éloigner","Marche jusqu’à l’autre bout de la rue en jasant.","La voix baisse, pis elle s’éteint. Elle vient du bon bord."],
+["vx4","Le walkie-talkie","Un des deux s’en va en char. Tiens J, ou le bouton 📻, pis parle.","L’autre t’entend de loin, avec un son de radio."],
+["vx5","Tenir pour parler","Choisis « Tenir pour parler », pis tiens Y.","On t’entend juste quand tu tiens la touche."]]},
 {i:"gar",e:"🔧",t:"Le gros garage",m:75,p:1,L:[
 ["gar1","Entrer dans le garage","Entre à pied, pis en char.","La porte ouvre, tous tes chars sont à leur place.","bmongarage"],
 ["gar2","Changer un char","Peinture, roues, moteur, pneus. Sauvegarde une version.","Les chevaux changent, la version revient quand tu la choisis."],

@@ -165,4 +165,5 @@ Mécano du lift : un personnage de la bibliothèque Microsoft Rocketbox (licence
 La tôle qui plie : notre propre calcul (positions liées par des ressorts, méthode « position based dynamics »), aucun code ni modèle d’un autre jeu.
 Potager, serre, kiosque, épouvantail, chalet, remorque, cabane à sucre et leurs sons de marteau : dessinés et fabriqués ici.
 Terrains à vendre, maisons à livrer et places de la cabane : choisis au hasard sur la carte, © les contributeurs d’OpenStreetMap (ODbL). Lots et clients inventés.
+Histoire « Les cinq enveloppes de mon oncle Réal » : personnages, dialogues, lettres, photos dessinées et poursuite inventés et faits ici.
 Petits films de l’écran de départ (demos/) : tournés dans le jeu lui-même.
