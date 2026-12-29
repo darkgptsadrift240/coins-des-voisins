@@ -1,9 +1,9 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612291749';
-import {SAISON} from './terrain.js?v=2612291749';
-import {noel} from './saison.js?v=2612291749';
+import {hauteur} from './relief.js?v=2612291808';
+import {SAISON} from './terrain.js?v=2612291808';
+import {noel} from './saison.js?v=2612291808';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -164,7 +164,7 @@ export function village(k){
  /* ---------- les montagnes tout autour : trois crêtes, chacune un peu plus pâle ---------- */
  let monts=null;
  function montagnes(){monts=new THREE.Group();const t=new THREE.TextureLoader().load('m/monts.webp');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.anisotropy=4;/* des Laurentides boisées, peintes arbre par arbre : un seul grand cylindre autour de toi */
-  const g=new THREE.CylinderGeometry(186,186,44,96,1,true).translate(0,20.2,0),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,alphaTest:.42,fog:false,depthWrite:false,depthTest:false,side:THREE.BackSide,toneMapped:false}));m.renderOrder=-10;m.frustumCulled=false;m.userData.r=186;monts.add(m);
+  const g=new THREE.CylinderGeometry(186,186,44,96,1,true).translate(0,20.2,0),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,alphaTest:.42,fog:false,depthWrite:false,side:THREE.BackSide,toneMapped:false}));m.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z=gl_Position.w*.99999;')};m.material.customProgramCacheKey=()=>'monts';m.renderOrder=12;m.frustumCulled=false;m.userData.r=186;monts.add(m);
   monts.visible=false;k.scene.add(monts)}
 
  /* ---------- la fumée des cheminées ---------- */
