@@ -1,9 +1,9 @@
 /* Les trésors de grange : cinq vieilles granges perdues le long des rangs, un char oublié sous une bâche dans chacune.
    Emplacements choisis tout seuls d’après la carte (© les contributeurs d’OpenStreetMap) : du plat, loin des maisons pis de l’eau. Les granges sont inventées. */
 import * as THREE from 'three';
-import {SAISON,eauA} from './terrain.js?v=2612281921';
-import {matiere} from './parcs.js?v=2612281921';
-import {tissu} from './housse.js?v=2612281921';
+import {SAISON,eauA} from './terrain.js?v=2612281938';
+import {matiere} from './parcs.js?v=2612281938';
+import {tissu} from './housse.js?v=2612281938';
 const PI=Math.PI,W=8.4,L=11,H=3.25,CLE='chezmoi_granges';
 /* ce qui dort là-dedans : le char, sa vieille couleur, l’histoire */
 export const TRESORS=[{c:'turbo',r:{pc:0x8a7f62+1,pf:2},h:'Une Turbo 75 qui a pas vu la lumière depuis 1989. Le bonhomme la gardait « pour sa retraite ».'},{c:'coupe',r:{pc:0x5d2f2a+1,pf:2},h:'Un gros coupé V8, les quatre pneus à terre. La souris a fait son nid dans la boîte à gants.'},{c:'motoancienne',r:{pc:0x6d6a2e+1,pf:2},h:'Une vieille motoneige qui sent encore le deux-temps. Le siège est fendu, la courroie est bonne.'},{c:'trail_quatrevents',r:{pc:0x4d5a45+1,pf:2},h:'Un Quatre-Vents qui servait à sortir le bois. Y’a encore de la bouette de 1996 dessous.'},{c:'glisse',r:{pc:0x7a7f86+1,pf:2},h:'Une Glisse 240 achetée neuve, roulée deux étés, pis oubliée après une chicane de famille.'}];
