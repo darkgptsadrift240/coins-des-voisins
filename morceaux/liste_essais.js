@@ -157,7 +157,14 @@ window.rmListeEssais=[
 ["his4","Mettre sur pause","Arrête en plein milieu, ferme le jeu, reviens.","L’histoire reprend à la même place."],
 ["his5","Chapitre 2, au printemps","La cabane à sucre, la grange grise, pis la remorque jusque chez Manon.","Tu trouves la grange avec ton nez, pis la Grise suit bien dans la remorque.","bhist"],
 ["his6","Chapitre 3, l’été","Le golf, la danse au party, la rivière, pis serrer la culasse.","Tout s’enchaîne, pis la Grise part.","bhist"],
-["his7","Le studio de voix","Dans la fenêtre de l’histoire : « Faire les voix des personnages ». Enregistre deux ou trois répliques.","Ta voix est claire, pis le jeu la joue à la place de l’ordi."]]},
+["his7","Le studio de voix","Dans la fenêtre de l’histoire : « Faire les voix des personnages ». Enregistre deux ou trois répliques.","Ta voix est claire, pis le jeu la joue à la place de l’ordi."],
+["his8","Chapitre 4, l’automne","Trois jours au camp : le poêle, l’orignal, pis les trois coups de sifflet dans la nuit.","L’orignal sort de l’eau en avant de toi, pis Marcel se rend au camp avant de geler.","bhist"],
+["his9","Chapitre 5, le derby","Recule tout le temps, pis va manger chez Ti-Gus.","Tu ris à une place, pis t’as la gorge serrée à une autre.","bhist"],
+["his10","Sortir la Grise","Après le chapitre 5, dans la fenêtre de l’histoire : « Sortir la Grise ».","Elle arrive à côté de toi avec son 14.","bhist"]]},
+{i:"ang",e:"🌐",t:"Le jeu en anglais",m:15,L:[
+["ang1","Passer en anglais","☰ Plus, Réglages, « English ».","Le jeu repart en anglais."],
+["ang2","Se promener dans les menus","Ouvre tes menus préférés, fais une course, parle à du monde.","Tout se lit bien en anglais. Les pancartes du village restent en français, c’est voulu."],
+["ang3","Revenir en français","Même place, « Français ».","Tout redevient comme avant, tes points pis tes chars avec."]]},
 {i:"vx",e:"🎧",t:"Se parler au casque",m:15,L:[
 ["vx1","Essayer ton micro","☰ Plus, « Se parler au casque », pis « Essayer mon micro ».","Tu t’entends clairement.","bvoix"],
 ["vx2","Jaser à deux","Embarquez tous les deux, un à côté de l’autre dans le jeu.","Vous vous entendez bien, sans écho."],

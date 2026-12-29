@@ -1,7 +1,7 @@
 /* Les édifices publics : l’hôtel de ville avec son portique, son horloge pis son clocheton, pis des vraies fenêtres habitées
    (rideaux dans une résidence, dessins d’enfants dans une garderie, stores dans un bureau). Tout est inventé : aucun vrai édifice copié. */
 import * as THREE from 'three';
-import {matiere as m,toile,ecrit} from './tas.js?v=2612291305';
+import {matiere as m,toile,ecrit} from './tas.js?v=2612291518';
 const PI=Math.PI;
 /* une pierre de taille pâle (la même photo de béton, éclaircie) */
 let pP=null;export const pierre=()=>{if(!pP){pP=m('beton','#efe6d2',{roughness:.87});pP.color.multiplyScalar(1.75)}return pP};

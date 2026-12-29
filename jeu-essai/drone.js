@@ -1,7 +1,7 @@
 /* Le p’tit drone : tu le lances de ta main, tu le pilotes, tu prends des photos, pis il revient tout seul.
    La carte continue de se charger autour de lui ; ton bonhomme, lui, reste planté là avec la manette. */
 import * as THREE from 'three';
-import {hauteur,REL} from './relief.js?v=2612291305';
+import {hauteur,REL} from './relief.js?v=2612291518';
 const borne=(v,a,b)=>v<a?a:v>b?b:v,MAXH=140,PORTEE=900;
 function batir(){const g=new THREE.Group(),n=new THREE.MeshStandardMaterial({color:'#23262b',roughness:.45,metalness:.3}),b=new THREE.MeshStandardMaterial({color:'#e8ebee',roughness:.4}),h=new THREE.MeshBasicMaterial({color:'#9fb4c4',transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false}),B=(w,H,d,m,x,y,z,r=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,H,d),m);o.position.set(x,y,z);o.rotation.y=r;g.add(o);return o},H=[];B(.17,.055,.26,b,0,0,0);B(.12,.03,.18,n,0,.04,-.01);B(.06,.05,.05,n,0,-.035,.13);const l=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),new THREE.MeshStandardMaterial({color:'#0b0d10',roughness:.1,metalness:.6}));l.position.set(0,-.035,.158);g.add(l);
  for(const x of[-1,1])for(const z of[-1,1]){B(.24,.022,.028,n,x*.15,.005,z*.13,-x*z*.62);const c=new THREE.Mesh(new THREE.CylinderGeometry(.022,.024,.045,10),n);c.position.set(x*.25,.025,z*.2);g.add(c);const q=new THREE.Mesh(new THREE.CircleGeometry(.125,22).rotateX(-Math.PI/2),h);q.position.set(x*.25,.052,z*.2);g.add(q);H.push(q);const e=new THREE.Mesh(new THREE.SphereGeometry(.011,6,5),new THREE.MeshBasicMaterial({color:z>0?'#3dff7a':'#ff3b30'}));e.position.set(x*.25,-.004,z*.2);g.add(e)}g.userData.H=H;g.scale.setScalar(1.5);return g}

@@ -7202,7 +7202,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=3bc88138"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=b94afc61"},admin:{f:"morceaux/admin.js?v=09831538"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=62f986ed"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=4467f831"}};
+ const M={radio:{f:"morceaux/radio.js?v=3bc88138"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=b94afc61"},admin:{f:"morceaux/admin.js?v=09831538"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=aa15d117"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=4467f831"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
