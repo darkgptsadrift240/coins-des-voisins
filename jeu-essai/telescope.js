@@ -1,7 +1,7 @@
 /* Le guide pour un vrai télescope : où pointer, en direct, avec les coordonnées à rentrer.
    Les positions : Astronomy Engine de Don Cross (licence MIT), revérifiées avec un deuxième calcul indépendant (moins d’une demi-minute d’arc d’écart).
    Étoiles, constellations, objets de Messier : d3-celestial d’Olaf Frohn (BSD). Tout se calcule sur l’appareil : une fois la page ouverte, ça marche sans internet. */
-import {lunette} from './lunette.js?v=2612281448';
+import {lunette} from './lunette.js?v=2612281921';
 const A=window.Astronomy,$=id=>document.getElementById(id),R=Math.PI/180,m360=a=>((a%360)+360)%360;
 const el=(t,p,o={},...L)=>{const e=document.createElement(t);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);for(const x of L)e.append(x);p?.append(e);return e};
 const nf=(v,n=1)=>v.toLocaleString('fr-CA',{minimumFractionDigits:n,maximumFractionDigits:n}),d2=n=>String(n).padStart(2,'0');

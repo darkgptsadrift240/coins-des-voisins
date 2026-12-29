@@ -1,7 +1,7 @@
 /* « C’est quoi ton télescope ? » : choisir un vrai modèle ou rentrer ses chiffres, voir ce que ça donne dans l’oculaire, comparer deux modèles, pis comment pointer celui-là. */
-import {GROUPES,MODELES,VU,mien,choisir,choixBrut,oculaires,fort,faible,limite,finesse} from './modeles.js?v=2612281448';
-import {dessinPlan} from './dessinplan.js?v=2612281448';
-import {lunesJup} from './astro.js?v=2612281448';
+import {GROUPES,MODELES,VU,mien,choisir,choixBrut,oculaires,fort,faible,limite,finesse} from './modeles.js?v=2612281921';
+import {dessinPlan} from './dessinplan.js?v=2612281921';
+import {lunesJup} from './astro.js?v=2612281921';
 const R=Math.PI/180,PLAN=['jup','sat','mar','ven','ura','nep','mer'];
 const MIN={M45:20,M44:20,M42:50,M31:50,M35:50,M8:50,M22:60,M37:60,M13:70,M27:70,M3:70,M5:70,M57:80,M81:80,M82:80,M1:100,M104:100,M51:130};
 export function lunette({A,el,nf,racine,cible,temps,change}){
