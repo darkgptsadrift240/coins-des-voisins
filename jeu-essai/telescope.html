@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html{background:var(--fond);color:var(--encre);font:500 17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 body{margin:0;padding:env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom))}
-main{max-width:1080px;margin:0 auto;padding:12px 14px;display:grid;gap:14px}
+main{max-width:1080px;margin:0 auto;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}select{max-width:100%;min-width:0;text-overflow:ellipsis}
 h1{font-size:20px;margin:0;color:var(--fort)}h2{font-size:17px;margin:0 0 8px;color:var(--fort)}
 .haut{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 #heure{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--fort);line-height:1.1}
