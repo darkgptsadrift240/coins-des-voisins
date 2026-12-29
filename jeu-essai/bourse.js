@@ -21,5 +21,7 @@ export const aPiece=(cle,k,n)=>estPatron()||!!etat.k[cle+'.'+k+'.'+n];
 export function acheterPiece(cle,k,n,cout){etat=lire();if(etat.a<cout)return false;etat.a-=cout;etat.k[cle+'.'+k+'.'+n]=1;garder(etat);suivre();return true}
 /* une version gardée d’un char reprend ses pièces : juste pour l’administrateur, qui les a toutes */
 export function mettrePieces(cle,o){if(!estPatron())return false;etat=lire();const q={};for(const k in PIECES){const n=borne(o?.[k],PIECES[k].prix.length);if(n)q[k]=n}if(Object.keys(q).length)etat.p[cle]=q;else delete etat.p[cle];garder(etat);suivre();return true}
+/* des pièces gagnées avec un char (l’encan) : on garde la meilleure des deux */
+export function donner(cle,o){etat=lire();const q=etat.p[cle]||(etat.p[cle]={});for(const k in PIECES){const n=borne(o?.[k],PIECES[k].prix.length);if(n>(q[k]||0))q[k]=n}if(!Object.keys(q).length)delete etat.p[cle];garder(etat);suivre();return true}
 export function depenser(n){n=Math.max(0,Math.floor(n));etat=lire();if(etat.a<n)return false;etat.a-=n;garder(etat);suivre();return true}
 export const relire=()=>{etat=lire();suivre()};
