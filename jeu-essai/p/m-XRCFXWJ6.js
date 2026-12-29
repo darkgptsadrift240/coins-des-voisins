@@ -1,0 +1,1 @@
+import{GENS,bras,estFemme,gestesPour,jambe,manteau,personne,plusDeGestes,vieux,viser}from"./m-3ILSKBTS.js";import"./m-RNP5HFBV.js";import"./m-6UTAS2DD.js";export{GENS,bras,estFemme,gestesPour,jambe,manteau,personne,plusDeGestes,vieux,viser};

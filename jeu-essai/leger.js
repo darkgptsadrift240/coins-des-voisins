@@ -2,7 +2,7 @@
    Même jeu, mêmes places : juste les calculs que l’œil voit presque pas en moins (relief des matières, ombres lues 17 fois, reflets sur du mat).
    Le signal, c’est le type d’ombre « basic » : il change tout seul la recette de chaque matière. */
 import * as THREE from 'three';
-import {lisse} from './relief.js?v=2612291553';
+import {lisse} from './relief.js?v=2612291749';
 const MATS=new Set();let file=[],pret=false,R=null,compte=0;
 /* chaque matière passe ici quand elle se fabrique (relief.js) */
 export const inscrire=m=>{if(m&&!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};
@@ -22,6 +22,15 @@ export function preparer(rendu,niveau,aa){R=rendu;if(pret)return;pret=true;lisse
  /* l’ombre : quatre lectures fondues au lieu de dix-sept */remplace('shadowmap_pars_fragment','shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );','vec2 p_=shadowCoord.xy*shadowMapSize-.5,f_=fract(p_),b_=(floor(p_)+.5)/shadowMapSize,t_=1./shadowMapSize;f_=smoothstep(0.,1.,f_);shadow=mix(mix(texture2DCompare(shadowMap,b_,shadowCoord.z),texture2DCompare(shadowMap,b_+vec2(t_.x,0.),shadowCoord.z),f_.x),mix(texture2DCompare(shadowMap,b_+vec2(0.,t_.y),shadowCoord.z),texture2DCompare(shadowMap,b_+t_,shadowCoord.z),f_.x),f_.y);');
  C.normal_fragment_maps='#ifndef SHADOWMAP_TYPE_BASIC\n'+C.normal_fragment_maps+'\n#endif';
  /* le brillant : juste sur ce qui brille */remplace('lights_physical_pars_fragment','reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );','#ifdef SHADOWMAP_TYPE_BASIC\nif(material.roughness<.62)\n#endif\nreflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );');
+ /* les lampes (feu de camp, guirlandes, scène) : trop loin, on passe tout droit ; pis en mode léger, ce qui est mat reçoit juste la lumière douce, sans calculer de reflet. C’est ce qui coûtait le plus cher au party */{const L=C.lights_fragment_begin,i=L.indexOf('#if ( NUM_POINT_LIGHTS > 0 )'),e=L.indexOf('#endif',L.indexOf('#pragma unroll_loop_end',i))+6;if(i<0||e<6)console.warn('leger lampes');else{const b=L.slice(i,e).replace('RE_Direct( directLight','if(directLight.visible)RE_Direct( directLight');C.lights_fragment_begin=L.slice(0,i)+`#if defined( STANDARD ) && defined( SHADOWMAP_TYPE_BASIC ) && NUM_POINT_LIGHT_SHADOWS == 0 && ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )
+if(material.roughness>=.62){vec3 sP_=vec3(0.);
+#pragma unroll_loop_start
+for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+{vec3 l_=pointLights[ i ].position-geometryPosition;float d2_=max(dot(l_,l_),.01),r_=pointLights[ i ].distance,q_=r_>0.?1.-d2_*d2_/(r_*r_*r_*r_):1.;if(q_>0.)sP_+=pointLights[ i ].color*(q_*q_*max(0.,dot(geometryNormal,l_))*pow(d2_,-.5*pointLights[ i ].decay-.5));}
+}
+#pragma unroll_loop_end
+reflectedLight.directDiffuse+=sP_*BRDF_Lambert( material.diffuseColor );}else{
+`+b.replace(/^#if[^\n]*\n/,'').replace(/#endif$/,'')+`}\n#else\n`+b+`\n#endif`+L.slice(e)}}
  /* pas d’anticrénelage : les feuilles se découpent net */if(!aa)C.dithering_fragment+='\n#ifdef DECOUPE\nif(gl_FragColor.a<.18+.60*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;gl_FragColor.a=1.;\n#endif';
  if(niveau>=NIV_LEGER)R.shadowMap.type=THREE.BasicShadowMap;surveillerBiais()}
 /* la qualité change en jouant : on refait les matières une à la fois, pour pas geler l’image */

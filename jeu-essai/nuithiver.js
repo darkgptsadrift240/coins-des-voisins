@@ -1,6 +1,6 @@
 /* L'heure qu'il est dehors, l'hiver : jour, soir ou nuit. La nuit : étoiles, lune, aurore boréale, fenêtres allumées pis ronds de lumière sous les lampadaires. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612291553';
+import {SAISON} from './terrain.js?v=2612291749';
 const CLE='chezmoi_heure',NOMS={vraie:'🕐 La vraie heure',jour:'☀️ Jour',soir:'🌇 Soir',nuit:'🌙 Nuit'};
 const M={soir:{h:'#2b3a66',b:'#f2a06c',br:'#8f8fa8',sol:['#ffb98c',1.45],hemi:['#aebad8','#6a6a74',1.35],et:.25,au:0,lune:[-.8,.10,.55,'#ffb27a',1.2],n:.62},nuit:{h:'#040814',b:'#142240',br:'#0f1830',sol:['#a8c0ff',.95],hemi:['#6f86bd','#2b3040',1.05],et:1,au:1,lune:[.42,.50,.72,'#e6edff',1],n:1}};
 export function heureHiver({scene,dire,petit}){let choix='jour',dome=null,actif=null,J=null,T=0,la=false,tV=0;try{const c=localStorage.getItem(CLE);if(NOMS[c])choix=c}catch(e){}
@@ -9,8 +9,8 @@ export function heureHiver({scene,dire,petit}){let choix='jour',dome=null,actif=
  function voute(){dome=new THREE.Mesh(new THREE.SphereGeometry(170,petit?28:44,petit?16:26),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,uniforms:{h:{value:new THREE.Color()},b:{value:new THREE.Color()},ld:{value:new THREE.Vector3(0,1,0)},lc:{value:new THREE.Color()},et:{value:0},au:{value:0},t:{value:0}},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 d;uniform vec3 h,b,ld,lc;uniform float et,au,t;float hz(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}float bz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(vec3(i,1.)),hz(vec3(i+vec2(1,0),1.)),f.x),mix(hz(vec3(i+vec2(0,1),1.)),hz(vec3(i+vec2(1,1),1.)),f.x),f.y);}
 void main(){vec3 n=normalize(d);float y=max(0.,n.y);vec3 c=mix(b,h,pow(y,.42));
-/* les étoiles */vec3 g=floor(n*170.);float s=hz(g);vec3 f=fract(n*170.)-.5;c+=et*vec3(.95,.97,1.)*step(.9962,s)*smoothstep(.42,.0,length(f))*(.55+.45*sin(t*1.7+s*900.))*smoothstep(.05,.3,y);
-/* l'aurore : des rideaux qui ondulent vers le nord */if(au>0.){vec2 q=n.xz/(n.y+.22);float r=0.;vec3 a=vec3(0.);for(int i=0;i<3;i++){float k=float(i),l=q.y*.9+.45*sin(q.x*1.1+t*.10+k*2.1)+.22*sin(q.x*2.7-t*.16+k)+k*.62+1.05;float v=exp(-l*l*(9.-k*1.5))*(.45+.9*bz(vec2(q.x*7.+t*.22+k*9.,k)))*(.55+.6*bz(vec2(q.x*1.3-t*.05,k+4.)));a+=v*mix(vec3(.10,.95,.52),vec3(.55,.25,.95),smoothstep(-.12,.38,-l))*(1.-k*.22);}c+=au*a*.42*smoothstep(.04,.22,y)*smoothstep(1.05,.45,y);}
+/* les étoiles */if(y>.04){vec3 g=floor(n*170.);float s=hz(g);vec3 f=fract(n*170.)-.5;c+=et*vec3(.95,.97,1.)*step(.9962,s)*smoothstep(.42,.0,length(f))*(.55+.45*sin(t*1.7+s*900.))*smoothstep(.05,.3,y);}
+/* l'aurore : des rideaux qui ondulent vers le nord */if(au>0.&&y>.04){vec2 q=n.xz/(n.y+.22);float r=0.;vec3 a=vec3(0.);for(int i=0;i<3;i++){float k=float(i),l=q.y*.9+.45*sin(q.x*1.1+t*.10+k*2.1)+.22*sin(q.x*2.7-t*.16+k)+k*.62+1.05;float v=exp(-l*l*(9.-k*1.5))*(.45+.9*bz(vec2(q.x*7.+t*.22+k*9.,k)))*(.55+.6*bz(vec2(q.x*1.3-t*.05,k+4.)));a+=v*mix(vec3(.10,.95,.52),vec3(.55,.25,.95),smoothstep(-.12,.38,-l))*(1.-k*.22);}c+=au*a*.42*smoothstep(.04,.22,y)*smoothstep(1.05,.45,y);}
 float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9990,.9994,l)*1.5+pow(max(0.,l),420.)*.45+pow(max(0.,l),7.)*.10);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

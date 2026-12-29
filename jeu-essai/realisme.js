@@ -1,13 +1,13 @@
 /* Rendu réaliste de « Chez moi » : lumière, matières, meubles et cour.
    Les modèles et textures du dossier m/ sont crédités dans CREDITS.txt */
-import {cielCharge} from './lumieres.js?v=2612291553';
+import {cielCharge} from './lumieres.js?v=2612291749';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612291553';
-import {SAISON} from './terrain.js?v=2612291553';
+import {silhouette} from './silhouette.js?v=2612291749';
+import {SAISON} from './terrain.js?v=2612291749';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -34,7 +34,8 @@ function eclairer(S,dedans){S.children.filter(o=>o.isLight).forEach(o=>S.remove(
 eclairer(scenes.dedans,true);eclairer(scenes.dehors,false);
 const pm=new THREE.PMREMGenerator(R);
 new RGBELoader().load('m/piece.hdr',t=>{scenes.dedans.environment=pm.fromEquirectangular(t).texture;t.dispose()});
-const poserCiel=t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;cielCharge(scenes.dehors,t,pm.fromEquirectangular(t).texture)};
+/* les reflets : une copie de 1024 de large suffit. Avec l’image pleine grandeur, la carte graphique gardait 200 Mo de reflets pour rien, pis elle gelait le temps de les flouter */
+const poserCiel=t=>{t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;let r=t;try{const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t.image,0,0,1024,512);r=new THREE.CanvasTexture(c);r.colorSpace=THREE.SRGBColorSpace;r.mapping=THREE.EquirectangularReflectionMapping}catch(e){r=t}cielCharge(scenes.dehors,t,pm.fromEquirectangular(r).texture);if(r!==t)r.dispose()};
 /* passé l’hiver : un vrai ciel de saison (moitié haute en photo, le bas prend la couleur du sol) */
 if(SAISON.value){const i=new Image();i.onload=()=>{const W=petit?2048:4096,H=W/2,h=Math.round(H*1664/3072),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(i,0,0,W,h);x.drawImage(i,0,i.height-2,i.width,2,0,h-1,W,H-h+1);const g=x.createLinearGradient(0,H*.5,0,H*.64),q=['','122,112,88','86,98,62','124,104,70'][SAISON.value];g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(1,`rgba(${q},1)`);x.fillStyle=g;x.fillRect(0,H*.5,W,H*.5);poserCiel(new THREE.CanvasTexture(c))};i.src=`m/ciel_${SAISON.value}${petit?'p':''}.webp`}
 else TL.load(petit?'m/ciel_p.jpg':'m/ciel_h.jpg',poserCiel);

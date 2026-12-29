@@ -223,8 +223,8 @@ window.rmListeEssais=[
 ];
 /* pas besoin de tout refaire sur chaque appareil : si ça marche sur l'ordi, on refait juste ce qui peut être différent */
 window.rmEssaisPour={
-"téléphone":"dep1 dep2 dep3 dep4 dep6 sit1 sit2 sit3 sit6 sit12 sit15 rad1 rad5 rad8 rad11 sal5 mai1 mai2 mai3 mai5 mai12 vil1 vil2 vil16 con1 con4 pis1 pis8 pis9 hor1 jeu1 jeu2 par1 par3 obs1 obs5 gar1 gar3 gar10 job1 job5 jar1 jar4 jar7 cha1 cha4 cha6 cha7 cha12 tel1 tel2 tel3 tel4 tel5 fin2 fin3 fin4".split(" "),
-"mac":"dep1 dep2 dep3 dep4 sit1 sit3 rad1 rad5 rad8 mai1 mai2 mai5 vil1 con1 con5 pis1 pis8 par1 obs1 gar1 cha1 cha6 cha7 fin4".split(" ")};
+"téléphone":"dep1 dep2 dep3 dep4 dep6 dep7 sit1 sit2 sit3 sit6 sit12 sit15 rad1 rad5 rad8 rad11 sal5 mai1 mai2 mai3 mai5 mai12 vil1 vil2 vil16 con1 con4 pis1 pis8 pis9 hor1 jeu1 jeu2 par1 par3 obs1 obs5 gar1 gar3 gar10 job1 job5 jar1 jar4 jar7 cha1 cha4 cha6 cha7 cha12 tel1 tel2 tel3 tel4 tel5 fin2 fin3 fin4".split(" "),
+"mac":"dep1 dep2 dep3 dep4 dep7 sit1 sit3 rad1 rad5 rad8 mai1 mai2 mai5 vil1 con1 con5 pis1 pis8 par1 obs1 gar1 cha1 cha6 cha7 fin4".split(" ")};
 window.rmEssaisPour.tablette=window.rmEssaisPour["téléphone"];
 /* les p’tits films du jeu (jeu-essai/demos/) : quel film va avec quelle ligne de la liste */
 window.rmDemos={vil1:"village",vil14:"village",con4:"derby",pis1:"course",pis4:"course",pis8:"derby",pis9:"drift",hor1:"trail",jeu1:"golf",jeu2:"kayak",dro1:"drone",air1:"helico",par1:"party",par3:"party",obs1:"observatoire",mai4:"maison",mai5:"maison",gar3:"mecano",gar9:"mecano",job2:"remorque",job6:"remorque",job5:"sucre",cha15:"bucheron"};

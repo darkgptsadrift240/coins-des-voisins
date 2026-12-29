@@ -1,25 +1,25 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612291553';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612291749';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612291553';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612291553';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612291553';
-import {ecouter as entendre,graphe} from './basse.js?v=2612291553';
-import {bar} from './bar.js?v=2612291553';
-import {chute} from './chute.js?v=2612291553';
-import {feux} from './feux.js?v=2612291553';
-import {epluchette} from './epluchette.js?v=2612291553';
-import {kermesse} from './kermesse.js?v=2612291553';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612291749';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612291749';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612291749';
+import {ecouter as entendre,graphe} from './basse.js?v=2612291749';
+import {bar} from './bar.js?v=2612291749';
+import {chute} from './chute.js?v=2612291749';
+import {feux} from './feux.js?v=2612291749';
+import {epluchette} from './epluchette.js?v=2612291749';
+import {kermesse} from './kermesse.js?v=2612291749';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612291553';
-import {dansLaMain} from './prise.js?v=2612291553';
-import {fete} from './fete.js?v=2612291553';
-import {vie,porter,epi,serrer} from './vie.js?v=2612291553';
-import {tatou,LIEU} from './tatou.js?v=2612291553';
-import {festival} from './festival.js?v=2612291553';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612291553';
-import {pagayer} from './pagayer.js?v=2612291553';
-import {tableEchecs} from './tableechecs.js?v=2612291553';
+import {plusDeGestes,personne} from './foule.js?v=2612291749';
+import {dansLaMain} from './prise.js?v=2612291749';
+import {fete} from './fete.js?v=2612291749';
+import {vie,porter,epi,serrer} from './vie.js?v=2612291749';
+import {tatou,LIEU} from './tatou.js?v=2612291749';
+import {festival} from './festival.js?v=2612291749';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612291749';
+import {pagayer} from './pagayer.js?v=2612291749';
+import {tableEchecs} from './tableechecs.js?v=2612291749';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -31,7 +31,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612291553';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612291749';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -58,7 +58,7 @@ function sol(){const L=new THREE.TextureLoader(),rep=(t,s)=>{t.wrapS=t.wrapT=THR
     vec3 g1=texture2D(gr,vMapUv).rgb,g2=texture2D(gr,vMapUv.yx*.37+.31).rgb;vec3 gg=mix(g1,g2,smoothstep(.42,.58,bz(vMonde.xz*.45)))*mix(.82,1.12,bz(vMonde.xz*.22));
     vG=smoothstep(.36,.64,vMel+(bz(vMonde.xz*3.1)-.5)*.5);float mouille=smoothstep(${(EAU+.2).toFixed(2)},${(EAU+.03).toFixed(2)},vMonde.y);gg*=mix(1.,.5,mouille);gg=mix(gg,gg*vec3(.42,.62,.6),smoothstep(${(EAU).toFixed(2)},${(EAU-.7).toFixed(2)},vMonde.y));
     diffuseColor.rgb*=mix(he,gg,vG);`).replace('#include <normal_fragment_maps>','vec3 nAv=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(nAv,normal,vG));')};
- const o=new THREE.Mesh(g,m);o.receiveShadow=true;G.add(o);lampes.solM=o}
+ const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.renderOrder=8;G.add(o);lampes.solM=o}
 
 /* ---------- l’eau ---------- */
 function eau(){const S=128,h=new Float32Array(S*S);for(let i=0;i<34;i++){const kx=Math.round(H(-7,7)),kz=Math.round(H(-9,9)),ph=H(0,6.28),a=1/(1+Math.hypot(kx,kz)*.5);for(let z=0;z<S;z++)for(let x=0;x<S;x++)h[z*S+x]+=a*Math.sin((kx*x+kz*z)/S*6.2832+ph)}
@@ -104,21 +104,21 @@ const MOMENTS={jour:{nom:'☀️ Jour',h:'#4f8fd0',b:'#cfe3ef',m:'#5c7a58',brume
  nuit:{nom:'🌙 Nuit',h:'#050a18',b:'#1a2a48',m:'#04070d',brume:'#0d1524',sol:['#a9c0ff',.95,[10,16,-6]],hemi:['#7288bd','#2a2b33',.85],et:1,feu:1.25,guir:1.25,lune:['#dfe8ff',1,[.42,.48,-.77]]}};
 let VID=null;const VIDE_=()=>VID||(VID=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1),VID.needsUpdate=true,VID);
 function voute(){ciel=new THREE.Mesh(new THREE.SphereGeometry(150,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{h:{value:new THREE.Color()},b:{value:new THREE.Color()},et:{value:0},t:{value:0},ld:{value:V(0,1,0)},lc:{value:new THREE.Color()},nuit:{value:0},ne:{value:VIDE_()},esp:{value:0}},
-  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  /* le ciel se peint après tout le reste, juste dans les trous qui restent */vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
   fragmentShader:`varying vec3 d;uniform vec3 h,b,ld,lc;uniform float et,t,nuit,esp;uniform sampler2D ne;float hz(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}float bz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(vec3(i,1.)),hz(vec3(i+vec2(1,0),1.)),f.x),mix(hz(vec3(i+vec2(0,1),1.)),hz(vec3(i+vec2(1,1),1.)),f.x),f.y);}
-  void main(){vec3 n=normalize(d);float y=max(0.,n.y);vec3 c=mix(b,h,pow(y,.55));vec2 q=n.xz/(n.y+.12)*1.6+t*.004;float nu=bz(q)*.5+bz(q*2.1)*.3+bz(q*4.3)*.2;nu=smoothstep(.5,.78,nu)*smoothstep(.02,.2,y);c=mix(c,mix(c*1.15,lc*.5+b*.55,.5),nu*mix(.65,.2,nuit));
+  void main(){vec3 n=normalize(d);float y=max(0.,n.y);vec3 c=mix(b,h,pow(y,.55));float nu=0.;if(y>.02){vec2 q=n.xz/(n.y+.12)*1.6+t*.004;nu=bz(q)*.5+bz(q*2.1)*.3+bz(q*4.3)*.2;nu=smoothstep(.5,.78,nu)*smoothstep(.02,.2,y);c=mix(c,mix(c*1.15,lc*.5+b*.55,.5),nu*mix(.65,.2,nuit));}
   /* le ciel de l’espace, par-dessus la nuit */if(esp>.001){c=mix(c,texture2D(ne,vec2(atan(n.x,-n.z)*.15915494+.5,asin(clamp(n.y,0.,1.))*.63661977)).rgb*.98,esp);nu*=1.-esp;}
-  vec3 g=floor(n*150.);float s=hz(g);vec3 f=fract(n*150.)-.5;c+=et*step(.9965,s)*smoothstep(.45,.0,length(f))*(.6+.4*sin(t*2.+s*900.))*smoothstep(.04,.3,y)*(1.-nu);
-  float l=dot(n,normalize(ld));c+=(1.-esp)*lc*(smoothstep(.9988,.9992,l)*mix(1.6,1.1,nuit)+pow(max(0.,l),mix(60.,340.,nuit))*.45+pow(max(0.,l),6.)*mix(.22,.05,nuit));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));ciel.renderOrder=-10;ciel.frustumCulled=false;G.add(ciel)}
+  if(et>0.&&y>.04){vec3 g=floor(n*150.);float s=hz(g);vec3 f=fract(n*150.)-.5;c+=et*step(.9965,s)*smoothstep(.45,.0,length(f))*(.6+.4*sin(t*2.+s*900.))*smoothstep(.04,.3,y)*(1.-nu);}
+  float l=dot(n,normalize(ld));c+=(1.-esp)*lc*(smoothstep(.9988,.9992,l)*mix(1.6,1.1,nuit)+pow(max(0.,l),mix(60.,340.,nuit))*.45+pow(max(0.,l),6.)*mix(.22,.05,nuit));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));ciel.renderOrder=9;ciel.frustumCulled=false;G.add(ciel)}
 let soleil=null,hemi=null;
 /* ---------- le ciel de l’espace : on l’allume avec le bouton ou en touchant le ciel ---------- */
 let CP=null,cpEn=null,cpAvant=null,cpVeut=false;
 async function espace(v,garde){if(v===cpVeut&&(!v||CP?.on))return;cpVeut=v;try{localStorage.setItem('chezmoi_cielparty',v?'1':'')}catch(e){}if(!v){CP?.eteindre();bCiel.textContent='🌌 Ciel de l’espace';bCiel.setAttribute('aria-pressed','false');if(!garde&&cpAvant){const m=cpAvant;cpAvant=null;choisirMoment(m)}else if(dedans)eclairer();return}
- bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2612291553').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
+ bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2612291749').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
  if(!cpVeut||!dedans)return;if(moment!=='nuit'){cpAvant=moment;choisirMoment('nuit')}CP.allumer();eclairer();bCiel.textContent='🌙 Ciel normal';bCiel.setAttribute('aria-pressed','true');if(!espace.dit){espace.dit=1;dire('🌌 Les planètes sont dans le bon ordre. Touche-en une pour savoir c’est quoi !',6500)}}
 /* un doigt sur le ciel : pas à travers la scène ni les kiosques */
 const libre_=ray=>{const b=new THREE.Box3(),o=new THREE.Vector3(),dy=G.position.y;return![...MURS_,ECRAN_].some(q=>{b.min.set(RX+q[0],dy,q[2]);b.max.set(RX+q[1],dy+q[4],q[3]);const h=ray.ray.intersectBox(b,o);return h&&h.distanceTo(ray.ray.origin)<60})};
-function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2612291553').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
+function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2612291749').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
 function choisirMoment(m){if(CP?.on&&m!=='nuit')espace(false,true);moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
 function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;

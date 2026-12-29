@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612291553';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612291553';
-import {estPatron} from './bourse.js?v=2612291553';
+import {carteDonnees} from './donnees.js?v=2612291749';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612291749';
+import {estPatron} from './bourse.js?v=2612291749';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -120,9 +120,10 @@ export function carte(k){
  const lache=e=>{pts.delete(e.pointerId);pince=0};cg.addEventListener('pointerup',e=>{/* une p’tite tape : on pique un point */if(tape&&pts.size===1&&Math.hypot(e.clientX-tape[0],e.clientY-tape[1])<7&&performance.now()-tape[2]<450&&D){const q=cg.getBoundingClientRect(),c=centre||ici()[0],x=c.x+(e.clientX-q.left-q.width/2)/zoom,z=c.z+(e.clientY-q.top-q.height/2)/zoom;centre={x:c.x,z:c.z};let m=null;for(const p of k.guide?.places()||[]){const d=Math.hypot(p.x-x,p.z-z)*zoom;if(d<24&&(!m||d<m.d))m={d,p}}if(m)k.guide.montrer(m.p);else k.guide?.toucher(x,z);derniere=''}tape=null;lache(e)});cg.addEventListener('pointercancel',lache);
  cg.addEventListener('wheel',e=>{e.preventDefault();zoomer(e.deltaY>0?1/1.15:1.15)},{passive:false});
 
+ /* demander la mise en page au navigateur coûte cher : dix fois par seconde suffit */let gT_=-1e9,gO_=false;const garOuvert=()=>{const t=performance.now();if(t-gT_>100){gT_=t;gO_=!!document.getElementById('garage')?.offsetParent}return gO_};
  return{ouvrir,fermer,centrer(x,z){centre={x,z};zoom=Math.max(zoom,.34);derniere=''},ou:()=>D&&E?ici()[0]:null,
   /* à chaque image : on ne redessine que si quelque chose a bougé */
-  maj(){const p=position(),visible=mode()==='dehors'&&(p.x<40||p.x>3000)&&!document.getElementById('garage')?.offsetParent;
+  maj(){const p=position(),visible=mode()==='dehors'&&(p.x<40||p.x>3000)&&!garOuvert();
    mini.hidden=!visible||!D||!E;if(mini.hidden&&!grande)return;
    const t_=performance.now();if(t_-dernierT<90&&!grande)return;dernierT=t_;const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight,k.guide?.version()].join();
    if(cle===derniere)return;derniere=cle;placer();

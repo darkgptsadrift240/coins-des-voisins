@@ -1,14 +1,14 @@
 /* Le golf du Boisé : neuf trous inventés. Tu vises, tu tires vers le bas pour prendre ton élan, tu remontes d'un coup sec. Vent, pente, sable, eau, roulé.
    Entre les coups, tu chauffes ta voiturette toi-même : jusqu'à ta balle, pis par le sentier jusqu'au prochain départ. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612291553';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612291749';
 import * as THREE from 'three';
-import {pavillon} from './clubgolf.js?v=2612291553';
-import {jeterTas} from './tas.js?v=2612291553';
-import {objet} from './proches.js?v=2612291553';
-import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2612291553';
-import {soudeur,deuxCotes} from './souder.js?v=2612291553';
-import {bras} from './foule.js?v=2612291553';
-import {saisir} from './prise.js?v=2612291553';
+import {pavillon} from './clubgolf.js?v=2612291749';
+import {jeterTas} from './tas.js?v=2612291749';
+import {objet} from './proches.js?v=2612291749';
+import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2612291749';
+import {soudeur,deuxCotes} from './souder.js?v=2612291749';
+import {bras} from './foule.js?v=2612291749';
+import {saisir} from './prise.js?v=2612291749';
 export const GX=-6000;export const surGolf=x=>x<-3000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),CLE='chezmoi_golf',verges=m=>Math.round(m*1.094);
 /* chaque trou : normale, l'axe [x,z] du départ au vert, largeur, sable [x,z,rx,rz], eau [x,z,rx,rz], relief [montée, bosses], le vert [rx,rz] */
@@ -62,7 +62,7 @@ export function golf(k){
  float ba=smoothstep(-.12,.12,sin(pM.z*.70)*1.),bb=smoothstep(-.12,.12,sin(pM.x*.86+pM.z*.10));vec3 al=mix(vec3(.105,.205,.042),vec3(.150,.262,.062),bb)*(.80+.40*d3)*(.90+.2*n1);
  vec3 ve=mix(vec3(.150,.290,.075),vec3(.185,.335,.092),mix(ba,bb,.5))*(.93+.14*d3);
  float ra=.5+.5*sin((pM.x+.35*sin(pM.z*1.3))*15.);vec3 sa=vec3(.66,.56,.36)*(.90+.10*ra)*(.92+.16*bg(pM.xz*9.));
- vec3 c=mix(rude,al,q.r);c=mix(c,ve,q.g);c=mix(c,sa,q.b);c=mix(c,vec3(.10,.085,.045),q.a*.75*(1.-q.g));{float sp=texture2D(mp,uM).r;vec3 gr=mix(vec3(.235,.215,.180),vec3(.345,.320,.275),bg(pM.xz*24.)*.55+bg(pM.xz*61.)*.45)*(.88+.24*d3)*(.90+.18*n1);c=mix(c,gr,smoothstep(.25,.75,sp+(d3-.5)*.35));}diffuseColor.rgb=c;`)};const so=new THREE.Mesh(ge,m);so.receiveShadow=true;terrain.add(so);
+ vec3 c=mix(rude,al,q.r);c=mix(c,ve,q.g);c=mix(c,sa,q.b);c=mix(c,vec3(.10,.085,.045),q.a*.75*(1.-q.g));{float sp=texture2D(mp,uM).r;vec3 gr=mix(vec3(.235,.215,.180),vec3(.345,.320,.275),bg(pM.xz*24.)*.55+bg(pM.xz*61.)*.45)*(.88+.24*d3)*(.90+.18*n1);c=mix(c,gr,smoothstep(.25,.75,sp+(d3-.5)*.35));}diffuseColor.rgb=c;`)};const so=new THREE.Mesh(ge,m);so.receiveShadow=true;so.renderOrder=8;terrain.add(so);
   /* l'eau */h.t.e.forEach((e,q)=>{const g=new THREE.PlaneGeometry(e[2]*2.9,e[3]*2.9,petit?12:26,petit?12:26).rotateX(-PI/2);g.translate(e[0],h.yEau[q],e[1]);const p=g.attributes.position,n=p.count,pr=new Float32Array(n),co=new Float32Array(n*2),ra=new Float32Array(n),rv=new Float32Array(n*2);for(let a=0;a<n;a++){pr[a]=h.yEau[q]-h.haut(p.getX(a),p.getZ(a));co[a*2]=.3;ra[a]=.05;rv[a*2]=p.getX(a);rv[a*2+1]=p.getZ(a)}g.setAttribute('prof',new THREE.BufferAttribute(pr,1));g.setAttribute('cour',new THREE.BufferAttribute(co,2));g.setAttribute('rap',new THREE.BufferAttribute(ra,1));g.setAttribute('riv',new THREE.BufferAttribute(rv,2));const w=k.matEau();w.side=THREE.DoubleSide;const o=new THREE.Mesh(g,w);o.renderOrder=1;o.userData.eau=w;terrain.add(o)});
   /* le bois tout autour, pis quelques arbres dans l'herbe longue */const sa=[],fe=[],he=[];let n=petit?360:900;for(let a=0,t=0;a<n&&t<n*9;t++){const x=R(-h.X-34,h.X+34),z=R(z0-26,z1+30),s=h.sorte(x,z),[d]=h.axe(x,z),gv=Math.hypot(x-h.vert[0],z-h.vert[1]);if(s!=='bois'&&!(Math.abs(x)>h.X-3||z<z0+4||z>z1-6)){if(s!=='herbe'||rnd()>.05||d<h.t.l+5||gv<24||Math.hypot(x,z)<18)continue}if(h.t.e.some(e=>h.ell(x,z,e)<1.42))continue;if(z<26&&Math.abs(x)<16&&z>-20)continue;if(i===8&&Math.hypot(x-h.vert[0]-36,z-h.vert[1]-25)<22)continue;if(h.surSentier(x,z)[0]<4)continue;a++;const y=h.haut(borne(x,-h.X,h.X),borne(z,z0,z1)),H=R(7,15);(rnd()<.55?sa:fe).push([x,y-.3,z,H]);arbres.push([x,z,H,rnd()<.5?1.3:1.7])}
   n=petit?500:1500;for(let a=0,t=0;a<n&&t<n*6;t++){const x=R(-h.X,h.X),z=R(z0,z1),s=h.sorte(x,z);if(s!=='herbe'&&s!=='bois')continue;const [d]=h.axe(x,z);if(d<h.t.l+3||Math.hypot(x,z)<9||h.surSentier(x,z)[0]<2)continue;a++;he.push([x,h.haut(x,z)-.04,z,R(.25,.8)])}
@@ -78,7 +78,7 @@ export function golf(k){
  function ech(){const h=H0,w=parseFloat(pl.style.width),H=parseFloat(pl.style.height),L=h.vert[1]+34,s=Math.min((H-10)/L,(w)/120),cx=(Math.min(...h.seg.map(p=>p[0]))+Math.max(...h.seg.map(p=>p[0])))/2;return{s,p:(x,z)=>[w/2-(x-cx)*s,H-8-(z+12)*s],inv:(a,b)=>[cx-(a-w/2)/s,(H-8-b)/s-12]}}
  function dessinerCarte(){if(!H0||!J)return;const x=pl.getContext('2d'),r=pl.width/parseFloat(pl.style.width),e=ech();x.setTransform(1,0,0,1,0,0);x.drawImage(fondC,0,0);x.setTransform(r,0,0,r,0,0);const [a,b]=e.p(J.b.x,J.b.z);if(J.e==='vise'&&J.club!==7){const d=CLUBS[J.club][1]*lieF(),[c,q]=e.p(J.b.x+Math.sin(J.a)*d,J.b.z+Math.cos(J.a)*d);x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.4;x.setLineDash([4,3]);x.beginPath();x.moveTo(a,b);x.lineTo(c,q);x.stroke();x.setLineDash([]);x.beginPath();x.arc(c,q,4.5,0,7);x.stroke()}const [t,u]=e.p(...H0.trou);x.strokeStyle='#fff';x.lineWidth=1.6;x.beginPath();x.moveTo(t,u);x.lineTo(t,u-11);x.stroke();x.fillStyle='#e02c2c';x.beginPath();x.moveTo(t,u-11);x.lineTo(t+8,u-8);x.lineTo(t,u-5);x.fill();if(J.e==='kart'){const[c,q]=e.p(kart.position.x,kart.position.z),w=-kart.rotation.y;x.save();x.translate(c,q);x.rotate(w);x.fillStyle='#ffe27a';x.strokeStyle='#111';x.lineWidth=1.2;x.beginPath();x.moveTo(0,-7);x.lineTo(4.5,5);x.lineTo(-4.5,5);x.closePath();x.fill();x.stroke();x.restore();if(J.k?.but!=='balle')return}x.fillStyle='#fff';x.strokeStyle='#111';x.beginPath();x.arc(a,b,3,0,7);x.fill();x.stroke()}
  /* ---------- les choses qui restent ---------- */
- function batir(){G=new THREE.Group();G.position.x=GX;G.visible=false;G.name='golf';scene.add(G);ciel=voute(170);G.add(ciel);
+ function batir(){G=new THREE.Group();G.position.x=GX;G.visible=false;G.name='golf';scene.add(G);ciel=voute(170,true);G.add(ciel);
   balle=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.35,emissive:'#ffffff',emissiveIntensity:.22}));balle.castShadow=false;G.add(balle);ombreB=new THREE.Mesh(new THREE.CircleGeometry(1,16).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35,depthWrite:false}));G.add(ombreB);
   const N=140;trace=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3)),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.8}));trace.frustumCulled=false;trace.userData.n=0;G.add(trace);arc=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(60*3),3)),new THREE.LineBasicMaterial({color:'#ffe27a',transparent:true,opacity:.9,depthTest:true}));arc.frustumCulled=false;G.add(arc);
   rond=new THREE.Mesh(new THREE.RingGeometry(.82,1,40).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));G.add(rond);

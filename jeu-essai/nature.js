@@ -43,15 +43,15 @@ void main(){vec2 u=w.xz,d=co*(1.+ra*1.6);vec3 a=on(u,d,.19),b=on(u.yx*vec2(1.,-1
 /* la même vague, calculée pour ce qui flotte */
 export const vague=(x,z,t,rap=0)=>(.018+.15*rap)*(Math.sin(x*1.3+z*.7+t*2.6)*.5+Math.sin(x*-.9+z*1.9+t*3.4)*.35+Math.sin(x*2.7+z*2.1-t*4.1)*.25);
 
-export function voute(rayon=150){const o=new THREE.Mesh(new THREE.SphereGeometry(rayon,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{h:{value:new THREE.Color()},b:{value:new THREE.Color()},et:{value:0},t:{value:0},ld:{value:V(0,1,0)},lc:{value:new THREE.Color()},nuit:{value:0}},
- vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+/* dernier : le ciel se peint après tout le reste, juste dans les trous qui restent (rien de caché à calculer) */export function voute(rayon=150,dernier=false){const o=new THREE.Mesh(new THREE.SphereGeometry(rayon,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{h:{value:new THREE.Color()},b:{value:new THREE.Color()},et:{value:0},t:{value:0},ld:{value:V(0,1,0)},lc:{value:new THREE.Color()},nuit:{value:0}},
+ vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);'+(dernier?'gl_Position.z=gl_Position.w*.99999;':'')+'}',
  fragmentShader:`varying vec3 d;uniform vec3 h,b,ld,lc;uniform float et,t,nuit;float hz(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}float bz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(vec3(i,1.)),hz(vec3(i+vec2(1,0),1.)),f.x),mix(hz(vec3(i+vec2(0,1),1.)),hz(vec3(i+vec2(1,1),1.)),f.x),f.y);}
-void main(){vec3 n=normalize(d);float y=max(0.,n.y);vec3 c=mix(b,h,pow(y,.55));vec2 q=n.xz/(n.y+.12)*1.6+t*.004;float nu=bz(q)*.5+bz(q*2.1)*.3+bz(q*4.3)*.2;nu=smoothstep(.5,.78,nu)*smoothstep(.02,.2,y);c=mix(c,mix(c*1.15,lc*.5+b*.55,.5),nu*mix(.65,.2,nuit));
-vec3 g=floor(n*150.);float s=hz(g);vec3 f=fract(n*150.)-.5;c+=et*step(.9965,s)*smoothstep(.45,.0,length(f))*(.6+.4*sin(t*2.+s*900.))*smoothstep(.04,.3,y)*(1.-nu);
+void main(){vec3 n=normalize(d);float y=max(0.,n.y);vec3 c=mix(b,h,pow(y,.55));if(y>.02){vec2 q=n.xz/(n.y+.12)*1.6+t*.004;float nu=bz(q)*.5+bz(q*2.1)*.3+bz(q*4.3)*.2;nu=smoothstep(.5,.78,nu)*smoothstep(.02,.2,y);c=mix(c,mix(c*1.15,lc*.5+b*.55,.5),nu*mix(.65,.2,nuit));
+if(et>0.){vec3 g=floor(n*150.);float s=hz(g);vec3 f=fract(n*150.)-.5;c+=et*step(.9965,s)*smoothstep(.45,.0,length(f))*(.6+.4*sin(t*2.+s*900.))*smoothstep(.04,.3,y)*(1.-nu);}}
 float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9988,.9992,l)*mix(1.6,1.1,nuit)+pow(max(0.,l),mix(60.,340.,nuit))*.45+pow(max(0.,l),6.)*mix(.22,.05,nuit));gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`}));o.renderOrder=-10;o.frustumCulled=false;return o}
+}`}));o.renderOrder=dernier?9:-10;o.frustumCulled=false;return o}
 /* règle le ciel, l’eau pis les lumières selon le moment */
 export function regler(moment,{ciel,eau,soleil,hemi,fog}){const o=typeof moment==='object'?moment:MOMENTS[moment]||MOMENTS.jour,c=ciel.material.uniforms;c.h.value.set(o.h);c.b.value.set(o.b);c.et.value=o.et;c.ld.value.fromArray(o.lune[2]);c.lc.value.set(o.lune[0]).multiplyScalar(o.lune[1]);c.nuit.value=o.nuit??(moment==='nuit'?1:0);
  if(eau){const e=eau.uniforms;e.bas.value.set(o.b);e.hautc.value.set(o.h);e.fond.value.set(o.m);e.luneD.value.fromArray(o.lune[2]);e.luneC.value.set(o.lune[0]).multiplyScalar(o.lune[1])}

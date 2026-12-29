@@ -1,8 +1,9 @@
 /* « Ma rue » : le vrai coin (la rue, les maisons, le relief), cuit d'avance dans q/. Chargé seulement quand on y va. */
+import {deplier} from './scenebin.js?v=2612291749';
 import * as THREE from 'three';
-import {foret} from './foret.js?v=2612291553';
-import {preciser,preciserEte,ligne} from './solrue.js?v=2612291553';
-import {SAISON} from './terrain.js?v=2612291553';
+import {foret} from './foret.js?v=2612291749';
+import {preciser,preciserEte,ligne} from './solrue.js?v=2612291749';
+import {SAISON} from './terrain.js?v=2612291749';
 /* hors de l’hiver, la même rue sans sa neige : on ôte tout ce qui est de la couleur exacte de la neige (les bancs, les galettes sur les toits), pis le champ au loin reverdit */
 const ETE=SAISON.value>.5,NEIGE=(C,i)=>{const r=C[i*3],g=C[i*3+1],b=C[i*3+2];return r===238&&(g===242&&b===248||g===243&&b===250)||r===233&&g===238&&b===246},CHAMP=[null,[.150,.155,.060],[.085,.130,.040],[.165,.120,.045]][Math.round(SAISON.value)];
 /* le milieu de la côte, pis de la rue d’en bas */
@@ -25,19 +26,24 @@ const degage=(x,z)=>{const e=Math.abs(z+15.55+(x+10.5)*-.14)-1.55;return e<0?1:e
 export const surMaRue=x=>x<OX+200&&x>-3000;
 
 /* la neige sort cuite à facettes : on fond les arêtes douces, les vrais coins restent francs */
-function adoucir(P,No,n){const tas=new Map(),src=No.slice();for(let i=0;i<n;i++){const k=P[i*3]+','+P[i*3+1]+','+P[i*3+2];const t=tas.get(k);t?t.push(i):tas.set(k,[i])}
- for(const t of tas.values()){if(t.length<2)continue;for(const i of t){const ax=src[i*3],ay=src[i*3+1],az=src[i*3+2];let x=0,y=0,z=0;for(const j of t){const bx=src[j*3],by=src[j*3+1],bz=src[j*3+2];if(ax*bx+ay*by+az*bz>.8*127*127){x+=bx;y+=by;z+=bz}}
-   const L=Math.hypot(x,y,z)||1;No[i*3]=x/L*127;No[i*3+1]=y/L*127;No[i*3+2]=z/L*127}}}
+function adoucir(P,No,n){const src=No.slice();let T=1;while(T<n*2)T<<=1;const M=T-1,tete=new Int32Array(T).fill(-1),suiv=new Int32Array(n).fill(-1),fin=new Int32Array(T);/* les sommets du même coin, à la queue leu leu */for(let i=0;i<n;i++){const a=P[i*3],b=P[i*3+1],c=P[i*3+2];let h=Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791);h=(h^h>>>13)&M;for(;;){const t=tete[h];if(t<0){tete[h]=fin[h]=i;break}if(P[t*3]===a&&P[t*3+1]===b&&P[t*3+2]===c){suiv[fin[h]]=i;fin[h]=i;break}h=h+1&M}}
+ for(let h=0;h<T;h++){const t=tete[h];if(t<0||suiv[t]<0)continue;for(let i=t;i>=0;i=suiv[i]){const ax=src[i*3],ay=src[i*3+1],az=src[i*3+2];let x=0,y=0,z=0;for(let j=t;j>=0;j=suiv[j]){const bx=src[j*3],by=src[j*3+1],bz=src[j*3+2];if(ax*bx+ay*by+az*bz>.8*127*127){x+=bx;y+=by;z+=bz}}const L=Math.sqrt(x*x+y*y+z*z)||1;No[i*3]=x/L*127;No[i*3+1]=y/L*127;No[i*3+2]=z/L*127}}}
 
 export function quartier(k){
  const {scene,dire}=k;let bois_=null;
  const groupe=new THREE.Group();groupe.position.x=OX;groupe.visible=false;scene.add(groupe);
  let G=null,bits=null,pret=null,dy=0,mou=null;
 
- /* la rue pèse 16 Mo ; tassée, 6. Les vieux navigateurs prennent la grosse */
- async function sceneBin(){if(typeof DecompressionStream!=='undefined'){try{const r=await fetch('q/scene.bin.gz');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());return b[0]===31&&b[1]===139?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.buffer}}catch(e){console.warn('rue tassée',e)}}return(await fetch('q/scene.bin')).arrayBuffer()}
+ /* la rue pèse 16 Mo ; tassée, 1,8. Les vieux navigateurs prennent la grosse */
+ async function sceneBin(infos){if(typeof DecompressionStream!=='undefined'){try{const r=await fetch('q/rue.bin.gz');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());return deplier(b[0]===31&&b[1]===139?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.buffer,(await infos).groupes)}}catch(e){console.warn('rue tassée',e)}}return(await fetch('q/scene.bin')).arrayBuffer()}
+ /* vu de loin (ou sur une p’tite carte graphique), la neige pis les branches ont pas besoin de tous leurs triangles : deux versions plus légères, sur les mêmes sommets */
+ const LODS=[];let tl=0;async function alleger(G,TAS,{NUS,BR}){if(typeof DecompressionStream==='undefined')return;const r=await fetch('q/rue_l.bin.gz');if(!r.ok)return;let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const H=new Uint32Array(b,0,1+G.length*2),n3=H[0]/3,F=new Uint8Array(b,H.byteLength),Z=(j,k)=>{const v=F[n3*j*3+k]|F[n3*(j*3+1)+k]<<8|F[n3*(j*3+2)+k]<<16;return v&1?-(v+1>>1):v>>1};const A=new Map();let k=0;G.forEach((g,i)=>{const L=[0,1].map(c=>{const n=H[1+i*2+c],I=new Uint32Array(n);let p=0;for(let q=0;q<n;q+=3,k++){p+=Z(0,k);I[q]=p;I[q+1]=p+Z(1,k);I[q+2]=p+Z(2,k)}return I});if(L[0].length)A.set(g,L)});
+  for(const t of TAS){if(!t.M||!t.L.some(q=>A.has(q.g)))continue;await new Promise(r=>setTimeout(r,30));const T=[0,1].map(c=>{const CA=new Map();let a=0;for(const q of t.L){const I=A.get(q.g)?.[c]||q.I,filtre=ETE&&A.has(q.g)&&!q.g.tex&&!q.g.glass,C=q.Co;for(let i=0;i<I.length;i+=3){const u=I[i],v=I[i+1],w=I[i+2];if(filtre&&(NEIGE(C,u)&&NEIGE(C,v)&&NEIGE(C,w)||NUS&&BR(C,u)))continue;const cle=t.M.has('t')?'t':Math.floor((q.pos[u*3]+q.pos[v*3]+q.pos[w*3])/108)*1000+Math.floor((q.pos[u*3+2]+q.pos[v*3+2]+q.pos[w*3+2])/108);let l=CA.get(cle);if(!l)CA.set(cle,l=[]);l.push(u+a,v+a,w+a)}a+=q.n}return CA});
+   for(const[cle,o]of t.M){const g=o.geometry,L=T.map(c=>{const l=c.get(cle);if(!l||l.length>g.index.count*.85)return null;const x=new THREE.BufferGeometry();for(const n in g.attributes)x.setAttribute(n,g.attributes[n]);x.setIndex(new THREE.BufferAttribute(new Uint32Array(l),1));x.boundingBox=g.boundingBox;x.boundingSphere=g.boundingSphere;return x});if(L[0]||L[1])LODS.push([o,g,L[0]||g,L[1]||L[0]])}}
+  for(const t of TAS)t.L=t.P=null;tl=0}
+ const pj=new THREE.Vector3();function choisirLod(x,y,z,dt){if(!LODS.length||(tl-=dt)>0)return;tl=.35;pj.set(x,y,z);const n=k.niveau?.()??0,a=n>=3?-9:n?12:32,b=n>=3?16:n?50:75;for(const[o,g,A,B]of LODS){const d=g.boundingBox.distanceToPoint(pj),c=o.geometry,q=c===g?1:c===A?0:-1,/* une marge, pour pas que ça hésite à la limite */v=d<a+(q===1?2:0)?g:d<b+(q>=0?4:0)?A:B;if(v!==c)o.geometry=v}}
  async function lire(){
-  const [infos,liste,bin,obst,feu]=await Promise.all([fetch('q/scene.json').then(r=>r.json()),fetch('q/textures.json').then(r=>r.json()),sceneBin(),fetch('q/obst.bin').then(r=>r.arrayBuffer()),ETE?fetch('q/feuillus.json').then(r=>r.ok?r.json():[]).catch(()=>[]):[]]);
+  const infos_=fetch('q/scene.json').then(r=>r.json()),[infos,liste,bin,obst,feu]=await Promise.all([infos_,fetch('q/textures.json').then(r=>r.json()),sceneBin(infos_),fetch('q/obst.bin').then(r=>r.arrayBuffer()),ETE?fetch('q/feuillus.json').then(r=>r.ok?r.json():[]).catch(()=>[]):[]]);
   /* la carte des chars : 255 = dur (mur, arbre, clôture), sinon la hauteur de la neige aux 2 cm, par carreau de 20 cm */
   fetch('q/mou.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const u=new Uint8Array(b),m=new Uint8Array(826*1550);let o=0;for(let i=0;i<u.length;i+=3){const n=u[i+1]|u[i+2]<<8;m.fill(u[i],o,o+n);o+=n}for(let j=0;j<1550;j++){const z=infos.grille.z0+(j+.5)*.2;if(z<-19||z>-12)continue;for(let i=0;i<826;i++){const x=infos.grille.x0+(i+.5)*.2;if(x>-10.7||x<-13.3)continue;const k_=j*826+i;if(m[k_]!==255)m[k_]=Math.round(m[k_]*(1-degage(x,z)))}}/* pas de neige l’été : juste ce qui est dur reste dur */if(ETE)for(let i=0;i<m.length;i++)if(m[i]!==255)m[i]=0;mou=m}).catch(()=>{});
   const L=new THREE.TextureLoader(),texs={};
@@ -52,19 +58,20 @@ export function quartier(k){
    /* devant la vraie porte du garage : l’entrée est pelletée jusqu’à la rue */for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];if(x>-10.75||x<-13.1||y>1.1||y<.012)continue;const d=degage(x,z);if(d>0){pos[i*3+1]=y+(Math.min(y,.02)-y)*d;if(d>.5&&!g.glass){No[i*3]*=1-d;No[i*3+1]=127;No[i*3+2]*=1-d}}}
    let uv=null;if(g.u>=0){const U=new Uint16Array(bin,g.u,n*2);uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=g.um[i%2]+U[i]*g.us[i%2]}
    const cle=[g.tex,g.alpha,g.opacity,g.side,g.em,g.glass,g.sol].join('|');
-   let m=mats.get(cle);if(!m){m=new THREE.MeshStandardMaterial({vertexColors:true,map:g.tex?texs[g.tex]:null,roughness:g.glass?.12:g.sol?.95:.82,metalness:g.glass?.8:0,alphaTest:g.alpha||0,transparent:!!g.opacity,opacity:g.opacity||1,side:g.side===2?THREE.DoubleSide:THREE.FrontSide,emissive:g.em||0});if(ETE&&g.tex==='t84.png')m.color.set(['','#a9b56a','#7c9a4a','#b57a3c'][Math.round(SAISON.value)]);if(g.sol){m.normalMap=grain;m.normalScale.set(.7,.7);ETE?preciserEte(m):preciser(m)}mats.set(cle,m)}
-   const k=cle+'|'+g.cast+'|'+!!uv,t=TAS.get(k)||TAS.set(k,{m,cast:g.cast,L:[]}).get(k);let I_=g.big?new Uint32Array(bin,g.i,g.ni):new Uint16Array(bin,g.i,g.ni);if(ETE&&!g.tex&&!g.glass){const J=[];for(let i=0;i<I_.length;i+=3)if(!(NEIGE(Co,I_[i])&&NEIGE(Co,I_[i+1])&&NEIGE(Co,I_[i+2]))&&!(NUS&&BR(Co,I_[i])))J.push(I_[i],I_[i+1],I_[i+2]);I_=J;if(!J.length)continue}t.L.push({pos,No:No.slice(),col,uv,I:I_,n})}
+   let m=mats.get(cle);if(!m){m=new THREE.MeshStandardMaterial({vertexColors:true,map:g.tex?texs[g.tex]:null,roughness:g.glass?.12:g.sol?.95:.82,metalness:g.glass?.8:0,alphaTest:g.alpha||0,transparent:!!g.opacity,opacity:g.opacity||1,side:g.side===2?THREE.DoubleSide:THREE.FrontSide,emissive:g.em||0});if(ETE&&g.tex==='t84.webp')m.color.set(['','#a9b56a','#7c9a4a','#b57a3c'][Math.round(SAISON.value)]);if(g.sol){m.normalMap=grain;m.normalScale.set(.7,.7);ETE?preciserEte(m):preciser(m)}mats.set(cle,m)}
+   const k=cle+'|'+g.cast+'|'+!!uv,t=TAS.get(k)||TAS.set(k,{m,cast:g.cast,L:[]}).get(k);let I_=g.big?new Uint32Array(bin,g.i,g.ni):new Uint16Array(bin,g.i,g.ni);if(ETE&&!g.tex&&!g.glass){const J=[];for(let i=0;i<I_.length;i+=3)if(!(NEIGE(Co,I_[i])&&NEIGE(Co,I_[i+1])&&NEIGE(Co,I_[i+2]))&&!(NUS&&BR(Co,I_[i])))J.push(I_[i],I_[i+1],I_[i+2]);I_=J;if(!J.length)continue}t.L.push({pos,No:No.slice(),col,uv,I:I_,n,g,Co})}
   /* même matière ensemble, pis coupé par carrés de 36 m : on dessine juste les carrés que tu vois */
   for(const t of TAS.values()){if(!t.L.length)continue;let n=0;for(const q of t.L)n+=q.n;const P=new Float32Array(n*3),N=new Int8Array(n*3),C=new Float32Array(n*3),U=t.L[0].uv?new Float32Array(n*2):null,CA=new Map();let a=0;for(const q of t.L){P.set(q.pos,a*3);N.set(q.No,a*3);C.set(q.col,a*3);U?.set(q.uv,a*2);const I=q.I;for(let i=0;i<I.length;i+=3){const u=I[i],v=I[i+1],w=I[i+2],k=Math.floor((q.pos[u*3]+q.pos[v*3]+q.pos[w*3])/108)*1000+Math.floor((q.pos[u*3+2]+q.pos[v*3+2]+q.pos[w*3+2])/108);let c=CA.get(k);if(!c)CA.set(k,c=[]);c.push(u+a,v+a,w+a)}a+=q.n}
-   const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3,true),color:new THREE.BufferAttribute(C,3)};if(U)at.uv=new THREE.BufferAttribute(U,2);const cs=[...CA.values()],peu=cs.reduce((s,c)=>s+c.length,0)<7500?[cs.flat()]:cs;
-   for(const c of peu){const geo=new THREE.BufferGeometry();for(const k in at)geo.setAttribute(k,at[k]);geo.setIndex(new THREE.BufferAttribute(new Uint32Array(c),1));const b=new THREE.Box3(),v=new THREE.Vector3();for(const i of c)b.expandByPoint(v.fromArray(P,i*3));geo.boundingBox=b;geo.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const o=new THREE.Mesh(geo,t.m);o.castShadow=t.cast;o.receiveShadow=true;o.matrixAutoUpdate=false;groupe.add(o)}}
+   const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3,true),color:new THREE.BufferAttribute(C,3)};if(U)at.uv=new THREE.BufferAttribute(U,2);const tout_=[...CA.values()].reduce((s,c)=>s+c.length,0)<7500,peu=tout_?[['t',[...CA.values()].flat()]]:[...CA];t.M=new Map();t.P=P;
+   for(const[cle_,c]of peu){const geo=new THREE.BufferGeometry();for(const k in at)geo.setAttribute(k,at[k]);geo.setIndex(new THREE.BufferAttribute(new Uint32Array(c),1));const b=new THREE.Box3(),v=new THREE.Vector3();for(const i of c)b.expandByPoint(v.fromArray(P,i*3));geo.boundingBox=b;geo.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const o=new THREE.Mesh(geo,t.m);o.castShadow=t.cast;o.receiveShadow=true;o.matrixAutoUpdate=false;groupe.add(o);t.M.set(cle_,o)}}
+  setTimeout(()=>alleger(infos.groupes,[...TAS.values()],{NUS,BR}).catch(e=>console.warn('rue allégée',e)),2500);
   ligne(groupe,COTE,hauteur);ligne(groupe,BAS,hauteur,{tirets:[3,6]});
   bois_=await foret(groupe,[...infos.arbres.map(([x,z,h,r])=>[x,z,h,r,hauteur(x,z)]),...feu.map(([x,z,h,e])=>[x,z,h*1.04,h*(e===2?.86:.74),hauteur(x,z),e===2?2:Math.floor(Math.abs(x*3.7+z*5.3))%2])],{petit:!!k.petit,niveau:k.niveau});
   G=infos.grille;bits=new Uint8Array(obst)}
 
  const libre=(x,z)=>{const i=Math.floor((x-G.x0)/G.c),j=Math.floor((z-G.z0)/G.c);if(i<0||j<0||i>=G.w||j>=G.h)return false;const n=j*G.w+i;return !(bits[n>>3]&1<<(n&7))};
  const carreau=(x,z)=>{const i=Math.floor((x-OX-G.x0)/.2),j=Math.floor((z-G.z0)/.2);return i<0||j<0||i>=826||j>=1550?255:mou[j*826+i]};
- return{groupe,
+ return{groupe,get lods(){return LODS},
   /* pour les chars : la neige se traverse, le reste non */
   permisAuto(x,z){if(!bits)return false;if(!mou)return this.permis(x,z);const lx=x-OX;return lx>-68&&lx<70&&z>-52&&z<205&&carreau(x,z)!==255},
   /* le milieu de la rue, dans le sens où tu regardes */
@@ -75,5 +82,5 @@ export function quartier(k){
   /* peut-on être là ? */
   permis(x,z){if(!bits)return false;const lx=x-OX;return lx>-68&&lx<70&&z>-52&&z<205&&libre(lx,z)&&libre(lx+.3,z)&&libre(lx-.3,z)&&libre(lx,z+.3)&&libre(lx,z-.3)},
   /* le terrain monte pis descend : c’est lui qui bouge sous nos pieds */
-  maj(joueur,dt){const la=surMaRue(joueur.x);groupe.visible=la;if(!la)return;bois_?.maj(joueur.x-OX,joueur.z);const cible=hauteur(joueur.x-OX,joueur.z);dy+=(cible-dy)*Math.min(1,dt*10);if(Math.abs(cible-dy)>3)dy=cible;groupe.position.y=-dy},
+  maj(joueur,dt){const la=surMaRue(joueur.x);groupe.visible=la;if(!la)return;bois_?.maj(joueur.x-OX,joueur.z);choisirLod(joueur.x-OX,dy+1,joueur.z,dt);const cible=hauteur(joueur.x-OX,joueur.z);dy+=(cible-dy)*Math.min(1,dt*10);if(Math.abs(cible-dy)>3)dy=cible;groupe.position.y=-dy},
   hauteur:(x,z)=>hauteur(x-OX,z),sol:()=>dy}}

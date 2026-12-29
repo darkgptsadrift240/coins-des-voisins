@@ -1,10 +1,10 @@
 /* Le guide dans le jeu : il sait dans quel milieu tu marches, te le dit une fois en passant, pis s’ouvre d’un bouton. */
-import {eauA,bois,SAISON} from './terrain.js?v=2612291553';
-import {hauteur} from './relief.js?v=2612291553';
-import {carteDonnees} from './donnees.js?v=2612291553';
-import {estPatron} from './bourse.js?v=2612291553';
-import {cleAdmin} from './satellite.js?v=2612291553';
-import {MILIEU} from './guide.js?v=2612291553';
+import {eauA,bois,SAISON} from './terrain.js?v=2612291749';
+import {hauteur} from './relief.js?v=2612291749';
+import {carteDonnees} from './donnees.js?v=2612291749';
+import {estPatron} from './bourse.js?v=2612291749';
+import {cleAdmin} from './satellite.js?v=2612291749';
+import {MILIEU} from './guide.js?v=2612291749';
 export function guideJeu(k){let D=null,G=null,ouvert=false,N=null,dernier='',depuis=0,dit=-99,t=0,puce=0;const cases=new Set();carteDonnees().then(d=>{D=d;for(const m of d.maisons)cases.add(Math.floor(m[0]/500)+','+Math.floor(m[1]/500))});
  const css=document.createElement('style');css.textContent=`#guide{position:fixed;inset:8px;max-width:1180px;margin:0 auto;z-index:9;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px #0009}#guide[hidden]{display:none}#bguide{position:fixed;z-index:2;right:134px;top:60px;width:44px;height:44px;padding:0;font-size:22px;border-radius:50%}#pguide{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top,0px));background:#10201aee;color:#eef3ea;border:1px solid #ffffff30;border-radius:12px;padding:7px 14px;font-weight:700;font-size:14px;white-space:nowrap}#pguide[hidden],#bguide[hidden]{display:none}body.ciel #guide{visibility:hidden!important}@media(max-width:560px){#guide{inset:0;border-radius:0}}`;document.head.append(css);
  const H=document.createElement('div');H.id='guide';H.hidden=true;const b=document.createElement('button');b.id='bguide';b.textContent='🌿';b.setAttribute('aria-label','Guide de la nature');b.title='Guide de la nature';b.onclick=()=>ouvrir('nature');const pu=document.createElement('button');pu.id='pguide';pu.hidden=true;pu.onclick=()=>{pu.hidden=true;ouvrir('nature')};document.body.append(H,b,pu);
@@ -13,5 +13,5 @@ export function guideJeu(k){let D=null,G=null,ouvert=false,N=null,dernier='',dep
  async function ouvrir(v){if(!G){const{guide}=await import('./guide.js'+(new URL(import.meta.url).search||''));G=guide({hote:H,base:'./',secteur,position:()=>{const m=ou();return m&&{x:m.x,z:m.z}},admin:()=>estPatron(),cle:cleAdmin,fermer,expe:k.expe&&(o=>{fermer();k.expe(o)}),garde:k.garde,reprendre:()=>{fermer();k.reprendre()},deposer:k.deposer&&((x,z)=>{fermer();k.deposer(x,z)})})}H.hidden=false;ouvert=true;pu.hidden=true;k.pause?.(true);G.ouvrir(v)}
  function fermer(){H.hidden=true;ouvert=false;k.pause?.(false)}
  addEventListener('keydown',e=>{if(!ouvert)return;if(e.key==='Escape')fermer();e.stopImmediatePropagation()},true);
- return{ouvrir,fermer,secteur,ouvert:()=>ouvert,bouton:b,maj(dt,visible){b.hidden=!visible;if(!visible||ouvert){if(!ouvert)pu.hidden=true;return}t+=dt;{const a=document.getElementById('toast'),g=document.getElementById('gdep'),o=!!(a&&!a.hidden||g&&!g.hidden);pu.style.visibility=o?'hidden':'';if(!o&&puce>0&&(puce-=dt)<=0)pu.hidden=true}const p=document.getElementById('mini');if(p&&!p.hidden){const r=p.getBoundingClientRect();b.style.top=Math.round(r.top)+'px';b.style.right=Math.round(innerWidth-r.left+8)+'px'}
+ let nM_=-1;return{ouvrir,fermer,secteur,ouvert:()=>ouvert,bouton:b,maj(dt,visible){b.hidden=!visible;if(!visible||ouvert){if(!ouvert)pu.hidden=true;return}t+=dt;{const a=document.getElementById('toast'),g=document.getElementById('gdep'),o=!!(a&&!a.hidden||g&&!g.hidden);pu.style.visibility=o?'hidden':'';if(!o&&puce>0&&(puce-=dt)<=0)pu.hidden=true}const p=document.getElementById('mini');if(p&&!p.hidden&&!(nM_=(nM_+1)%10)){const r=p.getBoundingClientRect();b.style.top=Math.round(r.top)+'px';b.style.right=Math.round(innerWidth-r.left+8)+'px'}
   if((depuis-=dt)>0)return;depuis=1.5;const s=secteur();if(s.h[0]===dernier||t-dit<75||k.occupe?.())return;if(!N){N=0;fetch('./q/nature.json').then(r=>r.json()).then(j=>{N=j.e}).catch(()=>{});return}dernier=s.h[0];dit=t;const n=N.filter(e=>e[4].split('').some(h=>s.h.includes(h))&&e[5].includes(String(s.saison))).length,m=MILIEU[s.h[0]];pu.textContent=m[0]+' '+m[1]+' : '+n+' espèces à découvrir';pu.hidden=false;puce=7}}}
