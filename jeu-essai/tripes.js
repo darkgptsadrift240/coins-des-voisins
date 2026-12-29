@@ -2,10 +2,10 @@
    L’hiver sur la neige, le reste de l’année sur un tapis mouillé : on glisse à l’année longue. Tout est fait maison, sauf les personnages (Microsoft Rocketbox, MIT). */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON,bruit as bruitTex} from './terrain.js?v=2612290634';
-import {atelier,matiere} from './parcs.js?v=2612290634';
-import {tex} from './sol.js?v=2612290634';
-import {personne,plusDeGestes,manteau} from './foule.js?v=2612290634';
+import {SAISON,bruit as bruitTex} from './terrain.js?v=2612290729';
+import {atelier,matiere} from './parcs.js?v=2612290729';
+import {tex} from './sol.js?v=2612290729';
+import {personne,plusDeGestes,manteau} from './foule.js?v=2612290729';
 const PI=Math.PI,borne=(v,a,b)=>v<a?a:v>b?b:v,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const NC=6,PAS=4.4,LARG=NC*PAS,S0=2,ARR=52,DEP=206,FIN=208,LT=17.4,LS=46,LH=208;/* couloirs, largeur, bas, ligne d’arrivée, départ, tapis */
 const COUL=['#d8372f','#2f6fd0','#f0b429','#2f9a57','#8a4fc0','#ef7a24'],CLE='chezmoi_tripes';
