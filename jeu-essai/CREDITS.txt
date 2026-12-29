@@ -155,3 +155,8 @@ Chasse et survie, le guide :
 - Photos « En vrai » : observations publiques d’iNaturalist (inaturalist.org), licences CC0 et CC BY seulement. Le nom du photographe et le lien sont sous chaque photo.
 - Photos des armes et des balles : Wikimedia Commons, chargées en direct ; le lien « Photographe et licence » est sous chaque photo (Tikka T3, ShotgunAction, Recurve crossbow with bolts, Compound bow, Longbow, Recurve bow, Flintlock, RoundNoseSoftPointBullets, Bullets 270 Sierra, Expanding bullet after firing, Aufbau Schrotpatrone L, Cartouche de chevrotine 9 grains calibre 12, 22LR-9-45-223-3006-12gu-LipGloss, Cartridge .30-30 Winchester).
 - Dessins explicatifs, champ de tir, planques, les deux lynx : faits maison.
+
+Vrais sons enregistrés (domaine public, CC0), découpés, ajustés et regroupés pour « Chez moi » (m/son/vrais.mp3 et m/son/armes.mp3) :
+- Pas, herbe, vitre, métal, planches, portes, chaudrons : « Impact Sounds » et « RPG Audio » de Kenney (kenney.nl)
+- OpenGameArt.org : qubodup (pas dans la neige, avec Corsica_S ; portes, feuilles sèches, bois qui craque avec Independent.nu, grondements), TinyWorlds (pas sur le bois, les feuilles, la vase, le gravier), mikeask (plancher de bois), laleksic (portes et planchers qui grincent, allumette), w.forster.1 (penture), AntumDeluge (ours, feu), PagDev (foyer), bonebrah (grondement), fvcalderan (hache)
+- Carabines et fusils : « The Free Firearm Sound Library », Ben Jaszczak, Brian Nelson, Kevin Heras et Matthew Nanney (Still North Media), CC0

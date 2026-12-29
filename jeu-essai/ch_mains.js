@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {ARMES,calDe} from './ch_armes.js?v=2612290845';
+import {ARMES,calDe} from './ch_armes.js?v=2612290940';
 const PI=Math.PI,V=(x,y,z)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---------- les matières ---------- */
 let env=null;const mats={};
@@ -58,7 +58,7 @@ export function mains({R,cam,tenue}){if(!env&&R){const p=new THREE.PMREMGenerato
   /* m : {v vitesse, sprint, acc accroupi, souffle 0-1, tx,ty tremblement en radians, cacher} */
   maj(dt,m){if(!c)return;T+=dt;tir+=dt;sort=Math.min(1,sort+dt*2.6);rec=Math.max(0,rec-dt*(5.5-recA*1.2));if(rech>=0){rech+=dt/rechD;if(rech>=1)rech=-1}const a=c.a,P=c.P,arc_=P.arc,o=P.oeil,k=S(0,1,vise),bv=Math.min(1,m.v/2.4);bal+=dt*(3+m.v*2.2);const bx=Math.sin(bal)*.012*bv*(1-k*.85),by=-Math.abs(Math.cos(bal))*.012*bv*(1-k*.85),sp=m.sprint?1:0;this.sp_=(this.sp_||0)+(sp-(this.sp_||0))*Math.min(1,dt*7);const s_=this.sp_*(1-k);
    /* à la hanche → à l’œil */const hx=arc_?.13:.155,hy=arc_?-.20:-.175,hz=arc_?-.52:-.27,ox=-o[0],oy=-o[1],oz=arc_?-.62:-o[2];p.set(hx+(ox-hx)*k+bx,hy+(oy-hy)*k+by,hz+(oz-hz)*k);let rx=.03*(1-k),ry=.05*(1-k)*(arc_?-2.2:1),rz=arc_?-.42*(1-k):0;
-   /* on court : l’arme en travers */p.x-=.05*s_;p.y-=.05*s_;rx-=.35*s_;ry+=.75*s_;/* on la sort */const so=1-S(0,1,sort);p.y-=so*.32;rx-=so*.7;
+   /* on court : l’arme en travers */p.x-=.05*s_;p.y-=.05*s_;rx-=.35*s_;ry+=.75*s_;/* en glissade, en l’air, par-dessus un tronc */{const u=Math.min(1,dt*8),h=1-k*.8;this.gl_=(this.gl_||0)+((m.gl||0)-(this.gl_||0))*u;this.ai_=(this.ai_||0)+((m.air?Math.max(-.6,Math.min(.6,(m.vy||0)*.14)):0)-(this.ai_||0))*u;const G_=this.gl_*h,A_=this.ai_*h,J_=(m.enj||0)*h;p.x-=.035*G_;p.y+=.055*G_-.05*A_-.07*J_;p.z+=.05*G_;rz+=.42*G_-.10*J_;rx+=.10*G_+.10*A_-.16*J_;ry+=.10*G_}/* on la sort */const so=1-S(0,1,sort);p.y-=so*.32;rx-=so*.7;
    /* recharger */if(rech>=0){const u=rech,w=Math.sin(PI*Math.min(1,u*1.0));if(a.g==='poudre'){rx+=.9*S(0,.12,u)*S(1,.88,u);p.y-=.18*S(0,.12,u)*S(1,.88,u);p.z+=.02}else if(!arc_&&a.g==='arbalete'){rx-=.85*S(0,.12,u)*S(1,.88,u);p.y-=.10*S(0,.12,u)*S(1,.88,u)}else if(!arc_){rx+=.05*w*(1-k*.8);rz-=.16*w*(1-k*.8);p.y-=.02*w*(1-k)}}
    const A=P.anim,cy=rech<0?0:rech;if(A.verrou){const z=a.g==='verrou'||a.g==='air'?S(.18,.42,cy)*S(.86,.60,cy)*.085:a.g==='semi'?(tir<.12?Math.sin(tir/.12*PI)*.06:0):S(.05,.4,cy)*S(.95,.55,cy)*.06;A.verrou.position.z=z;A.verrou.rotation.z=a.g==='verrou'?S(.04,.18,cy)*S(1,.86,cy)*1.1:0}if(A.pompe&&a.g==='pompe')A.pompe.position.z=S(.05,.42,cy)*S(.95,.55,cy)*.095;if(A.levier)A.levier.rotation.x=-S(.05,.42,cy)*S(.95,.55,cy)*1.05;if(A.chien)A.chien.rotation.x=tir<.5&&tir>.0?.0:-.55*(rech<0?1:S(.8,.95,rech));if(P.bander){P.joue=k>.6;const b=arc_?(m.tire??0):rech<0?(tir<9&&m.vide?0:1):S(.10,.55,rech);P.bander(b);bande=b}
    /* le recul */const r_=rec*rec*recA*(1-.25*k);p.z+=r_*.055;p.y+=r_*.010;rx+=r_*.10*(arc_?.3:1);

@@ -1,12 +1,12 @@
 /* La vie dans les cours à scrap : le vieux loader qui promène ses chars d’un rack à l’autre, le monde qui démanche des pièces, la grue à grappin. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {vieuxLoader} from './loader.js?v=2612290845';
-import {carcasse} from './epaves.js?v=2612290845';
-import {atelier} from './parcs.js?v=2612290845';
-import {grueHaut,battant,chaine} from './coupieces.js?v=2612290845';
-import {bosse} from './solcour.js?v=2612290845';
-import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2612290845';
-import {saisir} from './prise.js?v=2612290845';
+import {vieuxLoader} from './loader.js?v=2612290940';
+import {carcasse} from './epaves.js?v=2612290940';
+import {atelier} from './parcs.js?v=2612290940';
+import {grueHaut,battant,chaine} from './coupieces.js?v=2612290940';
+import {bosse} from './solcour.js?v=2612290940';
+import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2612290940';
+import {saisir} from './prise.js?v=2612290940';
 const PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),liss=u=>u*u*(3-2*u);
 /* une boucle aux coins ronds, un point aux 25 cm */
 function arrondir(P,r){const O=[],n=P.length;for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u),lv=Math.hypot(...v);for(let k=0;k<=8;k++){const t=k/8,p=[b[0]+u[0]/lu*r,b[1]+u[1]/lu*r],q=[b[0]+v[0]/lv*r,b[1]+v[1]/lv*r];O.push([(1-t)**2*p[0]+2*t*(1-t)*b[0]+t*t*q[0],(1-t)**2*p[1]+2*t*(1-t)*b[1]+t*t*q[1]])}}O.push(O[0]);return tasser(O)}

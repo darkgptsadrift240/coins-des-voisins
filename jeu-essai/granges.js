@@ -1,9 +1,9 @@
 /* Les trésors de grange : cinq vieilles granges perdues le long des rangs, un char oublié sous une bâche dans chacune.
    Emplacements choisis tout seuls d’après la carte (© les contributeurs d’OpenStreetMap) : du plat, loin des maisons pis de l’eau. Les granges sont inventées. */
 import * as THREE from 'three';
-import {SAISON,eauA} from './terrain.js?v=2612290845';
-import {matiere} from './parcs.js?v=2612290845';
-import {tissu} from './housse.js?v=2612290845';
+import {SAISON,eauA} from './terrain.js?v=2612290940';
+import {matiere} from './parcs.js?v=2612290940';
+import {tissu} from './housse.js?v=2612290940';
 const PI=Math.PI,W=8.4,L=11,H=3.25,CLE='chezmoi_granges';
 /* ce qui dort là-dedans : le char, sa vieille couleur, l’histoire */
 export const TRESORS=[{c:'turbo',r:{pc:0x8a7f62+1,pf:2},h:'Une Turbo 75 qui a pas vu la lumière depuis 1989. Le bonhomme la gardait « pour sa retraite ».'},{c:'coupe',r:{pc:0x5d2f2a+1,pf:2},h:'Un gros coupé V8, les quatre pneus à terre. La souris a fait son nid dans la boîte à gants.'},{c:'motoancienne',r:{pc:0x6d6a2e+1,pf:2},h:'Une vieille motoneige qui sent encore le deux-temps. Le siège est fendu, la courroie est bonne.'},{c:'trail_quatrevents',r:{pc:0x4d5a45+1,pf:2},h:'Un Quatre-Vents qui servait à sortir le bois. Y’a encore de la bouette de 1996 dessous.'},{c:'glisse',r:{pc:0x7a7f86+1,pf:2},h:'Une Glisse 240 achetée neuve, roulée deux étés, pis oubliée après une chicane de famille.'}];
@@ -47,5 +47,6 @@ export function granges(k){const {dire,RX,scene}=k;let F=null,ici=null,o=null,B=
   plein:(x,z,r=.3)=>{if(!ici||!o)return false;const dx=x-ici.char[0],dz=z-ici.char[1],s=Math.sin(ici.t),c=Math.cos(ici.t);return Math.abs(dx*c-dz*s)<.95+r&&Math.abs(dx*s+dz*c)<2.1+r},
   actions(x,z){if(!ici||Math.hypot(x-ici.char[0],z-ici.char[1])>4.6)return[];if(!uB&&!tire)return[['👀 Lever la bâche',devoiler,'lance']];if(uB&&o)return[['🛻 Le ramener chez nous',ramener,'lance']];return[]},
   maj(dt,p,actif){T+=dt;if(!actif||!k.L?.length){if(ici)vider();return}const x=p.x-RX;if((cherche-=dt)<0){cherche=.8;let m=null;for(const q of k.L){const d=Math.hypot(q.x-x,q.z-p.z);if(d<(ici===q?150:120)&&(!m||d<m[0]))m=[d,q]}if((m?.[1]||null)!==ici)m?peupler(m[1]):vider()}
+  /* la grosse porte bouge au vent quand t’arrives : elle roule pis elle chigne */if(ici){const d=Math.hypot(ici.porte[0]-x,ici.porte[1]-p.z);if(d<7&&!ici.chigne){ici.chigne=1;k.grince?.(.9)}else if(d>30)ici.chigne=0}
    if(!ici)return;g.position.y=k.dy(RX+ici.char[0],ici.char[1]);if(P){const a=P.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*.03;if(y<.2)y=3.8;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(T*.4+i)*dt*.04)}a.needsUpdate=true}
    if(tire){uB=Math.min(1,uB+dt*.85);const e=uB*uB*(3-2*uB);if(B){B.position.z=-e*3.1;const d=B.userData.d;B.scale.set(d[0]*(1-.15*e),d[2]*Math.max(.09,1-e*1.02),d[1]*(1-.62*e))}if(uB>=1){tire=false;const q=ici.i,R=TRESORS[q];if(!lire()[q]){lire()[q]=1;garder();k.trouve?.(q);k.gagner?.(250);k.ding?.();dire('🏚️ Trésor de grange ('+Object.keys(F).length+' sur '+TRESORS.length+') : '+R.h,8000)}}}}}}

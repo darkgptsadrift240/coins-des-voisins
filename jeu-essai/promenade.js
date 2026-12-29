@@ -1,6 +1,7 @@
-/* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Les sons sont fabriqués ici, sans fichiers. */
-import {boiteDe,siegeDe} from './carrosses.js?v=2612290845';
-import {sonsDeChar} from './sons.js?v=2612290845';
+/* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Vrais sons enregistrés (vraissons.js) ; fabriqués ici tant qu’ils sont pas arrivés. */
+import {vrais} from './vraissons.js?v=2612290940';
+import {boiteDe,siegeDe} from './carrosses.js?v=2612290940';
+import {sonsDeChar} from './sons.js?v=2612290940';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -15,11 +16,16 @@ function env(t0,attaque,duree,fort){const g=ac.createGain();g.gain.setValueAtTim
 function souffle(t0,type,f,q,duree,fort,attaque=.005){const s=ac.createBufferSource(),fl=ac.createBiquadFilter();s.buffer=bruitB;fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(env(t0,attaque,duree,fort));s.start(t0,Math.random()*.7,duree+.05)}
 function note(t0,type,f0,f1,duree,fort){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+duree);o.connect(env(t0,.004,duree,fort));o.start(t0);o.stop(t0+duree+.02)}
 function jouer(f){if(!audio())return;sortie.gain.value=volume();sortie.details=Math.min(1.6,k.details?.()??1);if(sortie.gain.value)f(ac.currentTime+.01)}
-const pas=neige=>jouer(t=>{const v=.85+Math.random()*.3;if(neige){for(let i=0;i<4;i++)souffle(t+i*.028*v,'bandpass',(1300+Math.random()*1500)*v,.9,.06,.22-i*.035,.008);souffle(t,'lowpass',320,.7,.13,.3,.012)}
+/* les vrais sons arrivent un peu après le premier clic, pour pas ralentir le départ */let VR_=null;const VR=()=>{if(!ac)return null;if(!VR_){VR_=0;setTimeout(()=>{try{VR_=vrais(ac)}catch(e){}},2500)}return VR_?.pret?VR_:null};
+const vrai=f=>{const v=VR();if(!v||!audio())return false;sortie.gain.value=volume();if(sortie.gain.value)f(v,sortie);return true};
+const pas=dehors=>{const sol=k.sol?.()||(dehors?'neige':'bois');if(vrai((v,o)=>v.pas(sol,o,k.court?.()?1.25:.80)))return;pasFait(sol==='neige'||sol==='feuilles')};
+const pasFait=neige=>jouer(t=>{const v=.85+Math.random()*.3;if(neige){for(let i=0;i<4;i++)souffle(t+i*.028*v,'bandpass',(1300+Math.random()*1500)*v,.9,.06,.22-i*.035,.008);souffle(t,'lowpass',320,.7,.13,.3,.012)}
  else{souffle(t,'lowpass',520*v,1,.09,.45);note(t,'sine',110*v,60,.09,.25);souffle(t+.012,'highpass',2600,.7,.03,.05)}});
 const toc=()=>jouer(t=>{for(const d of[0,.21,.4]){note(t+d,'sine',185,105,.13,.7);note(t+d,'triangle',420,260,.05,.22);souffle(t+d,'lowpass',900,1,.05,.4)}});
-const grince=()=>jouer(t=>{souffle(t,'highpass',2000,1,.04,.35);note(t,'square',900,500,.03,.1);
+const grince=()=>vrai((v,o)=>v.porte(true,o,{v:.9,vieille:.8}))||grinceFait();
+const grinceFait=()=>jouer(t=>{souffle(t,'highpass',2000,1,.04,.35);note(t,'square',900,500,.03,.1);
  const o=ac.createOscillator(),m=ac.createOscillator(),gm=ac.createGain(),fl=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(92,t+.1);o.frequency.linearRampToValueAtTime(150,t+.5);o.frequency.linearRampToValueAtTime(118,t+.85);m.frequency.value=27;gm.gain.value=14;m.connect(gm);gm.connect(o.frequency);fl.type='bandpass';fl.frequency.value=900;fl.Q.value=5;o.connect(fl);fl.connect(env(t+.1,.2,.8,.16));o.start(t+.1);m.start(t+.1);o.stop(t+.95);m.stop(t+.95)});
+/* la porte de la maison qui se referme */const fermePorte=()=>vrai((v,o)=>v.porte(false,o,{v:.9}))||clac();
 const clac=()=>jouer(t=>{note(t,'sine',140,70,.12,.6);souffle(t,'lowpass',1400,1,.08,.45);souffle(t+.05,'highpass',2400,1,.03,.3)});
 
 /* les chars : moteurs simulés, pneus, tôle… tout est dans sons.js */
@@ -100,11 +106,11 @@ function changer(vers,x,z,cap){const de=k.mode(),chien=suit&&ami&&items[de].incl
 function porteMaj(dt){if(!etape){if(porte&&porte.rotation.y<0)porte.rotation.y=Math.min(0,porte.rotation.y+dt*3);return}
  temps+=dt;
  if(etape==='cogne'&&temps>1){etape='ouvre';temps=0;grince()}
- else if(etape==='ouvre'){if(porte)porte.rotation.y=-Math.min(1,temps/.9)*1.7;if(temps>1.5){etape=null;changer('dedans',...ENTREE());clac();dire('Bienvenue chez vous !')}}
- else if(etape==='rentre'&&temps>.8){etape=null;dedans();clac()}
+ else if(etape==='ouvre'){if(porte)porte.rotation.y=-Math.min(1,temps/.9)*1.7;if(temps>1.5){etape=null;changer('dedans',...ENTREE());fermePorte();dire('Bienvenue chez vous !')}}
+ else if(etape==='rentre'&&temps>.8){etape=null;dedans();fermePorte()}
  else if(etape==='sort'&&temps>.8&&but){if(!k.ruePrete()){if(temps<1)dire('Je charge ta rue…',8000);return}
-   etape=null;changer('dehors',but.x,but.z,but.cap);k.debutRue(but.yaw);dire('Te v’là devant chez vous');setTimeout(clac,420)}
- else if(etape==='sort'&&temps>.8){etape=null;changer('dehors',DEVANT[0],DEVANT[1]+1.6,0); /* un peu plus loin du mur, pour que la caméra te voie */if(porte)porte.rotation.y=-1.2;setTimeout(clac,420)}}
+   etape=null;changer('dehors',but.x,but.z,but.cap);k.debutRue(but.yaw);dire('Te v’là devant chez vous');setTimeout(fermePorte,420)}
+ else if(etape==='sort'&&temps>.8){etape=null;changer('dehors',DEVANT[0],DEVANT[1]+1.6,0); /* un peu plus loin du mur, pour que la caméra te voie */if(porte)porte.rotation.y=-1.2;setTimeout(fermePorte,420)}}
 
 /* ---------- les poules se promènent, pis te suivent un bout ---------- */
 function poules(dt,m,p,marche){let n=0;for(const g of items[m]){const st=g.userData.int?.userData.poule;if(!st||g===ami)continue;n++;
@@ -210,7 +216,7 @@ function toucher(g){const cle=g.userData.cle,m=k.mode();
  if(estChien(g)){dep.aller(g.position.x,g.position.z,()=>dire(sorte==='chien'?'Bon chien ! 🐶':AMI()[1]+' content de te voir !'));return true}
  return false}
 
-return{aBord:()=>!!abord,get sons(){return muet?null:sonsChar()},/* les deux pieds qui retombent */poser(){pas(k.mode()==='dehors')},/* le contexte sonore, pour ceux qui font leur propre bruit (drone, winch) */get ctx(){return muet||!ac?null:{ac,sortie}},toucher,barre,clac,rentrerVite(){if(!k.chez())return false;etape=null;dedans();return true},
+return{aBord:()=>!!abord,get sons(){return muet?null:sonsChar()},/* les deux pieds qui retombent */poser(){pas(k.mode()==='dehors')},/* le contexte sonore, pour ceux qui font leur propre bruit (drone, winch) */get ctx(){return muet||!ac?null:{ac,sortie}},toucher,barre,clac,/* les portes des commerces pis des granges */porte:(ouvre,vieille)=>vrai((v,o)=>v.porte(ouvre,o,{v:.85,vieille:vieille||0}))||clac(),grange:v=>vrai((q,o)=>q.grange(true,o,{v})),rentrerVite(){if(!k.chez())return false;etape=null;dedans();return true},
  rentrerChezSoi(){const c=k.chez();if(c)dep.aller(c.porte[0],c.porte[1],rentrer)},cogner:()=>{if(k.mode()!=='dehors'||etape||dodo)return;if(!k.marche())marcher();dep.aller(DEVANT[0],DEVANT[1]+.25,()=>{persos.dehors.cap=Math.PI;cogner()})},lever:()=>{if(repas)lever()},scenario:dt=>repas?scenarioRepas(dt):scenario(dt),occupe:()=>!!dodo||!!repas,maj(dt,bouge,marche){const m=k.mode(),p=persos[m].g.position;if(!dodo||dodo.etape!=='porte')porteMaj(dt);poules(dt,m,p,marche||!!dodo);
   const d=Math.hypot(p.x-px,p.z-pz);px=p.x;pz=p.z;
   const auto=k.enAuto();chars(dt);

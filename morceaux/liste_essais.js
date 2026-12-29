@@ -140,7 +140,7 @@ window.rmListeEssais=[
 ["gar6","La salle de montre pis le salon","Fais tourner un char, assis-toi.","Rien scintille."],
 ["gar7","Un essai libre","Pars du garage, choisis un circuit, reviens.","Tu reviens au garage avec le même char."],
 ["gar8","La grosse machinerie","Sors les machines une par une.","Elles bougent, elles sonnent gros."]]},
-{i:"cha",e:"🏹",t:"Chasse et survie",m:240,p:1,L:[
+{i:"cha",e:"🏹",t:"Chasse et survie",m:290,p:1,L:[
 ["cha1","Partir une survie, camp équipé","Joue trois jours.","Tu comprends quoi faire sans lire un livre.","bchasse"],
 ["cha2","Partir avec rien pantoute","Survis une nuit.","C’est dur, mais ça se fait."],
 ["cha3","Le camp","Entre, couche-toi, mange, ouvre le poêle, mets une bûche.","La porte ouvre au complet, les flammes sont belles."],
@@ -154,7 +154,13 @@ window.rmListeEssais=[
 ["cha11","Trappe pis appâts","Pose un collet, un piège, reviens le lendemain.","Quelque chose s’est passé."],
 ["cha12","Les dommages","Tire dans la terre, un arbre, une vitre, une casserole.","Chaque chose brise à sa façon."],
 ["cha13","Les quatre saisons dans le bois","Une demi-heure dans chaque.","Le froid pis les bibittes changent."],
-["cha14","Le guide","Ouvre dix fiches.","La photo est la bonne bête, le texte se comprend."]]},
+["cha14","Le guide","Ouvre dix fiches.","La photo est la bonne bête, le texte se comprend."],
+["cha15","Abattre un arbre pour vrai","Au camp, dehors, prends la scie à côté de la corde de bois. Approche-toi d’un arbre, « L’abattre pour vrai ».","La fiche te guide : direction, entaille, trait, tu recules, il tombe où tu voulais."],
+["cha16","La corde de bois","Prends une brassée, débite un arbre, corde-le.","La corde baisse pis remonte pour vrai."],
+["cha17","Les barres en bas à gauche","Touche à chaque barre. Touche Tab, sur un ordi.","La bonne section ouvre, les pourcentages pis les quantités sont bons."],
+["cha18","Le poêle","Ouvre la porte, vise le feu avec ta bûche, lance-la, ferme.","La bûche entre dans le feu, les étincelles montent."],
+["cha19","Tirer à 600 mètres","Champ de tir, « De loin ». Tourne les tourelles comme la carte le dit.","T’entends le DING revenir, la caméra suit la balle si tu veux."],
+["cha20","Le ruisselet du camp","Fais le tour de la clairière, à l’est pis au sud.","Tu vois l’eau couler, tu peux remplir ta gourde."]]},
 {i:"adm",e:"🛡️",t:"Le panneau d’admin",m:30,p:1,L:[
 ["adm1","Les quatre onglets","Ouvre chacun.","Tout est à sa place, rien est vide."],
 ["adm2","Approuver un voisin","Fais une inscription d’essai, approuve-la.","La personne peut entrer."],

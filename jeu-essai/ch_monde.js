@@ -1,10 +1,10 @@
 /* Le territoire de chasse : 1,2 km sur 1,2 km de vraie forêt laurentienne. Montagne au nord-ouest, lac, étang de castor, ruisseau, champ abandonné, coupe forestière, camp.
    Une scène à part : quand t’es dedans, rien du village roule, pis quand t’es au village, rien d’ici roule. */
 import * as THREE from 'three';
-import {chargerArbres,uArbre} from './arbres.js?v=2612290845';
-import {coniferes,opaque_} from './conifere.js?v=2612290845';
-import {voute,fondu,regler,matEau,roche,matRoche} from './nature.js?v=2612290845';
-import {meteo} from './meteo.js?v=2612290845';
+import {chargerArbres,uArbre} from './arbres.js?v=2612290940';
+import {coniferes,opaque_} from './conifere.js?v=2612290940';
+import {voute,fondu,regler,matEau,roche,matRoche} from './nature.js?v=2612290940';
+import {meteo} from './meteo.js?v=2612290940';
 export const L=1200,D2=L/2,PAS=2,NG=L/PAS+1,BORD=560;
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 export const h2=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
@@ -12,8 +12,9 @@ const bz=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let f=x-i,g=z-j;f=f*f*(3-
 export const fbm=(x,z,n=4)=>{let s=0,a=.5,t=0;for(let i=0;i<n;i++){s+=a*bz(x,z);t+=a;a*=.5;x=x*2.03+17.1;z=z*2.03+5.7}return s/t};
 /* ---------- la carte du coin ---------- */
 export const LAC={x:-190,z:-150,rx:128,rz:84,n:13},ETANG={x:270,z:-270,rx:50,rz:38,n:21},CHAMP={x:165,z:190,r:92},COUPE={x:-330,z:250,r:120},CAMP={x:38,z:52};
+/* le poste de tir de loin : le cran au nord-ouest du lac. On tire vers le sud-ouest : pas de sentier ni de camp en avant, une côte pour arrêter les balles */export const LOIN={x:-260,z:-280,dx:-.258819,dz:.965926,D:[[200,2.2,.15],[300,-2.4,.20],[400,2.6,.25],[500,-3,.30],[600,1,.40]]};
 /* le ruisseau : de l’étang au lac, pis du lac vers le bas du territoire ; [x,z,niveau] */
-const RU=[[[238,-250,21],[200,-222,20.4],[150,-232,19.2],[104,-206,18],[58,-214,16.8],[10,-190,15.4],[-34,-184,14.2],[-76,-168,13]],[[-84,-108,13],[-46,-74,12.5],[-22,-28,12],[-52,14,11.4],[-28,62,10.9],[-60,112,10.4],[-34,166,9.9],[-72,226,9.3],[-46,292,8.7],[-92,360,8.1],[-64,430,7.4],[-104,500,6.8],[-90,600,6]]];
+const RU=[[[238,-250,21],[200,-222,20.4],[150,-232,19.2],[104,-206,18],[58,-214,16.8],[10,-190,15.4],[-34,-184,14.2],[-76,-168,13]],[[-84,-108,13],[-46,-74,12.5],[-22,-28,12],[-52,14,11.4],[-28,62,10.9],[-60,112,10.4],[-34,166,9.9],[-72,226,9.3],[-46,292,8.7],[-92,360,8.1],[-64,430,7.4],[-104,500,6.8],[-90,600,6]],/* le ruisselet du camp : il part de la butte de l’est, frôle la clairière pis tombe dans l’autre par une coulée */[[104,6,26.4],[84,20,25.2],[70,33,22.9],[60,45,19.9],[57,57,18.95],[48,69,18.75],[32,75,18.5],[14,69,18.05],[-4,60,17.0],[-18,55,14.3],[-29,56,11.7],[-39,61,10.9]]];
 /* on arrondit les coins */const lisser=P=>{let Q=P;for(let t=0;t<3;t++){const R=[Q[0]];for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1];R.push(a.map((v,k)=>v*.75+b[k]*.25),a.map((v,k)=>v*.25+b[k]*.75))}R.push(Q.at(-1));Q=R}return Q};
 export const RUS=RU.map(lisser);const LARG=[1.7,3.4];
 /* les sentiers : le camp, le champ, le lac, la coupe, l’étang */
@@ -31,6 +32,7 @@ export async function creuser(avance){if(faitTout)return;for(let j=0;j<NG;j++){c
    /* autour de l’eau, le terrain descend doucement vers le bord */for(const[o,f]of[[LAC,7],[ETANG,2.4]]){const d=ov(o,x,z);if(d<70){const fond=o.n-.12-Math.min(f,Math.max(0,-d)*.20)+(d>0?d*.07+.10:0);h=mix(fond,h,S(1,70,d));if(d<3)n=o.n;vase=Math.max(vase,S(o===ETANG?20:5,0,Math.abs(d)))}}
    for(let r=0;r<2;r++){const P=RUS[r],x0=r?-150:-90,x1=r?20:260;if(x<x0||x>x1||(r?z<-125:z>-150||z<-290))continue;const[d,nv]=pres(P,x,z);if(d<46){const w=LARG[r]*(.8+.5*bz(x/17,z/17)),fond=nv-.10-Math.max(0,(1-d/w))*(r?.85:.5)+(d>w?(d-w)*.12:0);const lib=n>-90?0:1;h=mix(Math.min(fond,h),h,Math.max(S(w+.4,46,d),lib?0:1));if(d<w+2.5&&n<-90)n=nv;vase=Math.max(vase,S(w+3,w-.5,d))}}
    {const d=Math.hypot(x-CHAMP.x,z-CHAMP.z);h=mix(20.5+1.2*fbm(x/60,z/60,2),h,S(CHAMP.r*.62,CHAMP.r*1.5,d))}{const d=Math.hypot(x-CAMP.x,z-CAMP.z);h=mix(19.2,h,S(11,62,d))}
+   if(x>-44&&x<110&&z>0&&z<82){const[d,nv]=pres(RUS[2],x,z),w=1.25+.35*bz(x/9,z/9),R=7+Math.max(0,h-nv)*1.75;if(d<R){const fond=nv-.10-Math.max(0,1-d/w)*.40+(d>w?(d-w)*.10:0);h=mix(Math.min(fond,h),h,S(w+.3,R,d));if(d<w+1.8&&n<-90)n=nv;vase=Math.max(vase,S(w+1.6,w-.4,d))}}
    H[k]=h;NIV[k]=n;const eau=n>-90?Math.max(0,n-h):0,cl=clairiere(x,z);BI[k*4]=255*borne(1-cl,0,1);BI[k*4+1]=255*cl;BI[k*4+2]=255*Math.max(vase,eau>0?1:0);BI[k*4+3]=Math.min(255,eau*40)}}
  /* les sentiers : un peu tapés, sans herbe */for(const P of SENTIERS)for(const p of P){for(let a=-2;a<3;a++)for(let b=-2;b<3;b++){const i=Math.round((p[0]+D2)/PAS)+a,j=Math.round((p[1]+D2)/PAS)+b;if(i<0||j<0||i>=NG||j>=NG)continue}}
  faitTout=true;avance?.(1)}
