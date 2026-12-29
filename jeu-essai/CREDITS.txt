@@ -144,3 +144,9 @@ Télescope spatial James-Webb :
 Autres sondes : Mercure, NASA/Johns Hopkins University Applied Physics Laboratory/Arizona State University/Carnegie Institution of Washington (MESSENGER), domaine public ; Vénus, NASA/JPL-Caltech (Mariner 10), domaine public ; la Terre, NASA, équipage d’Apollo 17, domaine public
 Licences : CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
 Textes des fiches : écrits pour « Chez moi » ; articles au complet : Wikipédia, CC BY-SA 4.0. La NASA, l’ESA et les autres organismes n’appuient pas ce jeu.
+
+Chasse et survie (côté admin seulement, pour l’instant) :
+- Animaux : squelettes et formes de départ tirés de « Microsoft Rocketbox », Microsoft, licence MIT, https://github.com/microsoft/Microsoft-Rocketbox ; resculptés, repeints et réanimés pour « Chez moi ». Copyright (c) Microsoft Corporation.
+- Petites bêtes, armes, camp, pièges, territoire et sons : faits pour « Chez moi ». Les armes ont des noms inventés et aucun logo.
+- Vraies photos des fiches : Wikimedia Commons, par Wikipédia ; le photographe et la licence s’ouvrent sous chaque photo.
+- Règles et conseils, reformulés : Gouvernement du Québec (chasse, piégeage, viande de gibier, liste de la faune), guide des meilleures pratiques de piégeage 2025, Petit guide de l’apprenti trappeur, INSPQ, Société de sauvetage, Croix-Rouge canadienne, Santé Canada, MAPAQ. Ces organismes n’appuient pas ce jeu. Avant d’aller à la chasse pour vrai, vérifier sur quebec.ca.

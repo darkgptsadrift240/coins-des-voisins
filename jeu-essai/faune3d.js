@@ -1,0 +1,48 @@
+/* Les bêtes du bois, avec un vrai squelette : chaque patte se pose par terre pis y reste (on calcule le genou), marche, trot, galop, bond, broute, guette, blessée, couchée, morte.
+   Modèles de base : « Microsoft Rocketbox » (licence MIT), resculptés et repeints pour nos bêtes du Québec. */
+import * as THREE from 'three';
+const PI=Math.PI,pris={},al=n=>n+(-n&3),S=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},borne=(x,a,b)=>x<a?a:x>b?b:x,vers=(a,b,k)=>a+(b-a)*Math.min(1,k);
+const lire=n=>pris[n]||(pris[n]=fetch('m/faune/'+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(async b=>{const l=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));let p=4+l;const pr=(T,c)=>{const a=new T(b,p,c);p+=al(a.byteLength);return a},v=h.n;
+ const P=pr(Float32Array,v*3),U=pr(Uint16Array,v*2),B=pr(Uint8Array,v*4),W=pr(Uint8Array,v*4),G=pr(Uint16Array,v),I=pr(Uint16Array,h.i),im=new Uint8Array(b,p,h.img),g=new THREE.BufferGeometry();
+ /* les normales, lissées par-dessus les coutures de la texture */const m=1+G.reduce((a,b)=>Math.max(a,b),0),A=new Float32Array(m*3),N=new Float32Array(v*3);for(let i=0;i<I.length;i+=3){const a=I[i]*3,c=I[i+1]*3,d=I[i+2]*3,x=P[c]-P[a],y=P[c+1]-P[a+1],z=P[c+2]-P[a+2],X=P[d]-P[a],Y=P[d+1]-P[a+1],Z=P[d+2]-P[a+2],nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;for(const q of[a,c,d]){const k=G[q/3]*3;A[k]+=nx;A[k+1]+=ny;A[k+2]+=nz}}
+ for(let i=0;i<v;i++){const k=G[i]*3,q=Math.hypot(A[k],A[k+1],A[k+2])||1;N[i*3]=A[k]/q;N[i*3+1]=A[k+1]/q;N[i*3+2]=A[k+2]/q}
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(B,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4,true));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();g.boundingSphere.radius*=1.5;
+ const u=URL.createObjectURL(new Blob([im],{type:'image/webp'})),t=await new THREE.TextureLoader().loadAsync(u);URL.revokeObjectURL(u);t.flipY=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;h.o={};h.os.forEach((n,i)=>h.o[n]=i);
+ const mat=new THREE.MeshStandardMaterial({map:t,roughness:.92,envMapIntensity:.5});return{g,t,h,mat}}).catch(e=>{delete pris[n];throw e}));
+export const chargerBete=lire;
+/* les allures : départ de chaque patte (arr. gauche, arr. droite, av. gauche, av. droite), part du temps au sol */
+const ALLURES={pas:{d:[0,.5,.22,.72],a:.62},trot:{d:[0,.5,.5,0],a:.44},galop:{d:[0,.12,.46,.60],a:.27},bond:{d:[0,.04,.50,.56],a:.24},saut:{d:[0,.02,.56,.66],a:.30}};
+const JAMBES=[['L Thigh','L Calf','L Foot','L Toe0'],['R Thigh','R Calf','R Foot','R Toe0'],['L UpperArm','L Forearm','L Hand','L Finger0'],['R UpperArm','R Forearm','R Hand','R Finger0']];
+const ang=(y,z)=>Math.atan2(z,-y);/* 0 : pend tout droit ; positif : vers l’avant */
+export function beteOs(nom,{ombre=true}={}){
+ const g=new THREE.Group(),r={g,nom,pret:false,etat:'calme',tete:0,regard:0,pose:null,mort:0,blesse:0,couche:0,temps:Math.random()*60};let O=null,H=null,J=null,mesh=null,ph=Math.random(),D=[0,.5,.25,.75],duty=.62,amp=0,cou=0,lac=0,coteMort=Math.random()<.5?1:-1,respire=0,av=0;
+ lire(nom).then(({g:geo,h,mat})=>{H=h;O=h.os.map((n,i)=>{const b=new THREE.Bone();b.name=n;const p=h.par[i],q=h.pos[i],a=p<0?[0,0,0]:h.pos[p];b.position.set(q[0]-a[0],q[1]-a[1],q[2]-a[2]);b.userData.r=b.position.clone();return b});h.par.forEach((p,i)=>{if(p>=0)O[p].add(O[i])});const rac=O[h.par.indexOf(-1)];
+  mesh=new THREE.SkinnedMesh(geo,mat);mesh.add(rac);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(O),new THREE.Matrix4());mesh.castShadow=ombre;mesh.receiveShadow=true;mesh.frustumCulled=true;mesh.boundingSphere=geo.boundingSphere;g.add(mesh);r.mesh=mesh;r.h=h;
+  J=(h.pattes===2?JAMBES.slice(0,2):JAMBES).map((n,k)=>{const i=n.map(x=>h.o[x]),p=i.map(j=>h.pos[j]);const L=(a,b)=>Math.hypot(p[b][1]-p[a][1],p[b][2]-p[a][2]),A=(a,b)=>ang(p[b][1]-p[a][1],p[b][2]-p[a][2]);
+   return{i,p,l1:L(0,1),l2:L(1,2),l3:L(2,3),a1:A(0,1),a2:A(1,2),a3:A(2,3),plie:Math.sign(Math.sin(A(1,2)-A(0,1)))||1,par:h.par[i[0]],av:k>1,g:k%2===0,haut:p[0][1]}});r.pret=true}).catch(()=>{r.rate=true});
+ const os=n=>O[H.o[n]],G2={};
+ /* angle total (dans le plan du corps) et place d’un os, en suivant ses parents */
+ function plan(i){let a=0,y=0,z=0;const L=[];for(let k=i;k>=0;k=H.par[k])L.push(k);for(let k=L.length-1;k>=0;k--){const b=O[L[k]],s=Math.sin(a),c=Math.cos(a),q=b.position;const ny=y+q.y*c-q.z*s,nz=z+q.y*s+q.z*c;y=ny;z=nz;if(k)a+=b.rotation.x}return[y,z,a]}
+ /* v : vitesse m/s ; dt : temps écoulé */
+ r.anime=(dt,v=0)=>{if(!r.pret)return;r.temps+=dt;const t=r.temps,oi=H.pattes===2,e=g.scale.x||1,h0=H.pos[H.o['L Thigh']][1],vh=v/(h0*e),mort=r.mort;/* l’allure suit la vitesse, en hauteurs de patte par seconde */
+  let al_=H.allure==='saut'?(vh<1.2?'saut':'bond'):vh<2.3?'pas':vh<5.2?'trot':H.allure==='bond'?'bond':'galop';if(oi)al_='pas';const A=ALLURES[al_],foul=al_==='pas'?(oi?1.15:1.15+vh*.22):al_==='trot'?1.7+vh*.16:al_==='saut'?1.5+vh*.5:2.2+vh*.20,k=dt*5;
+  for(let i=0;i<4;i++){let d=A.d[i]-D[i];d-=Math.round(d);D[i]+=d*Math.min(1,k)}duty=vers(duty,oi?.58:A.a,k);const bouge=v>.02&&!mort;amp=vers(amp,bouge?1:0,dt*7);if(bouge)ph=(ph+dt*vh/foul)%1;const pas=foul*duty*h0,cours=al_==='galop'||al_==='bond'||al_==='saut'?amp:0;av=vers(av,cours,dt*4);
+  /* le corps */const w=ph*2*PI,rac=O[H.par.indexOf(-1)],R0=rac.userData.r;let bob=0,tang=0;if(av>.01){bob=.10*h0*Math.sin(w-1.1)*av;tang=.13*Math.sin(w-.3)*av*(al_==='saut'||al_==='bond'?1.6:1)}bob+=(1-av)*amp*h0*.018*Math.sin(w*2+.6);respire+=dt*(1.6+4*r.souffle_||1.6);
+  const couche=S(0,1,r.couche),basse=couche*h0*.72+((r.tapi||0)*.16+(H.tapi0||0)*(1-couche))*h0;rac.position.set(R0.x,R0.y+bob-basse,R0.z);rac.rotation.set(-tang,0,(1-av)*amp*.02*Math.sin(w));
+  const sp=['Spine','Spine1','Spine2'],flex=.20*Math.sin(w-.9)*av;for(const n of sp)if(H.o[n]!==undefined){const b=os(n);b.rotation.set(tang*(n==='Spine'?1:0)*.55+flex*(n==='Spine2'?-.6:.4),r.vire?r.vire*.12:0,0);b.scale.setScalar(1)}
+  const c0=os('Spine1');if(c0){const q=1+.010*Math.sin(respire*2);c0.scale.set(q,1,1)}
+  /* le cou et la tête : -1 broute par terre, 0 normal, 1 aux aguets */const but=mort?-.25:r.blesse>.5?Math.min(r.tete,-.25):r.tete;cou=vers(cou,but,dt*(but<cou?1.8:4.5));lac=vers(lac,mort?0:r.regard,dt*3.5);const bn=cou<0?-cou:0,ht=cou>0?cou:0,B=H.broute||[.62,.5,.36,-.35],G=H.guet||[-.35,-.16,-.05,.42],Z0=H.repos||[0,0,0,0],osc=(1-av)*amp*.035*Math.sin(w*2)-av*.10*Math.sin(w-.6),mache=bn>.8?.05*Math.sin(t*5.4):0;
+  ['Neck','Neck1','Neck2','Head'].forEach((n,i)=>{if(H.o[n]===undefined)return;const b=os(n);b.rotation.set(Z0[i]*(1-bn)+B[i]*bn+G[i]*ht+osc*(i<3?.4:-.7)+(i===3?mache:0)+(i===0?tang*.5-flex*.4:0)+(r.hurle?[-.30,-.22,-.15,-.55][i]*r.hurle:0),lac*(i===3?.45:i?.22:.10),0)});
+  const m=H.o['Xtra Mouth']??H.o['Mouth'];if(m!==undefined)O[m].rotation.x=(r.gueule||0)*.5+(bn>.8?.10*Math.max(0,Math.sin(t*5.4)):0);
+  for(const n of['Ear L','Ear R'])if(H.o[n]!==undefined){const s=n==='Ear L'?1:-1;os(n).rotation.set((r.peur||0)*-.5+.10*Math.max(0,Math.sin(t*1.7+s*2))**6,s*(.25*Math.sin(t*.6+s)+(r.oreille||0)*.5),0)}
+  ['Tail','Tail1','Tail2','Tail3'].forEach((n,i)=>{if(H.o[n]===undefined)return;os(n).rotation.set((i?H.queue1||0:H.queue0||0)+(r.queue||0)*(i?.18:.7)+av*(H.queue0?-.7:.35)*(i<2?1:.2),(.10+.12*Math.max(0,Math.sin(t*.5)))*Math.sin(t*(2+amp*3)-i*.6),0)});
+  if(H.cf!==undefined){}
+  /* les pattes : le pied posé reste à sa place, le genou se calcule */
+  J.forEach((j,k)=>{const[py,pz,pa]=plan(j.i[0]),D_=j.p[3],dec=j.p[0],f=(ph+D[k])%1;let fy=0,fz=0,inc=0;/* pied : décalage par rapport au repos */
+   if(amp>.001){if(f<duty){const u=f/duty;fz=(.5-u)*pas;inc=S(.72,1,u)*(j.av?-.35:-.5)}else{const u=(f-duty)/(1-duty),h=Math.sin(PI*Math.pow(u,.85));fz=(u*u*(3-2*u)-.5)*pas;fy=h*h0*(.10+.17*av+.05*Math.min(1,vh/4));inc=-(1-S(.0,.55,u))*(j.av?.35:.5)-Math.sin(PI*u)*(j.av?1.25:.75)*(.65+.5*av)}fz*=amp;fy*=amp;inc*=amp;if(oi){inc=f<duty?-S(.7,1,f/duty)*.5*amp:-Math.sin(PI*(f-duty)/(1-duty))*.9*amp}}
+   if(r.blesse&&k===r.boite){fy=Math.max(fy,h0*.10*r.blesse);fz*=.4;inc-=.5*r.blesse}
+   let c1,c2,c3;if(couche>.01||mort){/* pattes pliées sous le corps, ou molles */const pl=mort?.35*mort:couche;const q=j.av?[-.9,1.9,2.2]:[1.15,-1.9,2.0];const mo=mort?[j.av?.35:-.25,j.av?-.5:.35,.3]:q;c1=j.a1+(mort?mo[0]*mort:q[0]*pl)-pa;c2=j.a2+(mort?(mo[0]+mo[1])*mort:(q[0]+q[1])*pl);c3=j.a3+(mort?(mo[0]+mo[1]+mo[2])*mort:(q[0]+q[1]-q[2]*(j.av?.9:-1))*pl);if(!mort){c3=j.a3+(j.av?-1.5:1.35)*pl;c2=j.a2+(j.av?-1.55:1.25)*pl;c1=j.a1+(j.av?.95:.95)*pl}c1+=pa}
+   else{const a3=j.a3+inc,ty=D_[1]+fy+Math.cos(a3)*j.l3,tz=D_[2]+fz-Math.sin(a3)*j.l3;let dy=ty-py,dz=tz-pz,d=Math.hypot(dy,dz),mx=(j.l1+j.l2)*.998;if(d>mx){dy*=mx/d;dz*=mx/d;d=mx}d=Math.max(d,Math.abs(j.l1-j.l2)*1.02+.001);const base=ang(dy,dz),co=borne((j.l1*j.l1+d*d-j.l2*j.l2)/(2*j.l1*d),-1,1),x=Math.acos(co);c1=base-j.plie*x;const by=-Math.cos(c1)*j.l1,bz=Math.sin(c1)*j.l1;c2=ang(dy-by,dz-bz);c3=a3}
+   /* notre angle va vers l’avant ; l’os tourne dans l’autre sens */const n=q=>Math.atan2(Math.sin(q),Math.cos(q));const g1=-n(c1-j.a1),g2=-n(c2-j.a2),g3=-n(c3-j.a3);O[j.i[0]].rotation.x=n(g1-pa);O[j.i[1]].rotation.x=n(g2-g1);O[j.i[2]].rotation.x=n(g3-g2);O[j.i[3]].rotation.x=mort?0:n(-g3*(f<duty||!amp?1:.4))});
+  /* tomber sur le côté */const m1=S(0,1,mort);mesh.rotation.z=coteMort*m1*PI*.48;mesh.position.y=m1*(H.flanc||H.h*.17);mesh.position.x=-coteMort*m1*H.h*.45;if(!mort)mesh.rotation.z=(r.vire||0)*-.10*av};
+ return r}

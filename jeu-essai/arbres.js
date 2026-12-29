@@ -1,8 +1,8 @@
 /* Les arbres du village, à partir de vraies photos de branches pis d’écorces (ez-tree, licence MIT).
    De proche : du vrai 3D, feuille par feuille. De loin : une image par arbre, prise sous 12 angles, éclairée selon le soleil. */
 import * as THREE from 'three';
-import {deuxFaces,opaque_,efface} from './conifere.js?v=2612282141';
-import {relU} from './relief.js?v=2612282141';
+import {deuxFaces,opaque_,efface} from './conifere.js?v=2612290106';
+import {relU} from './relief.js?v=2612290106';
 const M='m/arbres/',TL=new THREE.TextureLoader();
 export const uArbre={uVers:{value:new THREE.Vector3(-.58,.58,.58)},uVent:{value:0}};
 const tex=async(f,srgb=true,rep=false)=>{const t=await TL.loadAsync(M+f);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
@@ -30,8 +30,8 @@ function matLoin(t,n,s){const m=new THREE.MeshLambertMaterial({map:t,shadowSide:
  const o=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t});o.onBeforeCompile=S=>{S.uniforms.uVers=uArbre.uVers;S.vertexShader=DECS+S.vertexShader.replace('#include <begin_vertex>',SOMMET(true));S.fragmentShader=DECF+S.fragmentShader.replace('#include <map_fragment>',DEUX+`if(a_<${s===0?'.34+.30*fract(sin(dot(floor(vA*2304.),vec2(12.9,78.2)))*437.)*(1.-vT.z)':'.40'})discard;`)};o.customProgramCacheKey=()=>'arbreombre'+s;return{m,o}}
 /* la neige qui tient sur le dessus des branches */
 const neigeDessus=(m,cle)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vNy;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvNy=normal.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vNy;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.95),smoothstep(.30,.75,vNy+.35*(diffuseColor.g-.35))*.9);')};m.customProgramCacheKey=()=>cle;return m};
-let D=null;
-export async function chargerArbres(s,petit=false){if(D)return D;const h=s===0?1:0,[vu,no,fe,pa,e0,e0n,e1,e1n,e2,...F]=await Promise.all([tex(`vues_${s}.webp`),tex(`normales_${s}.webp`,false),tex(`feuilles_${s}.webp`),tex(`palme_${h}.webp`),tex('ecorce_0.jpg',true,true),tex('ecorce_0n.jpg',false,true),tex('ecorce_1.jpg',true,true),tex('ecorce_1n.jpg',false,true),tex('ecorce_2.jpg',true,true),lire(0,s),lire(1,s),lire(2,s)]);
+let D=null;const autres={};
+/* seul : une réserve à part (le territoire de chasse a sa propre saison) */export async function chargerArbres(s,petit=false,seul=false){if(seul){if(D&&D.s===s)return D;if(autres[s])return autres[s];const g=D;D=null;try{return autres[s]=await chargerArbres(s,petit)}finally{D=g}}if(D)return D;const h=s===0?1:0,[vu,no,fe,pa,e0,e0n,e1,e1n,e2,...F]=await Promise.all([tex(`vues_${s}.webp`),tex(`normales_${s}.webp`,false),tex(`feuilles_${s}.webp`),tex(`palme_${h}.webp`),tex('ecorce_0.jpg',true,true),tex('ecorce_0n.jpg',false,true),tex('ecorce_1.jpg',true,true),tex('ecorce_1n.jpg',false,true),tex('ecorce_2.jpg',true,true),lire(0,s),lire(1,s),lire(2,s)]);
  for(const[t,a,b]of[[e0,2,7],[e0n,2,7],[e1,1,5],[e1n,1,5],[e2,2,8]])t.repeat.set(a,b);void pa;
  const L=matLoin(vu,no,s),carte=new THREE.BufferGeometry();carte.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));carte.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));carte.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));carte.setIndex([0,1,2,0,2,3]);
  const bois=(t,n,k)=>{const m=new THREE.MeshStandardMaterial({map:t,normalMap:petit?null:n,vertexColors:true,roughness:.92,envMapIntensity:.7});m.name='branches';return s===0?neigeDessus(m,'ecorceneige'+k):m};
