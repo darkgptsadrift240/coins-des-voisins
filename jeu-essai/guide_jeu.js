@@ -1,10 +1,10 @@
 /* Le guide dans le jeu : il sait dans quel milieu tu marches, te le dit une fois en passant, pis s’ouvre d’un bouton. */
-import {eauA,bois,SAISON} from './terrain.js?v=2612281949';
-import {hauteur} from './relief.js?v=2612281949';
-import {carteDonnees} from './donnees.js?v=2612281949';
-import {estPatron} from './bourse.js?v=2612281949';
-import {cleAdmin} from './satellite.js?v=2612281949';
-import {MILIEU} from './guide.js?v=2612281949';
+import {eauA,bois,SAISON} from './terrain.js?v=2612282113';
+import {hauteur} from './relief.js?v=2612282113';
+import {carteDonnees} from './donnees.js?v=2612282113';
+import {estPatron} from './bourse.js?v=2612282113';
+import {cleAdmin} from './satellite.js?v=2612282113';
+import {MILIEU} from './guide.js?v=2612282113';
 export function guideJeu(k){let D=null,G=null,ouvert=false,N=null,dernier='',depuis=0,dit=-99,t=0,puce=0;const cases=new Set();carteDonnees().then(d=>{D=d;for(const m of d.maisons)cases.add(Math.floor(m[0]/500)+','+Math.floor(m[1]/500))});
  const css=document.createElement('style');css.textContent=`#guide{position:fixed;inset:8px;max-width:1180px;margin:0 auto;z-index:9;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px #0009}#guide[hidden]{display:none}#bguide{position:fixed;z-index:2;right:134px;top:60px;width:44px;height:44px;padding:0;font-size:22px;border-radius:50%}#pguide{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top,0px));background:#10201aee;color:#eef3ea;border:1px solid #ffffff30;border-radius:12px;padding:7px 14px;font-weight:700;font-size:14px;white-space:nowrap}#pguide[hidden],#bguide[hidden]{display:none}body.ciel #guide{visibility:hidden!important}@media(max-width:560px){#guide{inset:0;border-radius:0}}`;document.head.append(css);
  const H=document.createElement('div');H.id='guide';H.hidden=true;const b=document.createElement('button');b.id='bguide';b.textContent='🌿';b.setAttribute('aria-label','Guide de la nature');b.title='Guide de la nature';b.onclick=()=>ouvrir('nature');const pu=document.createElement('button');pu.id='pguide';pu.hidden=true;pu.onclick=()=>{pu.hidden=true;ouvrir('nature')};document.body.append(H,b,pu);

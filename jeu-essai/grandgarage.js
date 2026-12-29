@@ -1,25 +1,25 @@
 /* Le gros garage : une vraie salle où on entre à pied (ou en char). Tous les véhicules sont stationnés dedans, à leur place.
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612281949';
-import {editeur} from './livree.js?v=2612281949';
+import {tissu} from './housse.js?v=2612282113';
+import {editeur} from './livree.js?v=2612282113';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612281949';
-import {objet} from './proches.js?v=2612281949';
-import {matieres} from './lueur.js?v=2612281949';
-import {vitre,placer} from './regard.js?v=2612281949';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612281949';
-import {pieces,mettrePieces} from './bourse.js?v=2612281949';
-import {atelier as formes} from './trail.js?v=2612281949';
-import {coque} from './motoneige.js?v=2612281949';
-import {brasier} from './brasier.js?v=2612281949';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612281949';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612281949';
-import {chemin,conducteur} from './valet.js?v=2612281949';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612281949';
-import {PALETTE} from './atelier.js?v=2612281949';
-import {OX} from './quartier.js?v=2612281949';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612281949';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612282113';
+import {objet} from './proches.js?v=2612282113';
+import {matieres} from './lueur.js?v=2612282113';
+import {vitre,placer} from './regard.js?v=2612282113';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612282113';
+import {pieces,mettrePieces} from './bourse.js?v=2612282113';
+import {atelier as formes} from './trail.js?v=2612282113';
+import {coque} from './motoneige.js?v=2612282113';
+import {brasier} from './brasier.js?v=2612282113';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612282113';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612282113';
+import {chemin,conducteur} from './valet.js?v=2612282113';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612282113';
+import {PALETTE} from './atelier.js?v=2612282113';
+import {OX} from './quartier.js?v=2612282113';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612282113';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,W=36,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,PI_=2.95,XI=8.3/* les îlots */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -298,7 +298,7 @@ body.ggmodif #haut,body.ggmodif #mini,body.ggmodif #zoom,body.ggmodif #tbar,body
  const seuil=p=>{if(!patron())return null;if(k.surRue(p.x)&&k.rue.pret()){const d=Math.hypot(p.x-PR.x,p.z-PR.z);return d<9?{d,r:rRue(),q:'rue'}:null}if(Math.abs(p.x)<60){const d=Math.hypot(p.x+7.4,p.z-2.95);return d<5?{d,r:rCour(),q:'cour'}:null}return null};
  const proche=p=>{const x=p.x-X0,z=p.z;let b=null,m_=1e9;for(const q of P){const s=Math.sin(q.cap),c=Math.cos(q.cap),dx=x-q.x,dz=z-q.z,a=Math.max(0,Math.abs(dx*c-dz*s)-q.d[0]),e=Math.max(0,Math.abs(dx*s+dz*c)-q.d[1]),d=Math.hypot(a,e);if(d<m_){m_=d;b=q}}return m_<2.3?b:null};
  const bloque=(x,z,e)=>OB.some(o=>x>o[0]-e&&x<o[1]+e&&z>o[2]-e&&z<o[3]+e);
- return{revenir,partirEssai,SE,ME,amener,remettre,allerSection,monterLift,travailler,lift:()=>LI,etatDe,temps:()=>temps,chaud:()=>chaud,prechauffer,monterDyno,lancerDyno,descendre,dyno:()=>DY,sonDyno:()=>!la?null:VA?.voir&&VA.son?VA.son:DY?.run?DY.son:null,sauter:arreterVA,sansTrajet:v=>{vite_=v},trajet:()=>VA,posteIci,prendreIci,charger,entrer,sortir,toucher,donner,visiter,ouvrirPano,fermerPano,garderVersion,mettreVersion,nomVersion,versions:liste,visite:()=>visite,deco:()=>deco,actif:()=>la,modifier,modif:()=>modif,trouvaille(c,r){const L=V_[c]||(V_[c]=[]);if(!L.some(v=>v.n==='Trouvé en grange')){L.push({n:'Trouvé en grange',r:{...r},p:{}});garderJ('chezmoi_versions',V_);k.sauver()}},places:()=>P,chezQui:()=>!!visite,get D(){return D},X0,porteRue:()=>porteR,embarquer,stationner,
+ return{revenir,partirEssai,SE,ME,amener,remettre,allerSection,monterLift,travailler,lift:()=>LI,etatDe,temps:()=>temps,chaud:()=>chaud,prechauffer,monterDyno,lancerDyno,descendre,dyno:()=>DY,sonDyno:()=>!la?null:VA?.voir&&VA.son?VA.son:DY?.run?DY.son:null,sauter:arreterVA,sansTrajet:v=>{vite_=v},trajet:()=>VA,posteIci,prendreIci,charger,entrer,sortir,toucher,donner,visiter,ouvrirPano,fermerPano,garderVersion,mettreVersion,nomVersion,versions:liste,visite:()=>visite,deco:()=>deco,actif:()=>la,modifier,modif:()=>modif,trouvaille(c,r,n='Trouvé en grange',p={}){const L=V_[c]||(V_[c]=[]);if(!L.some(v=>v.n===n)){L.push({n,r:{...r},p:{...p}});garderJ('chezmoi_versions',V_);k.sauver()}},places:()=>P,chezQui:()=>!!visite,get D(){return D},X0,porteRue:()=>porteR,embarquer,stationner,
   /* pour « Mon garage » : quand une option change, nos chars changent aussi */ints:c=>P.filter(p=>p.cle===c&&p.g).map(p=>p.g.userData.int),
   /* est-ce que les boutons d’en bas sont à nous ? */ici:p=>la||!!seuil(p),
   permis(x,z){if(!la)return false;const a=x-X0;if(Math.abs(a)>W-.35||z<-D+.35||z>D-.45)return false;return !bloque(a,z,.26)&&!P.some(p=>p.occ&&dansPlace(p,a,z,.30))},
