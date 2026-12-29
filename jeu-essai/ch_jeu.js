@@ -1,22 +1,22 @@
 /* « Chasse et survie » : le jeu dans le jeu. Toi à la première personne dans 1,2 km de bois. Rien d’ici roule tant que t’es pas dedans.
    Mode Chasse : la vraie loi (saisons, armes, heures, une bête par coupon). Mode Survie : tout, tout le temps. */
 import * as THREE from 'three';
-import * as M from './ch_monde.js?v=2612290359';
-import {decor} from './ch_decor.js?v=2612290359';
-import {ARMES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,trait,avance,air,angleZero,permise} from './ch_armes.js?v=2612290359';
-import {ESPECES,loi,trappable,present,SAISON_DE,TRAPPE,DROIT} from './ch_especes.js?v=2612290359';
-import {faune as fauneDe,traces} from './ch_faune.js?v=2612290359';
-import {mains as mainsDe,fleche3,batirArme} from './ch_mains.js?v=2612290359';
-import {neuf,corps,signes,LINGE,OBJETS,MORTS} from './ch_corps.js?v=2612290359';
-import {camp as campDe} from './ch_camp.js?v=2612290359';
-import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612290359';
-import {PETITS,batir,dessous,UTILE,ambiance} from './ch_petits.js?v=2612290359';
-import {sonsBois} from './ch_sons.js?v=2612290359';
-import {beteOs} from './faune3d.js?v=2612290359';
-import {uPerce} from './conifere.js?v=2612290359';
-import {planques,dresser,caisseDe,GENRE} from './ch_planques.js?v=2612290359';
-import {champDeTir,LIGNE} from './ch_tir.js?v=2612290359';
-import {interfaceBois} from './ch_ui.js?v=2612290359';
+import * as M from './ch_monde.js?v=2612290553';
+import {decor} from './ch_decor.js?v=2612290553';
+import {ARMES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,trait,avance,air,angleZero,permise} from './ch_armes.js?v=2612290553';
+import {ESPECES,loi,trappable,present,SAISON_DE,TRAPPE,DROIT} from './ch_especes.js?v=2612290553';
+import {faune as fauneDe,traces} from './ch_faune.js?v=2612290553';
+import {mains as mainsDe,fleche3,batirArme} from './ch_mains.js?v=2612290553';
+import {neuf,corps,signes,LINGE,OBJETS,MORTS} from './ch_corps.js?v=2612290553';
+import {camp as campDe} from './ch_camp.js?v=2612290553';
+import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612290553';
+import {PETITS,batir,dessous,UTILE,ambiance} from './ch_petits.js?v=2612290553';
+import {sonsBois} from './ch_sons.js?v=2612290553';
+import {beteOs} from './faune3d.js?v=2612290553';
+import {uPerce} from './conifere.js?v=2612290553';
+import {planques,dresser,caisseDe,GENRE} from './ch_planques.js?v=2612290553';
+import {champDeTir,LIGNE} from './ch_tir.js?v=2612290553';
+import {interfaceBois} from './ch_ui.js?v=2612290553';
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},al=(a,b)=>a+Math.random()*(b-a),tour=a=>Math.atan2(Math.sin(a),Math.cos(a)),un=L=>L[Math.random()*L.length|0];
 export const CLE='chezmoi_chasse_v1';
 const JM=[31,28,31,30,31,30,31,31,30,31,30,31],T_=[[-18,-8],[-16,-6],[-9,0],[-1,8],[5,17],[11,22],[14,25],[13,23],[8,18],[2,11],[-4,3],[-13,-4]];

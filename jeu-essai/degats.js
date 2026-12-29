@@ -4,15 +4,15 @@
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=t=>{t=bo(t);return t*t*(3-2*t)};
 export const NEUF=()=>({av:0,ar:0,ga:0,dr:0,roue:[0,0,0,0],susp:[0,0,0,0],pneu:[0,0,0,0],radia:0,moteur:0,boite:0,direction:0,echap:0,vitre:0,perdu:{},coups:0});
 const R=[[1,.62],[-1,.62],[1,-.62],[-1,-.62]];
-/* renf : 0 rien, 1 cage pis barres, 2 blindé de derby (pèse plus) ; reel : 0,5 normal, 1 réaliste. Rend la liste de ce qui vient de casser */
-export function choc(D,{a=0,b=1,dv=0,renf=0,reel=1,hasard=Math.random}){const f=bo((dv-1.4)/15,0,1.4)*[1,.74,.52][renf]*reel,L=[];if(f<=.004)return{f:0,L};D.coups++;
+/* meca : à quel point la mécanique mange le coup (la tôle, elle, plie toujours pareil) ; renf : 0 rien, 1 cage pis barres, 2 blindé de derby (pèse plus) ; reel : 0,5 normal, 1 réaliste. Rend la liste de ce qui vient de casser */
+export function choc(D,{a=0,b=1,dv=0,renf=0,reel=1,meca=1,hasard=Math.random}){const f=bo((dv-1.4)/15,0,1.4)*[1,.74,.52][renf]*reel,L=[];if(f<=.004)return{f:0,L};D.coups++;
  const l=Math.max(Math.abs(a),Math.abs(b),.01),A=a/l,B=b/l,av=sm((B-.35)/.6),ar=sm((-B-.35)/.6),co=sm((Math.abs(A)-.35)/.6),dire=(k,n)=>{if(!D.perdu[k]){D.perdu[k]=1;L.push([k,n])}};
  /* un devant déjà écrasé protège pus rien : le coup d’après rentre direct dans le radiateur pis le moteur */const mo=1-.80*D.av,mr=1-.65*D.ar;D.av=bo(D.av+f*1.05*av);D.ar=bo(D.ar+f*1.05*ar);if(A>0)D.ga=bo(D.ga+f*co*.9);else D.dr=bo(D.dr+f*co*.9);
- /* le radiateur est juste en arrière du pare-chocs */const r0=D.radia;D.radia=bo(D.radia+Math.max(0,f*av*(1-Math.abs(A)*.45)-.24*mo)*1.25);if(r0<.12&&D.radia>=.12)L.push(['radia','💧 Le radiateur coule']);
- const m0=D.moteur;D.moteur=bo(D.moteur+Math.max(0,f*av-.52*(.35+.65*mo))*.95+Math.max(0,f*ar-.95)*.2);if(m0<.25&&D.moteur>=.25)L.push(['moteur','⚙️ Le moteur a mangé un coup']);
- D.echap=bo(D.echap+f*ar*.8);if(f*ar>.42)dire('echap','🔊 L’échappement est décroché');D.boite=bo(D.boite+Math.max(0,f-.72)*.5+Math.max(0,f*ar-.40*mr)*.35);
- /* les roues proches du coup : la suspension plie, la roue s’en va de travers */R.forEach(([x,z],i)=>{const p=bo(1-Math.hypot((A-x)*.80,(B-z)*1.10)/1.02),s=f*p;if(s<.05)return;const ro=D.roue[i],su=D.susp[i];D.susp[i]=bo(su+s*.95);const sens=i<2?(B>.8?Math.sign(x)*-1:Math.sign(x)):Math.sign(x);D.roue[i]=bo(ro+sens*s*(.15+hasard()*.13),-.24,.24);if(!D.pneu[i]&&s>.34&&hasard()<(s-.2)*1.15){D.pneu[i]=1;L.push(['pneu','🛞 Crevaison '+['avant gauche','avant droite','arrière gauche','arrière droite'][i]])}if(su<.45&&D.susp[i]>=.45)L.push(['susp','🔩 Suspension pliée '+(i<2?'en avant':'en arrière')])});
- D.direction=bo(D.direction+Math.max(0,f*av*Math.abs(A)-.35)*.8);D.vitre=bo(D.vitre+Math.max(0,f-.18)*(av>.5?.8:.55));
+ /* le radiateur est juste en arrière du pare-chocs */const r0=D.radia;D.radia=bo(D.radia+Math.max(0,f*av*(1-Math.abs(A)*.45)-.24*mo)*1.25*meca);if(r0<.12&&D.radia>=.12)L.push(['radia','💧 Le radiateur coule']);
+ const m0=D.moteur;D.moteur=bo(D.moteur+(Math.max(0,f*av-.52*(.35+.65*mo))*.95+Math.max(0,f*ar-.95)*.2)*meca);if(m0<.25&&D.moteur>=.25)L.push(['moteur','⚙️ Le moteur a mangé un coup']);
+ D.echap=bo(D.echap+f*ar*.8);if(f*ar>.42)dire('echap','🔊 L’échappement est décroché');D.boite=bo(D.boite+(Math.max(0,f-.72)*.5+Math.max(0,f*ar-.40*mr)*.35)*meca);
+ /* les roues proches du coup : la suspension plie, la roue s’en va de travers */R.forEach(([x,z],i)=>{const p=bo(1-Math.hypot((A-x)*.80,(B-z)*1.10)/1.02),s=f*p;if(s<.05)return;const ro=D.roue[i],su=D.susp[i];D.susp[i]=bo(su+s*.95*meca);const sens=i<2?(B>.8?Math.sign(x)*-1:Math.sign(x)):Math.sign(x);D.roue[i]=bo(ro+sens*s*(.15+hasard()*.13)*meca,-.24,.24);if(!D.pneu[i]&&s>.34&&hasard()<(s-.2)*1.15*meca){D.pneu[i]=1;L.push(['pneu','🛞 Crevaison '+['avant gauche','avant droite','arrière gauche','arrière droite'][i]])}if(su<.45&&D.susp[i]>=.45)L.push(['susp','🔩 Suspension pliée '+(i<2?'en avant':'en arrière')])});
+ D.direction=bo(D.direction+Math.max(0,f*av*Math.abs(A)-.35)*.8*meca);D.vitre=bo(D.vitre+Math.max(0,f-.18)*(av>.5?.8:.55));
  /* ce qui décolle */if(D.av>.34)dire('pcav','💥 Le pare-chocs d’avant vient de partir');if(D.ar>.34)dire('pcar','💥 Le pare-chocs d’arrière vient de partir');if(D.av>.50)dire('capot','🚗 Le capot est ouvert');if(D.ga>.15)dire('mirg','🪞 Un miroir de moins');if(D.dr>.15)dire('mird','🪞 Un miroir de moins');if(D.ar>.6)dire('coffre','🧳 Le coffre ferme pus');return{f,L}}
 /* une crevaison sans coup : sur du verre, un vibreur, l’usure */
 export const crever=(D,i)=>{D.pneu[i]=1};

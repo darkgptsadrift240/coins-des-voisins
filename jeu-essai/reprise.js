@@ -1,7 +1,7 @@
 /* La reprise cinéma : toute la course se rejoue, avec un réalisateur qui choisit les plans, des ralentis sur les accrochages pis la ligne d’arrivée,
    ou ben toi qui mènes : pause, avance, vitesse, char, caméra. Chaque image du film : [x, z, cap, avance] pour toi, pis pour chaque adversaire. */
-import {realisateur} from './realisateur.js?v=2612290359';
-import {VUES} from './vues.js?v=2612290359';
+import {realisateur} from './realisateur.js?v=2612290553';
+import {VUES} from './vues.js?v=2612290553';
 export const PAS=12,TAILLE=4;
 export function cinema(k){const {el,dire}=k;let on=false,t=0,joue=true,vit=1,qui=-1,plan='auto',R=null,film=null,noms=[],n_=7,lent=0,moments=[],glisseur=false,i_=-1;
 const css=document.createElement('style');css.textContent=`#cine{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:11;width:min(760px,calc(100vw - 20px));box-sizing:border-box;background:#0b1220e0;border:1px solid #ffffff2e;border-radius:14px;padding:8px 12px;color:#eef3ff;display:grid;gap:6px}#cine[hidden]{display:none!important}#cine .l{display:flex;gap:7px;align-items:center;flex-wrap:wrap}#cine button,#cine select{font-size:14px;padding:7px 10px}#cine select{background:#17233a;color:#fff;border:1px solid #ffffff3a;border-radius:9px;max-width:44vw}#cine input[type=range]{flex:1;min-width:120px;accent-color:#ffb43b}#cine .m{position:relative;height:6px;margin:0 2px}#cine .m i{position:absolute;top:0;width:5px;height:6px;border-radius:3px;background:#ffb43b}#cine .m i.c{background:#ff5a3c}#cine b{font-variant-numeric:tabular-nums;font-size:13px;min-width:84px;text-align:right}
