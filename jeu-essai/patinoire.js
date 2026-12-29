@@ -1,12 +1,12 @@
 /* La patinoire du village : une vraie game de hockey. Deux équipes en chandail, gardiens, arbitre, mises au jeu, trois périodes, pénalités, prolongation,
    du monde aux bandes. L’hiver sur la glace ; le reste de l’année, la même place sert au hockey-balle, en bottines. Équipes, joueurs pis commanditaires inventés. */
-import {SAISON} from './terrain.js?v=2612290729';
+import {SAISON} from './terrain.js?v=2612290845';
 import * as THREE from 'three';
-import {bras,jambe} from './foule.js?v=2612290729';
-import {pencher} from './styles.js?v=2612290729';
-import {poing,saisir} from './prise.js?v=2612290729';
-import {tenueHockey} from './tenue.js?v=2612290729';
-import {bulle} from './village.js?v=2612290729';
+import {bras,jambe} from './foule.js?v=2612290845';
+import {pencher} from './styles.js?v=2612290845';
+import {poing,saisir} from './prise.js?v=2612290845';
+import {tenueHockey} from './tenue.js?v=2612290845';
+import {bulle} from './village.js?v=2612290845';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),H=(a,b)=>a+Math.random()*(b-a),A=L=>L[Math.random()*L.length|0];
 export const HL=13,HW=7;const GL=10.9,BUT=.95,RC=3.4;/* demi-longueur, demi-largeur, ligne des buts, demi-but, coin rond */
 const PORTE=8.6;/* la p'tite porte, côté rue */

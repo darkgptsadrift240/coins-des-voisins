@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2612290729';
-import {manetteDirecte} from './hid.js?v=2612290729';
+import {boutonBoite} from './boite.js?v=2612290845';
+import {manetteDirecte} from './hid.js?v=2612290845';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -64,7 +64,7 @@ function traduire(p){if(!p||p.mapping==='standard'||choix.pads[propre(p.id)]||!/
 const cleP=p=>{const m=/vendor:\s*([0-9a-f]{4})\s*product:\s*([0-9a-f]{4})/i.exec(p.id)||/^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(p.id);return m?(m[1]+m[2]).toLowerCase():''};
 function lire(){return traduire(lireBrut())}
 function lireBrut(){const vr=k.casque?.();if(vr)return vr;return eteinte?null:brute()}
-function brute(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||directe.lire()}catch(e){if(directe.lire())return directe.lire();bloquee=true;return null}}
+function brute(){if(bloquee)return null;try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected!==false&&!k.volant?.mien(p.id)&&!k.manche?.()?.mien(p.id)).sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard')||(b.buttons.length>0)-(a.buttons.length>0))[0]||directe.lire()}catch(e){if(directe.lire())return directe.lire();bloquee=true;return null}}
 const bval=b=>typeof b==='object'?Math.max(b.value||0,b.pressed?1:0):+b||0;
 /* une gâchette peut être un bouton ou un axe qui dort à −1 : on part toujours de sa position de repos */
 function valeur(p,s){if(!s)return 0;if(s[0]==='b')return bval(p.buttons[+s.slice(1)]||0);if(s[0]==='h'){const [i,v]=s.slice(1).split(':'),x=p.axes[+i];return x!==undefined&&Math.abs(x-v)<.18?1:0}
@@ -85,7 +85,8 @@ function toucher(dt,e){const v=choix.confort.vibre;if(!v)return;phV+=dt*(6+Math.
 
 /* ---------- les menus à la croix ---------- */
 const voit=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'};
-function panneau(){let m=null,mz=4;for(const e of document.body.children){if(!(e instanceof HTMLElement)||e.hidden||['SCRIPT','STYLE','CANVAS'].includes(e.tagName))continue;const s=getComputedStyle(e);if(s.display==='none'||s.position!=='fixed'||s.pointerEvents==='none')continue;const z=+s.zIndex||0;if(z<5||z<mz)continue;if(e.querySelectorAll('button,input,select,a').length<1||!voit(e)||e.getBoundingClientRect().height<80&&e.id!=='plus')continue;m=e;mz=z}return m}
+/* les barres de pilotage sont pas des menus : sinon la manette choisit des boutons au lieu de conduire */const BARRES=new Set(['hebar','drbar','tbar','kay','rvb','lbar','chbar','pact','rlx','derb','cirv']);
+function panneau(){let m=null,mz=4;for(const e of document.body.children){if(!(e instanceof HTMLElement)||e.hidden||BARRES.has(e.id)||['SCRIPT','STYLE','CANVAS'].includes(e.tagName))continue;const s=getComputedStyle(e);if(s.display==='none'||s.position!=='fixed'||s.pointerEvents==='none')continue;const z=+s.zIndex||0;if(z<5||z<mz)continue;if(e.querySelectorAll('button,input,select,a').length<1||!voit(e)||e.getBoundingClientRect().height<80&&e.id!=='plus')continue;m=e;mz=z}return m}
 let vise=null;const stv=document.createElement('style');stv.textContent='.pvise{outline:3px solid #ffb43b!important;outline-offset:2px}';document.head.append(stv);
 const viser=e=>{if(vise&&vise!==e)vise.classList.remove('pvise');vise=e;if(e){e.classList.add('pvise');e.scrollIntoView?.({block:'nearest',inline:'nearest'})}};
 function naviguer(P,dx,dy){const L=[...P.querySelectorAll('button,input,select,a')].filter(e=>!e.disabled&&voit(e));if(!L.length)return;if(!vise||!L.includes(vise)){viser(P.querySelector('.on')&&L.includes(P.querySelector('.on'))?P.querySelector('.on'):L[0]);return}
@@ -118,7 +119,7 @@ function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.m
   if(Math.abs(dir)>.02||etat.gaz>.02||etat.frein>.02||etat.main||etat.rx)bouge=t;etat.actif=t-bouge<4000;for(const a of['a','r','g','d','frein'])mettre(a,0);mettre('arriere',etat.arriere);
   for(const [a] of CHAR){if(['gauche','droite','gaz','frein','main','arriere','nitro'].includes(a))continue;const v=valeur(p,source(p,a))>.5;if(v&&!avSrc[a])FAIRE[a]?.();avSrc[a]=v}
   if(k.analog)k.analog.x=k.analog.y=0;return}
- etat.actif=false;avSrc={};if(!k.sport?.(neuf,appuye))for(const [a] of ACTIONS){const i=choix.bouton[a];if(i>=0&&!MARCHE.includes(a)&&neuf[i]&&!(jeu&&[0,7].includes(i)))FAIRE[a](true)}
+ etat.actif=false;avSrc={};if(!k.sport?.(neuf,appuye,p))for(const [a] of ACTIONS){const i=choix.bouton[a];if(i>=0&&!MARCHE.includes(a)&&neuf[i]&&!(jeu&&[0,7].includes(i)))FAIRE[a](true)}
  const x=p.axes[0]||0,y=p.axes[1]||0,pied=!!k.analog&&k.pied()&&marche()&&!jeu,pousse=pied&&Math.hypot(x,y)>.2;if(k.analog){k.analog.x=pousse?x:0;k.analog.y=pousse?y:0}
  /* kayak pis pêche : le bâton, R2 ou ✕ pour ramer ou lancer */
  const veut=pied?{}:{a:y<-.4||jeu&&(appuye[7]||appuye[0]),r:y>.4||jeu&&appuye[6],g:x<-.35,d:x>.35};

@@ -1,12 +1,12 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612290729';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612290845';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612290729';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612290729';
-import {PNEUS} from './pneus.js?v=2612290729';
-import {profil,fiche} from './dyna.js?v=2612290729';
-import {courbes} from './dyno.js?v=2612290729';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612290729';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612290845';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612290845';
+import {PNEUS} from './pneus.js?v=2612290845';
+import {profil,fiche} from './dyna.js?v=2612290845';
+import {courbes} from './dyno.js?v=2612290845';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612290845';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;

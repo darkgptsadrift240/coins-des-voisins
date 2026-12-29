@@ -105,6 +105,19 @@ window.rmListeEssais=[
 ["jeu4","Soccer, basket, tennis, baseball","Joue à chacun.","La balle suit une vraie courbe."],
 ["jeu5","Le hockey","Fais une partie sur la patinoire.","Le gardien arrête pas tout."],
 ["jeu6","Les échecs dehors","Une partie à la table.","Les pièces tombent pas."]]},
+{i:"dro",e:"🛸",t:"Le drone",m:10,L:[
+["dro1","Voler","☰ Plus, « Mon drone ». Monte, avance, tourne, tout en même temps.","Il répond à la manette, au clavier, à la souris pis au doigt.","bdrone"],
+["dro2","Regarder pis revenir","Change de vue, prends une photo, pèse « Revenir ».","Il revient tout seul dans ta main."],
+["dro3","Un manche de vol","Si t’en as un : branche-le, ☰ Plus, « Manche de vol ».","Le jeu dit son nom, les barres suivent ta main.","bmanche"]]},
+{i:"air",e:"🚁",t:"L’hélico",m:30,p:1,L:[
+["air1","Décoller","☰ Plus, « Mon hélico ». Pousse n’importe quelle commande.","Il décolle tout seul à quatre mètres.","bhelico"],
+["air2","Tout en même temps","Avance, vire, monte pis descends sans arrêter.","À la manette : R2 monte, L2 descend. À la souris : la roulette."],
+["air3","Te faire livrer l’hélico","Téléphone, « Me faire livrer mon hélico ».","Il arrive par les airs pis il se pose pas loin."],
+["air4","Inspecter","Pèse « Inspecter », regarde autour, change la hauteur.","Il suit les rues tout seul, le pourcentage monte."],
+["air5","Aller à une place","« Aller à… », choisis une place sur la carte.","Il s’y rend pis il se pose."],
+["air6","Le parachute","Monte à 200 mètres, pèse « Sauter », ouvre, dirige-toi.","Tire en arrière juste avant de toucher : t’atterris doux."],
+["air7","Me replacer","Mets-toi mal pris, pèse « Me replacer ».","L’hélico se redresse à la même place."],
+["air8","Le crash","Allume « Crash : oui », pis cogne une maison.","Ça brise, ça fume, pis tu peux repartir à la même place."]]},
 {i:"par",e:"🔥",t:"Le party au bord de l’eau",m:40,L:[
 ["par1","Arriver au party","Va voir le monde, assis-toi au feu.","Ça gèle pas, le monde bouge naturel.","brive"],
 ["par2","La table de DJ","Monte à la table, change la musique, fais un mix.","Le monde danse sur le temps."],
