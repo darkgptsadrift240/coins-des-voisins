@@ -3304,7 +3304,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
       <!-- STATUTS & TESTS DE CONNEXION + CLOUDFLARE / SUPABASE -->
       <div class="glass-card-inner p-4 space-y-3 border border-sky-400/25">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="font-bold text-sm text-sky-300">Backend Actif, Statuts de Connexion & Tests Légers</h4>
+          <h4 class="font-bold text-sm text-sky-300">L’état de la base en ligne</h4>
           <span id="admin-active-backend-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
             Backend : Supabase
           </span>
@@ -3405,7 +3405,7 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
 
       <div class="glass-card-inner p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="font-bold text-sm text-sky-300">Lien partageable, GitHub, Supabase & JSON</h4>
+          <h4 class="font-bold text-sm text-sky-300">Copie de sauvegarde et lien du site</h4>
           <span class="text-[11px] text-slate-300">Copie rapide en un clic</span>
         </div>
 
@@ -7202,7 +7202,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=3bc88138"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=b94afc61"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"}};
+ const M={radio:{f:"morceaux/radio.js?v=3bc88138"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=b94afc61"},admin:{f:"morceaux/admin.js?v=ed196088"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
@@ -7219,6 +7219,8 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
   const tot=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-nav-mode="'+n+'"]');if(b){rmMorceau(n).catch(()=>{});["pointerover","touchstart","focusin"].forEach(k=>document.removeEventListener(k,tot,true))}};
   ["pointerover","touchstart","focusin"].forEach(k=>document.addEventListener(k,tot,{capture:true,passive:true}));
  }
+ // le panneau de l'administrateur, rangé en onglets quand il s'ouvre
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#open-admin-btn"))rmMorceau("admin").then(()=>rmAdmin.poser()).catch(()=>{})});
  porte("radio","radio-view","openRadioTab","📻 La radio s’en vient…");
  porte("jeux","jeux-view","openJeuxTab","🎲 Les jeux s’en viennent…");
  // le lien direct du jeu vers la table de mixage
@@ -10533,6 +10535,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   const t=$("al-tab");if(t)t.setAttribute("aria-expanded","true");
  }
  function closePanel(){const p=$("al-panel");if(p)p.hidden=true;const t=$("al-tab");if(t)t.setAttribute("aria-expanded","false")}
+ window.rmAlertes={collect:()=>isAdm()?collect():{red:[],amb:[]},lu(id){const m=(state.messages||[]).find(x=>x&&x.id===id);if(m){m.read=true;save();try{renderAll()}catch(e){paint()}}}};
  function mute(){
   const o=lget(),q=o.q,c=collect();
   c.red.forEach(x=>{if(x.keys)x.keys.forEach(k=>q.push(k));else q.push(x.k)});
@@ -10541,7 +10544,8 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  function goAdmin(to){
   closePanel();
   const b=$("open-admin-btn");if(b)b.click();
-  setTimeout(()=>{
+  setTimeout(async()=>{
+   try{await rmMorceau("admin");rmAdmin.poser();rmAdmin.montrer(to);return}catch(x){}
    const e=$(to);if(!e)return;
    let d=e.closest&&e.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest?d.parentElement.closest("details"):null}
    if(e.tagName==="DETAILS")e.open=true;
