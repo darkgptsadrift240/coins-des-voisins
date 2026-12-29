@@ -1,31 +1,31 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {regimeSimple} from './boite.js?v=2612282113';
-import {TRACES,AUTOUR} from './traces.js?v=2612282113';
-import {ambiance} from './ambiance.js?v=2612282113';
-import {matSol,plantes} from './nature.js?v=2612282113';
-import {asseoir} from './bonshommes.js?v=2612282113';
-import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2612282113';
-import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2612282113';
-import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612282113';
-import {croquis} from './croquis.js?v=2612282113';
-import {surDerby} from './derby.js?v=2612282113';
-import {meteo as meteoP} from './meteo.js?v=2612282113';
-import {fondu} from './nature.js?v=2612282113';
-import {cinema,TAILLE as FT} from './reprise.js?v=2612282113';
-import {permis,epreuves,MEDAILLES,PERMIS} from './permis.js?v=2612282113';
-import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2612282113';
-import {poudre,fumer} from './poudre.js?v=2612282113';
-import {realisateur} from './realisateur.js?v=2612282113';
-import {radio} from './radio.js?v=2612282113';
-import {equipe} from './equipe.js?v=2612282113';
-import {telemetrie} from './telemetrie.js?v=2612282113';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612282113';
-import {reel} from './specs.js?v=2612282113';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2612282113';
-import {stand} from './stand.js?v=2612282113';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612282113';
+import {regimeSimple} from './boite.js?v=2612282141';
+import {TRACES,AUTOUR} from './traces.js?v=2612282141';
+import {ambiance} from './ambiance.js?v=2612282141';
+import {matSol,plantes} from './nature.js?v=2612282141';
+import {asseoir} from './bonshommes.js?v=2612282141';
+import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2612282141';
+import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2612282141';
+import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612282141';
+import {croquis} from './croquis.js?v=2612282141';
+import {surDerby} from './derby.js?v=2612282141';
+import {meteo as meteoP} from './meteo.js?v=2612282141';
+import {fondu} from './nature.js?v=2612282141';
+import {cinema,TAILLE as FT} from './reprise.js?v=2612282141';
+import {permis,epreuves,MEDAILLES,PERMIS} from './permis.js?v=2612282141';
+import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2612282141';
+import {poudre,fumer} from './poudre.js?v=2612282141';
+import {realisateur} from './realisateur.js?v=2612282141';
+import {radio} from './radio.js?v=2612282141';
+import {equipe} from './equipe.js?v=2612282141';
+import {telemetrie} from './telemetrie.js?v=2612282141';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612282141';
+import {reel} from './specs.js?v=2612282141';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2612282141';
+import {stand} from './stand.js?v=2612282141';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612282141';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5],['rallye','🏔️ Rallye du Coin','six spéciales · 2 à 4 km','De vrais chemins de campagne, un copilote, pis le chrono',0,0],['derby','💥 Arène du Village','derby de démolition','La bouette, les vieux bazous, pis le dernier qui roule gagne',0,0]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -211,7 +211,9 @@ function conduireAutos(dt,m){const go=jeu&&!(jeu.dep>0),tandem=jeu.phase==='tand
    const tournant=Math.abs(T.k[i])>.02;let voie=2.6;
    /* l’arrêt aux puits */if(a.stand){const j=i>n/2?i-n:i,bx_=T.boites[(a.id+(a.id>=2?1:0))%8];voie=5;if(j>=-41&&j<bx_.j-5&&a.stand===1){l=T.puits.l;if(j>-32)vise=Math.min(vise,9.2)}else if(a.stand===1){l=T.puits.lb;const d=(bx_.j-j)*T.pas-((a.s/T.pas)%1)*T.pas;vise=Math.min(9.2,Math.sqrt(Math.max(0,2*5*(d-.1)))+.35);if(d<.5){a.v=0;vise=0;a.attente-=dt;if(a.attente<=0){servir(a.e,{pneus:1,essence:1,reparer:1,gomme:eau>.30||pluie>.45?'p':['m','t','d'][(a.id+a.e.arrets)%3]});if(a.D){reparerD(a.D);a.tole?.neuf();a.mal=1}a.arrets++;a.stand=2}}}else{l=j<16?T.puits.l:T.o[i];if(j<14)vise=Math.min(vise,9.2);if(j>24&&j<n/2-20)a.stand=0}}
    else if(course&&!a.fin&&go){const j=i>n/2?i-n:i,reste=(jeu.tours||O.tours)-a.s/T.L;if(j>-46&&j<-41&&reste>.6&&a.s>T.L*.5){const oblig=a.arrets<O.arrets&&(O.tours-reste)>=(a.arrets+1)*O.tours/(O.arrets+1)-.6;if(oblig||reste>1.05&&(eau>.40&&a.e.gomme!=='p'&&Math.random()<.75||eau<.10&&pluie<.05&&a.e.gomme==='p')||a.D&&mecaDe(a.D)>.30&&reste>1.2||usureMoy(a.e)>.74&&reste>1.6||O.essence&&a.e.essence*autonomie(O,T.L)<1.25&&reste>1.1){a.stand=1;a.attente=dureeArret({pneus:1,essence:1,reparer:1},a.e,O)+(a.D?travaux(a.D).reduce((t,q)=>t+q[2],0)*NIV[O.degats]*.5:0)}}}
-   /* pas rentrer dans celui d’en avant */if(!a.stand)for(const q of autos.concat(vue||jeu.phase==='stand'||moiPuits?[]:m_)){if(q===a||q.stand)continue;const e=q===m_?((q.s-a.s)%T.L+T.L*1.5)%T.L-T.L/2:((q.s-a.s)%T.L+T.L*1.5)%T.L-T.L/2;if(e>0&&e<9&&Math.abs(q.l-a.l)<2.2){const cote=q.l>0?-1:1;l=Math.max(-T.large/2+1.2,Math.min(T.large/2-1.2,q.l+cote*2.9));if(e<5.5&&Math.abs(q.l-a.l)<1.9)vise=Math.min(vise,q.v*.985)}else if(Math.abs(e)<4&&Math.abs(q.l-l)<2.1&&Math.abs(q.l-a.l)<2.8)l=Math.max(-T.large/2+1.1,Math.min(T.large/2-1.1,q.l+Math.sign(a.l-q.l||1)*2.3))}
+   /* pas rentrer dans celui d’en avant */if(!a.stand)for(const q of autos.concat(vue||jeu.phase==='stand'||moiPuits?[]:m_)){if(q===a||q.stand)continue;const e=q===m_?((q.s-a.s)%T.L+T.L*1.5)%T.L-T.L/2:((q.s-a.s)%T.L+T.L*1.5)%T.L-T.L/2;/* plus il arrive vite dessus, plus il s’y prend de loin */const app=a.v-q.v,D_=9+Math.max(0,Math.min(20,app*1.5));
+    /* le meneur qui revient te prendre un tour : on se tasse poliment */if(e<0&&e>-16&&q.s-a.s>T.L*.6&&Math.abs(q.l-a.l)<3.4){l=(q.l>0?-1:1)*(T.large/2-1.5);vise*=.95;continue}
+    if(e>0&&e<D_&&Math.abs(q.l-a.l)<2.2){/* par où passer : le bord où y’a de la place, pis où y’a personne d’autre à côté */const B=T.large/2-1.2,libre=c=>{const L=q.l+c*2.9;if(Math.abs(L)>B)return -9;for(const o of autos)if(o!==a&&o!==q&&!o.stand&&!o.libre){const f=((o.s-a.s)%T.L+T.L*1.5)%T.L-T.L/2;if(f>-5&&f<e+5&&Math.abs(o.l-L)<2.2)return -5}return B-Math.abs(L)+(Math.sign(a.l-q.l||c)===c?.9:0)},g=libre(1),d=libre(-1),passe=Math.max(g,d)>-1&&(app>.15||e<6);if(passe)l=q.l+(g>=d?1:-1)*2.9;/* pas de place, ou pas encore à côté : on reste en arrière sans cogner */if(Math.abs(q.l-a.l)<1.95){const r=e-5.0;vise=Math.min(vise,r<=0?q.v*.965:Math.sqrt(q.v*q.v+2*(T.br||5)*.7*r))}}else if(Math.abs(e)<4&&Math.abs(q.l-l)<2.1&&Math.abs(q.l-a.l)<2.8)l=Math.max(-T.large/2+1.1,Math.min(T.large/2-1.1,q.l+Math.sign(a.l-q.l||1)*2.3))}
    a.b+=((tournant&&!a.stand?T.k[i]*2.2:0)-a.b)*Math.min(1,dt*3);a.voie=voie;if(go&&!a.stand)user(a.e,O,dt,{dist:a.v*dt*useEau(a.e.gomme,eau),lat:Math.min(1,a.v*a.v*Math.abs(T.k[i])/((T.ay||6)*1.25)),cote:Math.sign(T.k[i]),gl:0,sous:0,fr:vise<a.v-1?1:0,gaz:.8,L:T.L,prudent:.92})}
   if(!go)vise=0;a.gaz=vise>a.v-.4?1:0;a.v+=Math.max(-(T.br||5)*1.25*dt,Math.min((go?(calP?Math.max(.3,Math.min(calP.a0,calP.P/Math.max(1,a.v))-calP.D*a.v*a.v):3)*(.96+.10*a.force)*fort:0)*dt,vise-a.v));a.v=Math.max(0,a.v);const l0=a.l,vo=a.voie||2.6;a.l+=Math.max(-vo*dt,Math.min(vo*dt,l-a.l))*Math.min(1,a.v/6);a.pente=Math.atan2(a.l-l0,Math.max(.05,a.v*dt))*.8;a.s+=a.v*dt;placer(a,a.b);a.int?.userData.rouler?.(a.v*dt,THREE.MathUtils.clamp(T.k[(i+3)%n]*14-a.b*1.1,-1,1));a.int?.userData.lumieres?.(moment==='jour'?0:1,false,vise<a.v-1);
   if(Math.abs(a.b)>.2&&a.v>6&&tandem){const s=Math.sin(a.cap),c=Math.cos(a.cap),vx=Math.sin(a.dir)*a.v,vz=Math.cos(a.dir)*a.v;for(const q of[-1,1])if(Math.random()<dt*34)k.fumee(X+a.x+q*.62*c-1.2*s,.14,a.z-q*.62*s-1.2*c,vx,vz,Math.min(1,Math.abs(a.b)*1.6))}}}

@@ -1,12 +1,12 @@
 /* Le garage Chez Ben : tu rentres ton vrai char, il monte sur le lift. Réparer vite fait, laver, peinturer, modifier, pis tu ressors comme neuf. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612282113';
-import {objet} from './proches.js?v=2612282113';
-import {personne,plusDeGestes} from './foule.js?v=2612282113';
-import {bulle} from './village.js?v=2612282113';
-import {brasier} from './brasier.js?v=2612282113';
-import {reglages,FINIS,teinteDe,COULEURS} from './autos.js?v=2612282113';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612282113';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612282141';
+import {objet} from './proches.js?v=2612282141';
+import {personne,plusDeGestes} from './foule.js?v=2612282141';
+import {bulle} from './village.js?v=2612282141';
+import {brasier} from './brasier.js?v=2612282141';
+import {reglages,FINIS,teinteDe,COULEURS} from './autos.js?v=2612282141';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612282141';
 const PI=Math.PI,DX=4080,W=11,D=7.5,H=5.2,LIFT=[0,-.6],BAIE=[-7.4,-.6],A=L=>L[Math.floor(Math.random()*L.length)],sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const PALETTE=['#f4f5f6','#c9ced4','#7d858e','#2b2e34','#0d0e10','#7a0f14','#c1121f','#e63946','#ff5a1f','#ff8c1a','#ffc21a','#f6e24a','#9fd635','#2f9e44','#14532d','#0f766e','#22b8cf','#3b9dff','#1d4ed8','#1e2a78','#5b2bbd','#a93bd1','#ff5fa8','#8a5a35','#d9c29a','#5b6b4a'];
 const DITS={salut:['Salut ! Rentre-la, je la monte sur le lift.','Hé, belle bibitte ! On lui fait quoi ?'],rep:['Ça va être beau. Donne-moi deux minutes.','J’ai vu pire. J’ai vu pas mal pire.'],lave:['On va y décoller le calcium, à elle.'],bye:['Fais-y attention, là !','Bonne route, champion !'],pein:['Ça, c’est une couleur qui a du front !','Pas pire pantoute.']};
