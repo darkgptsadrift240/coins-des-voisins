@@ -1,7 +1,7 @@
 /* La tôle qui plie pis les morceaux qui décollent. Marche sur n’importe quel char du jeu : on regarde sa forme, on trouve le pare-chocs, les miroirs, les vitres.
    Rien est effacé pour de bon : neuf() remet le char comme il était. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612300233';
+import {tolier} from './cabosse.js?v=2612300307';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PAS=/ombre|roue|pneu|jante|rim|tire|wheel|reserve|bonhomme|poste|habitacle|halo/i;
 /* ---------- ce qui revole ---------- */
 const VOL=[];let scene_=null,eclats=null;
@@ -31,7 +31,7 @@ export function tolerie(int){let dern_=null,T=null,orig=null,B=null,L=null;const
    for(const c of casse){const q=Array.isArray(c)?c[0]:c;if(q==='pcav')dehors((x,y,z)=>y<H*.47&&z>B.max.z-.21-.42*Math.pow(Math.min(1,Math.abs(x-cx)/larg),5),0,1);else if(q==='pcar')dehors((x,y,z)=>y<H*.50&&y>H*.10&&z<B.min.z+.19+.30*Math.pow(Math.min(1,Math.abs(x-cx)/larg),5),0,-1);
     else if(q==='mirg')dehors((x,y,z)=>x>B.max.x-.14&&y>H*.50&&z>cz-l*.1,1,0);else if(q==='mird')dehors((x,y,z)=>x<B.min.x+.14&&y>H*.50&&z>cz-l*.1,-1,0);else if(q==='coffre')int.userData.pentures?.coffre?.(.5)}},
   /* la caisse plie pour vrai : l’écrasement grandit avec le carré de la vitesse perdue */
-  pli(a,b,f,quoi='char'){if(f<=.10)return;if(!L)preparer();const W=(B.max.x-B.min.x)/2,cx=(B.max.x+B.min.x)/2,H=B.max.y,l=(B.max.z-B.min.z)/2,cz=(B.max.z+B.min.z)/2,k=Math.max(Math.abs(a),Math.abs(b),.01),A=a/k,Z=b/k,dv=f*15+1.4,co=Math.abs(Z)<.75,cr=Math.min(1.15,dv*dv/300)*(co?.52:1);T.plier(V(cx+A*W*(co?1:.92),H*.36,cz+Z*l),V(co?-A:-A*.22,-.05,co?-Z*.25:-Z),cr,{large:quoi==='mur'?9:quoi==='poteau'?.14:.62,vit:dv});if(T.cage)T.cage.apres=()=>dern_&&this.roues(dern_)},
+  pli(a,b,f,quoi='char',o={}){if(f<=.10)return;if(!L)preparer();const W=(B.max.x-B.min.x)/2,cx=(B.max.x+B.min.x)/2,H=B.max.y,l=(B.max.z-B.min.z)/2,cz=(B.max.z+B.min.z)/2,k=Math.max(Math.abs(a),Math.abs(b),.01),A=a/k,Z=b/k,dv=f*15+1.4,co=Math.abs(Z)<.75,cr=Math.min(o.max??1.15,dv*dv/300*(o.k??1))*(co?.52:1);T.plier(V(cx+A*W*(co?1:.92),H*.36,cz+Z*l),V(co?-A:-A*.22,-.05,co?-Z*.25:-Z),cr,{large:quoi==='mur'?9:quoi==='poteau'?.14:.62,vit:dv});if(T.cage)T.cage.apres=()=>dern_&&this.roues(dern_)},
   /* une vitre qui pète : le bord où ça a cogné */
   vitre(a,b,vit=V()){if(!L)preparer();const H=B.max.y,cx=(B.max.x+B.min.x)/2,cz=(B.max.z+B.min.z)/2,W=(B.max.x-B.min.x)/2,k=Math.max(Math.abs(a),Math.abs(b),.01),A=a/k,Z=b/k,zone=Math.abs(Z)>.75?(Z>0?(x,y,z)=>z>cz+.12&&Math.abs(x-cx)<W*.80:(x,y,z)=>z<cz-.75&&Math.abs(x-cx)<W*.80):(x)=>A>0?x-cx>W*.52:x-cx<-W*.52;const s=detacher(zone,{vitres:true});if(s.length){int.updateWorldMatrix(true,false);const p=V(cx+(Math.abs(Z)>.75?0:A*W*.8),H*.80,cz+(Math.abs(Z)>.75?Math.sign(Z)*.7:0)).applyMatrix4(int.matrixWorld);eclater(p,vit);for(const[g]of s)g.dispose();return true}return false},
   /* les roues croches, les pneus à plat */
@@ -41,4 +41,4 @@ export function tolerie(int){let dern_=null,T=null,orig=null,B=null,L=null;const
 /* préparer la tôle d’un char tranquillement, une pièce par image */
 export function chaufferTole(t,fini){let n=0;const u=()=>{if(!t||n++>220)return fini?.();try{if(t.chauffer())return fini?.()}catch(e){return fini?.()}setTimeout(u,24)};setTimeout(u,60)}
 /* dans la rue, sans le mode dommages : juste la caisse qui plie, jusqu’à la prochaine réparation */
-export function plierRue(int,a,b,f,quoi='char'){if(!int||f<.30)return;let t=int.userData.tolRue;if(!t){t=int.userData.tolRue=tolerie(int);const u=int.userData.usure;if(u?.laver&&!u.pl_){u.pl_=1;const l=u.laver;u.laver=function(...x){int.userData.tolRue?.neuf();delete int.userData.tolRue;return l.apply(this,x)}}}t.pli(a,b,f*.85,quoi)}
+export function plierRue(int,a,b,f,quoi='char',menu=false){/* menu : un 4 roues, une moto, un côte à côte. Ça plie un peu, ça s’égratigne, mais la carrosserie reste sur ses roues ; pis en tout, jamais plus qu’un certain creux avant la réparation */if(!int||f<(menu?.45:.30))return;const plie=int.userData.plieRue||0,reste=(menu?.16:1.9)-plie;if(reste<=.01)return;const dv_=f*.85*15+1.4,cr_=Math.min(menu?.07:1.15,dv_*dv_/300*(menu?.18:1),reste);int.userData.plieRue=plie+cr_;let t=int.userData.tolRue;if(!t){t=int.userData.tolRue=tolerie(int);const u=int.userData.usure;if(u?.laver&&!u.pl_){u.pl_=1;const l=u.laver;u.laver=function(...x){int.userData.tolRue?.neuf();delete int.userData.tolRue;int.userData.plieRue=0;return l.apply(this,x)}}}t.pli(a,b,f*.85,quoi,{max:cr_})}

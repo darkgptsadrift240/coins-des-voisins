@@ -14,7 +14,7 @@ export const DEMOS={
  cour:{t:'🌲 Ta cour',b:'bcour',f:null,a:'Place tes affaires dehors.'},
  plan:{t:'📐 Le plan de ta maison',b:'bplan',f:null,a:'Dessine tes murs. Le jeu bâtit ta maison.'},
  garage:{t:'🔧 Le garage',b:'bmongarage',f:'mecano',a:'Choisis un char, règle-le, regarde le mécano travailler.'},
- trail:{t:'🛞 Le chemin des poteaux',b:'btrail',f:'trail',a:'Garde ton élan dans la bouette. Pogné ? Sors le winch.'},
+ trail:{t:'🛞 La vraie trail d’Hydro',b:'btrail',f:'trail',a:'Suis les poteaux jusqu’au lac à Monette. Garde ton élan dans la bouette. Pogné ? Sors le winch.'},
  drone:{t:'🛸 Mon drone',b:'bdrone',f:'drone',a:'Monte, avance, tourne. « Revenir » le ramène dans ta main.'},
  helico:{t:'🚁 Mon hélico',b:'bhelico',f:'helico',p:1,a:'N’importe quelle commande le fait décoller.'},
  bois:{t:'🏹 Le bois : chasse et survie',b:'bchasse',f:'bucheron',p:1,a:'Un camp, du froid, du bois à couper, des bêtes.'}};
@@ -45,4 +45,4 @@ export function accueil(k){/* k : patron(), dire, cliquer(id), dedans(), film(no
  /* la première fois qu’on pèse sur un bouton du menu : dix secondes pour montrer c’est quoi */
  document.addEventListener('click',e=>{const b=e.target?.closest?.('button[id]');if(!b||sansDemo||navigator.webdriver&&!window.__demos)return;const n=Object.keys(DEMOS).find(q=>DEMOS[q].b===b.id&&DEMOS[q].f);if(!n)return;const F=fait();F[n]=Date.now();garder('chezmoi_fait',F);if(vus()[n]||lire('chezmoi_demos_off',0)||k.occupe?.())return;e.stopImmediatePropagation();e.preventDefault();montre(n,()=>{sansDemo=1;b.click();sansDemo=0})},true);
  return{ouvrir,quoi,film,montre,fermer,get ouvert(){return!A.hidden||!D.hidden},demos:DEMOS,remettre(){garder('chezmoi_demos_off',0);garder('chezmoi_demos',{})},
-  /* en partant : à chaque ouverture, sauf si t’as coché la case */auDepart(){if(lire('chezmoi_accueil',1)===0||navigator.webdriver&&!window.__demos)return false;if(k.nouveau&&k.premier&&!lire('chezmoi_premier',0)){k.premier();return true}ouvrir();return true}}}
+  /* en partant : à chaque ouverture, sauf si t’as coché la case */auDepart(){/* on arrive de « Mon premier trou de bouette » : le jeu vient de se recharger en été */if(k.premierEte?.())return true;if(lire('chezmoi_accueil',1)===0||navigator.webdriver&&!window.__demos)return false;if(k.nouveau&&k.premier&&!lire('chezmoi_premier',0)){k.premier();return true}ouvrir();return true}}}

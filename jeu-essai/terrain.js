@@ -1,12 +1,12 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2612300233';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612300233';
-import {neigeMat,tex} from './sol.js?v=2612300233';
-import {pits} from './donnees.js?v=2612300233';
-import {ondes} from './nature.js?v=2612300233';
-import {avantImage} from './clarte.js?v=2612300233';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2612300307';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612300307';
+import {neigeMat,tex} from './sol.js?v=2612300307';
+import {pits} from './donnees.js?v=2612300307';
+import {ondes} from './nature.js?v=2612300307';
+import {avantImage} from './clarte.js?v=2612300307';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison');/* la toute première fois : l’été, pour que la bouette revole */if(v===null&&!localStorage.getItem('chezmoi1')&&!navigator.webdriver){v='2';localStorage.setItem('chezmoi_saison','2')}}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute, 4 bouette, 5 chemin de roches */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp','m/sol/boue.webp','m/sol/chemin.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -33,6 +33,11 @@ let tC=null;function canopee(petit){if(tC)return tC;const S=512,M=128,e=S/M,H=ne
 /* le tracé des rues, vu de loin : une image dessinée une seule fois */
 function lignes(L,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);x.strokeStyle='#fff';x.lineJoin='round';const k=W/(NA.W||1);for(const r of L){x.globalAlpha=r.g==='service'?.55:1;x.lineWidth=(r.g==='secondary'||r.g==='tertiary'?9.5:r.g==='service'?4:7)/8*k;x.beginPath();r.p.forEach((p,i)=>{const X=(p[0]-NA.x0)/8*k,Y=(p[1]-NA.z0)/8*k;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=8;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
 export const tracerRues=L=>{NA.tr=lignes(L,NA.W*2,NA.H*2)};
+/* les phares du char que tu conduis, la nuit : calculés dans le sol pis le foin, sans vraie lampe (ça coûte presque rien). uPh : x, z, direction ; uPhI : la force, 0 = éteint */
+export const PHARE={uPh:{value:new THREE.Vector4(0,0,0,1)},uPhI:{value:0}};
+export const PHARE_GL=`uniform vec4 uPh;uniform float uPhI;
+float phareA(vec2 p){if(uPhI<=0.)return 0.;vec2 d=p-uPh.xy;float f=dot(d,uPh.zw),l=abs(d.x*uPh.w-d.y*uPh.z);if(f<.1||f>78.)return 0.;return uPhI*smoothstep(.1,2.6,f)*(1.-smoothstep(.12,.52,l/(f+1.7)))*(1.-smoothstep(34.,78.,f))*11./(11.+f*.55);}
+`;
 export const uTerrain={uC:{value:new THREE.Vector2()},/* la vue satellite : la hauteur (0-1), pis où est le joueur */uHt:{value:0},uEc:{value:1},uCi:{value:0},/* où finissent les vrais arbres, selon la qualité : la forêt peinte prend la relève là */uFo:{value:new THREE.Vector2(240,410)},uPj:{value:new THREE.Vector2()},uT:{value:0},uSa:SAISON,uCiel:{value:new THREE.Color('#9fb6cc')},uHaut:{value:new THREE.Color('#5f86b0')},uNuit:{value:0},uSol:{value:new THREE.Vector3(.4,.7,.5)},uSolC:{value:new THREE.Color('#fff1d8')}};
 const COMMUN=`uniform sampler2D uMa,uMb,uRu;uniform highp sampler2DArray uGr;uniform vec4 uMc;uniform vec2 uC;uniform float uT,uNuit,uHt,uEc,uCi;uniform vec2 uPj,uFo;uniform sampler2D uNat,uCour,uNor,uBru,uOnd,uCan;uniform vec4 uNa;uniform vec4 uRe;uniform vec3 uCiel,uHaut,uSol,uSolC;
 vec2 natUV(vec2 p){return(p-uNa.xy)/(uNa.zw*8.);}`;
@@ -50,7 +55,7 @@ export function terrain({petit=false,groupe,X,rendu=null,scene=null,eaux=null}){
  /* quatre recettes : proche ou loin, au sec ou mouillé. Chaque tuile prend la moins chère qui fait la job */
  const recette=(eau,loin)=>{
  const m=neigeMat({force:.85,brise:false});m.plat=true;m.name='terrain';m.roughness=1;
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,uTerrain,relU,uMasque,{uNat:{value:NA.t},uCour:{value:NA.tc},uNor:{value:REL.normales},uBru:{value:bruit()},uCan:{value:canopee(petit)},uOnd:{value:ondes()},uGr:sols(petit),uRu:{value:NA.tr||(NA.tr=lignes([],1,1))},uNa:{value:new THREE.Vector4(NA.x0,NA.z0,NA.W,NA.H)},uRe:{value:new THREE.Vector4(REL.x0,REL.z0,REL.NX,REL.NZ)}});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,uTerrain,PHARE,relU,uMasque,{uNat:{value:NA.t},uCour:{value:NA.tc},uNor:{value:REL.normales},uBru:{value:bruit()},uCan:{value:canopee(petit)},uOnd:{value:ondes()},uGr:sols(petit),uRu:{value:NA.tr||(NA.tr=lignes([],1,1))},uNa:{value:new THREE.Vector4(NA.x0,NA.z0,NA.W,NA.H)},uRe:{value:new THREE.Vector4(REL.x0,REL.z0,REL.NX,REL.NZ)}});
   s.vertexShader=DECL+s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aI;varying vec2 vP;varying float vD;\n'+COMMUN)
    .replace('#include <beginnormal_vertex>',`float gs=aI.z*uEc;vec2 gc=floor(uC/(gs*2.)+.5)*gs*2.,gw=gc+(position.xz+aI.xy)*gs,cf=floor(uC/gs+.5)*gs;
 vec2 nu=(gw-uRe.xy+4.)/(uRe.zw*8.);vec4 nn=textureLod(uNor,nu,0.);vec3 objectNormal=normalize(vec3(nn.x*2.-1.,.92,nn.y*2.-1.));vP=gw;`)
@@ -59,7 +64,7 @@ vec2 nu=(gw-uRe.xy+4.)/(uRe.zw*8.);vec4 nn=textureLod(uNor,nu,0.);vec3 objectNor
 float cr=max(abs(gw.x-cf.x),abs(gw.y-cf.y)),bi=${H.toFixed(1)}*gs*.5-gs*1.02;float creux=aI.z>${(PAS0*1.01).toFixed(2)}&&cr<bi?3.+gs*2.:0.;
 /* au bord du pavé, le sol descend de quelques pouces : sinon le gazon perce la rue par morceaux carrés dans les côtes */float pv=0.;{vec2 mq=gw-uMc.xy;if(uMc.z>1.&&q_<.004&&max(abs(mq.x),abs(mq.y))<uMc.z-3.){vec2 mu=vec2(mq.x,-mq.y)/uMc.z*.5+.5;float e=.55/uMc.z;pv=max(textureLod(uMa,mu,0.).r,max(max(textureLod(uMa,mu+vec2(e,0.),0.).r,textureLod(uMa,mu-vec2(e,0.),0.).r),max(textureLod(uMa,mu+vec2(0.,e),0.).r,textureLod(uMa,mu-vec2(0.,e),0.).r)));}}
 vec3 transformed=vec3(gw.x,hh+fo-uRelA.y-.03-min(dd,1100.)*.0021-creux-.15*pv,gw.y);`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform mediump sampler2D uFin;uniform highp vec4 uFinA;varying vec2 vP;varying float vD;float gTr=0.,gTd=9.,gTb=0.;vec2 gTv=vec2(0.);float gEau=0.,gLoin=0.,gGlace=0.,gDe=99.,gRu=0.,gFin=0.,gBoue=0.;vec4 gCa=vec4(.5);vec2 gCo=vec2(0.);vec3 gN=vec3(0.,1.,0.);vec2 gX=vec2(0.),gY=vec2(0.);float gSo=.5;\nfloat gL=0.,gLn=0.;\n#define TL_uBru(u,k) textureLod(uBru,u,gL+log2((k)*256.))\n#define TL_uOnd(u,k) textureLod(uOnd,u,gL+log2((k)*128.))\n#ifdef SHADOWMAP_TYPE_BASIC\n#define TL_uGr(u,k) textureLod(uGr,u,gLn+log2((k)*${TS}.))\n#define TL_normalMap(u,k) textureLod(normalMap,u,gLn+log2((k)*1024.))\n#else\n#define TL_uGr(u,k) textureGrad(uGr,u,gX*(k),gY*(k))\n#define TL_normalMap(u,k) textureGrad(normalMap,u,gX*(k),gY*(k))\n#endif\n'.replace('${TS}',petit?512:1024)+COMMUN+`
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+PHARE_GL+'uniform mediump sampler2D uFin;uniform highp vec4 uFinA;varying vec2 vP;varying float vD;float gTr=0.,gTd=9.,gTb=0.;vec2 gTv=vec2(0.);float gEau=0.,gLoin=0.,gGlace=0.,gDe=99.,gRu=0.,gFin=0.,gBoue=0.;vec4 gCa=vec4(.5);vec2 gCo=vec2(0.);vec3 gN=vec3(0.,1.,0.);vec2 gX=vec2(0.),gY=vec2(0.);float gSo=.5;\nfloat gL=0.,gLn=0.;\n#define TL_uBru(u,k) textureLod(uBru,u,gL+log2((k)*256.))\n#define TL_uOnd(u,k) textureLod(uOnd,u,gL+log2((k)*128.))\n#ifdef SHADOWMAP_TYPE_BASIC\n#define TL_uGr(u,k) textureLod(uGr,u,gLn+log2((k)*${TS}.))\n#define TL_normalMap(u,k) textureLod(normalMap,u,gLn+log2((k)*1024.))\n#else\n#define TL_uGr(u,k) textureGrad(uGr,u,gX*(k),gY*(k))\n#define TL_normalMap(u,k) textureGrad(normalMap,u,gX*(k),gY*(k))\n#endif\n'.replace('${TS}',petit?512:1024)+COMMUN+`
 vec3 onde(vec2 u,vec2 d,float k){float f=fract(uT*.42),h=fract(uT*.42+.5);vec3 a=TL_uOnd((u-d*(f-.5)*2.2)*k,k).xyz-.5,b=TL_uOnd((u-d*(h-.5)*2.2)*k+.37,k).xyz-.5;return mix(a,b,abs(f*2.-1.));}`)
    .replace('#include <map_fragment>',`
 #ifndef LOIN
@@ -138,11 +143,12 @@ float s_=(128.-textureLod(uNat,natUV(vP+rh*t_),0.).r*255.)*.5;if(s_<.6&&t_>0.)br
  /* l’hiver : les lacs gèlent au complet, la rivière garde son courant ouvert avec de la glace au bord */if(uSa<.5){float bg=(b2.g-.5)*2.2+(b1.g-.5)*3.,lac=1.-vi;gGlace=max(lac,smoothstep(.55,.15,pr*2.6+bg*.18+ra*.5));float fi2=smoothstep(.485,.5,TL_uBru(vP*.021,.021).g)*smoothstep(.515,.5,TL_uBru(vP*.021,.021).g);vec3 gl=mix(vec3(.55,.66,.74),vec3(.80,.86,.92),b2.r)*(uCiel*.55+.42);gl=mix(gl,outgoingLight,smoothstep(.36,.60,b1.r*.6+b2.r*.4)*.92+.04);gl=mix(gl,gl*.72,fi2*.5);cw=mix(cw,gl,gGlace);}
  outgoingLight=mix(outgoingLight,cw,gEau);}
 #endif
+{float ph_=phareA(vP);if(ph_>.002)outgoingLight+=min(diffuseColor.rgb,vec3(.82))*vec3(1.,.93,.80)*ph_*(.62+.55*clamp(dot(gN,normalize(vec3(-uPh.z,.55,-uPh.w))),0.,1.));}
 #include <opaque_fragment>`).replace('#include <fog_fragment>',`
 #ifdef USE_FOG
 /* l’air entre toi pis les montagnes : plus bleu que blanc, pis jamais complètement bouché quand il fait clair */{float ff_=smoothstep(fogNear,fogFar,vFogDepth),cl_=smoothstep(700.,1500.,fogFar);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.),vec3(.80,.885,.965),cl_),ff_*mix(1.,.80,cl_));}
 #endif`)};
- m.customProgramCacheKey=()=>'terrain47';m.defines={...m.defines,uSa:SAISON.value.toFixed(1)};if(eau)m.defines.EAU=1;if(loin)m.defines.LOIN=1;
+ m.customProgramCacheKey=()=>'terrain48';m.defines={...m.defines,uSa:SAISON.value.toFixed(1)};if(eau)m.defines.EAU=1;if(loin)m.defines.LOIN=1;
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',aP);g.setAttribute('normal',aN);g.setAttribute('uv',aU);g.setIndex(iX);const aI=new THREE.InstancedBufferAttribute(new Float32Array(NB*NB*NIV*3),3);aI.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aI',aI);g.instanceCount=0;const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.castShadow=false;o.name='terrain';o.matrixAutoUpdate=false;/* après le reste : ce qui est caché derrière une maison coûte rien */o.renderOrder=4;groupe.add(o);return{o,g,aI,n:0}};
  const RE=[recette(0,0),recette(1,0),recette(0,1),recette(1,1)];
  const poch=rendu&&scene?pochoir(rendu,scene,petit):null;
