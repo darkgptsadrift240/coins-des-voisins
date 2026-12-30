@@ -1,6 +1,6 @@
 /* La météo, ordinaire et légère : beau temps, nuageux, neige, pluie, brume. En « auto », tout le monde a le même temps au même moment. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612301726';
+import {SAISON} from './terrain.js?v=2612301743';
 const CLE='chezmoi_meteo',NOMS={auto:'🌦️ Météo : ça change tout seul',beau:'☀️ Beau temps',nuage:'☁️ Nuageux',neige:'🌨️ P’tite neige',pluie:'🌧️ Pluie',brume:'🌫️ Brume légère'};
 /* gris du ciel, brume, neige, pluie, vent */
 const T={beau:[0,0,0,0,.5],nuage:[.50,.05,0,0,.8],neige:[.55,.28,.60,0,.8],pluie:[.68,.26,0,.60,1],brume:[.40,.52,0,0,.2]};
@@ -26,7 +26,7 @@ vec2 d=(D.xy/D.w-A.xy/A.w)*ec;d=length(d)>.01?normalize(d):vec2(0.,1.);vec4 e=po
 #include <colorspace_fragment>
 }`});m.plat=true;const o=new THREE.Mesh(new THREE.SphereGeometry(160,32,18),m);o.renderOrder=11;o.frustumCulled=false;o.visible=false;scene.add(o);return o}
  const J=new THREE.Color('#cdd4dc'),N=new THREE.Color('#0d1424'),S_=new THREE.Color('#8d8496'),K=new THREE.Color();
- return{abriter(x,z,w,d,h){uAb.value.set(x,z,w,d);uAh.value=h},NOMS,nom:()=>NOMS[choix],get choix(){return choix},quoi:()=>quoi,etat:()=>E,suivant(){let L=Object.keys(NOMS);L=L.filter(n=>hv?n!=='pluie':n!=='neige');this.choisir(L[(L.indexOf(choix)+1)%L.length]);return NOMS[choix]},choisir(c){if(!NOMS[c])return;choix=c;tq=0;try{localStorage.setItem(CLE,c)}catch(e){}},
+ return{abriter(x,z,w,d,h){uAb.value.set(x,z,w,d);uAh.value=h},NOMS,nom:()=>NOMS[choix],get choix(){return choix},quoi:()=>quoi,etat:()=>E,suivant(){let L=Object.keys(NOMS);L=L.filter(n=>hv?n!=='pluie':n!=='neige');this.choisir(L[(L.indexOf(choix)+1)%L.length]);return NOMS[choix]},choisir(c,prete){if(!NOMS[c])return;choix=c;tq=0;if(!prete)try{localStorage.setItem(CLE,c)}catch(e){}},
   /* la brume : de combien on rapproche l’horizon */portee(n,f){const b=E[1];return b<.01?[n,f]:[n*(1-.75*b),Math.max(Math.min(f,95),f*Math.pow(.034,b))]},
   maj(dt,ici,oeil,mo,haut,village){H+=dt;const hv0=hv;/* village : il peut pleuvoir (le village, ta rue) ; ailleurs, on garde l’ancien réglage */hv=SAISON.value<.5||!village;if(hv!==hv0)tq=0;if(fixe)V=fixe();else if((tq-=dt)<0){tq=4;let q=choix==='auto'?auto():choix;if(hv&&q==='pluie')q='neige';else if(!hv&&q==='neige')q='pluie';if(q!==quoi){quoi=q;V=T[q]}}
    if(!ici){if(neige)neige.visible=false;if(pluie)pluie.visible=false;if(voile)voile.visible=false;if(!fixe)uMeteo.uMouille.value=0;return}const k=Math.min(1,dt*.45);for(let i=0;i<5;i++)E[i]+=(V[i]-E[i])*k;

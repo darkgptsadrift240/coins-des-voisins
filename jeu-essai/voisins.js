@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612301726';
+import {OX} from './quartier.js?v=2612301743';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -92,7 +92,7 @@ function retirer(id){const g=gens.get(id);if(!g)return;g.perso?.ote();g.auto?.ot
 function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   if(m.t==='k'){k.rame()?.voisin(g.id,g.nom,m);return}
   if(m.t==='course'){if(!k.rame()?.actif())dire('🛶 '+g.nom+' part une course de kayak : ☰ Plus pour embarquer',7000);return}
-  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,ky:typeof m.ky==='string'&&/^#[0-9a-f]{6}$/i.test(m.ky)?m.ky:null,da:typeof m.da==='string'&&/^[a-z0-9]{2,14}$/.test(m.da)?m.da:null,po:m.po&&typeof m.po.n==='string'?{n:texte(m.po.n,46),s:typeof m.po.s==='string'&&/^[a-z0-9& ]{2,16}$/.test(m.po.s)?m.po.s:''}:null,t:performance.now()};g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
+  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,ky:typeof m.ky==='string'&&/^#[0-9a-f]{6}$/i.test(m.ky)?m.ky:null,da:typeof m.da==='string'&&/^[a-z0-9]{2,14}$/.test(m.da)?m.da:null,po:m.po&&typeof m.po.n==='string'?{n:texte(m.po.n,46),s:typeof m.po.s==='string'&&/^[a-z0-9& ]{2,16}$/.test(m.po.s)?m.po.s:''}:null,t:performance.now()};g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;changer_(g,monde_(m.mo));if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
   if(/^mix/.test(m.t||'')&&(m.t==='mix'||pourMoi)){k.mix?.(g,m);return}
   if(!pourMoi)return;
   if(m.t==='vx'){k.voix?.(m,g);return}
@@ -112,9 +112,19 @@ function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   else if(m.t==='garage'){jase.garage=m.g&&typeof m.g==='object'?m.g:{};ligne('',g.nom+' t’invite à voir son garage.');majJase()}
   else if(m.t&&m.t.startsWith('v-'))voix(m)}
 
+/* ---------- la saison de chacun ---------- on se dit la saison, l’heure pis le temps qu’il fait ; tu tombes dans celle de la personne que tu vas voir */
+const SA=['❄️','🌱','☀️','🍁'],EN=['en hiver','au printemps','en été','en automne'],mot_=(v,L)=>L.includes(v)?v:null,monde_=m=>Array.isArray(m)&&[0,1,2,3].includes(m[0])?[m[0],mot_(m[1],['jour','soir','nuit']),mot_(m[2],['beau','nuage','neige','pluie','brume'])]:null;
+let inv=k.invite?.()||null,tInv=0;const monMonde=()=>k.monde?.()||null,autreSaison=g=>{const m=monMonde();return!!(g.mo&&m&&g.mo[0]!==m[0])};
+function changer_(g,m){const a=JSON.stringify(g.mo||null),b=JSON.stringify(m);if(a===b)return;const v=g.mo?.[0];g.mo=m;if(g.nomS&&v!==m?.[0]){g.nomS.removeFromParent();g.nomS.material.map.dispose();g.nomS=etiquette((autreSaison(g)?SA[g.mo[0]]+' ':'')+g.nom)}rendre()}
+const carteS=boite_('csaison');function boite_(id){const d=document.createElement('div');d.id=id;d.hidden=true;d.style.cssText='position:fixed;left:8px;right:8px;max-width:460px;margin:0 auto;bottom:max(8px,env(safe-area-inset-bottom));z-index:9;background:#0f1726fa;border:1px solid #ffffff40;border-radius:14px;padding:12px;color:#eef3ff;font:500 15.5px/1.4 system-ui,sans-serif';const s=document.createElement('style');s.textContent='#'+id+'[hidden]{display:none!important}#'+id+' .r{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}#'+id+' button{min-height:44px}';document.head.append(s);document.body.append(d);return d}
+function allerVoir(g){if(!g.pos)return;pan.hidden=true;if(!autreSaison(g)){if(g.mo)k.memeCiel?.(g.mo);k.rejoindre(g.pos.x,g.pos.z,g.pos.c);return}
+  carteS.textContent='';el('b',SA[g.mo[0]]+' '+g.nom+' est '+EN[g.mo[0]],carteS);el('div','Si tu y vas, ton jeu recharge pis tu tombes '+EN[g.mo[0]]+' avec '+g.nom+'. Ta saison à toi revient la prochaine fois que tu pars le jeu.',carteS);const r=el('div','',carteS);r.className='r';
+  bouton('Oui, j’y vais',()=>{carteS.hidden=true;dire(SA[g.mo[0]]+' On s’en va rejoindre '+g.nom+'…',5000);k.changerSaison({s:g.mo[0],id:g.id,nom:g.nom,x:g.pos.x,z:g.pos.z,c:g.pos.c})},r).id='soui';bouton('Non, je reste ici',()=>{carteS.hidden=true},r).id='snon';carteS.hidden=false}
+/* après le rechargement : dès qu’il est là, on va le trouver */
+const suivreInv=setInterval(()=>{if(!inv||inv.fait||!moi){if(!inv||inv.fait)clearInterval(suivreInv);return}if(!k.pretMonde?.())return;tInv+=.5;const g=gens.get(inv.id);if(g?.pos&&g.mo){inv.fait=1;k.inviteFaite?.();k.memeCiel?.(g.mo);k.rejoindre(g.pos.x,g.pos.z,g.pos.c,g.pos.v);dire(SA[monMonde()?.[0]??0]+' Te v’là avec '+g.nom,4500)}else if(tInv>45){inv.fait=1;k.inviteFaite?.();dire(inv.nom+' est pus là. T’es resté dans sa saison : « Revenir dans ma saison » est dans 👥 Voisins.',7000)}},500);
 /* ---------- ma position, envoyée juste quand elle change ---------- */
 function position(){if(!joint||!gens.size||!k.marche()||k.invisible?.())return;const n=gens.size+1,attente=Math.max(.25,n*n/50)*1000,maintenant=performance.now();if(maintenant-tPos<attente)return;
-  const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id},ex=k.expo?.(),ky=k.enKayak?.(),da=k.danse?.();if(ex)o.ex=ex;if(ky)o.ky=ky;if(da)o.da=da;/* le poste que t’écoutes : seulement si t’as dit oui */if(monPref().station===true){const q=k.poste?.();if(q)o.po={n:String(q.n).slice(0,46),s:String(q.s||'').slice(0,16)}}const s=JSON.stringify(o);
+  const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id},ex=k.expo?.(),ky=k.enKayak?.(),da=k.danse?.();if(ex)o.ex=ex;const mo=monMonde();if(mo)o.mo=mo;if(ky)o.ky=ky;if(da)o.da=da;/* le poste que t’écoutes : seulement si t’as dit oui */if(monPref().station===true){const q=k.poste?.();if(q)o.po={n:String(q.n).slice(0,46),s:String(q.s||'').slice(0,16)}}const s=JSON.stringify(o);
   if(s===dernier&&maintenant-tPos<8000)return;tPos=maintenant;dernier=s;diffuser(o)}
 const timer=setInterval(position,100);
 /* avant de disparaître pour vrai (l’hélico de l’admin) : un dernier mot qui dit juste « rentré chez lui », sans dire où t’étais */
@@ -142,7 +152,7 @@ const visible=g=>{if(!g.pos||performance.now()-g.pos.t>30000)return false;const 
 function maj(dt,s){if(!moi)return;
   for(const o of lumieres.children)o.position.y=rue.pret()?rue.hauteur(o.userData.x,o.userData.z)-rue.sol()+o.userData.dy:o.userData.dy;
   for(const g of gens.values()){const vu=visible(g);
-    if(vu&&!g.perso&&!g.charge){g.charge=true;k.creerPerso(g.f.g,g.f.lk).then(p=>{g.charge=false;if(!p)return;if(!gens.has(g.id))return p.ote();g.perso=p;if(!g.nomS){g.nomS=etiquette(g.nom)}}).catch(e=>{g.charge=false;console.warn(e)})}
+    if(vu&&!g.perso&&!g.charge){g.charge=true;k.creerPerso(g.f.g,g.f.lk).then(p=>{g.charge=false;if(!p)return;if(!gens.has(g.id))return p.ote();g.perso=p;if(!g.nomS){g.nomS=etiquette((autreSaison(g)?SA[g.mo[0]]+' ':'')+g.nom)}}).catch(e=>{g.charge=false;console.warn(e)})}
     const v=vu?g.pos.v:null;if(g.auto&&g.auto.cle!==v){g.auto.ote();g.auto=null}if(v&&!g.auto)g.auto=k.creerVehicule(v,g.pos.vc);
     if(g.kay&&(!vu||!g.pos.ky)){g.kay.removeFromParent();g.kay=null;g.perso?.debout?.()}if(vu&&g.pos.ky&&!g.kay)g.kay=k.faireKayak?.(g.pos.ky)||null;
     if(!vu){if(g.perso)g.perso.obj.visible=false;if(g.nomS)g.nomS.visible=false;if(g.poS)g.poS.visible=false;continue}
@@ -186,11 +196,12 @@ function rendre(force){bv.textContent='👥 Voisins'+(gens.size?' ('+gens.size+'
   const r=el('div','',col);r.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px';
   bouton(monPref().libre===false?'🔕 Pas dérangé (toucher pour ouvrir)':'🔔 Ouvert aux visites',()=>{poser({libre:monPref().libre===false});annoncer();rendre(true)},r).id='vlibre';bouton(monPref().station===true?'🎵 Mon poste : visible (toucher pour cacher)':'🎵 Montrer le poste que j’écoute',()=>{poser({station:monPref().station!==true});dernier='';rendre(true)},r).id='vposte';
   bouton('🙈 Ne plus me montrer',()=>{poser({montrer:false});partager(true);couper();marquer();rendre(true)},r).id='vcacher';
+  if(k.saisonPretee?.())bouton('🔙 Revenir dans ma saison',()=>k.maSaison(),r).id='vsaison';
   el('h4','En ligne',col);if(!gens.size)el('p','Personne d’autre pour l’instant.',col);
-  for(const g of gens.values()){const d=el('div','',col);d.className='vg';const b=el('b',g.nom,d);el('small',ou(g)+(g.f.libre?'':' · pas dérangé'),b);
+  for(const g of gens.values()){const d=el('div','',col);d.className='vg';const b=el('b',(g.mo?SA[g.mo[0]]+' ':'')+g.nom,d);el('small',ou(g)+(g.mo?' · '+EN[g.mo[0]]:'')+(g.f.libre?'':' · pas dérangé'),b);
     bouton(attend===g.id?'Ça cogne…':'👋 Cogner',()=>cogner(g),d).disabled=!g.f.libre||attend===g.id||!!jase;
     bouton('👀 Voir sa cour',()=>voirCour(g.id,g.nom),d).disabled=!rangees.get(g.id);
-    if(g.pos&&zonePartagee(g.pos.x))bouton('📍 Aller voir',()=>{pan.hidden=true;k.rejoindre(g.pos.x,g.pos.z,g.pos.c)},d)}
+    if(g.pos&&zonePartagee(g.pos.x))bouton('📍 Aller voir',()=>allerVoir(g),d)}
   const rec=[...rangees].filter(([id,r])=>id!==moi.id&&r.neige.record&&moi.membres.has(id)).map(([id,r])=>[moi.membres.get(id),r.neige.record]);const a_=k.neige?.();if(a_?.record)rec.push([moi.nom+' (toi)',a_.record]);
   if(rec.length){el('h4','🏆 Déneigement',col);const ol=el('ol','',col);for(const [n,p] of rec.sort((a,b)=>b[1]-a[1]).slice(0,10))el('li',n+' : '+p+' pts',ol)}
   const kr=[...rangees].filter(([id,r])=>id!==moi.id&&r.kayak&&moi.membres.has(id)).map(([id,r])=>[moi.membres.get(id),r.kayak]);const km=k.kayak?.();if(km)kr.push([moi.nom+' (toi)',km]);

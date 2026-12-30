@@ -1,6 +1,6 @@
 /* L'heure qu'il est dehors, l'hiver : jour, soir ou nuit. La nuit : étoiles, lune, aurore boréale, fenêtres allumées pis ronds de lumière sous les lampadaires. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612301726';
+import {SAISON} from './terrain.js?v=2612301743';
 const CLE='chezmoi_heure',NOMS={vraie:'🕐 La vraie heure',jour:'☀️ Jour',soir:'🌇 Soir',nuit:'🌙 Nuit'};
 const M={soir:{h:'#2b3a66',b:'#f2a06c',br:'#8f8fa8',sol:['#ffb98c',1.45],hemi:['#aebad8','#6a6a74',1.35],et:.25,au:0,lune:[-.8,.10,.55,'#ffb27a',1.2],n:.62},nuit:{h:'#040814',b:'#142240',br:'#0f1830',sol:['#a8c0ff',.95],hemi:['#6f86bd','#2b3040',1.05],et:1,au:1,lune:[.42,.50,.72,'#e6edff',1],n:1}};
 export function heureHiver({scene,dire,petit}){let choix='jour',dome=null,actif=null,J=null,T=0,la=false,tV=0;try{const c=localStorage.getItem(CLE);if(NOMS[c])choix=c}catch(e){}
@@ -21,6 +21,6 @@ float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9990,.9994,l)*1.5+pow(max(0.,l),
   soleil.userData.i0=soleil.intensity;for(const f of abonnes)f(m==='jour'?0:M[m].n,m)}
  return{NOMS,nom:()=>NOMS[choix],moment,get choix(){return choix},abonner(f){abonnes.push(f);if(actif&&actif!=='jour')f(M[actif].n,actif)},
   suivant(){const L=Object.keys(NOMS);this.choisir(L[(L.indexOf(choix)+1)%L.length]);return NOMS[choix]},
-  choisir(c){if(!NOMS[c])return;choix=c;try{localStorage.setItem(CLE,c)}catch(e){}if(la)appliquer()},
+  /* prete : juste pour la visite, on garde rien */choisir(c,prete){if(!NOMS[c])return;choix=c;if(!prete)try{localStorage.setItem(CLE,c)}catch(e){}if(la)appliquer()},
   /* ici = on est dans une place d'hiver (la cour, la rue, le lac gelé, le village) */
   maj(dt,ici,oeil){T+=dt;if(ici!==la){la=ici;if(la){if(choix!=='jour'||actif&&actif!=='jour')appliquer()}else if(dome)dome.visible=false;return}if(!la)return;if((tV-=dt)<0){tV=5;if(choix==='vraie'&&vraie()!==actif)appliquer()}if(actif===null&&choix!=='jour')appliquer();if(dome?.visible){dome.position.copy(oeil.position);dome.material.uniforms.t.value=T}}}}
