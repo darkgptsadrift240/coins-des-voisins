@@ -2,29 +2,47 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {inscrire} from './leger.js?v=2612300012';
-import {uClarte} from './clarte.js?v=2612300012';
+import {inscrire} from './leger.js?v=2612300152';
+import {uClarte} from './clarte.js?v=2612300152';
 export const REL={on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
-const U={uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
+const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
 /* hauteur en mètres, dans le repère de la carte */
-export function hauteur(x,z){const R=REL;if(!R.H)return 0;let u=(x-R.x0)/R.pas,v=(z-R.z0)/R.pas;u=u<0?0:u>R.NX-1.001?R.NX-1.001:u;v=v<0?0:v>R.NZ-1.001?R.NZ-1.001:v;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*R.NX+i,H=R.H;return(H[k]*(1-f)+H[k+1]*f)*(1-g)+(H[k+R.NX]*(1-f)+H[k+R.NX+1]*f)*g}
+export function hauteurBase(x,z){const R=REL;if(!R.H)return 0;let u=(x-R.x0)/R.pas,v=(z-R.z0)/R.pas;u=u<0?0:u>R.NX-1.001?R.NX-1.001:u;v=v<0?0:v>R.NZ-1.001?R.NZ-1.001:v;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*R.NX+i,H=R.H;return(H[k]*(1-f)+H[k+1]*f)*(1-g)+(H[k+R.NX]*(1-f)+H[k+R.NX+1]*f)*g}
+/* le p’tit relief au laser (2 m), par-dessus la grande carte : ornières, fossés, buttes. Des tuiles de 512 m, seulement où y a pas de rue ni de maison, demandées quand tu t’approches */
+const PT_=(()=>{try{return matchMedia('(max-width:820px)').matches}catch(e){return false}})(),NF=PT_?3:5;
+const FN={d:null,T:new Map(),n:256,pas:2,x0:0,z0:0,ech:.05,W:256*NF,i:1e9,j:1e9,buf:null,t:null,v:0,q:0};
+export function finA(x,z){if(!FN.d)return 0;const u=(x-FN.x0)/FN.pas,v=(z-FN.z0)/FN.pas,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,n=FN.n;let a=0,D=null,k=1e9;const q=(p,r)=>{const m=Math.floor(p/n),o=Math.floor(r/n),c=o*4096+m;if(c!==k){k=c;D=FN.T.get(c)||null}return D&&D.a?D.a[(r-o*n)*n+p-m*n]-128:0};const A=q(i,j),B=q(i+1,j),C=q(i,j+1),E=q(i+1,j+1);if(!(A||B||C||E))return 0;a=(A*(1-f)+B*f)*(1-g)+(C*(1-f)+E*f)*g;return a*FN.ech}
+export const hauteur=(x,z)=>hauteurBase(x,z)+finA(x,z);
+/* la trail la plus proche : v = vers le centre en demi-largeurs, d = distance (1 = le bord), b = bouette 0 à 1 */
+export function trailA(x,z){if(!FN.d)return null;const u=(x-FN.x0)/FN.pas,v=(z-FN.z0)/FN.pas,i=Math.floor(u),j=Math.floor(v),n=FN.n,m=Math.floor(i/n),o=Math.floor(j/n),t=FN.T.get(o*4096+m);if(!t?.p)return null;const f=u-i,g=v-j,A=t.p,X=i-m*n,Z=j-o*n,X2=Math.min(n-1,X+1),Z2=Math.min(n-1,Z+1),q=k=>(A[(Z*n+X)*3+k]*(1-f)+A[(Z*n+X2)*3+k]*f)*(1-g)+(A[(Z2*n+X)*3+k]*(1-f)+A[(Z2*n+X2)*3+k]*f)*g,vx=(q(0)-128)/25.4,vz=(q(1)-128)/25.4,d=Math.hypot(vx,vz);return d>4?null:{vx,vz,d,b:q(2)/255}}
+export async function chargerFin(){if(FN.d)return;try{const r=await fetch('q/fin/fin.json?n=2');if(!r.ok)return;const d=await r.json();Object.assign(FN,{n:d.n,pas:d.pas,x0:d.x0,z0:d.z0,ech:d.ech});const met=(c,k)=>{const[i,j]=c.split('_').map(Number),K=j*4096+i;let t=FN.T.get(K);if(!t)FN.T.set(K,t={i,j,a:null,p:null,h:false,s:false,e:0});t[k]=true};for(const c of d.t)met(c,'h');for(const c of d.s||[])met(c,'s');FN.d=d}catch(e){}}
+const cFin=()=>{if(!FN.c){FN.c=document.createElement('canvas');FN.c.width=FN.c.height=FN.n;FN.g=FN.c.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'})}return FN.g};
+const imageFin=(nom,f,r=0)=>{const m=new Image();m.onload=()=>{const g=cFin(),n=FN.n;g.drawImage(m,0,0);f(g.getImageData(0,0,n,n).data,n*n);FN.v++};m.onerror=()=>{if(r<5)setTimeout(()=>imageFin(nom,f,r+1),2500*(r+1))};m.src='q/fin/'+nom+'.webp?n=2'};
+function tuileFin(t){t.e=1;const c=t.i+'_'+t.j;if(t.h)imageFin(c,(D,N)=>{const a=new Uint8Array(N);for(let i=0;i<N;i++)a[i]=D[i*4+1];t.a=a});if(t.s)imageFin(c+'_t',(D,N)=>{const a=new Uint8Array(N*3);for(let i=0;i<N;i++){a[i*3]=D[i*4];a[i*3+1]=D[i*4+1];a[i*3+2]=D[i*4+2]}t.p=a})}
+/* la fenêtre envoyée à la carte graphique (2,5 km ; 1,5 km sur téléphone) : refaite quand tu changes de tuile ou quand une tuile arrive. rouge = hauteur, vert-bleu = vers le centre de la trail, alpha = bouette */
+function suivreFin(x,z){if(!FN.d)return;const n=FN.n,L=n*FN.pas,c=(NF-1)/2,i=Math.floor((x-FN.x0)/L)-c,j=Math.floor((z-FN.z0)/L)-c;if(i===FN.i&&j===FN.j){if(FN.v===FN.vu)return;const t=performance.now();if(t-FN.q<350)return;FN.q=t}const W=FN.W;let des=false;for(let b=0;b<NF;b++)for(let a=0;a<NF;a++){const t=FN.T.get((j+b)*4096+i+a);if(t){des=true;if(!t.e)tuileFin(t)}}
+ FN.i=i;FN.j=j;FN.vu=FN.v;if(!des){U.uFinA.value.w=0;return}if(!FN.buf){FN.buf=new Uint8Array(W*W*4);FN.u=new Uint32Array(FN.buf.buffer);FN.t=new THREE.DataTexture(FN.buf,W,W,THREE.RGBAFormat,THREE.UnsignedByteType);FN.t.minFilter=FN.t.magFilter=THREE.LinearFilter;FN.t.generateMipmaps=false;U.uFin.value=FN.t}
+ const VIDE=0x0080FF80;/* hauteur 128, vers le centre (loin, 0), pas de bouette */for(let b=0;b<NF;b++)for(let a=0;a<NF;a++){const t=FN.T.get((j+b)*4096+i+a),A=t?.a,P=t?.p;for(let y=0;y<n;y++){let o=(b*n+y)*W+a*n;if(!A&&!P){FN.u.fill(VIDE,o,o+n);continue}let k=y*n;for(let q=0;q<n;q++,o++,k++)FN.u[o]=(A?A[k]:128)|(P?P[k*3]<<8|P[k*3+1]<<16|P[k*3+2]<<24:0x0080FF00)}}
+ FN.t.needsUpdate=true;U.uFinA.value.set(FN.x0+i*L,FN.z0+j*L,1/(W*FN.pas),FN.ech*255)}
 /* autour des ponts, le terrain est creusé pour laisser passer l’eau : de combien, en mètres */
-export function trou(x,z){const R=REL,K=R.creux;if(!K)return 0;const u=(x-R.x0)/R.pas,v=(z-R.z0)/R.pas,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>R.NX-3||j>R.NZ-3)return 0;const n=R.NX,k=(j-1)*n+i-1;let q=0;for(let b=0;b<4;b++){const o=k+b*n;q|=K[o]|K[o+1]|K[o+2]|K[o+3]}if(!q)return 0;/* le vrai fond, en courbe douce : la même que la carte graphique */const B=t=>[(1-t)**3/6,(4-6*t*t+3*t*t*t)/6,(1+3*t+3*t*t-3*t*t*t)/6,t*t*t/6],a=B(u-i),c=B(v-j),H=R.H;let s=0;for(let b=0;b<4;b++)for(let d=0;d<4;d++){const o=k+b*n+d;s+=c[b]*a[d]*(H[o]-K[o]/10)}return Math.max(0,hauteur(x,z)-s)}
+export function trou(x,z){const R=REL,K=R.creux;if(!K)return 0;const u=(x-R.x0)/R.pas,v=(z-R.z0)/R.pas,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>R.NX-3||j>R.NZ-3)return 0;const n=R.NX,k=(j-1)*n+i-1;let q=0;for(let b=0;b<4;b++){const o=k+b*n;q|=K[o]|K[o+1]|K[o+2]|K[o+3]}if(!q)return 0;/* le vrai fond, en courbe douce : la même que la carte graphique */const B=t=>[(1-t)**3/6,(4-6*t*t+3*t*t*t)/6,(1+3*t+3*t*t-3*t*t*t)/6,t*t*t/6],a=B(u-i),c=B(v-j),H=R.H;let s=0;for(let b=0;b<4;b++)for(let d=0;d<4;d++){const o=k+b*n+d;s+=c[b]*a[d]*(H[o]-K[o]/10)}return Math.max(0,hauteurBase(x,z)-s)}
 /* de combien c’est plus haut que toi ; x dans le repère du jeu */
 export const dy=(x,z)=>REL.on&&x>3000?hauteur(x-REL.X,z)-REL.h0:0;
 export const pente=(x,z,dx,dz,l=2)=>REL.H?(hauteur(x+dx*l,z+dz*l)-hauteur(x-dx*l,z-dz*l))/(2*l):0;
 /* à chaque image, avant de dessiner */
-export function suivre(la,x,z){const on=la&&REL.pret&&x-REL.X<REL.bord;REL.on=on;if(on)REL.h0=hauteur(x-REL.X,z);U.uRelA.value.set(on?1:0,REL.h0,REL.X,0)}
+export function suivre(la,x,z){const on=la&&REL.pret&&x-REL.X<REL.bord;REL.on=on;if(on)suivreFin(x-REL.X,z);if(on)REL.h0=hauteur(x-REL.X,z);U.uRelA.value.set(on?1:0,REL.h0,REL.X,0)}
 let lisse_=false;export const lisse=v=>{lisse_=v};
 export const DECL={toString(){return(lisse_?'\n#define REL_LISSE\n':'')+DECL_}};
 const DECL_=`
-uniform highp sampler2D uRel;uniform highp vec4 uRelA;uniform highp vec4 uRelB;
+uniform highp sampler2D uRel;uniform mediump sampler2D uFin;uniform highp vec4 uFinA;uniform highp vec4 uRelA;
+float finH(vec2 p){if(uFinA.w<=0.)return 0.;vec2 u=(p-vec2(uRelA.z,0.)-uFinA.xy)*uFinA.z+.5*uFinA.z*2.;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;return(textureLod(uFin,u,0.).r-.50196)*uFinA.w;}
+uniform highp vec4 uRelB;
 #ifdef REL_LISSE
-float relH(vec2 p){return textureLod(uRel,((p-vec2(uRelA.z,0.)-uRelB.xy)*uRelB.z+.5)/vec2(textureSize(uRel,0)),0.).r;}
+float relH(vec2 p){return textureLod(uRel,((p-vec2(uRelA.z,0.)-uRelB.xy)*uRelB.z+.5)/vec2(textureSize(uRel,0)),0.).r+finH(p);}
 #else
 float relH(vec2 p){ivec2 n=textureSize(uRel,0);vec2 g=clamp((p-vec2(uRelA.z,0.)-uRelB.xy)*uRelB.z,vec2(0.),vec2(n)-1.001),f=floor(g),t=g-f;ivec2 i=ivec2(f);
-return mix(mix(texelFetch(uRel,i,0).r,texelFetch(uRel,i+ivec2(1,0),0).r,t.x),mix(texelFetch(uRel,i+ivec2(0,1),0).r,texelFetch(uRel,i+ivec2(1,1),0).r,t.x),t.y);}
+return mix(mix(texelFetch(uRel,i,0).r,texelFetch(uRel,i+ivec2(1,0),0).r,t.x),mix(texelFetch(uRel,i+ivec2(0,1),0).r,texelFetch(uRel,i+ivec2(1,1),0).r,t.x),t.y)+finH(p);}
 #endif
 `;
 const PROJ=v=>`vec4 mvPosition=vec4(transformed,1.);float relDy=0.;
@@ -45,7 +63,7 @@ gl_Position=projectionMatrix*mvPosition;
 function retoucher(s,m){if(!m||m.plat||/^Background/.test(m.name)||s.vertexShader.includes('float relH('))return;/* pas deux fois *//* le ciel, lui, monte pas avec les côtes */let v=s.vertexShader,ok=false;
  if(v.includes('#include <project_vertex>')){v=v.replace('#include <project_vertex>',PROJ(m.relV));ok=true;if(v.includes('#include <worldpos_vertex>'))v=v.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0\nworldPosition.y+=relDy;\n#endif')}
  else if(v.includes('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );')){/* les images qui font face */v=v.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );','vec4 mvPosition=modelViewMatrix*vec4(0.,0.,0.,1.);if(uRelA.x>.5&&modelMatrix[3].x>3000.)mvPosition.xyz+=viewMatrix[1].xyz*(relH(modelMatrix[3].xz)-uRelA.y);');ok=true}
- if(!ok)return;s.vertexShader=DECL+v;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
+ if(!ok)return;s.vertexShader=DECL+v;s.uniforms.uFin=U.uFin;s.uniforms.uFinA=U.uFinA;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
 /* toutes les matières passent par ici, celles d’hier comme celles de demain */
 let branche=false;
 export function brancher(){if(branche)return;branche=true;const P=THREE.Material.prototype,rien=function(){},vide=enrober(rien);function enrober(f){const w=function(s,r){inscrire(this);if(s.uniforms.envMap){s.uniforms.uAP=uClarte.uAP;s.uniforms.uAN=uClarte.uAN}f.call(this,s,r);retoucher(s,this)};w.toString=()=>f.toString()+'/relief';w.f=f;return w}

@@ -1,14 +1,14 @@
 /* Le dyno : les courbes de puissance et de couple, pis les réglages conseillés. Rien d’inventé : tout sort de la même mécanique que la conduite (dyna.js).
    Pour chaque situation, on essaie les réglages un par un pis on garde ce qui fait vraiment gagner. */
-import {PNEUS} from './pneus.js?v=2612300012';
-import {profil,fiche,pousse,arret} from './dyna.js?v=2612300012';
-import {temper,traction,chenillable} from './autos.js?v=2612300012';
-import {CHARS} from './glisse.js?v=2612300012';
-import {MOTEUR_DE} from './sons.js?v=2612300012';
-import {PIECES} from './bourse.js?v=2612300012';
+import {PNEUS} from './pneus.js?v=2612300152';
+import {profil,fiche,pousse,arret} from './dyna.js?v=2612300152';
+import {temper,traction,chenillable} from './autos.js?v=2612300152';
+import {CHARS} from './glisse.js?v=2612300152';
+import {MOTEUR_DE} from './sons.js?v=2612300152';
+import {PIECES} from './bourse.js?v=2612300152';
 const M_S=6.2/3.6;/* une unité de vitesse du jeu, en mètres par seconde au cadran */
 export const kitDe=c=>CHARS.some(x=>x[0]===c),profilDe=(c,R,p)=>profil(c,temper(c),R||{},p||{},kitDe(c),traction(c)),ficheDe=(c,R,p)=>fiche(profilDe(c,R,p));
-const MOT={v8:['V8',.46,.90],v6:['V6',.55,.95],quatre:['4 cylindres',.60,.97],quatreT:['4 cylindres turbo',.52,1.0],rotatif:['Rotatif',.72,1.05],sixplat:['6 cylindres à plat turbo',.58,1.0],un:['Monocylindre 4 temps',.62,1.0],deuxtemps:['Bicylindre 2 temps',.80,1.15],deuxtempsV:['2 temps refroidi à l’air',.74,1.1],deuxtemps1:['Monocylindre 2 temps',.80,1.15],unS:['Monocylindre 4 temps de course',.70,1.05],bi:['Bicylindre 4 temps turbo',.62,1.0]};
+const MOT={v8:['V8',.46,.90],v6:['V6',.55,.95],quatre:['4 cylindres',.60,.97],quatreT:['4 cylindres turbo',.52,1.0],rotatif:['Rotatif',.72,1.05],sixplat:['6 cylindres à plat turbo',.58,1.0],un:['Monocylindre 4 temps',.62,1.0],unJ:['Monocylindre 4 temps',.70,1.05],deuxtemps:['Bicylindre 2 temps',.80,1.15],deuxtempsV:['2 temps refroidi à l’air',.74,1.1],deuxtemps1:['Monocylindre 2 temps',.80,1.15],unS:['Monocylindre 4 temps de course',.70,1.05],bi:['Bicylindre 4 temps turbo',.62,1.0]};
 export const moteurDe=c=>(MOT[MOTEUR_DE[c]]||MOT.quatre)[0];
 /* le couple selon le régime (0 à 1 du rouge) : une bosse, déplacée par l’arbre à cames, plus tard pis plus haute avec un turbo */
 function forme(c,p){const m=MOT[MOTEUR_DE[c]]||MOT.quatre,pic=Math.min(.84,m[1]+.05*(p.k||0)+.03*(p.a||0)),raide=m[2],tu=p.t||0,e=p.e||0;return x=>{const g=x<pic?1-raide*1.15*Math.pow((pic-x)/pic,2.1):1-raide*1.05*Math.pow((x-pic)/(1.12-pic),2.2),b=tu?.62+.38/(1+Math.exp(-(x-(.36+.07*tu-.05*e))*17)):1;return Math.max(.05,g*b)}}

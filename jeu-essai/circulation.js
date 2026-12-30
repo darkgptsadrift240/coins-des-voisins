@@ -1,9 +1,9 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612300012';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612300012';
-import {bulle} from './village.js?v=2612300012';
+import {tolier} from './cabosse.js?v=2612300152';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2612300152';
+import {bulle} from './village.js?v=2612300152';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 export function circulation(k){

@@ -167,3 +167,9 @@ Potager, serre, kiosque, épouvantail, chalet, remorque, cabane à sucre et leur
 Terrains à vendre, maisons à livrer et places de la cabane : choisis au hasard sur la carte, © les contributeurs d’OpenStreetMap (ODbL). Lots et clients inventés.
 Histoire « Les cinq enveloppes de mon oncle Réal » : personnages, dialogues, lettres, photos dessinées et poursuite inventés et faits ici.
 Petits films de l’écran de départ (demos/) : tournés dans le jeu lui-même.
+
+La trail d’Hydro et le sol fin du sud (30 décembre 2026) :
+- Relief fin : refait par nous à partir du relief ombré, des courbes de niveau et du modèle de terrain du gouvernement du Québec, ministère des Ressources naturelles et des Forêts (« Lidar, modèles numériques », Forêt ouverte), licence CC BY 4.0. Modifié : rééchantillonné à 2 m, adouci près des rues, des maisons et de l’eau, trous de bouette ajoutés.
+- Tracés : © les contributeurs d’OpenStreetMap (ODbL), complétés par nous d’après le relief ombré.
+- Textures « Brown Mud 02 » et « Rocky Trail » : Poly Haven, domaine public (CC0).
+- Moteur des 4 roues et 3 roues de travail : tiré du vrai enregistrement « Quad - Accelerations » de Joseph Sardin (BigSoundBank n° 0712), domaine public (CC0), découpé en boucles à régime constant. Les 4 roues et 3 roues sport : son simulé par le jeu, ajusté d’après le même enregistrement.

@@ -2,8 +2,8 @@
    L’hiver, la neige tient dessus ; le bas reste mouillé. */
 import * as THREE from 'three';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON,eauA,courant} from './terrain.js?v=2612300012';
-import {trou} from './relief.js?v=2612300012';
+import {SAISON,eauA,courant} from './terrain.js?v=2612300152';
+import {trou} from './relief.js?v=2612300152';
 const alea=g=>()=>(g=(g*48271)%2147483647)/2147483647;
 function caillou(gr,det){const R=alea(gr);let g=new THREE.IcosahedronGeometry(1,det);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-3);const p=g.attributes.position,s=gr*7.31,pl=[];/* quelques faces cassées, le reste usé par l’eau */for(let i=0;i<4;i++){const v=new THREE.Vector3(R()-.5,R()*.8-.1,R()-.5).normalize();pl.push([v,.66+R()*.2])}const v=new THREE.Vector3();
  for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j);let b=1+.15*Math.sin(v.x*3.1+s)*Math.sin(v.y*2.7+s*2)+.09*Math.sin(v.z*5.3+s*.7)+.035*Math.sin(v.x*11+v.z*9+s);v.multiplyScalar(b);for(const[n,d]of pl){const e=v.dot(n);if(e>d)v.addScaledVector(n,(d-e)*.82)}p.setXYZ(j,v.x,v.y*.68+.16,v.z)}g.computeVertexNormals();return g}
@@ -23,7 +23,7 @@ export function berges(){if(!G)G={R:[[1,2],[2,2],[3,2],[4,1],[5,1]].map(([g,d])=
     for(let q=0;q<N;q++){const x=X+H(-4,4),z=Z+H(-4,4),d=eauA(x,z);if(d>(il>1?4.6:2.6)||d<(ra>.35?-20:-2.2))continue;if(!libre(x,z,d<0))continue;const u=rnd(),gros=u<.06+ra*.10,r=d<-2.2?H(.35,1.25):gros?H(.7,1.5):u<.38?H(.26,.6):H(.10,.26);if(d<-2.2&&rnd()<.45)continue;const ou=r>.42?Math.floor(rnd()*3):3+Math.floor(rnd()*2),a_=[x,z,r,H(0,6.28),H(-.25,.25),H(-.25,.25),H(.72,1.25),H(.7,1.2),d<0?-r*.16:-r*.08];/* le chenal du kayak reste libre */if(d<0&&chenal&&chenal(x,z)<2.6+r*1.15)continue;R[ou].push(a_);if(r>.6||d<0&&r>.34)troncs.mettre(x,z,x,z,{x,z,r})}
     /* le bois de grève */if(Math.abs(e)<5&&rnd()<(viv?.055:.022)){const x=X+H(-3,3),z=Z+H(-3,3),d=eauA(x,z);if(d<3&&d>-1.2&&libre(x,z,false)){const a=viv?Math.atan2(co[0],co[1])+1.57+H(-.5,.5):H(0,6.28);B[Math.floor(rnd()*3)].push([x,z,H(2.4,6.4),a])}}
     /* les aulnes */if(e>1.5&&e<7&&rnd()<.34)aulne(X+H(-3,3),Z+H(-3,3),H(1.7,3.6))}
-   /* un cap de roche, placé à la main */for(const a of c.rochers||[]){vu=true;R[a[4]||0].push([a[0],a[1],a[2],a[3],(a[5]||0),0,1.15,a[6]||.8,-a[2]*.28]);troncs.mettre(a[0],a[1],a[0],a[1],{x:a[0],z:a[1],r:a[2]})}
+   /* un cap de roche, placé à la main */for(const a of c.rochers||[]){vu=true;R[a[4]||0].push([a[0],a[1],a[2],a[3],(a[5]||0),0,1.15,a[6]||.8,-a[2]*(a[7]??.28)]);troncs.mettre(a[0],a[1],a[0],a[1],{x:a[0],z:a[1],r:a[2]})}
    if(!vu)return;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),g=new THREE.Group();g.name='berge';
    R.forEach((L,v)=>{if(!L.length)return;const o=new THREE.InstancedMesh(G.R[v],G.m,L.length);L.forEach((a,i)=>o.setMatrixAt(i,M.compose(P.set(a[0],a[8]-trou(a[0],a[1]),a[1]),Q.setFromEuler(E.set(a[4],a[3],a[5])),S.set(a[2]*a[6],a[2]*a[7],a[2]))));o.computeBoundingSphere();o.castShadow=v<3&&!petit;o.receiveShadow=true;g.add(o)});
    B.forEach((L,v)=>{if(!L.length)return;const o=new THREE.InstancedMesh(G.B[v],G.b,L.length);L.forEach((a,i)=>o.setMatrixAt(i,M.compose(P.set(a[0],.02-trou(a[0],a[1]),a[1]),Q.setFromEuler(E.set(0,a[3],0)),S.setScalar(a[2]))));o.computeBoundingSphere();o.castShadow=!petit;o.receiveShadow=true;g.add(o)});
