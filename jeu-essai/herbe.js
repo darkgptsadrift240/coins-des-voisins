@@ -1,10 +1,10 @@
 /* Le gazon, le foin, les fleurs pis les fougères autour de toi : des cartes faites avec de vraies plantes scannées (Poly Haven, CC0).
    Un carré de 6 m à la fois, toujours les mêmes plantes à la même place. Un seul coup de pinceau pour tout. */
-import {HAUT} from './haut.js?v=2612300307';
+import {HAUT} from './haut.js?v=2612300354';
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2612300307';
-import {opaque_} from './conifere.js?v=2612300307';
-import {SAISON,tondu,bois,sable,partage,uTerrain,PHARE,PHARE_GL} from './terrain.js?v=2612300307';
+import {REL} from './relief.js?v=2612300354';
+import {opaque_} from './conifere.js?v=2612300354';
+import {SAISON,tondu,bois,sable,partage,uTerrain,PHARE,PHARE_GL} from './terrain.js?v=2612300354';
 /* [x, y, largeur, hauteur dans la planche ; largeur, hauteur en mètres] */
 const T=[[0, 0, 1024, 64, 1.2, 0.075], [0, 64, 1024, 64, 1.2, 0.075], [0, 128, 1024, 64, 1.2, 0.075], [0, 192, 1024, 64, 1.2, 0.075], [1024, 0, 1024, 256, 1.6, 0.4], [0, 256, 1024, 256, 1.6, 0.4], [1024, 256, 1024, 256, 1.6, 0.4], [0, 512, 256, 256, 0.268, 0.268], [256, 512, 256, 256, 0.227, 0.227], [512, 512, 256, 256, 0.267, 0.267], [768, 512, 256, 256, 0.287, 0.287], [1024, 512, 256, 256, 1.029, 1.029], [1280, 512, 256, 256, 0.909, 0.909], [1536, 512, 256, 256, 0.638, 0.638], [1792, 512, 256, 256, 0.303, 0.303], [0, 768, 256, 256, 1.757, 1.757], [256, 768, 256, 256, 1.567, 1.567], [512, 768, 256, 256, 2.376, 2.376], [768, 768, 256, 256, 1.278, 1.278], [1024, 768, 256, 256, 0.607, 0.607], [1280, 768, 256, 256, 0.808, 0.808], [1536, 768, 256, 256, 1.351, 1.351], [1792, 768, 256, 256, 0.222, 0.222]];
 const HAUTE=[4,5,6],FLEUR=[7,8,9,10],FOUG=[11,12,13],HERBE=[14,22],ARB=[15,16,17,18,19],SEC=[20,21];
@@ -15,7 +15,7 @@ export function herbe({groupe,petit,permis}){const s=SAISON.value,PAS=6,N=petit?
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);
  const A=new THREE.InstancedBufferAttribute(new Float32Array(TOT*4),4),B=new THREE.InstancedBufferAttribute(new Float32Array(TOT*2),2);A.setUsage(THREE.DynamicDrawUsage);B.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aP',A);g.setAttribute('aT',B);g.instanceCount=0;
  const U={uT:{value:0},uJ:{value:new THREE.Vector2()},uR:{value:RAY},uK:{value:T.map(t=>new THREE.Vector4(t[0]/2048,1-(t[1]+t[3])/1024,t[2]/2048,t[3]/1024))},uD:{value:T.map(t=>new THREE.Vector2(t[4],t[5]))}};
- const map=new THREE.TextureLoader().load('m/arbres/herbes.webp');map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+ const map=new THREE.TextureLoader().load('m/arbres/herbes.webp?n=2');map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
  const m=new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.12});opaque_(m);m.name='herbe';
  const teinte=['vec3 k=mix(vec3(1.15,.98,.66),vec3(.82,.70,.52),vH.y);','vec3 k=mix(vec3(1.25,1.22,.85),vec3(1.35,1.12,.80),vH.y);','vec3 k=mix(vec3(1.05,1.25,.78),vec3(1.32,1.28,.95),vH.y);','vec3 k=mix(vec3(1.42,1.08,.62),vec3(1.30,.86,.52),vH.y);'][s];
  m.onBeforeCompile=S=>{Object.assign(S.uniforms,U,PHARE,{uC:uTerrain.uC,uEc:uTerrain.uEc});S.vertexShader=S.vertexShader.replace('#include <common>',`#include <common>\nattribute vec4 aP;attribute vec2 aT;uniform float uT,uR;uniform vec2 uJ;uniform vec4 uK[${T.length}];uniform vec2 uD[${T.length}];varying vec3 vH;varying float vPh;uniform vec2 uC;uniform float uEc;

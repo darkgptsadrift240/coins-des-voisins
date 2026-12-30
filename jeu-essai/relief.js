@@ -2,9 +2,9 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {inscrire} from './leger.js?v=2612300307';
-import {uClarte} from './clarte.js?v=2612300307';
-export const REL={on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
+import {inscrire} from './leger.js?v=2612300354';
+import {uClarte} from './clarte.js?v=2612300354';
+export const REL={/* les roches plus basses que ça passent sous les roues (la vraie physique les monte) */passe:0,on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
 /* hauteur en mètres, dans le repère de la carte */
@@ -56,17 +56,20 @@ if(uRelA.x>.5){vec2 rR=(modelMatrix*mvPosition).xz;
 #ifdef USE_INSTANCING
 ${v?'':'rR=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xz;'}
 #endif
-if(rR.x>3000.)relDy=relH(rR)-uRelA.y;}
+if(rR.x>3000.)relDy=relH(rR)-uRelA.y;/* un char avec la vraie physique : il est raide, il se place lui-même */if(modelMatrix[3].w>1.5)relDy=(modelMatrix[3].w-2.)*1000.;}
 mvPosition=modelViewMatrix*mvPosition;mvPosition.xyz+=viewMatrix[1].xyz*relDy;
 gl_Position=projectionMatrix*mvPosition;
 `;
 function retoucher(s,m){if(!m||m.plat||/^Background/.test(m.name)||s.vertexShader.includes('float relH('))return;/* pas deux fois *//* le ciel, lui, monte pas avec les côtes */let v=s.vertexShader,ok=false;
- if(v.includes('#include <project_vertex>')){v=v.replace('#include <project_vertex>',PROJ(m.relV));ok=true;if(v.includes('#include <worldpos_vertex>'))v=v.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0\nworldPosition.y+=relDy;\n#endif')}
- else if(v.includes('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );')){/* les images qui font face */v=v.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );','vec4 mvPosition=modelViewMatrix*vec4(0.,0.,0.,1.);if(uRelA.x>.5&&modelMatrix[3].x>3000.)mvPosition.xyz+=viewMatrix[1].xyz*(relH(modelMatrix[3].xz)-uRelA.y);');ok=true}
+ if(v.includes('#include <project_vertex>')){v=v.replace('#include <project_vertex>',PROJ(m.relV));ok=true;if(v.includes('#include <worldpos_vertex>'))v=v.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0\nworldPosition.y+=relDy;worldPosition.w=1.;\n#endif')}
+ else if(v.includes('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );')){/* les images qui font face */v=v.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );','vec4 mvPosition=modelViewMatrix*vec4(0.,0.,0.,1.);if(uRelA.x>.5&&modelMatrix[3].x>3000.)mvPosition.xyz+=viewMatrix[1].xyz*(modelMatrix[3].w>1.5?(modelMatrix[3].w-2.)*1000.:relH(modelMatrix[3].xz)-uRelA.y);');ok=true}
  if(!ok)return;s.vertexShader=DECL+v;s.uniforms.uFin=U.uFin;s.uniforms.uFinA=U.uFinA;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
 /* toutes les matières passent par ici, celles d’hier comme celles de demain */
 let branche=false;
-export function brancher(){if(branche)return;branche=true;const P=THREE.Material.prototype,rien=function(){},vide=enrober(rien);function enrober(f){const w=function(s,r){inscrire(this);if(s.uniforms.envMap){s.uniforms.uAP=uClarte.uAP;s.uniforms.uAN=uClarte.uAN}f.call(this,s,r);retoucher(s,this)};w.toString=()=>f.toString()+'/relief';w.f=f;return w}
+/* (la case du coin, w : la seule qui fait jamais croire au jeu que l’objet est viré à l’envers) « raide » : ces morceaux-là suivent leur char, pas les bosses du terrain. Le signal voyage dans une case vide de la matrice, juste le temps de dessiner */
+const mot=r=>2+(r.dy||0)*.001;const met_=function(){const r=this.userData.raide;if(r)this.matrixWorld.elements[15]=mot(r)},ote_=function(){this.matrixWorld.elements[15]=1};
+/* on = true : le char qu’on conduit ; on = {dy} : un char stationné qui garde sa pose (dy : son terrain comparé au nôtre) */export function raidir(o,on){o.traverse(m=>{if(!(m.isMesh||m.isSprite||m.isLine||m.isPoints))return;const d=m.userData;if(on){if(d.raide===on||m.name==='ombre'||m.name==='neon')return;/* l’ombre reste couchée sur le terrain */d.raide=on;m.onBeforeShadow=met_;m.onAfterShadow=ote_;m.onAfterRender=ote_}else if(d.raide){delete d.raide;delete m.onBeforeShadow;delete m.onAfterShadow;delete m.onAfterRender}})}
+export function brancher(){if(branche)return;branche=true;const P=THREE.Material.prototype;P.onBeforeRender=function(r,s,c,g,o){if(o.userData.raide)o.matrixWorld.elements[15]=mot(o.userData.raide)};const rien=function(){},vide=enrober(rien);function enrober(f){const w=function(s,r){inscrire(this);if(s.uniforms.envMap){s.uniforms.uAP=uClarte.uAP;s.uniforms.uAN=uClarte.uAN}f.call(this,s,r);retoucher(s,this)};w.toString=()=>f.toString()+'/relief';w.f=f;return w}
  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){return this._obc||vide},set(f){if(!f){this._obc=null;return}this._obc=f.f?f:enrober(f)}});
  const cle=P.customProgramCacheKey;P.customProgramCacheKey=function(){return cle.call(this)+(this.plat?'P':'')+(this.relV?'V':'')};
  /* ce qu’on voit ou pas : la boule autour de chaque objet monte aussi */

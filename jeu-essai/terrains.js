@@ -1,9 +1,9 @@
 /* Les terrains à vendre, loin de tout : tu achètes le lot avec tes points, tu bâtis ton chalet étape par étape, pis tu places tes affaires dessus.
    Les places sont choisies toutes seules sur du plat, loin des maisons (© les contributeurs d’OpenStreetMap) : ce sont des lots inventés, jamais le terrain de quelqu’un. */
 import * as THREE from 'three';
-import {TERRAINS} from './granges.js?v=2612300307';
-import {bornerCam} from './cameradedans.js?v=2612300307';
-import {SAISON} from './terrain.js?v=2612300307';
+import {TERRAINS} from './granges.js?v=2612300354';
+import {bornerCam} from './cameradedans.js?v=2612300354';
+import {SAISON} from './terrain.js?v=2612300354';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),CLE='chezmoi_terrains',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,mil=n=>n.toLocaleString('fr-CA');
 /* le chalet : W de large (x), L de creux (z), la façade en +z, la galerie en avant */
 const W=6.4,L=5.4,H=2.35,GA=1.7,FA=4.35,CH=[0,-3.6];/* où il est sur le lot */
