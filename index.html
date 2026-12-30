@@ -3409,10 +3409,12 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
           <ul class="space-y-2 pb-2">
             <li><a href="https://github.com/ellisonleao/magictools" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">MagicTools</a> : une grosse liste gratuite de tout ce qui aide à faire un jeu : modèles, textures, terrains, sons, moteurs. La licence de chaque affaire est à vérifier.</li>
           </ul></details>
-        <details class="text-sm text-slate-200"><summary class="cursor-pointer font-bold py-2">🗺️ Cartes, terrain et trails (8)</summary>
+        <details class="text-sm text-slate-200"><summary class="cursor-pointer font-bold py-2">🗺️ Cartes, terrain et trails (10)</summary>
           <ul class="space-y-2 pb-2">
             <li><a href="https://www.foretouverte.gouv.qc.ca/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Forêt ouverte</a> : le LiDAR du Québec : le vrai sol vu au laser, sans les arbres. C’est là qu’on voit les vieilles trails. Gratuit.</li>
             <li><a href="https://www.donneesquebec.ca/recherche/dataset/produits-derives-de-base-du-lidar" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Données Québec, le LiDAR</a> : les mêmes données à télécharger. On peut s’en servir dans le jeu en nommant le gouvernement du Québec.</li>
+            <li><a href="https://www.donneesquebec.ca/recherche/dataset/geologie-du-quaternaire" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">SIGÉOM, les sols</a> : la carte des sols par secteur : sable de rivière, terre à roches, roc. C’est elle qui peint le sol sous la ligne d’Hydro.</li>
+            <li><a href="https://www.donneesquebec.ca/recherche/dataset/depots-de-surface" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Données Québec, dépôts de surface</a> : une autre carte des sols, plus fine, faite pour les forestiers. Pour plus tard.</li>
             <li><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">OpenStreetMap</a> : les rues, les sentiers, les ruisseaux et les lignes d’Hydro du jeu viennent de là.</li>
             <li><a href="https://www.fqcq.qc.ca/carte-interactive/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">iQuad</a> : la carte des sentiers de quad fédérés. À regarder seulement, pas à copier.</li>
             <li><a href="https://www.fcmq.qc.ca/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">FCMQ et iMotoneige</a> : les sentiers de skidoo fédérés. À regarder seulement, pas à copier.</li>
@@ -3441,6 +3443,15 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
             <li><a href="https://threejs.org/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">three.js</a> : ce qui dessine le jeu.</li>
             <li><a href="https://github.com/jrouwe/JoltPhysics.js" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Jolt Physics</a> : un moteur de physique libre, à l’essai pour les 4x4.</li>
             <li><a href="https://rapier.rs/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Rapier</a> : un autre moteur de physique libre, pour comparer.</li>
+          </ul></details>
+        <details class="text-sm text-slate-200"><summary class="cursor-pointer font-bold py-2">🌍 Jeux qui ressemblent au mien (6)</summary>
+          <ul class="space-y-2 pb-2">
+            <li><a href="https://kudowa-zdroj.kotrys.dev/?lang=en" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Kudowa-Zdrój, Pologne</a> : la ville natale d’un gars, 144 km². Son histoire est sur le site de Quesma.</li>
+            <li><a href="https://ruhrside.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Ruhrside, Allemagne</a> : 43 activités et une histoire de station-service. Le premier chargement est pesant.</li>
+            <li><a href="https://gta7.sebland.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Grand Theft Allston, Boston</a> : une parodie de GTA, à plusieurs. Regarde comme on comprend vite quoi faire.</li>
+            <li><a href="https://github.com/donmutti/city" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">City, Luxembourg</a> : un char, la police et 285 vrais feux de circulation.</li>
+            <li><a href="https://github.com/BrandeisPatrick/roadster" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Roadster, San Francisco</a> : un char qui vole dans le vrai centre-ville.</li>
+            <li><a href="https://store.steampowered.com/app/1520370/Mon_Bazou/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Mon Bazou</a> : le jeu québécois à regarder, fait par une seule personne.</li>
           </ul></details>
         <details class="text-sm text-slate-200"><summary class="cursor-pointer font-bold py-2">🎙️ Son, voix et outils (7)</summary>
           <ul class="space-y-2 pb-2">
@@ -7253,7 +7264,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=d800c73e"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=17e1d203"},admin:{f:"morceaux/admin.js?v=09831538"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=75f00c93"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=5e7915a8"},cherche:{f:"morceaux/cherche.js?v=d24fa3af"}};
+ const M={radio:{f:"morceaux/radio.js?v=d800c73e"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=17e1d203"},admin:{f:"morceaux/admin.js?v=1a535218"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=75f00c93"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=5e7915a8"},reperes:{f:"morceaux/reperes.js?v=a99cdf4e"},cherche:{f:"morceaux/cherche.js?v=d24fa3af"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
