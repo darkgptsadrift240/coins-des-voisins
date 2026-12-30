@@ -2,10 +2,10 @@
    Repère du camp : x à droite, z vers la porte, y = 0 au sol dehors ; le plancher est à SOL. Les affaires sont séparées pour que les balles les brisent une par une. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {tas,toile,matiere} from './tas.js?v=2612301518';
-import {matBuches} from './feu.js?v=2612301518';
-import {batirArme} from './ch_mains.js?v=2612301518';
-import {hauteur,CAMP} from './ch_monde.js?v=2612301518';
+import {tas,toile,matiere} from './tas.js?v=2612301651';
+import {matBuches} from './feu.js?v=2612301651';
+import {batirArme} from './ch_mains.js?v=2612301651';
+import {hauteur,CAMP} from './ch_monde.js?v=2612301651';
 const PI=Math.PI,W=6,D=4.6,R=.14,PAS=.25,N=9,H=.14+(N-1)*PAS+.14,PE=.55,MONTE=W/2*PE,FA=H+MONTE,SOL=.14,CX=CAMP.x-2,CZ=CAMP.z-6.9,PX0=-1.62,PX1=-.66,PH=2.0;
 export const EMPRISE={x:CX,z:CZ,w:W/2,d:D/2};
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);let g_=77;const rnd=()=>(g_=(g_*16807)%2147483647)/2147483647,al=(a,b)=>a+rnd()*(b-a),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v;
