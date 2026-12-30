@@ -1,8 +1,8 @@
 /* L’histoire : « Les cinq enveloppes de mon oncle Réal ». Tout le monde est inventé, les places aussi.
    Ici, le moteur : l’objectif, le monde qui parle, les lettres, les photos, la poursuite. Les chapitres sont dans hist_1.js, hist_2.js… */
 import * as THREE from 'three';
-import {sacres,adoucir} from './sacres.js?v=2612301651';
-import {personne,plusDeGestes,manteau,vieux} from './foule.js?v=2612301651';
+import {sacres,adoucir} from './sacres.js?v=2612301726';
+import {personne,plusDeGestes,manteau,vieux} from './foule.js?v=2612301726';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),CLE='chezmoi_histoire',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),att=ms=>new Promise(r=>setTimeout(r,ms)),el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 /* le monde de l’histoire : le modèle, les couleurs de manteau pis de tuque, la voix (hauteur, vitesse) */
 export const MONDE={gin:{n:'Ginette',m:'fchef',e:'👩‍🍳',v:[1.15,1.05]},fer:{n:'Fernand',m:'m8',vx:{gris:1,barbe:.95},e:'👴',ma:'#3b4a38',tu:'#6b2620',v:[.62,.86]},manon:{n:'Manon',m:'f4',e:'👩‍🔧',v:[1.0,1.08]},mar:{n:'Marcel Grondin',m:'m20',vx:{gris:.78,barbe:.5},e:'😠',ma:'#1d1f22',tu:'#2b2b2e',v:[.72,1.0]},tic:{n:'Ti-Coq Grondin',m:'m1',vx:{gris:.22,barbe:.25},e:'😬',ma:'#4a2320',tu:'#c9a227',v:[1.25,1.15]},pro:{n:'Monsieur Dallaire, le pro du golf',m:'m2',e:'🏌️',v:[.9,.95]},jos:{n:'Josiane, la DJ',m:'fs2',e:'🎧',v:[1.2,1.12]},lou:{n:'Gros Louis (au téléphone)',m:null,e:'📱',v:[.6,.95]},rea:{n:'Mon oncle Réal',m:'m5',vx:{gris:1,barbe:.85},e:'✉️',ma:'#6b5233',tu:'#274b73',v:[.7,.9]},tel:{n:'Une voix au téléphone',m:null,e:'📱',v:[.66,.84]},ann:{n:'L’annonceur',m:null,e:'📣',v:[1.15,1.2]},rad:{n:'La vieille radio',m:null,e:'📻',v:[.66,.84]},rea2:{n:'Mon oncle Réal (à la radio)',m:null,e:'📻',v:[.7,.9]},moi:{n:'Toi',m:null,e:'🙂',v:[1,1]}};

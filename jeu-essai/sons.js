@@ -1,7 +1,7 @@
 /* Le son des chars, en direct : les boucles de moteurs.js se fondent l’une dans l’autre selon le régime pis la pédale.
    Pneus, vent, gazon, vibreurs, turbo, pétarades, tôle froissée, clé à chocs, pis les autres chars avec la distance et l’effet Doppler. */
-import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612301651';
-import {acoustique} from './acoustique.js?v=2612301651';
+import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612301726';
+import {acoustique} from './acoustique.js?v=2612301726';
 export const MOTEUR_DE={glisse:'quatreT',panda:'quatre',rotor:'rotatif',turbo:'sixplat',auto:'v8',coupe:'v8',berline:'quatre',compacte:'quatre',hayon:'quatre',familiale:'v6',vus:'v6',toutterrain:'v6',fourgonnette:'v6',camion:'v8',gratte:'v8',remorqueuse:'v8',quad:'un',vtt:'un',vttsport:'unJ',vttcourse:'unJ',motoneige:'deuxtemps',motosport:'deuxtemps',mototravail:'deuxtemps',motoancienne:'deuxtempsV',trail_eclaireur:'v6',trail_quatrevents:'v8',trail_sauterelle:'v6',trail_tetu:'v8',trail_grandduc:'v6',trail_maringouin:'quatre',trail_tarentule:'v8',trail_grosjean:'v8',vtt3sport:'unJ',vtt3travail:'un',cote_carcajou:'bi',cote_castor:'un'};
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* le caractère : à quel point ça gargouille pis ça pète quand on lâche le gaz */const CARAC={v8:.85,sixplat:.95,quatreT:.95,rotatif:1,v6:.45,quatre:.30,un:.25,unJ:.45,unS:.55,bi:.40,deuxtemps:0,deuxtemps1:0,deuxtempsV:0};

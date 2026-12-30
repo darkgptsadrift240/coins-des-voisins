@@ -2,11 +2,11 @@
    On peut aussi mettre son kayak à l’eau n’importe où au bord de la rivière ou d’un lac. Le courant vient de la carte (q/courant.png) ; la pagaie, le roulis pis l’esquimautage sont calculés ici. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {eauA,courant,SAISON} from './terrain.js?v=2612301651';
-import {trou,dy,pente as cote} from './relief.js?v=2612301651';
-import {viser,bras} from './foule.js?v=2612301651';
-import {saisir} from './prise.js?v=2612301651';
-import {surLac} from './bordeau.js?v=2612301651';
+import {eauA,courant,SAISON} from './terrain.js?v=2612301726';
+import {trou,dy,pente as cote} from './relief.js?v=2612301726';
+import {viser,bras} from './foule.js?v=2612301726';
+import {saisir} from './prise.js?v=2612301726';
+import {surLac} from './bordeau.js?v=2612301726';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>v<a?a:v>b?b:v,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),fr=(v,n=1)=>v.toFixed(n).replace('.',',');
 const pente=(x,z)=>{const e=2.5,a=(eauA(x+e,z)-eauA(x-e,z))/(2*e),b=(eauA(x,z+e)-eauA(x,z-e))/(2*e);return[a,b]};
 /* la ligne du milieu de la rivière, du haut jusqu’en bas : calculée d’avance (outils-carte/osm/axe_riviere.py), un point aux 11 m */
@@ -34,10 +34,10 @@ export function riviere(k){
  const rive=()=>{let m=null;for(let i=0;i<20;i++){const a=i*.31416,s=Math.sin(a),c=Math.cos(a);for(let r=1;r<13;r+=.8){const x=e.x+s*r,z=e.z+c*r;if(eauA(x,z)>.4&&k.libre(RX+x,z)){if(!m||r<m[2])m=[x,z,r];break}}}return m};
  function accoster(){if(!e)return;const m=rive();if(!m){dire('Approche-toi plus du bord pour accoster',2200);return}sortir(RX+m[0],m[1]);dire('🏖️ Te v’là sur la berge. Le kayak est dans ton coffre magique',2400)}
  /* ---------- la grande descente : d’où on part ---------- */
- async function choisir(){let A=null;try{A=await chargerAxe()}catch(q){dire('La rivière charge pas. Réessaie tantôt.',2400);return}pan.textContent='';el('b',pan,{textContent:'🛶 Descendre la Montmorency'});const ch=k.chez?.(),nc=ch?proche(A,ch[0],ch[1]):A.P.length>>1,km=n=>fr((A.L-A.D[n])/1000)+' km';const L=[['⛰️ Du fin fond de la vallée',3,'Toute la rivière, de A à Z. Les gros rapides sont là'],['🏜️ Du secteur des Dunes',proche(A,1000,-2560),'La belle moitié : le village, l’île, pis les chutes'],['🏠 Devant chez nous',nc,'Mets-toi à l’eau en bas de la rue'],['🌊 Le dernier bout',Math.max(2,A.D.findIndex(d=>d>A.L-900)),'Juste avant les chutes']];for(const[t,n,s]of L){const b=el('button',pan,{textContent:t+' · '+km(n)});el('small',b,{textContent:s});b.onclick=()=>{pan.hidden=true;depart(n)}}el('button',pan,{textContent:'✕ Pas tout de suite',onclick:()=>{pan.hidden=true}});pan.hidden=false}
+ async function choisir(){let A=null;try{A=await chargerAxe()}catch(q){dire('La rivière charge pas. Réessaie tantôt.',2400);return}pan.textContent='';el('b',pan,{textContent:'🛶 Descendre la Montmorency'});const ch=k.chez?.(),nc=ch?proche(A,ch[0],ch[1]):A.P.length>>1,km=n=>fr((A.L-A.D[n])/1000)+' km';const L=[...(k.missions?.(n=>Math.max(2,A.D.findIndex(d=>d>A.L-n)))||[]),['⛰️ Du fin fond de la vallée',3,'Toute la rivière, de A à Z. Les gros rapides sont là'],['🏜️ Du secteur des Dunes',proche(A,1000,-2560),'La belle moitié : le village, l’île, pis les chutes'],['🏠 Devant chez nous',nc,'Mets-toi à l’eau en bas de la rue'],['🌊 Le dernier bout',Math.max(2,A.D.findIndex(d=>d>A.L-900)),'Juste avant les chutes']];for(const[t,n,s]of L){const b=el('button',pan,{textContent:t+' · '+km(n)});el('small',b,{textContent:s});b.onclick=()=>{pan.hidden=true;depart(n)}}el('button',pan,{textContent:'✕ Pas tout de suite',onclick:()=>{pan.hidden=true}});pan.hidden=false}
  async function depart(n){if(e)sortir();const A=await chargerAxe(),q=A.P[n],r=A.P[Math.min(A.P.length-1,n+2)];await k.aller(q[0],q[1],Math.atan2(r[0]-q[0],r[1]-q[1]));await partir(q[0],q[1],Math.atan2(r[0]-q[0],r[1]-q[1]));if(e){e.chrono=0;e.d0=A.D[n]}}
  const memo={x:1e9,z:1e9,L:[]};
- return{axe,choisir,depart,partir,accoster,actif:()=>!!e,etat:()=>e&&{...e},
+ return{axe,choisir,depart,partir,accoster,quitter:()=>sortir(),actif:()=>!!e,etat:()=>e&&{...e},
   /* au bord de l’eau, à pied */actions(x,z){if(e||k.occupe())return[];if(Math.hypot(x-memo.x,z-memo.z)<.4)return memo.L;memo.x=x;memo.z=z;memo.L=[];const d=eauA(x,z);if(d<.05||d>3.2)return memo.L;const[a,b]=pente(x,z),m=Math.hypot(a,b)||1;let bon=null;for(const r of[5,7,9]){const X=x-a/m*r,Z=z-b/m*r;if(eauA(X,Z)<-2.4){bon=[X,Z];break}}if(!bon||SAISON.value===0&&surLac(...bon))return memo.L;return memo.L=[['🛶 Mettre mon kayak à l’eau',()=>partir(x-a/m*3.5,z-b/m*3.5),'kayakici']]},
   maj(dt,la){if(!e){return}if(!la){sortir();return}T+=dt;e.t+=dt;if(e.chrono!==undefined)e.chrono+=dt;const A=axe(),co=courant(e.x,e.z),l=Math.hypot(co[0],co[1]),d=eauA(e.x,e.z),large=borne(-d/4,.25,1),ra=l>.25?co[2]:0,pe=l>.25?-cote(e.x,e.z,co[0]/l,co[1]/l,2.5):0,vc=l>.25?(.75+ra*2.9+borne(pe*14,0,3.6))*large:0,cx=l>.25?co[0]/l*vc:0,cz=l>.25?co[1]/l*vc:0;
    const an=touches.ky||0,tourne=e.cha>0?0:borne((touches.g?1:0)-(touches.d?1:0)+(touches.kx||0),-1,1),av=e.cha>0?0:touches.a?1:Math.max(0,an),re=e.cha>0?0:touches.r?1:Math.max(0,-an);

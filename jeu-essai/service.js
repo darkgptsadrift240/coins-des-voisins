@@ -1,7 +1,7 @@
 /* Le service à l’auto de Lulu, pour vrai : tu commandes au micro, tu avances au guichet, tu payes, Lulu te donne ton sac, pis tu manges quand tu veux. */
 import * as THREE from 'three';
-import {AUTO} from './dits.js?v=2612301651';
-import {personne,plusDeGestes} from './foule.js?v=2612301651';
+import {AUTO} from './dits.js?v=2612301726';
+import {personne,plusDeGestes} from './foule.js?v=2612301726';
 const PI=Math.PI,CLE='chezmoi_sac';
 const GORGEE={cafe:['☕ Prendre une gorgée',4,['Ahhh. Ça réveille.','Encore chaud. Attention aux trous dans la rue.','Une bonne gorgée.','Fond de tasse. C’était bon.']],choco:['🍫 Une gorgée de chocolat',4,['Ça rentre dans l’corps !','Une guimauve, en plus.','Mmm.','Tout bu.']],slush:['🧊 Une gorgée frette',4,['Aïe, le mal de tête !','Ça vaut la peine.','La langue bleue, garanti.','Slurp. Tout bu.']],liqueur:['🥤 Une gorgée de liqueur',4,['Ça pétille jusque dans le nez.','Ahhh.','Burp. S’cuse.','Canette vide. Garde-la pour le recyclage.']],beigne:['🍩 Une bouchée',3,['Encore tiède !','Du sucre partout sur le banc.','Plus rien que des miettes.']],hotdog:['🌭 Une bouchée de steamé',3,['Moutarde sur la manche. Classique.','Le chou croque.','Parti !']],poutine:['🍟 Une fourchetée de poutine',5,['Skouik skouik.','La sauce est parfaite.','Mange pas ça en conduisant, voyons.','Encore une…','Plat vide. Zéro regret.']]};
 export function serviceAuto(k){let E='rien',x=null,lulu=null,appel=false,T=0,colis=null,vu=0;let sac=[];try{sac=JSON.parse(localStorage.getItem(CLE))||[]}catch(e){}const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(sac))}catch(e){}};

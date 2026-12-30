@@ -1,4 +1,4 @@
-import {points} from './cherche.js?v=2612301651';
+import {points} from './cherche.js?v=2612301726';
 /* L’écran de départ, « Quoi faire asteure ? », pis les p’tites démos. Les films sont tournés dans le jeu lui-même (dossier demos/), sans son, chargés juste quand on les regarde. */
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},lire=(c,d)=>{try{return JSON.parse(localStorage.getItem(c))??d}catch(e){return d}},garder=(c,v)=>{try{localStorage.setItem(c,JSON.stringify(v))}catch(e){}};
 /* f : le film ; b : le bouton du menu ☰ Plus qui fait la job ; p : juste pour le patron ; a : comment ça se joue */
@@ -22,10 +22,11 @@ export const DEMOS={
  remorque:{t:'🛻 Traîner un char en remorque',b:'bjob',f:'remorque',a:'C’est pesant : freine de bonne heure, pis tourne large.'},
  sucre:{t:'🍁 La cabane à sucre',b:'bjob',f:'sucre',a:'Ramasse l’eau, chauffe, pis coule ton sirop à la bonne température.'},
  trail:{t:'🛞 La vraie trail d’Hydro',b:'btrail',f:'trail',a:'Suis les poteaux jusqu’au lac à Monette. Garde ton élan dans la bouette. Pogné ? Sors le winch.'},
+ roches:{t:'🪨 Les roches pis les fossiles',b:'broches',f:null,a:'Sors le vieux Pierrot de l’eau, apprends ses trucs, pis ramasse ce qui brille.'},
  drone:{t:'🛸 Mon drone',b:'bdrone',f:'drone',a:'Monte, avance, tourne. « Revenir » le ramène dans ta main.'},
  helico:{t:'🚁 Mon hélico',b:'bhelico',f:'helico',p:1,a:'N’importe quelle commande le fait décoller.'},
  bois:{t:'🏹 Le bois : chasse et survie',b:'bchasse',f:'bucheron',p:1,a:'Un camp, du froid, du bois à couper, des bêtes.'}};
-const CARTES=[['conduire','🚗','Conduire','derby',['course','derby','drift','trail','bouette','garage','gratte','towing','remorque']],['promener','🚶','Me promener','village',['village','skate','kayak','golf','obs','sucre','drone','helico','bois']],['party','🎉','Faire le party','party',['party','kayak']],['maison','🏠','Aménager ma maison','maison',['maison','cour','plan']]];
+const CARTES=[['conduire','🚗','Conduire','derby',['course','derby','drift','trail','bouette','garage','gratte','towing','remorque']],['promener','🚶','Me promener','village',['village','skate','kayak','golf','obs','roches','sucre','drone','helico','bois']],['party','🎉','Faire le party','party',['party','kayak']],['maison','🏠','Aménager ma maison','maison',['maison','cour','plan']]];
 const FILM=['village','bouette','skate','party','gratte','kayak','derby','observatoire','towing','course','mecano','bucheron','golf','sucre','drift','trail','remorque','drone','helico','maison'];
 /* films qui ont aussi une version longue */const LONGS=new Set(['bouette','bucheron','course','derby','drift','drone','golf','gratte','helico','kayak','maison','mecano','observatoire','party','remorque','skate','sucre','towing','trail','village']);
 export function accueil(k){/* k : patron(), dire, cliquer(id), dedans(), film(nom)→bool présent, occupe(), version */

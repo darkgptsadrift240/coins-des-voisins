@@ -178,3 +178,35 @@ Les voix de l’histoire (vx/) :
 - L’annonceur du derby et mon oncle Réal à la radio : une vraie personne, le patron du jeu, enregistrée avec son accord.
 - Les autres personnages : des voix inventées par l’ordi à partir d’une description écrite, sans copier la voix de personne. Outil : Qwen3-TTS (équipe Qwen, Alibaba Cloud), licence Apache 2.0, roulé par nous.
 - Friture de radio, haut-parleur et téléphone : fabriqués ici.
+
+ROCHES ET FOSSILES (q/roches/)
+Les textures des roches et des fossiles viennent de vraies photos de Wikimedia Commons, recadrées, redressées et rapetissées par nous.
+Photos de James St. John, licence CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), sauf Prasopora : domaine public (CC0).
+- gneiss : https://commons.wikimedia.org/wiki/File:Gneiss_2_(33239757534).jpg
+- feldspath : https://commons.wikimedia.org/wiki/File:Potassium_feldspar_(32499528651).jpg
+- quartz : https://commons.wikimedia.org/wiki/File:Milky_quartz_10.jpg
+- biotite : https://commons.wikimedia.org/wiki/File:Biotite_mica_2_(31739438210).jpg
+- amphibolite : https://commons.wikimedia.org/wiki/File:Amphibolite_(Archean,_3.1-3.2_Ga;_Norris_South_roadcut,_Madison_County,_Montana,_USA)_1_(45574881922).jpg
+- grenat : https://commons.wikimedia.org/wiki/File:Big_garnet_amphibolite_(Precambrian;_Warrensburg,_Adirondack_Mountains,_New_York_State,_USA)_10.jpg
+- hornblende : https://commons.wikimedia.org/wiki/File:Hornblende_amphibole_(31733452843).jpg
+- pyroxenite : https://commons.wikimedia.org/wiki/File:Pyroxenite_(Stillwater_Complex,_Neoarchean,_2.71_Ga;_Beartooth_Mountains,_Montana,_USA)_(16762707716).jpg
+- quartzite : https://commons.wikimedia.org/wiki/File:Quartzite_(Precambrian;_Rock_Creek_Canyon,_Beartooth_Mountains,_Montana,_USA)_3.jpg
+- marbre : https://commons.wikimedia.org/wiki/File:Graphitic_marble_(Mesoproterozoic,_~1.1_Ga;_Route_28N_roadcut,_Newcomb,_New_York_State,_USA)_3.jpg
+- anorthosite : https://commons.wikimedia.org/wiki/File:Anorthosite_(Ankafotia_Anorthosite_Massif,_Neoproterozoic,_~660_Ma;_Madagascar)_16.jpg
+- mangerite : https://commons.wikimedia.org/wiki/File:Nara_Brown_Granite_(charnockite)_Quebec.jpg
+- ilmenite : https://commons.wikimedia.org/wiki/File:Ilmenite-magnetite_(Oka_Carbonatite_Complex,_Early_Cretaceous,_124-125_Ma;_Oka_Niobium_Mine,_Quebec,_Canada)_(14820239444).jpg
+- calcaire (côtés des fossiles) : https://commons.wikimedia.org/wiki/File:Nautiloid_&_crinoid_columnals_in_limestone_(Kope_Formation,_Upper_Ordovician;_Route_52_roadcut,_east_of_Cincinnati,_Ohio,_USA).jpg
+- fossile flexi : https://commons.wikimedia.org/wiki/File:Flexicalymene_meeki_(fossil_trilobite)_(Flat_Run_Trilobite_Lagerstatte,_Arnheim_Formation,_Upper_Ordovician;_Flat_Run_Quarry,_Highland_County,_Ohio,_USA)_(49706915802).jpg
+- fossile iso : https://commons.wikimedia.org/wiki/File:Isotelus_maximus_fossil_trilobite_(Upper_Ordovician;_southwestern_Ohio,_USA)_1_(15076169569).jpg
+- fossile tri : https://commons.wikimedia.org/wiki/File:Triarthrus_eatoni_(pyritized_fossil_trilobite)_(Whetstone_Gulf_Formation,_Upper_Ordovician;_Lewis_County,_New_York_State,_USA)_1.jpg
+- fossile rafi : https://commons.wikimedia.org/wiki/File:Rafinesquina_ponderosa_(fossil_brachiopod)_(Grant_Lake_Formation,_Upper_Ordovician;_south_of_Excello,_Ohio,_USA)_1_(49710941141).jpg
+- fossile platy : https://commons.wikimedia.org/wiki/File:Platystrophia_ponderosa_(fossil_brachiopod)_(Bellevue_Limestone,_Upper_Ordovician;_Brown_County,_Ohio,_USA).jpg
+- fossile gastro : https://commons.wikimedia.org/wiki/File:Gastropod_fossil_in_limestone_(Champlain_Black_Marble)_(Crown_Point_Limestone,_Middle_Ordovician;_Vermont,_USA)_2.jpg
+- fossile ortho : https://commons.wikimedia.org/wiki/File:Treptoceras_fossil_nautiloid,_Ordovician_of_Kentucky.jpg
+- fossile praso : https://commons.wikimedia.org/wiki/File:Prasopora_falesi_Decorah_Iowa.jpg
+- fossile bryo : https://commons.wikimedia.org/wiki/File:Parvohallopora_laevigata_(fossil_bryozoan)_(Upper_Ordovician;_Cincinnati_region,_USA)_2.jpg
+- fossile crino : https://commons.wikimedia.org/wiki/File:Nautiloid_&_crinoid_columnals_in_limestone_(Kope_Formation,_Upper_Ordovician;_Route_52_roadcut,_east_of_Cincinnati,_Ohio,_USA).jpg
+- fossile grapto : https://commons.wikimedia.org/wiki/File:Geniculograptus_pygmaeus_fossil_graptolites_(Kope_Formation,_Upper_Ordovician;_Kenton_County,_Kentucky,_USA)_(17389529022).jpg
+Le trilobite Cryptolithus (f_crypto) est dessiné par nous.
+Dans les fiches, les autres photos sont affichées directement de Wikimedia Commons, avec le lien vers le photographe et la licence.
+Les faits viennent des documents nommés au bas de chaque fiche (Géologie Québec, Ville de Québec, Sépaq, BAnQ, L’Encyclopédie canadienne, etc.).
