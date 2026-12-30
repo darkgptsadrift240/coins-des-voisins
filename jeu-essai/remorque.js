@@ -1,6 +1,6 @@
 /* La remorque : attachée à ton char, elle suit pour vrai (elle coupe les coins, elle recule de travers). Elle porte une carcasse, une corde de bois ou ton char de course. Dessinée ici. */
 import * as THREE from 'three';
-import {hauteur,REL,raidir} from './relief.js?v=2612300435';
+import {hauteur,REL,raidir} from './relief.js?v=2612300456';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* Z en avant ; l’essieu à z = 0, le timon va jusqu’à +D */
 function batir(D){const g=new THREE.Group(),m=(c,r=.6,me=.2)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:me}),no=m('#24272b'),gr=m('#9aa1a8',.42,.75),bo=m('#8a6a44',.9,0),pn=m('#17181a',.92,0),ro=new THREE.MeshStandardMaterial({color:'#ff2a1c',emissive:'#8a0c04',emissiveIntensity:.5}),b=(mt,w,h,d,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;g.add(o);return o};

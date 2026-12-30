@@ -1,7 +1,7 @@
 /* La tôle qui plie pis les morceaux qui décollent. Marche sur n’importe quel char du jeu : on regarde sa forme, on trouve le pare-chocs, les miroirs, les vitres.
    Rien est effacé pour de bon : neuf() remet le char comme il était. */
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2612300435';
+import {tolier} from './cabosse.js?v=2612300456';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PAS=/ombre|roue|pneu|jante|rim|tire|wheel|reserve|bonhomme|poste|habitacle|halo/i;
 /* ---------- ce qui revole ---------- */
 const VOL=[];let scene_=null,eclats=null;

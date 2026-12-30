@@ -1,8 +1,8 @@
 /* Le vrai sol d’hiver : asphalte mouillée dans les traces, neige tapée entre les deux, bancs de neige ronds.
    Textures tirées de photos libres (Poly Haven, CC0), mélangées pis usées à la main. */
 import * as THREE from 'three';
-import {SAISON,bruit} from './terrain.js?v=2612300435';
-import {uMeteo} from './meteo.js?v=2612300435';
+import {SAISON,bruit} from './terrain.js?v=2612300456';
+import {uMeteo} from './meteo.js?v=2612300456';
 const TL=new THREE.TextureLoader(),T=new Map();
 export function tex(f,couleur=true,ani=8){if(T.has(f))return T.get(f);const t=TL.load('m/sol/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ani;if(couleur)t.colorSpace=THREE.SRGBColorSpace;T.set(f,t);return t}
 /* casse la répétition : on lit la photo deux fois, à deux grosseurs pis deux angles, mélangées par un bruit lent */
