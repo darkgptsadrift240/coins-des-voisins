@@ -1,7 +1,7 @@
 /* Le mécano du gros garage : un vrai bonhomme qui marche autour du char, dévisse avec l’impact, sort la roue à deux mains, change la pièce pis remonte tout.
    Personnage : Microsoft Rocketbox (MIT), rhabillé. Le pistolet à batterie est dessiné ici, aucune marque. */
 import * as THREE from 'three';
-import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2612300215';
+import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2612300233';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function pistolet(){const g=new THREE.Group(),m=(c,r=.5,me=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:me}),no=m('#1b1c1f',.6),ro=m('#b3221c',.42),ac=m('#b9bfc5',.28,.9),c=(mt,a,b,h,z,y=0,n=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,n),mt);o.rotation.x=PI/2;o.position.set(0,y,z);o.castShadow=true;g.add(o);return o},b=(mt,w,h,d,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;g.add(o)};
  /* +z : le bout qui visse */c(no,.040,.040,.13,-.02);c(ro,.042,.042,.05,-.065);c(no,.030,.036,.05,-.110);c(ac,.036,.040,.07,.078);c(ac,.020,.026,.03,.125);const d=c(ac,.0165,.0165,.055,.165,0,12);b(no,.034,.13,.046,0,-.085,-.045,.16);b(ro,.012,.03,.012,0,-.052,-.012);b(no,.062,.055,.105,0,-.170,-.055);b(ro,.064,.012,.107,0,-.142,-.053);g.userData.douille=d;g.userData.manche=V(0,-.085,-.045);g.userData.avant=V(0,.045,.02);return g}

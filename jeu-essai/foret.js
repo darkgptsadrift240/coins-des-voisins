@@ -1,11 +1,11 @@
 /* Une forêt de vrais conifères pour un coin déjà bâti (ta rue, ta cour) : la même espèce que partout ailleurs.
    De proche, branche par branche ; de loin, son portrait. Un seul coup de pinceau pour toute la forêt. */
 import * as THREE from 'three';
-import {chargerArbres} from './arbres.js?v=2612300215';
-import {coniferes} from './conifere.js?v=2612300215';
-import {SAISON} from './terrain.js?v=2612300215';
-import {HAUT} from './haut.js?v=2612300215';
-import {ARBRES} from './realisme.js?v=2612300215';
+import {chargerArbres} from './arbres.js?v=2612300233';
+import {coniferes} from './conifere.js?v=2612300233';
+import {SAISON} from './terrain.js?v=2612300233';
+import {HAUT} from './haut.js?v=2612300233';
+import {ARBRES} from './realisme.js?v=2612300233';
 const Y=new THREE.Vector3(0,1,0);
 /* arbres : [x, z, hauteur, rayon, y, espèce] dans le repère du groupe ; sans espèce, c’est un conifère ; 0 pis 1 = feuillus, 2 = bouleau */
 export async function foret(groupe,arbres,{petit=false,niveau=()=>0}={}){

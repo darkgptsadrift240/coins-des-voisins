@@ -2,8 +2,8 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {inscrire} from './leger.js?v=2612300215';
-import {uClarte} from './clarte.js?v=2612300215';
+import {inscrire} from './leger.js?v=2612300233';
+import {uClarte} from './clarte.js?v=2612300233';
 export const REL={on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
@@ -16,9 +16,9 @@ export function finA(x,z){if(!FN.d)return 0;const u=(x-FN.x0)/FN.pas,v=(z-FN.z0)
 export const hauteur=(x,z)=>hauteurBase(x,z)+finA(x,z);
 /* la trail la plus proche : v = vers le centre en demi-largeurs, d = distance (1 = le bord), b = bouette 0 à 1 */
 export function trailA(x,z){if(!FN.d)return null;const u=(x-FN.x0)/FN.pas,v=(z-FN.z0)/FN.pas,i=Math.floor(u),j=Math.floor(v),n=FN.n,m=Math.floor(i/n),o=Math.floor(j/n),t=FN.T.get(o*4096+m);if(!t?.p)return null;const f=u-i,g=v-j,A=t.p,X=i-m*n,Z=j-o*n,X2=Math.min(n-1,X+1),Z2=Math.min(n-1,Z+1),q=k=>(A[(Z*n+X)*3+k]*(1-f)+A[(Z*n+X2)*3+k]*f)*(1-g)+(A[(Z2*n+X)*3+k]*(1-f)+A[(Z2*n+X2)*3+k]*f)*g,vx=(q(0)-128)/25.4,vz=(q(1)-128)/25.4,d=Math.hypot(vx,vz);return d>4?null:{vx,vz,d,b:q(2)/255}}
-export async function chargerFin(){if(FN.d)return;try{const r=await fetch('q/fin/fin.json?n=2');if(!r.ok)return;const d=await r.json();Object.assign(FN,{n:d.n,pas:d.pas,x0:d.x0,z0:d.z0,ech:d.ech});const met=(c,k)=>{const[i,j]=c.split('_').map(Number),K=j*4096+i;let t=FN.T.get(K);if(!t)FN.T.set(K,t={i,j,a:null,p:null,h:false,s:false,e:0});t[k]=true};for(const c of d.t)met(c,'h');for(const c of d.s||[])met(c,'s');FN.d=d}catch(e){}}
+export async function chargerFin(){if(FN.d)return;try{const r=await fetch('q/fin/fin.json?n=3');if(!r.ok)return;const d=await r.json();Object.assign(FN,{n:d.n,pas:d.pas,x0:d.x0,z0:d.z0,ech:d.ech});const met=(c,k)=>{const[i,j]=c.split('_').map(Number),K=j*4096+i;let t=FN.T.get(K);if(!t)FN.T.set(K,t={i,j,a:null,p:null,h:false,s:false,e:0});t[k]=true};for(const c of d.t)met(c,'h');for(const c of d.s||[])met(c,'s');FN.d=d}catch(e){}}
 const cFin=()=>{if(!FN.c){FN.c=document.createElement('canvas');FN.c.width=FN.c.height=FN.n;FN.g=FN.c.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'})}return FN.g};
-const imageFin=(nom,f,r=0)=>{const m=new Image();m.onload=()=>{const g=cFin(),n=FN.n;g.drawImage(m,0,0);f(g.getImageData(0,0,n,n).data,n*n);FN.v++};m.onerror=()=>{if(r<5)setTimeout(()=>imageFin(nom,f,r+1),2500*(r+1))};m.src='q/fin/'+nom+'.webp?n=2'};
+const imageFin=(nom,f,r=0)=>{const m=new Image();m.onload=()=>{const g=cFin(),n=FN.n;g.drawImage(m,0,0);f(g.getImageData(0,0,n,n).data,n*n);FN.v++};m.onerror=()=>{if(r<5)setTimeout(()=>imageFin(nom,f,r+1),2500*(r+1))};m.src='q/fin/'+nom+'.webp?n=3'};
 function tuileFin(t){t.e=1;const c=t.i+'_'+t.j;if(t.h)imageFin(c,(D,N)=>{const a=new Uint8Array(N);for(let i=0;i<N;i++)a[i]=D[i*4+1];t.a=a});if(t.s)imageFin(c+'_t',(D,N)=>{const a=new Uint8Array(N*3);for(let i=0;i<N;i++){a[i*3]=D[i*4];a[i*3+1]=D[i*4+1];a[i*3+2]=D[i*4+2]}t.p=a})}
 /* la fenêtre envoyée à la carte graphique (2,5 km ; 1,5 km sur téléphone) : refaite quand tu changes de tuile ou quand une tuile arrive. rouge = hauteur, vert-bleu = vers le centre de la trail, alpha = bouette */
 function suivreFin(x,z){if(!FN.d)return;const n=FN.n,L=n*FN.pas,c=(NF-1)/2,i=Math.floor((x-FN.x0)/L)-c,j=Math.floor((z-FN.z0)/L)-c;if(i===FN.i&&j===FN.j){if(FN.v===FN.vu)return;const t=performance.now();if(t-FN.q<350)return;FN.q=t}const W=FN.W;let des=false;for(let b=0;b<NF;b++)for(let a=0;a<NF;a++){const t=FN.T.get((j+b)*4096+i+a);if(t){des=true;if(!t.e)tuileFin(t)}}
