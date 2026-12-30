@@ -1,10 +1,10 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612291851';
-import {personne,viser,bras} from './foule.js?v=2612291851';
-import {saisir} from './prise.js?v=2612291851';
-import {souffle,corne} from './elan.js?v=2612291851';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612291920';
+import {personne,viser,bras} from './foule.js?v=2612291920';
+import {saisir} from './prise.js?v=2612291920';
+import {souffle,corne} from './elan.js?v=2612291920';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 /* la veste de flottaison, attachée au dos */

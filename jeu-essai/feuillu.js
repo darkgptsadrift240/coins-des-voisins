@@ -1,7 +1,7 @@
 /* Les érables, les bouleaux pis les merisiers : un vrai squelette de branches, dessiné en 3D de proche pis en image de loin.
    L’hiver, juste les branches ; le printemps, des bourgeons ; l’été, le feuillage ; l’automne, les couleurs. */
 import * as THREE from 'three';
-import {saigner,deuxFaces} from './conifere.js?v=2612291851';
+import {saigner,deuxFaces} from './conifere.js?v=2612291920';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),alea=g=>()=>(g=(g*48271)%2147483647)/2147483647;
 /* l’écorce : des crevasses de haut en bas pour l’érable, des p’tites lignes couchées pour le bouleau */
 function ecorce(b){const W=128,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),R=alea(b?55:77);x.fillStyle=b?'#f2f0ea':'#b9b2a8';x.fillRect(0,0,W,H);if(b){for(let i=0;i<70;i++){const y=R()*H,l=6+R()*34,X=R()*W;x.fillStyle=`rgba(40,36,32,${.25+R()*.5})`;for(const d of[-W,0,W])x.fillRect(X+d,y,l,1+R()*2.2)}for(let i=0;i<7;i++){const y=R()*H,X=R()*W;x.fillStyle='rgba(28,25,23,.8)';for(const d of[-W,0,W]){x.beginPath();x.ellipse(X+d,y,6+R()*8,4+R()*6,0,0,7);x.fill()}}}

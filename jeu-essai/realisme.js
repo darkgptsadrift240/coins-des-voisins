@@ -1,13 +1,13 @@
 /* Rendu réaliste de « Chez moi » : lumière, matières, meubles et cour.
    Les modèles et textures du dossier m/ sont crédités dans CREDITS.txt */
-import {cielCharge} from './lumieres.js?v=2612291851';
+import {cielCharge} from './lumieres.js?v=2612291920';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612291851';
-import {SAISON} from './terrain.js?v=2612291851';
+import {silhouette} from './silhouette.js?v=2612291920';
+import {SAISON} from './terrain.js?v=2612291920';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -19,7 +19,7 @@ const G=(p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(
 /* moins de choses à dessiner : dans chaque groupe, les morceaux de même matière n’en font plus qu’un */
 function fusionner(groupe){const lots=new Map();
  for(const o of[...groupe.children]){if(o.children.length)fusionner(o);const m=o.material;
-  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||o.name||Array.isArray(m)||m.transparent||!m.visible||!o.visible||o.geometry.attributes.color||Object.keys(o.userData).length)continue;
+  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||o.name||Array.isArray(m)||m.transparent&&!m.userData.lot||!m.visible||!o.visible||o.geometry.attributes.color||Object.keys(o.userData).length)continue;
   const k=m.uuid+(o.castShadow?'c':'')+(o.receiveShadow?'r':'');(lots.get(k)||lots.set(k,[]).get(k)).push(o)}
  for(const L of lots.values()){if(L.length<2)continue;const gs=L.map(o=>{o.updateMatrix();let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const a of Object.keys(g.attributes))if(!['position','normal','uv'].includes(a))g.deleteAttribute(a);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.morphAttributes={};g.applyMatrix4(o.matrix);g.clearGroups();return g});
   const g=mergeGeometries(gs,false);if(!g)continue;const n=new THREE.Mesh(g,L[0].material);n.castShadow=L[0].castShadow;n.receiveShadow=L[0].receiveShadow;for(const o of L)groupe.remove(o);groupe.add(n)}}
@@ -164,7 +164,7 @@ function tas(p,x,y,z,sx,sy,sz){if(ETE){const o=new THREE.Object3D();p.add(o);ret
 const clins=toileT(256,x=>{for(let y=0;y<256;y+=32){const gr=x.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,'#f4f5f6');gr.addColorStop(.76,'#dfe3e6');gr.addColorStop(.87,'#959ca3');gr.addColorStop(1,'#c3c8cd');x.fillStyle=gr;x.fillRect(0,y,256,32)}for(let i=0;i<5000;i++){x.fillStyle=`rgba(90,95,100,${rnd()*.08})`;x.fillRect(rnd()*256,rnd()*256,1+rnd()*9,1)}});
 const clinsB=toileT(256,x=>{for(let y=0;y<256;y+=32){const gr=x.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,'#333');gr.addColorStop(.9,'#fff');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,y,256,32)}},false);
 const revet=(rx,ry)=>{const t=clins.clone(),b=clinsB.clone();for(const u of[t,b]){u.needsUpdate=true;u.repeat.set(rx,ry)}return std('#ffffff',{map:t,bumpMap:b,bumpScale:2.5,roughness:.7})};
-const garniture=std('#f6f7f8',{roughness:.45}),toitM=std('#4a4e56',{roughness:.85}),glacon=new THREE.MeshStandardMaterial({color:'#d8ecfc',roughness:.08,metalness:.3,transparent:true,opacity:.75});if(ETE)glacon.visible=false;
+const garniture=std('#f6f7f8',{roughness:.45}),toitM=std('#4a4e56',{roughness:.85}),glacon=new THREE.MeshStandardMaterial({color:'#d8ecfc',roughness:.08,metalness:.3,transparent:true,opacity:.75});/* une rangée de glaçons = un seul morceau */glacon.userData.lot=true;if(ETE)glacon.visible=false;
 const interieur=toileT(256,(x,n)=>{const g=x.createLinearGradient(0,0,0,n);g.addColorStop(0,'#ffd9a0');g.addColorStop(1,'#b8722f');x.fillStyle=g;x.fillRect(0,0,n,n);x.fillStyle='#6d4526';x.fillRect(0,n*.74,n,n*.26);x.fillStyle='#fff0cc';x.beginPath();x.arc(n*.68,n*.4,26,0,7);x.fill();x.fillStyle='#5a3418';x.fillRect(n*.68-3,n*.42,6,90);
  for(const [a,s] of[[0,1],[n,-1]]){x.fillStyle='#8c2f2a';x.beginPath();x.moveTo(a,0);x.lineTo(a+s*72,0);x.quadraticCurveTo(a+s*20,n*.55,a+s*46,n);x.lineTo(a,n);x.fill()}});
 const lumiereFen=new THREE.MeshStandardMaterial({color:'#000',emissive:'#ffffff',emissiveMap:interieur,emissiveIntensity:.95,roughness:.05,metalness:.6});
@@ -239,7 +239,8 @@ const LOD=[];const v0=new THREE.Vector3();
 function epinettes(S,liste,ombre=true,leger=false,vrai=false){const F=leger&&!vrai&&liste.length>8?silhouette(R,sapins):null;if(!F)return sapins(S,liste,ombre,leger);for(const a of liste)ARBRES.push([S,a]);const B=new Map();for(const a of liste){const c=Math.floor(a[0]/30)+','+Math.floor(a[1]/30);(B.get(c)||B.set(c,[]).get(c)).push(a)}const m=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),e=new THREE.Vector3();
  for(const L of B.values()){const o=new THREE.InstancedMesh(F.geo,F.mat,L.length);let x=0,z=0,r=0;L.forEach((a,i)=>{o.setMatrixAt(i,m.compose(p.set(a[0],a[4]||0,a[1]),q.setFromAxisAngle(Y,i*1.7+a[0]),e.set(a[3],a[2],a[3])));x+=a[0]/L.length;z+=a[1]/L.length});for(const a of L)r=Math.max(r,Math.hypot(a[0]-x,a[1]-z));o.computeBoundingSphere();S.add(o);LOD.push({S,L,x,z,r,o,g:null,ombre})}}
 /* à chaque image : qui est assez proche pour être un vrai sapin ? (un bosquet bâti à la fois) */
-function majSapins(oeil,petit,nv=0){const D=petit?24:nv>2?28:40;let bati=false;for(const b of LOD){if(!b.S.visible||b.S.parent&&!b.S.parent.visible)continue;b.S.getWorldPosition(v0);const d=Math.hypot(v0.x+b.x-oeil.x,v0.z+b.z-oeil.z)-b.r,pr=d<D+(b.g&&b.g.visible?5:0);if(pr&&!b.g){if(bati)continue;bati=true;b.g=new THREE.Group();b.S.add(b.g);sapins(b.g,b.L,b.ombre,true,false)}if(b.g){b.g.visible=pr;b.o.visible=!pr}}}
+/* ce qui change avec la qualité, dans la cour : le grain du sol, le nombre de branches */const ALLEGE=[];let nvA_=-1;
+function majSapins(oeil,petit,nv=0){if(nv!==nvA_){nvA_=nv;for(const f of ALLEGE)f(nv)}const D=petit?20:nv>2?17:40;let bati=false;for(const b of LOD){if(!b.S.visible||b.S.parent&&!b.S.parent.visible)continue;b.S.getWorldPosition(v0);const d=Math.hypot(v0.x+b.x-oeil.x,v0.z+b.z-oeil.z)-b.r,pr=d<D+(b.g&&b.g.visible?5:0);if(pr&&!b.g){if(bati)continue;bati=true;b.g=new THREE.Group();b.S.add(b.g);sapins(b.g,b.L,b.ombre,true,false)}if(b.g){b.g.visible=pr;b.o.visible=!pr}}}
 function sapins(S,liste,ombre=true,leger=false,noter_=true){if(noter_&&liste.length>1)for(const a of liste)ARBRES.push([S,a]);if(!branche)preparerSapin();const d=new THREE.Object3D(),coins=new Map();
  for(const a of liste){const k=Math.round(a[0]/45)+','+Math.round(a[1]/45);(coins.get(k)||coins.set(k,[]).get(k)).push(a)}
  const gCone=new THREE.ConeGeometry(1,1,10),gTronc=new THREE.CylinderGeometry(.6,1,1,7),tronc=bois('#3c2816',{roughness:1});
@@ -248,12 +249,13 @@ function sapins(S,liste,ombre=true,leger=false,noter_=true){if(noter_&&liste.len
   for(const [x,z,h,r,y0=0] of groupe){const bas=.1;noter(co,x,y0+h*(bas+(.9-bas)/2+.02),z,r*.4,h*(.9-bas),r*.4);noter(tr,x,y0+h*.1,z,.05*h/3,h*.2,.05*h/3);
    const tiers=Math.round(leger?Math.min(14,h*1.6+4):Math.min(34,h*3.4*(1-bas)/.9+4));
    for(let t=0;t<tiers;t++){const f=t/tiers,len=r*(1-f*.93)*H(.85,1.12)*(leger?1.08:1),n=leger?7:f>.75?7:11;for(let j=0;j<n;j++){d.position.set(x,y0+h*bas+f*h*(1-bas)+H(-.04,.04)*h/3,z);d.rotation.set(0,j/n*6.283+t*1.7+H(-.25,.25),H(-.12,.1));d.scale.set(len,len*(leger?1.6:1),len*(leger?1.5:.95));d.updateMatrix();br_.push(d.matrix.clone())}}}
-  const faire=(g,m,L,ombre_)=>{const im=new THREE.InstancedMesh(g,m,L.length);L.forEach((x,i)=>im.setMatrixAt(i,x));im.castShadow=ombre_;im.receiveShadow=true;im.computeBoundingSphere();S.add(im)};
+  const faire=(g,m,L,ombre_)=>{if(g===branche[0]&&!leger&&L.length>400)for(let i=L.length-1,h=7;i>0;i--){h=(h*16807)%2147483647;const j=h%(i+1),t=L[i];L[i]=L[j];L[j]=t}const im=new THREE.InstancedMesh(g,m,L.length);L.forEach((x,i)=>im.setMatrixAt(i,x));im.castShadow=ombre_;im.receiveShadow=true;im.computeBoundingSphere();S.add(im);if(g===branche[0]&&!leger&&L.length>400){/* branches brassées une fois : en enlever le tiers se voit pas */ALLEGE.push(nv=>{im.count=nv>2?Math.round(L.length*.68):L.length})}};
   faire(gCone,coeur,co,false);faire(gTronc,tronc,tr,ombre);faire(branche[0],branche[1],br_,ombre)}}
 function decorDehors(S){const deja=new Set(S.children);
  const g=new THREE.PlaneGeometry(150,150,220,220),q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),route=x>48||Math.abs(-y-12)<2.5||(Math.abs(x)<9.5&&-y>8&&-y<12),loin=route?0:Math.max(0,Math.max(Math.abs(x)-9.5,Math.abs(y)-8.5));
   q.setZ(i,(ETE?.28:1)*Math.min(1,loin/2)*(br(x*.45+9,y*.45+4)*.7+br(x*1.3,y*1.3)*.16)+br(x*2.6,y*2.6)*.018);uv.setXY(i,x/5,y/5)}g.computeVertexNormals();
  const sol=mesh(g,neige,S,0,-.02,0);sol.rotation.x=-Math.PI/2;sol.castShadow=false;
+ /* la même bosse de neige avec quatre fois moins de triangles, pour les p’tites cartes : un point sur deux, les mêmes places */{const N=221,I=[];for(let y=0;y<N-1;y+=2)for(let x=0;x<N-1;x+=2){const a=y*N+x,b=a+2*N,c=b+2,d=a+2;I.push(a,b,d,b,c,d)}const fin=g.index,gros=new THREE.BufferAttribute(new Uint16Array(I),1);ALLEGE.push(nv=>{const i=nv>1?gros:fin;if(g.index!==i)g.setIndex(i)})}
  /* la rue devant : neige tapée pis traces de roues */
  {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');if(ETE){/* de l’asphalte usée, le bord en gravier */x.fillStyle='#6f6e6b';x.fillRect(0,0,512,512);for(let i=0;i<16000;i++){const v=70+rnd()*85|0;x.fillStyle=`rgba(${v},${v},${v-3},.5)`;x.fillRect(rnd()*512,rnd()*512,1+rnd()*2.4,1+rnd()*2)}for(const h of[120,200,312,392]){x.fillStyle='rgba(40,40,42,.14)';x.fillRect(0,h-14,512,28)}x.strokeStyle='rgba(30,30,32,.55)';for(let i=0;i<5;i++){x.lineWidth=1+rnd()*2;x.beginPath();let X=rnd()*512,Y=rnd()*512;x.moveTo(X,Y);for(let j=0;j<12;j++){X+=rnd()*46-23;Y+=rnd()*34-10;x.lineTo(X,Y)}x.stroke()}for(let i=0;i<5200;i++){const y=rnd()<.5?rnd()*rnd()*40:512-rnd()*rnd()*40,v=120+rnd()*70|0;x.fillStyle=`rgba(${v},${v-10},${v-28},.8)`;x.fillRect(rnd()*512,y,2,2)}}else{x.fillStyle='#9aa3ad';x.fillRect(0,0,512,512);
   for(let i=0;i<9000;i++){const v=130+rnd()*90|0;x.fillStyle=`rgba(${v},${v+5},${v+12},.35)`;x.fillRect(rnd()*512,rnd()*512,2+rnd()*9,1+rnd()*3)}
