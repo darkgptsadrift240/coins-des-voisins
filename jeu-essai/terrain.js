@@ -1,13 +1,13 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2612300152';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612300152';
-import {neigeMat,tex} from './sol.js?v=2612300152';
-import {pits} from './donnees.js?v=2612300152';
-import {ondes} from './nature.js?v=2612300152';
-import {avantImage} from './clarte.js?v=2612300152';
-const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison')}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
+import {lacA,pochoirEau} from './ruisseaux.js?v=2612300215';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612300215';
+import {neigeMat,tex} from './sol.js?v=2612300215';
+import {pits} from './donnees.js?v=2612300215';
+import {ondes} from './nature.js?v=2612300215';
+import {avantImage} from './clarte.js?v=2612300215';
+const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison');/* la toute première fois : l’été, pour que la bouette revole */if(v===null&&!localStorage.getItem('chezmoi1')&&!navigator.webdriver){v='2';localStorage.setItem('chezmoi_saison','2')}}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute, 4 bouette, 5 chemin de roches */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp','m/sol/boue.webp','m/sol/chemin.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
  Promise.all(F.map(f=>new Promise(o=>{const m=new Image();m.onload=()=>o(m);m.onerror=()=>o(null);m.src=f}))).then(I=>{const c=document.createElement('canvas');c.width=c.height=T;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(T*T*4*F.length).fill(110);I.forEach((m,k)=>{if(!m)return;x.drawImage(m,0,0,T,T);D.set(x.getImageData(0,0,T,T).data,k*T*T*4)});uSols.value.dispose();uSols.value=faire(D,T,F.length)});return uSols}

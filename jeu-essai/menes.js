@@ -1,8 +1,8 @@
 /* Les ménés : des p’tits bancs de poissons qui longent la rive, dans la rivière, les ruisseaux pis les lacs. Y se sauvent quand t’approches trop vite.
    De temps en temps une truite passe dessous. Rien l’hiver : c’est gelé. Tout est fait maison. */
 import * as THREE from 'three';
-import {SAISON,eauA,courant} from './terrain.js?v=2612300152';
-import {ruisA} from './ruisseaux.js?v=2612300152';
+import {SAISON,eauA,courant} from './terrain.js?v=2612300215';
+import {ruisA} from './ruisseaux.js?v=2612300215';
 const PI=Math.PI;
 /* distance au bord, négative dans l’eau */const eau=(x,z)=>Math.min(eauA(x,z),ruisA(x,z));
 export function menes({groupe,petit=false}){
