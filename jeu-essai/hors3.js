@@ -1,9 +1,9 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612300740';
-import {hauteur,REL,trailA,raidir} from './relief.js?v=2612300740';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612300740';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2612300740';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612301306';
+import {hauteur,REL,trailA,raidir} from './relief.js?v=2612301306';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612301306';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2612301306';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
