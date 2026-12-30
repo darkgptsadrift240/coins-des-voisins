@@ -1,0 +1,9 @@
+/* Les voix de l’histoire, déjà faites. L’annonceur pis Réal à la radio, c’est du vrai monde ; les autres, ce sont des voix inventées de toutes pièces par l’ordi : c’est la voix de personne.
+   Une réplique, un petit MP3, chargé juste quand le monde se parle. vx/liste.json : {id:[durée, 1 si la prise contient un sacre]} */
+export async function voixHistoire(k){/* k : ac(), sacres() */
+ const r=await fetch('vx/liste.json?v=2612280323');if(!r.ok)throw Error('voix '+r.status);const L=await r.json();let a_=null,joue=null,no=0;const M=new Map(),ctx=()=>k.ac?.()||(a_=a_||new(window.AudioContext||webkitAudioContext)());
+ const tampon=id=>{let b=M.get(id);if(!b){b=fetch('vx/'+id+'.mp3?v=2612280323').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(x=>ctx().decodeAudioData(x));b.catch(()=>M.delete(id));M.set(id,b);if(M.size>40)M.delete(M.keys().next().value)}return b};
+ const arreter=()=>{no++;if(joue){const{s,g}=joue;joue=null;try{const c=ctx();g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.03);s.stop(c.currentTime+.14)}catch(e){}}};
+ const api={get n(){return Object.keys(L).length},get parle(){return!!joue},a:id=>{const q=L[id];return!!q&&(!q[1]||k.sacres())},duree:id=>L[id]?.[0]||0,arreter,/* les prochaines, d’avance */pret(l){for(const id of l)if(api.a(id))tampon(id).catch(()=>{})},
+  async jouer(id,vol=1,fin){arreter();if(!api.a(id)||vol<=0)return false;const n=no;try{const c=ctx();if(c.state!=='running')c.resume?.();const b=await tampon(id);if(n!==no)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(c.destination);const J=joue={s,g,id};s.onended=()=>{if(joue===J){joue=null;fin?.()}};s.start();return b.duration}catch(e){console.warn('voix de l’histoire',id,e);return false}}};
+ return api}

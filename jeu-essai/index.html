@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Chez moi — aperçu</title>
-<link rel="modulepreload" href="p/jeu-IPSGGARF.js">
+<link rel="modulepreload" href="p/jeu-DQTNDMHA.js">
 <link rel="modulepreload" href="p/m-PD7UYBWU.js">
 <link rel="modulepreload" href="p/m-XHUI3Q5U.js">
 <link rel="modulepreload" href="p/m-O5P7HCQW.js">
@@ -133,6 +133,6 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 <script>/* tous les sons ouverts, pour pouvoir les mettre sur pause ensemble */(()=>{const L=window.__sons=new Set();for(const n of["AudioContext","webkitAudioContext"]){const A=window[n];if(typeof A!=="function")continue;try{window[n]=class extends A{constructor(...a){super(...a);L.add(this)}}}catch(e){}}
 /* le mode essai (Kodak) : on note par où sort le son, pour pouvoir l’enregistrer. Rien de ça quand le mode est fermé */try{if(localStorage.getItem('rm_essais_on')==='1'&&window.AudioNode){/* F9 = photo, avant tout le monde : même quand un autre jeu prend le clavier */for(const t of['keydown','keyup','keypress'])addEventListener(t,e=>{/* la liste est ouverte : le jeu en arrière entend rien */if(window.rmEssais?.ouvert?.()){if(t==='keydown'&&e.key==='Escape'&&!document.getElementById('es-gros')){e.preventDefault();rmEssais.fermer()}if(e.key!=='Escape'||!document.getElementById('es-gros'))e.stopImmediatePropagation()}},true);addEventListener('keydown',e=>{if(e.key==='F9'&&window.rmKodak&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();rmKodak.photo()}},true);const M=window.__bouts=new Map(),P=AudioNode.prototype,C=P.connect,X=P.disconnect,q=c=>{let v=M.get(c);if(!v)M.set(c,v={n:new Set(),enr:null});return v};P.connect=function(d,...a){if(d&&d===this.context.destination){const v=q(this.context);v.n.add(this);if(v.n.size>300)v.n.delete(v.n.values().next().value);if(v.enr)try{C.call(this,v.enr)}catch(e){}}return C.call(this,d,...a)};P.disconnect=function(...a){const v=M.get(this.context);if(v&&(!a.length||a[0]===this.context.destination))v.n.delete(this);return X.apply(this,a)}}}catch(e){}})()</script>
 <script src="../signaler.js" defer></script>
-<script type="module" src="p/jeu-IPSGGARF.js" onerror="if(!/secours/.test(location.hash))location.replace('dev.html'+location.search+'#secours')"></script>
+<script type="module" src="p/jeu-DQTNDMHA.js" onerror="if(!/secours/.test(location.hash))location.replace('dev.html'+location.search+'#secours')"></script>
 </body>
 </html>

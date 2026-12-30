@@ -1,21 +1,22 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612301306';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612301306';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612301306';
-import {surToit} from './toit.js?v=2612301306';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612301306';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612301306';
+import {plierRue} from './morceaux.js?v=2612301502';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612301502';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612301502';
+import {surToit} from './toit.js?v=2612301502';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612301502';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612301502';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612301306';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612301502';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612301306';
-import {chaleur} from './chaleur.js?v=2612301306';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612301306';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612301306';
-import {SAISON as SA_} from './terrain.js?v=2612301306';
-import {reel as reel_} from './specs.js?v=2612301306';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612301306';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612301502';
+import {chaleur} from './chaleur.js?v=2612301502';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612301502';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612301502';
+import {SAISON as SA_} from './terrain.js?v=2612301502';
+import {reel as reel_} from './specs.js?v=2612301502';
+import {machine3Peut} from './machine3.js?v=2612301502';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612301502';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -222,8 +223,16 @@ export function conduite(k){
  function degager(dt){/* gaz ou recul pesé, mais ça bouge pas : on trouve la place libre la plus proche */coince+=dt;if(coince<.8||!auto)return;const A=auto.position,c0=auto.rotation.y;
   if(coince<1.1||coince>1.3)for(let r=.45;r<1.3;r+=.15)for(let i=0;i<16;i++){const a=i/16*6.283+c0,x=A.x+Math.sin(a)*r,z=A.z+Math.cos(a)*r;for(const q of[0,.15,-.15,.35,-.35])if(dansTerrain(x,z)&&!cogne(x,z,c0+q)){A.x=x;A.z=z;auto.rotation.y=c0+q;coince=0;repere=null;v=0;return}}
   /* rien trouvé juste à côté : pas de grand saut tout seul, le bouton « Me remettre sur la route » est là */}
+ /* des miettes de pain : les bonnes places où t’as roulé, aux trois pas. Pas dans l’eau, pas dans la bouette, pas dans une côte où ça repart tout seul */
+ const miettes=[],S_={};let rem_=null;const solide=(x,z)=>{const M3=k.trois;if(!M3?.haut||!M3.actif)return true;const X=x-M3.RX,e=1.15,s=M3.sol(X,z,S_),gx=(M3.haut(X+e,z)-M3.haut(X-e,z))/(2*e),gz=(M3.haut(X,z+e)-M3.haut(X,z-e))/(2*e);if(s.t==='eau'||s.t==='glace'||s.t==='bouette'&&s.mou>.09)return false;return Math.hypot(gx,gz)<Math.min(.21,s.mu*.40)};
+ function semer(){const A=auto.position,d=miettes[miettes.length-1];const l=d?Math.hypot(A.x-d.x,A.z-d.z):99;if(l>40&&d)miettes.length=0;if(l<2.8||Math.hypot(v,lat)<1||k.trois?.colle||k.trois?.noye)return;if(!solide(A.x,A.z)||Math.abs(Math.atan2(lat,Math.abs(v)))>.6)return;miettes.push({x:A.x,z:A.z,cap:auto.rotation.y});if(miettes.length>900)miettes.splice(0,200)}
+ /* pogné loin de la rue : on revient à la bonne place la plus proche. Si tu te repognes tout de suite, on recule plus loin */
+ function auBonBoutte(){const A=auto.position,n=rem_&&performance.now()-rem_.t<60000&&Math.hypot(A.x-rem_.x,A.z-rem_.z)<16?rem_.n+1:0,mini=3+n*9;let b=null,bi=-1,bd=1e9;for(let i=miettes.length-1;i>=0;i--){const m=miettes[i],d=Math.hypot(m.x-A.x,m.z-A.z);if(d<mini||d>=bd-.4||cogne(m.x,m.z,m.cap)||!dansTerrain(m.x,m.z)||!solide(m.x,m.z))continue;b=m;bi=i;bd=d}
+  if(b&&bd<260){miettes.length=bi+1;rem_={x:b.x,z:b.z,t:performance.now(),n};return{x:b.x,z:b.z,cap:b.cap,d:bd}}
+  /* pas de miettes : on cherche autour, du plus proche au plus loin, une place plate pis libre */for(let r=mini;r<70;r+=1.6)for(let i=0;i<22;i++){const a=i/22*6.283+auto.rotation.y,x=A.x+Math.sin(a)*r,z=A.z+Math.cos(a)*r;if(!dansTerrain(x,z)||!solide(x,z))continue;for(let q=0;q<4;q++){const c=auto.rotation.y+q*Math.PI/2;if(!cogne(x,z,c)&&!cogne(x+Math.sin(c)*2.4,z+Math.cos(c)*2.4,c)){rem_={x,z,t:performance.now(),n};return{x,z,cap:c,d:r}}}}return null}
  /* « Me remettre sur la route » : le milieu de ta voie, dans le sens où tu regardais */
  let aideT=0;function remettre(){if(!auto||k.repare?.())return false;const A=auto.position,c0=auto.rotation.y;let bon=null;
+  if(k.trois?.actif){const q=k.surLaRoute?.(A.x,A.z,c0);if(!q||Math.hypot(q.x-A.x,q.z-A.z)>7){const m=auBonBoutte();if(m){v=0;redresser();A.x=m.x;A.z=m.z;auto.rotation.y=m.cap;coince=0;repere=null;aideT=0;k.lacherWinch?.();persos.dehors.g.position.set(A.x,0,A.z);persos.dehors.cap=m.cap;aplat();dire('↩️ Te r’voilà au dernier bon boutte, à '+Math.max(5,Math.round(m.d*1.722/5)*5)+' mètres de là',2800);return true}}}
   for(const e of[0,3,-3,7,-7,12,-12,18,-18,26,-26]){const q=k.surLaRoute?.(A.x+Math.sin(c0)*e,A.z+Math.cos(c0)*e,c0);if(q&&!cogne(q.x,q.z,q.cap)){bon=q;break}}
   if(!bon)for(let r=1;r<26&&!bon;r+=.7)for(let i=0;i<20&&!bon;i++){const a=i/20*6.283+c0,x=A.x+Math.sin(a)*r,z=A.z+Math.cos(a)*r;if(!dansTerrain(x,z))continue;for(let q=0;q<6;q++)if(!cogne(x,z,c0+q*Math.PI/6)){bon={x,z,cap:c0+q*Math.PI/6};break}}
   if(!bon)return false;v=0;redresser();A.x=bon.x;A.z=bon.z;auto.rotation.y=bon.cap;coince=0;repere=null;aideT=0;persos.dehors.g.position.set(A.x,0,A.z);persos.dehors.cap=bon.cap;aplat();dire('↩️ T’es remis sur la route',1800);return true}
@@ -238,7 +247,7 @@ export function conduite(k){
  const proche=p=>items.dehors.filter(g=>k.vehicule(g.userData.cle)).map(g=>[g,Math.hypot(g.position.x-p.x,g.position.z-p.z)]).filter(([g,d])=>d<taille(g)[1]+2.6).sort((a,b)=>a[1]-b[1])[0]?.[0]||null;
  const redresser=()=>{lat=rot=0;facil=null;glisse=false;};
  const penture=g=>g?.userData.int?.userData.pentures;
- function embarquer(g){const pe=penture(g);if(pe){/* la porte du chauffeur ouvre, pis se referme */pe.capot(0);pe.portes(0,1);pe.portes(1,0);setTimeout(()=>pe.portes(0,0),620)}auto=g;v=0;B_.debut(g.userData.cle);extT=k.dehors?.()??10;CH.debut(g.userData.cle,extT,0,!!k.aFroid?.());derSur=0;redresser();tt_=niveauTT(g.userData.cle);flotte=chenillable(g.userData.cle)&&reglages[g.userData.cle]?.ch?.08:FLOTTE[g.userData.cle]??(tt_===2?.35:tt_?.6:1);if(B_.mort())setTimeout(()=>{if(auto===g)dire('💥 Ce moteur-là est mort. Répare-le, pis tu repars.',5000)},400);dim=taille(g);boites=[];for(const o of items.dehors){if(o===g||o.userData.int?.userData.chien||o.userData.int?.userData.poule)continue;const b=boiteDe(o);if(b.max.y>.3&&b.min.y<1.2){if(k.vehicule(o.userData.cle))b.char=o;else b.item=o;if(!o.userData.revole)boites.push(b)}}
+ function embarquer(g){const pe=penture(g);if(pe){/* la porte du chauffeur ouvre, pis se referme */pe.capot(0);pe.portes(0,1);pe.portes(1,0);setTimeout(()=>pe.portes(0,0),620)}auto=g;v=0;B_.debut(g.userData.cle);extT=k.dehors?.()??10;CH.debut(g.userData.cle,extT,0,!!k.aFroid?.());derSur=0;redresser();tt_=niveauTT(g.userData.cle);/* 3 : la vraie physique, elle a le droit d’aller à l’eau */if(tt_===2&&machine3Peut(g.userData.cle))tt_=3;miettes.length=0;rem_=null;flotte=chenillable(g.userData.cle)&&reglages[g.userData.cle]?.ch?.08:FLOTTE[g.userData.cle]??(tt_>=2?.35:tt_?.6:1);if(B_.mort())setTimeout(()=>{if(auto===g)dire('💥 Ce moteur-là est mort. Répare-le, pis tu repars.',5000)},400);dim=taille(g);boites=[];for(const o of items.dehors){if(o===g||o.userData.int?.userData.chien||o.userData.int?.userData.poule)continue;const b=boiteDe(o);if(b.max.y>.3&&b.min.y<1.2){if(k.vehicule(o.userData.cle))b.char=o;else b.item=o;if(!o.userData.revole)boites.push(b)}}
   const P=persos.dehors;P.g.position.set(g.position.x,0,g.position.z);P.cap=g.rotation.y;zmAvant=k.zoom();k.zoom(1.9);k.vueAuto();k.touches.a=k.touches.r=k.touches.g=k.touches.d=k.touches.frein=0;dire(k.auDoigt?.()?'Pouce gauche : le volant. Pouce droit : gaz, pis monte-le pour ajouter le frein à bras':'▲ gaz · ▼ frein · ◀ ▶ tourner · Espace + une flèche : drift · E : débarquer',5000)}
  function debarquer(){if(!auto||k.repare?.())return;const g=auto,P=persos.dehors,[w,l]=dim,c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y);
   let place=null;auto=null;/* à pied asteure : les règles du terrain changent */const L=[];for(const m of[.55,.95,1.6])for(const e of[1,-1])for(const b of[0,-.8,.8,-1.6])L.push([e*(w+m),b]);L.push([0,-l-.7],[0,l+.7]);for(let r=l+1.4;r<11;r+=1)for(let q=0;q<12;q++)L.push([Math.sin(q*.5236)*r,Math.cos(q*.5236)*r]);for(const [a,b] of L){const x=g.position.x+a*c+b*s,z=g.position.z-a*s+b*c;
@@ -285,7 +294,7 @@ export function conduite(k){
      const f=M3.placer(auto,A_.x,A_.z,auto.rotation.y,v,lat,touche,dt,volant);
      {const g=dt>0?(v-(conduire_.v??v))/dt:0;conduire_.v=v;axs+=(THREE.MathUtils.clamp(g,-26,14)-axs)*Math.min(1,dt*9)}
      sous+=((f.sol==='dur'?Math.min(1,f.patine*.16):0)-sous)*Math.min(1,dt*7);if(f.atter>.28&&f.contacts)dc=Math.max(dc,Math.min(.75,f.atter*.55));if(f.chocMax>1.6)dc=Math.max(dc,Math.min(.8,f.chocMax*.09));
-     P.g.position.set(A_.x,0,A_.z);P.cap=auto.rotation.y;return Math.hypot(v,lat)>.05||!!f.enAir||f.patine>.6}
+     P.g.position.set(A_.x,0,A_.z);P.cap=auto.rotation.y;semer();return Math.hypot(v,lat)>.05||!!f.enAir||f.patine>.6}
     else if(M3.actif)M3.quitter()}}
    gazDit=t.a?GAZ:0;freinDit=t.r&&v>.5?FR:0;if(place_||force_);else if(t.a&&!(t.r&&(ana||!C_))&&!(C_?.aide&&v>C_.aide))v=v>max*GAZ&&GAZ<1?v-1.2*dt:Math.min(max,v+(v<0?11:Dy?Math.max(-2,(manu?Math.min(Dy.a0*Math.min(1.25,sup_),Dy.P*sup_*B_.tire(v,ref))-Dy.D*v*v:tirer_(Dy,v,1,sup_)*(B_.passe>0?.6:1))):4.5*force*force*couple*leger/rp)*(Dy&&v>=0?1:GAZ)*(Dy&&v>=0?GAZ:1)*dt*(elan_>0?.62+.5*(1-elan_/Math.max(.1,elan0)):1));else if(t.r||C_?.aide&&v>C_.aide)v=Math.max(t.r?-3:0,v-(v>0?arret(Dy,v)*BAL*(C_?Math.min(1.12,C_.av*.7+C_.ar*.3)*(herbe?.55:1):sol_*(neige>.05?.6:1)):3)*(t.r?FR:.85)*dt);else v-=Math.sign(v)*Math.min(Math.abs(v),((C_?.55:1.15)+Dy.D*v*v)*dt);
    /* trop de moteur pour les pneus : ça patine en partant, avec les traces */if(Dy&&t.a&&!t.r&&GAZ>.9&&v>=0&&v<4.5&&Dy.veut>Dy.a0*1.30&&elan_<=0&&!place_&&!force_&&neige<.06&&!att){elan0=.5;elan_=.16}
@@ -342,7 +351,7 @@ export function conduite(k){
      assiette(dt,THREE.MathUtils.clamp(rot*v*.0042*T_.r,-.045*T_.r,.045*T_.r));
      P.g.position.set(auto.position.x,0,auto.position.z);P.cap=auto.rotation.y;return Math.abs(v)>.05}},
   maj(){if(!auto)statio=0;else if(statio===2){statio=0;v=0;debarquer();k.clac?.()}{const h=!auto||!k.auDoigt?.()||!!k.repare?.();if(bPark.hidden!==h)bPark.hidden=h;if(!h){const t=statio?'🅿️ On se range…':'🚪 Débarquer';if(bPark.textContent!==t){bPark.textContent=t;bPark.classList.toggle('va',!!statio)}}}{const h=!(auto&&k.auDoigt?.()&&k.pieces?.(auto.userData.cle)?.n);if(bNit.hidden!==h){bNit.hidden=h;if(h)k.touches.nitro=0}}{const n=performance.now();if(auto&&Math.abs(v)>1.2)rouleA=n;document.body.classList.toggle('roule',!!auto&&n-rouleA<900)}if(auto&&(!marche()||mode()!=='dehors'||!items.dehors.includes(auto)))debarquer();
-   {const h=!(auto&&aideT>0)||!!k.repare?.();if(bRoute.hidden!==h){bRoute.hidden=h;bRoute.textContent=doigt?'↩️ Me remettre sur la route':'↩️ Me remettre sur la route (Espace)'}}
+   {const h=!(auto&&aideT>0)||!!k.repare?.();if(bRoute.hidden!==h){bRoute.hidden=h;const t_=k.trois?.actif&&(k.trois.etat?.m||0)>.02?'↩️ Me remettre au dernier bon boutte':'↩️ Me remettre sur la route';bRoute.textContent=doigt?t_:t_+' (Espace)'}}
    if(auto){const rp=k.repare?.(),mo=B_.mort()&&Math.abs(v)<.9;{const P=persos.dehors,q=rp?null:siegeDe(auto.userData.cle);P.g.visible=!!rp||!!q||!!k.auVolant?.();P.monte=q;if(q&&k.trois?.asseoir(P.g,q));else if(q){const c=auto.rotation.y;/* il penche avec son char */const I=auto.userData.int,z_=siege_.set(q[3]||0,q[0]-.84,q[1]);if(I)z_.applyEuler(I.rotation);P.g.position.set(auto.position.x+Math.cos(c)*z_.x+Math.sin(c)*z_.z,auto.position.y+(I?.position.y||0)+z_.y,auto.position.z-Math.sin(c)*z_.x+Math.cos(c)*z_.z);P.g.rotation.order='YXZ';P.g.rotation.set(I?.rotation.x||0,c,I?.rotation.z||0)}}bAuto.hidden=false;bDeb.hidden=!mo||!!rp;const t=rp?k.motRep?.()||'…':mo?(doigt?'🔧 Réparer le moteur':'🔧 Réparer le moteur (E)'):'🚪';if(bAuto.textContent!==t){bAuto.textContent=t;const c=t==='🚪';bAuto.classList.toggle('bdeb',c);bAuto.title=c?'Débarquer (E)':'';if(c)bAuto.setAttribute('aria-label','Débarquer');else bAuto.removeAttribute('aria-label')}}
    else{bDeb.hidden=true;const g=marche()&&mode()==='dehors'?proche(persos.dehors.g.position):null;bAuto.hidden=!g;bAuto.classList.remove('bdeb');bAuto.removeAttribute('aria-label');bAuto.title='';if(g)bAuto.textContent=doigt?'🚗 Embarquer':'🚗 Embarquer (E)'}
    const s=choisi();bCoul.hidden=!(s&&!marche()&&k.vehicule(s.userData.cle)&&!k.garageOuvert());if(!bCoul.hidden)bCoul.textContent='🔧 Modifier'}};

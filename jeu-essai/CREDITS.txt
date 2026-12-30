@@ -173,3 +173,8 @@ La trail d’Hydro et le sol fin du sud (30 décembre 2026) :
 - Tracés : © les contributeurs d’OpenStreetMap (ODbL), complétés par nous d’après le relief ombré.
 - Textures « Brown Mud 02 » et « Rocky Trail » : Poly Haven, domaine public (CC0).
 - Moteur des 4 roues et 3 roues de travail : tiré du vrai enregistrement « Quad - Accelerations » de Joseph Sardin (BigSoundBank n° 0712), domaine public (CC0), découpé en boucles à régime constant. Les 4 roues et 3 roues sport : son simulé par le jeu, ajusté d’après le même enregistrement.
+
+Les voix de l’histoire (vx/) :
+- L’annonceur du derby et mon oncle Réal à la radio : une vraie personne, le patron du jeu, enregistrée avec son accord.
+- Les autres personnages : des voix inventées par l’ordi à partir d’une description écrite, sans copier la voix de personne. Outil : Qwen3-TTS (équipe Qwen, Alibaba Cloud), licence Apache 2.0, roulé par nous.
+- Friture de radio, haut-parleur et téléphone : fabriqués ici.
