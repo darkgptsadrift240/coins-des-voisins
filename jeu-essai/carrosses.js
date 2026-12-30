@@ -1,13 +1,13 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe} from './cabosse.js?v=2612301502';
+import {usureTole,embouable,boueDe} from './cabosse.js?v=2612301518';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612301502';
-import {ouvrants} from './ouvrants.js?v=2612301502';
-import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612301502';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2612301502';
-import {TROIS,ficheTrois} from './troisroues.js?v=2612301502';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612301518';
+import {ouvrants} from './ouvrants.js?v=2612301518';
+import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612301518';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2612301518';
+import {TROIS,ficheTrois} from './troisroues.js?v=2612301518';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -35,7 +35,7 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   if(peint){peint.color.set(T||N.col);o.finir(peint,c)}else if(rep){rep.userData.u.tk.value=T||N.t==='blanc'?1:0;rep.userData.u.tc.value.set(T||N.col);o.finir(rep,c)}
   vitre.color.set(o.vitres[c.v||0]||'#28323d');const g=o.mags[c.r||0];jante.color.set(g?g[0]:'#ffffff');if(!g&&N.t==='blanc')jante.color.set('#b9bec5');if(g){jante.metalness=g[1];jante.roughness=g[2]}else{jante.metalness=pret.j0[0];jante.roughness=pret.j0[1]}
   /* les gros pneus lèvent le char pour vrai : jamais une roue dans l’aile */const gros=c.p?1.20:1;let dy=0;for(const r of roues){const R=r.r*gros;r.pivot.scale.set(c.p?1.12:1,gros,gros);r.pivot.position.y=R;const jeu=r.jeu;dy=Math.max(dy,2*R-(2*r.r+jeu)+.045)}dy=c.p?dy:0;
-  if(c.h===1)dy+=.10;else if(c.h===2&&!c.p)dy=-Math.max(0,Math.min(.075,...roues.map(r=>r.jeu-.012)));pret.dy=dy;p.userData.essieux?.();cab.position.y=dy;acc.position.y=dy;pret.serie.position.y=dy;ou?.vitres();
+  if(c.h===1)dy+=.10;else if(c.h===2&&!c.p)dy=-Math.max(0,Math.min(.075,...roues.map(r=>r.jeu-.012)));pret.dy=dy;p.userData.essieux?.();cab.position.y=dy;acc.position.y=dy;pret.serie.position.y=dy;if(pret.sn)pret.sn.visible=c.sn!==1;ou?.vitres();
   for(const q of[...acc.children]){acc.remove(q);q.traverse(m=>m.geometry?.dispose())}o.accessoires(acc,c,I);o.neon(p,I.larg,I.L,c.n||0)};
  p.userData.habiller=habiller;
  let on_='';p.userData.lumieres=(on,eclat,frein)=>{if(!pret)return;const n=eclat?2:on,c=n+'|'+frein;if(c===on_)return;on_=c;const{lum,I}=pret;if(n||frein)p.add(lum.g);else lum.g.removeFromParent();for(const h of lum.av){h.visible=!!n;h.scale.setScalar(n===2?1.5:.95)}lum.sol.visible=!!n;lum.sol.material.opacity=n===2?.7:.4;for(const h of lum.ar){h.visible=!!n||frein;h.material.opacity=frein?1:.45;h.scale.setScalar(frein?.8:.5)}void I};
@@ -48,6 +48,7 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   const jante=G.caisse[0].clone();if(N.t==='blanc'){jante.metalness=.75;jante.roughness=.3;jante.metalnessMap=jante.roughnessMap=null}if(N.t)repeint(mats.caisse,N.t);if(N.t&&mats.caisse.roughness>.6)mats.caisse.roughness=.5;
   const vitre=mats.vitre;vitre.metalness=.6;vitre.roughness=.07;vitre.transparent=false;vitre.opacity=1;
   p.add(cab,acc,serie);p.remove(reserve);
+  /* le snorkel : un morceau à part, pour pouvoir l’ôter ; il plie pis il se salit avec le reste */let sn=null;if(M.snorkel){sn=new THREE.Group();sn.name='snorkel';M.snorkel.traverse(q=>{if(!q.isMesh)return;const m=new THREE.Mesh(enFlot(q.geometry).applyMatrix4(E),mats[q.material.name]||q.material);m.castShadow=m.receiveShadow=true;m.name='tuba';sn.add(m)});sn.userData.haut=M.snorkel.userData.haut*K;cab.add(sn)}
   /* les roues : une p’tite tour complète, le jeu entre le pneu pis l’aile mesuré par en dessous */const ray=new THREE.Raycaster(),roues=M.roues.map(r=>{const pivot=new THREE.Group(),tourne=new THREE.Group(),c=r.c.clone().multiplyScalar(K),R=r.r*K;pivot.position.set(c.x,R,c.z);pivot.add(tourne);r.o.updateMatrixWorld(true);r.o.traverse(q=>{if(!q.isMesh)return;const g=enFlot(q.geometry).applyMatrix4(q.matrixWorld).translate(-r.c.x,-r.c.y,-r.c.z).applyMatrix4(E),w=new THREE.Mesh(g,jante);w.castShadow=w.receiveShadow=true;tourne.add(w)});p.add(pivot);
    let jeu=.16;for(const dz of[0,.10,-.10])for(const dx of[0,.05]){ray.set(V(c.x+Math.sign(c.x)*dx,c.y,c.z+dz),V(0,1,0));const h=ray.intersectObjects(corps,false)[0];if(h)jeu=Math.min(jeu,h.point.y-(c.y+Math.sqrt(R*R-dz*dz)))}return{pivot,tourne,r:R,av:c.z>0,ang:0,jeu:Math.max(0,jeu)}});
   /* les essieux rigides (camions de trail), pis la suspension de tout le monde : chaque roue suit son bout de terrain */const ponts=(M.ponts||[]).map(q=>{const e=q.e.clone();e.add(q.arbre.clone());e.scale.setScalar(K);e.position.set(0,q.y*K,q.z*K);p.add(e);const r=[-1,1].map((s,i)=>{const o=q.r[i].clone();o.scale.setScalar(K);o.position.set(s*q.x*K,(q.y+.05)*K,q.z*K);p.add(o);return o});return{av:q.av,e,r,x:q.x*K,h:q.h*K,y:q.y*K}});
@@ -59,7 +60,7 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   {const q=new THREE.Mesh(geoOmbre(L,larg),matOmbre());q.renderOrder=-1;q.name='ombre';q.geometry.boundingBox=new THREE.Box3();p.add(q)}
   /* les phares pis les feux : attachés juste quand c’est allumé */const lg=new THREE.Group(),av=[],ar=[];for(const s of[1,-1]){const a=halo('#fff2cf',1);a.position.set(s*larg*.36,N.ph*K,b.max.z+.05);const r=halo('#ff2015',.6);r.position.set(s*larg*.38,N.fr*K,b.min.z-.05);lg.add(a,r);av.push(a);ar.push(r)}const sg=new THREE.PlaneGeometry(6,10).rotateX(-Math.PI/2).translate(0,.05,b.max.z+5);sg.boundingBox=new THREE.Box3();const sol=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:av[0].material.map,color:'#ffe9bd',transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));lg.add(sol);
   let ou=null;if(N.S){const S={};for(const k in N.S){const v=N.S[k];S[k]=k==='k'?{x:v.x*K,y:v.y*K,z:v.z.map(q=>q*K)}:Array.isArray(v)?v.map(q=>q*K):typeof v==='number'?v*K:v}try{ou=ouvrants(p,cab,corps,verre,S,{couleur:()=>(o.reglage()||{}).in??N.in??0,teinte:()=>(o.reglage()||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}}
-  pret={peint:mats.peinture||null,rep:N.t?mats.caisse:null,vitre,jante,j0:[jante.metalness,jante.roughness],roues,acc,serie,cab,I,ou,lum:{g:lg,av,ar,sol},dy:0};p.userData.roues=roues;/* les bosses */const uBo={value:p.userData.fixe?0:boueDe(cle)};embouable(mats.peinture,uBo);embouable(mats.caisse,uBo);embouable(jante,uBo,'roue');embouable(vitre,uBo,'vitre');cab.traverse(q=>{if(q.name==='vitres-ar')embouable(q.material,uBo,'vitre')});p.userData.usure=usureTole(p,{boue:uBo,cle:p.userData.fixe?null:cle,avant:()=>ou?.tailler?.(),sauf:q=>roues.some(r=>r.pivot===q)||q===serie||q===lg||q===I||q.name==='interieur'});habiller()}).catch(e=>console.warn('carrosse',cle,e))}
+  pret={peint:mats.peinture||null,rep:N.t?mats.caisse:null,vitre,jante,j0:[jante.metalness,jante.roughness],roues,acc,serie,cab,sn,I,ou,lum:{g:lg,av,ar,sol},dy:0};p.userData.roues=roues;/* les bosses */const uBo={value:p.userData.fixe?0:boueDe(cle)};embouable(mats.peinture,uBo);embouable(mats.caisse,uBo);embouable(jante,uBo,'roue');embouable(vitre,uBo,'vitre');cab.traverse(q=>{if(q.name==='vitres-ar')embouable(q.material,uBo,'vitre')});p.userData.usure=usureTole(p,{boue:uBo,cle:p.userData.fixe?null:cle,avant:()=>ou?.tailler?.(),sauf:q=>roues.some(r=>r.pivot===q)||q===serie||q===lg||q===I||q.name==='interieur'});habiller()}).catch(e=>console.warn('carrosse',cle,e))}
 /* ---------- les 4 roues pis les motoneiges ---------- */
 /* L : longueur, s : [hauteur du siège, recul], pe : inclinaison du dos, g : hauteur du guidon au-dessus du siège */
 export const ENGINS={

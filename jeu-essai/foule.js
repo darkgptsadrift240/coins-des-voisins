@@ -1,6 +1,6 @@
 /* Les gens qui bougent : personnages Microsoft Rocketbox allégés (licence MIT, LICENCE_Rocketbox.txt). Chargés seulement quand on en a besoin. */
 import * as THREE from 'three';
-import {poing} from './prise.js?v=2612301502';
+import {poing} from './prise.js?v=2612301518';
 const D='m/gens/',modeles={};let gestes=null;
 const lireTete=b=>{const n=new DataView(b).getUint32(0,true);return[JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),4+n]};
 const al=n=>n+(-n&3);

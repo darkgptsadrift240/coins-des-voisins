@@ -1,12 +1,13 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612301502';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612301518';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612301502';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612301502';
-import {PNEUS} from './pneus.js?v=2612301502';
-import {profil,fiche} from './dyna.js?v=2612301502';
-import {courbes} from './dyno.js?v=2612301502';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612301502';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612301518';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612301518';
+import {PNEUS} from './pneus.js?v=2612301518';
+import {aSnorkel} from './trail.js?v=2612301518';
+import {profil,fiche} from './dyna.js?v=2612301518';
+import {courbes} from './dyno.js?v=2612301518';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612301518';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
@@ -16,7 +17,7 @@ const VITRINE={x:-6.7,z:5.5,r:.95};
 const PORTE=[-7.4,3.6];
 export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
 
-const OPTIONS=[['gm','🛞 Sorte de pneus',PNEUS.map(q=>q.n+' : '+q.q.toLowerCase()),0],['rf','🛡️ Renforts',['D’origine','Cage et barres (+48 kg)','Blindé de derby (+165 kg)'],0],['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
+const OPTIONS=[['sn','🤿 Snorkel',['Posé : passe dans l’eau creuse','Enlevé'],0],['gm','🛞 Sorte de pneus',PNEUS.map(q=>q.n+' : '+q.q.toLowerCase()),0],['rf','🛡️ Renforts',['D’origine','Cage et barres (+48 kg)','Blindé de derby (+165 kg)'],0],['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
  ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['ch','❄️ Chenilles',['Des roues','Des chenilles'],0],['b','🔦 Barre de lumières',['Non','Oui'],1],
  ['s','🎿 Sur le toit',['Rien','Skis','Planches à neige','Vélo sur son rack'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
 
@@ -71,7 +72,7 @@ body.garage #bas,body.garage #sel{display:none!important}
   const glisse=CHARS.some(x=>x[0]===cle);if(glisse){peindreKit(c);titre('🔧 Réglages de conduite');for(const [k_,nom,vals] of REGLES){const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=vals[v]+(k_==='bt'&&v&&document.body.classList.contains('touche')?' (au doigt : automatique)':'');b.dataset.regle=k_;b.className=v?'on':'';b.onclick=()=>poserKit(k_,(v+1)%vals.length);opts.append(b)}
    if(estUse(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='glaver';b.append('🧽 Débosseler et laver',s);s.textContent='Comme neuf';b.onclick=()=>{for(const g of[modele,...dehors().filter(g=>g.userData.cle===cle),...aussi(cle).map(int=>({userData:{int}}))])g?.userData.int.userData.usure?.laver();dire('Comme neuf !');peindreOptions()};opts.append(b)}titre('🎨 Apparence')}
   if(moteurMort(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='gmoteur';b.append('🔧 Réparer le moteur',s);s.textContent='Il a sauté';b.onclick=()=>{reparerMoteur(cle);dire('🔧 Moteur neuf !');peindreOptions()};opts.append(b)}
-  for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(k_==='ch'&&!chenillable(cle)||autoSeul&&!complet&&!(k_==='c'&&cle!=='quad')||glisse&&!['gm','rf','c','v','n','h','m','x'].includes(k_)||k_==='gm'&&/^moto/.test(cle)||k_==='rf'&&/^(moto|quad|vtt|cote|motoneige|skidoo)/.test(cle))continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.className=v?'on':'';
+  for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(k_==='sn'&&!aSnorkel(cle)||k_==='ch'&&!chenillable(cle)||autoSeul&&!complet&&!(k_==='c'&&cle!=='quad')||glisse&&!['gm','rf','c','v','n','h','m','x'].includes(k_)||k_==='gm'&&/^moto/.test(cle)||k_==='rf'&&/^(moto|quad|vtt|cote|motoneige|skidoo)/.test(cle))continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.className=v?'on':'';
    b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];if(k_==='c')delete r.pc;partout();peindreOptions();sauver()};opts.append(b)}
   const nb=n=>n.toLocaleString('fr-CA'),t=document.createElement('div');t.id='gbourse';t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=estPatron()?'🏆 Performance · administrateur : tout est à toi':'🏆 Performance · tu as '+nb(solde())+' points';opts.append(t);
   for(const k_ in PIECES){if(PIECES[k_].gros&&!complet)continue;const P=PIECES[k_],n=niveau(cle,k_),p_=prix(cle,k_),b=document.createElement('button'),s=document.createElement('small');b.append(P.nom+(n?' '+'I'.repeat(n):''),s);b.dataset.piece=k_;b.className=n?'on':'';s.textContent=p_===null?'Au maximum':(P.turbo&&!niveau(cle,'t')?'Il faut un turbo avant · ':'')+P.effet+(p_?' · '+nb(p_)+' points':'');b.disabled=p_===null||!!P.turbo&&!niveau(cle,'t');if(p_!==null&&solde()<p_)b.style.opacity=.6;

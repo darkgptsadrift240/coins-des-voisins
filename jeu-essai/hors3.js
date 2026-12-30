@@ -1,17 +1,19 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612301502';
-import {hauteur,REL,trailA,raidir} from './relief.js?v=2612301502';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612301502';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2612301502';
-import {profond,courantDoux,PASSE} from './gue.js?v=2612301502';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612301518';
+import {hauteur,REL,trailA,raidir} from './relief.js?v=2612301518';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612301518';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2612301518';
+import {profond,courantDoux,PASSE} from './gue.js?v=2612301518';
+import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612301518';
+import {reglages} from './autos.js?v=2612301518';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
  let rug=0,roches=[],passe=0,auto=null,I=null,cle='',dernier=null,tR=0,colle=0,colleDit=0,envers=0,T=0,vueR=null,larg=null,sens=0,tBr=0,elan=0,tir=null,sautMax=0,leve=0,tEff=0,vx=0,bain=false,noyT=0,noye=false,secT=0,creuxDit=-9,prof_=0,vole_=false;const E4=new THREE.Matrix4(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),O={};
  /* les p’tites bosses que le laser voit pas : racines, mottes, pierres */const bosses=(x,z)=>rug*(Math.sin(x*2.13+z*1.31)*Math.sin(z*2.71-x*.93)*.62+Math.sin(x*5.3+z*1.7)*Math.sin(z*4.6-x*2.2)*.38);
  function haut(x,z){let h=hauteur(x,z)+(rug?bosses(x,z):0);if(bain&&!(vole_&&!noye))h-=profond(x,z);for(const r of roches){const a=(x-r.x)/r.r,b=(z-r.z)/r.r,q=1-a*a-b*b;if(q>0){const y=r.y+r.h*Math.sqrt(q);if(y>h)h=y}}return h}
- /* des roches rondes au fond ; l’eau porte un peu la machine : ça mord moins, pis ça retient en masse */const dansLEau=(s,x,z,e)=>{const d=bain?profond(x,z):0;s.t='eau';s.mu=.54*(1-.42*doux(.40,.95,d));s.K=.14;s.mou=.02;s.cr=.04;s.eau=bain?bo(.12+d*1.7,0,1.55):bo(-e*.34,0,1);s.rug=.05;return s};
+ /* des roches rondes au fond ; l’eau porte un peu la machine : ça mord moins, pis ça retient en masse */const dansLEau=(s,x,z,e)=>{const d=bain?profond(x,z):0;s.t='eau';s.mu=.54*(1-.38*doux(.40,.95,d)-.22*doux(.9,1.8,d));s.K=.14;s.mou=.02;s.cr=.04;s.eau=bain?bo(.12+d*1.7,0,1.55)+.35*doux(.9,1.7,d):bo(-e*.34,0,1);s.rug=.05;return s};
  function sol(x,z,s,o){const hiver=SAISON.value<.5,m=k.mou(k.RX+x,z),pl=k.pluie?.()||0,cap=capable(cle);s.eau=0;s.neige=0;s.glace=0;s.nettoie=0;s.creuse=1;s.chute=.10;s.rug=0;
   if(m<.01){/* la rue, une entrée, un pont */s.t='dur';if(hiver){s.mu=.50;s.K=.12;s.mou=.012;s.cr=.02;s.neige=1}else{s.mu=.94-.20*Math.min(1,pl);s.K=.07;s.mou=0;s.cr=.013}return s}
   const tr=trailA(x,z),dans=tr&&tr.d<1.15,e=eauA(x,z);
@@ -42,8 +44,8 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
  const pres=(x,z)=>{roches.length=0;bain=eauA(x,z)<7;for(const o of k.troncs(x,z,5.5))if(o.h!==undefined&&o.h<=passe&&o.h>.02)roches.push({x:o.x,z:o.z,r:o.r*1.02,h:o.h,y:hauteur(o.x,o.z)})};
  /* ---- une image ---- e : {dt, gaz, frein, recul, main, dir, direct, D (profil), sup, coupe, tire, trac, aide, v (la vitesse que le jeu connaît), lat, bas…} ; rend la place voulue */
  /* l’eau : plus c’est creux plus le courant pousse, pis passé la prise d’air le moteur noie. Le winch, lui, marche à batterie */
- function mouiller(x,z,c,dt,e){const s_=sorteDe(cle);prof_=bain?profond(x+Math.sin(c)*M.L*.35,z+Math.cos(c)*M.L*.35):0;const li=PASSE(cle),V=Math.abs(M.etat.v);/* une motoneige lancée glisse par-dessus */const vole=s_==='neige'&&V>(vole_?2.6:4.2)&&!noye;vole_=vole;if(prof_>.12&&!vole){const q=courantDoux(x,z),f=Math.min(.9,prof_)*(.55+.9*q[2])*dt;M.pousser(q[0]*f*1.5,0,q[1]*f*1.5)}
-  if(prof_>li&&!vole){noyT+=dt*(1+(prof_-li)*4);secT=0;if(!noye&&T-creuxDit>7&&noyT>.15){creuxDit=T;k.dire('🌊 C’est creux ! Recule, ou garde ton gaz pis sors de là',2600)}if(!noye&&noyT>2.6){noye=true;k.dire('🌊 L’eau est rentrée dans le moteur : il est noyé. Le winch 🪝 marche encore, lui. Sinon « Me remettre ».',5600);k.noye?.(true)}}else{noyT=Math.max(0,noyT-dt*.8);if(noye){if(prof_<li*.62)secT+=dt;if(secT>2.2){noye=false;noyT=0;k.dire('💨 L’eau est sortie du moteur. Y repart !',2600);k.noye?.(false)}}}
+ function mouiller(x,z,c,dt,e){const s_=sorteDe(cle);{/* la hauteur de l’eau sur la machine, au moteur : ses roues calent dans le fond, pis elle pique du nez */const ex=x+Math.sin(c)*M.L*.35,ez=z+Math.cos(c)*M.L*.35,q=bain?profond(ex,ez):0;prof_=q>.02?bo(hauteur(ex,ez)-((O.y??hauteur(x,z)-q)+(M.etat.pente||0)*M.L*.35),0,q+.5):0}const tuba=aSnorkel(cle)&&reglages[cle]?.sn!==1,li=tuba?hautSnorkel(cle)+(I.getObjectByName('caisse')?.position.y||0):aSnorkel(cle)?hautPrise(cle):PASSE(cle),V=Math.abs(M.etat.v);/* une motoneige lancée glisse par-dessus */const vole=s_==='neige'&&V>(vole_?2.6:4.2)&&!noye;vole_=vole;if(prof_>.12&&!vole){const q=courantDoux(x,z),f=Math.min(.9,prof_)*(.55+.9*q[2])*dt;M.pousser(q[0]*f*1.5,0,q[1]*f*1.5)}
+  if(prof_>li&&!vole){noyT+=dt*(tuba?2.2:1.2)*(1+(prof_-li)*4);secT=0;if(!noye&&T-creuxDit>7&&noyT>.15){creuxDit=T;k.dire('🌊 C’est creux ! Recule, ou garde ton gaz pis sors de là',2600)}if(!noye&&noyT>2.6){noye=true;k.dire(tuba?'🌊 L’eau passe par-dessus le snorkel : le moteur a calé. Le winch 🪝 marche encore, lui. Sinon « Me remettre ».':'🌊 L’eau est rentrée dans la prise d’air : le moteur a calé. Le winch 🪝 marche encore, lui. Sinon « Me remettre ».',5600);k.noye?.(true)}}else{noyT=Math.max(0,noyT-dt*.8);if(noye){if(prof_<li*.62)secT+=dt;if(secT>2.2){noye=false;noyT=0;k.dire('💨 L’eau est sortie du moteur. Y repart !',2600);k.noye?.(false)}}}
   if(noye){e.gaz=0;e.recul=0}}
  function conduire(g,dim,e){prendre(g,dim,e.D);const x=g.position.x-k.RX,z=g.position.z,c=g.rotation.y,dt=e.dt;T+=dt;REL.passe=passe;
   if(!dernier||Math.hypot(x-dernier.x,z-dernier.z)>.35){noye=false;noyT=0}if(!dernier||Math.hypot(x-dernier.x,z-dernier.z)>.35||Math.abs(Math.atan2(Math.sin(c-dernier.c),Math.cos(c-dernier.c)))>.5){rug=0;pres(x,z);M.poser(x,z,c,e.v||0);dernier={x,z,c,v:e.v||0,l:0}}
