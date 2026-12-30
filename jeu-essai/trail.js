@@ -2,8 +2,8 @@
    châssis, essieux rigides qui se tordent pour vrai, ressorts, gros pneus à crampons. Sortent dans le même format que les autres chars : portes, capot, intérieur, peinture, tout marche pareil. */
 import * as THREE from 'three';
 import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MOTOS,batirMoto} from './motoneige.js?v=2612291920';
-import {TROIS,batirTrois} from './troisroues.js?v=2612291920';
+import {MOTOS,batirMoto} from './motoneige.js?v=2612291938';
+import {TROIS,batirTrois} from './troisroues.js?v=2612291938';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 /* ---------- la palette : une seule p’tite image pour toutes les pièces ---------- */
 const P_={plast:['#1b1c1f',.78,.05],cadre:['#17181a',.62,.45],acier:['#26282c',.42,.75],gris:['#6e747b',.48,.55],alu:['#c3c8ce',.30,.92],chrome:['#e8ebef',.10,1],pneu:['#1c1d1e',.92,0],creux:['#0b0c0d',.95,0],jnoir:['#1f2226',.34,.65],verre:['#dbe3ea',.07,.62],rouge:['#a80f12',.18,.1],ambre:['#e87c10',.20,.1],toile:['#24221f',.96,0],jerri:['#b3241c',.45,.15],cable:['#9aa0a6',.40,.8],jaune:['#e6b412',.38,.35],bois:['#6b4a2c',.85,0],bronze:['#8c6a34',.32,.85],clair:['#cfd3d6',.55,.05],orange:['#e2560f',.40,.2],bleu:['#1f5fb4',.40,.3],fond:['#3a3d41',.70,.2],rouille:['#6a3d22',.92,.25]},CLES=Object.keys(P_);
