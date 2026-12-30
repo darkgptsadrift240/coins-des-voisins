@@ -1,7 +1,7 @@
 /* Se déplacer comme dans un vrai jeu : manette ronde sous le pouce (par rapport à la caméra), départs en douceur,
    pis « touche où tu veux aller » avec un chemin qui contourne les murs. */
 import * as THREE from 'three';
-import {cadence} from './marche.js?v=2612300456';
+import {cadence} from './marche.js?v=2612300712';
 
 export function deplacement(k){
 const {persos,mode,marche,libre,scenes,court}=k;

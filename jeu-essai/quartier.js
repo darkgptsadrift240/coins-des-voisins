@@ -1,9 +1,9 @@
 /* « Ma rue » : le vrai coin (la rue, les maisons, le relief), cuit d'avance dans q/. Chargé seulement quand on y va. */
-import {deplier} from './scenebin.js?v=2612300456';
+import {deplier} from './scenebin.js?v=2612300712';
 import * as THREE from 'three';
-import {foret} from './foret.js?v=2612300456';
-import {preciser,preciserEte,ligne} from './solrue.js?v=2612300456';
-import {SAISON} from './terrain.js?v=2612300456';
+import {foret} from './foret.js?v=2612300712';
+import {preciser,preciserEte,ligne} from './solrue.js?v=2612300712';
+import {SAISON} from './terrain.js?v=2612300712';
 /* hors de l’hiver, la même rue sans sa neige : on ôte tout ce qui est de la couleur exacte de la neige (les bancs, les galettes sur les toits), pis le champ au loin reverdit */
 const ETE=SAISON.value>.5,NEIGE=(C,i)=>{const r=C[i*3],g=C[i*3+1],b=C[i*3+2];return r===238&&(g===242&&b===248||g===243&&b===250)||r===233&&g===238&&b===246},CHAMP=[null,[.150,.155,.060],[.085,.130,.040],[.165,.120,.045]][Math.round(SAISON.value)];
 /* le milieu de la côte, pis de la rue d’en bas */

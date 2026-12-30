@@ -1,25 +1,25 @@
 /* Le gros garage : une vraie salle où on entre à pied (ou en char). Tous les véhicules sont stationnés dedans, à leur place.
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612300456';
-import {editeur} from './livree.js?v=2612300456';
+import {tissu} from './housse.js?v=2612300712';
+import {editeur} from './livree.js?v=2612300712';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612300456';
-import {objet} from './proches.js?v=2612300456';
-import {matieres} from './lueur.js?v=2612300456';
-import {vitre,placer} from './regard.js?v=2612300456';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612300456';
-import {pieces,mettrePieces} from './bourse.js?v=2612300456';
-import {atelier as formes} from './trail.js?v=2612300456';
-import {coque} from './motoneige.js?v=2612300456';
-import {brasier} from './brasier.js?v=2612300456';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612300456';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612300456';
-import {chemin,conducteur} from './valet.js?v=2612300456';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612300456';
-import {PALETTE} from './atelier.js?v=2612300456';
-import {OX} from './quartier.js?v=2612300456';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612300456';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612300712';
+import {objet} from './proches.js?v=2612300712';
+import {matieres} from './lueur.js?v=2612300712';
+import {vitre,placer} from './regard.js?v=2612300712';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612300712';
+import {pieces,mettrePieces} from './bourse.js?v=2612300712';
+import {atelier as formes} from './trail.js?v=2612300712';
+import {coque} from './motoneige.js?v=2612300712';
+import {brasier} from './brasier.js?v=2612300712';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612300712';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612300712';
+import {chemin,conducteur} from './valet.js?v=2612300712';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612300712';
+import {PALETTE} from './atelier.js?v=2612300712';
+import {OX} from './quartier.js?v=2612300712';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612300712';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,W=36,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,PI_=2.95,XI=8.3/* les îlots */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;

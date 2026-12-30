@@ -1,14 +1,14 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
-import {ORN,ORN_GL} from './ornieres.js?v=2612300456';
+import {ORN,ORN_GL} from './ornieres.js?v=2612300712';
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2612300456';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2612300456';
-import {PHARE,PHARE_GL} from './phare.js?v=2612300456';
-import {neigeMat,tex} from './sol.js?v=2612300456';
-import {pits} from './donnees.js?v=2612300456';
-import {ondes} from './nature.js?v=2612300456';
-import {avantImage} from './clarte.js?v=2612300456';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2612300712';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2612300712';
+import {PHARE,PHARE_GL} from './phare.js?v=2612300712';
+import {neigeMat,tex} from './sol.js?v=2612300712';
+import {pits} from './donnees.js?v=2612300712';
+import {ondes} from './nature.js?v=2612300712';
+import {avantImage} from './clarte.js?v=2612300712';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{if(v===null)v=localStorage.getItem('chezmoi_saison');/* la toute première fois : l’été, pour que la bouette revole */if(v===null&&!localStorage.getItem('chezmoi1')&&!navigator.webdriver){v='2';localStorage.setItem('chezmoi_saison','2')}}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute, 4 bouette, 5 chemin de roches */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp','m/sol/boue.webp','m/sol/chemin.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -22,7 +22,8 @@ export const tondu=(x,z)=>NA.d?(lu(1,x,z)-128)/2:99;/* hauteur du bois, en mètr
 /* les sablières : peintes dans le quatrième canal, une fois au chargement */const sable=(x,z)=>NA.d?lu(3,x,z)/255:0;export {sable};
 function peindreSable(D){const N=NA,d=N.d;for(let i=3;i<d.length;i+=4)d[i]=0;/* canal 3 : le sable ; canal 1 : le gazon tondu (cimetière, camping, terrains de sport) */for(const[q,ca]of[...pits(D).map(q=>[q,3]),...D.places.filter(q=>/^(cimetiere|camping|soccer|baseball|jeux|basketball|skateboard|tennis|pickleball)$/.test(q.s)&&q.p.length>2).map(q=>[q,1])]){const P=q.p.map(p=>[(p[0]-N.x0)/N.pas,(p[1]-N.z0)/N.pas]),a=Math.max(0,Math.floor(Math.min(...P.map(p=>p[0])))-1),b=Math.min(N.W-1,Math.ceil(Math.max(...P.map(p=>p[0])))+1),c=Math.max(0,Math.floor(Math.min(...P.map(p=>p[1])))-1),e=Math.min(N.H-1,Math.ceil(Math.max(...P.map(p=>p[1])))+1);if(b<=a||e<=c)continue;const k=document.createElement('canvas');k.width=b-a;k.height=e-c;const g=k.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0]-a,p[1]-c):g.moveTo(p[0]-a,p[1]-c));g.fill();const m=g.getImageData(0,0,b-a,e-c).data;for(let j=0;j<e-c;j++)for(let i=0;i<b-a;i++){const v=m[(j*(b-a)+i)*4+3];if(v){const o=((j+c)*N.W+i+a)*4;d[o+ca]=ca===3?v:Math.max(d[o+1],128+v/2)}}}}
 export const boisPixel=(i,j)=>i<0||j<0||i>=NA.W||j>=NA.H?0:NA.d[(j*NA.W+i)*4+2]/8;export const nature=()=>NA;
-export async function lireNature(D){if(NA.d)return;const[W,H,x0,z0,pas]=D.nature;Object.assign(NA,{W,H,x0,z0,pas});const[d,c,so]=await Promise.all([lireImage('q/nature.webp?n=2',W,H),lireImage('q/courant.png',W,H),lireImage('q/sols.webp?n=4',W,H).catch(()=>null)]);NA.d=d;NA.c=c;/* le vrai sol, partout : 0 = roc, 120 = terre à roches, 240 = sable (dans la transparence du courant) */for(let i=0;i<d.length;i+=4)c[i+3]=so?Math.min(240,so[i+1]):120;peindreSable(D);/* sous la ligne d’Hydro : le vrai sol du secteur (SIGÉOM) */if(so)for(let i=0;i<d.length;i+=4){if(so[i]>d[i+3])d[i+3]=so[i];/* la plage du lac à Monette : pas d’arbres dans le sable */if(so[i+1]>245)d[i+2]=0}
+/* dans le sable de la plage (la case, ou celle d’à côté) */export const plage=(x,z)=>{if(!NA.pl)return false;const i=Math.floor((x-NA.x0)/NA.pas),j=Math.floor((z-NA.z0)/NA.pas);return NA.pl.has(j*NA.W+i)};
+export async function lireNature(D){if(NA.d)return;const[W,H,x0,z0,pas]=D.nature;Object.assign(NA,{W,H,x0,z0,pas});const[d,c,so]=await Promise.all([lireImage('q/nature.webp?n=2',W,H),lireImage('q/courant.png',W,H),lireImage('q/sols.webp?n=4',W,H).catch(()=>null)]);NA.d=d;NA.c=c;/* le vrai sol, partout : 0 = roc, 120 = terre à roches, 240 = sable (dans la transparence du courant) */for(let i=0;i<d.length;i+=4)c[i+3]=so?Math.min(240,so[i+1]):120;peindreSable(D);/* sous la ligne d’Hydro : le vrai sol du secteur (SIGÉOM) */if(so)for(let i=0;i<d.length;i+=4){if(so[i]>d[i+3])d[i+3]=so[i];/* la plage du lac à Monette : pas d’arbres dans le sable */if(so[i+1]>245){d[i+2]=0;(NA.pl||(NA.pl=new Set)).add(i/4)}}
  const t=(a,mip)=>{const q=new THREE.DataTexture(new Uint8Array(a.buffer),W,H,THREE.RGBAFormat);q.magFilter=THREE.LinearFilter;q.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;q.generateMipmaps=mip;q.anisotropy=4;q.needsUpdate=true;return q};NA.t=t(d,false);NA.tc=t(c,false)}
 /* le courant : [sens x, sens z, rapides 0-1] */export const courant=(x,z)=>{const N=NA;if(!N.c)return[0,1,0];const i=Math.max(0,Math.min(N.W-1,Math.round((x-N.x0)/N.pas-.5))),j=Math.max(0,Math.min(N.H-1,Math.round((z-N.z0)/N.pas-.5))),k=(j*N.W+i)*4;return[N.c[k]/124-1,N.c[k+1]/124-1,N.c[k+2]/240]};
 /* la forêt vue d’en haut : des têtes d’arbres une par une (128 m au carreau). rouge-vert = la pente de la tête, bleu = quel arbre c’est, alpha = le creux noir entre les têtes. Fait ici, pas une photo */
