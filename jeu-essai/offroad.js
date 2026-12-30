@@ -1,12 +1,12 @@
 /* Le chemin des poteaux : de Sainte-Brigitte à Beauport par la ligne électrique. Du relief pour vrai, de la bouette, un gué, un p’tit pont, une côte à pic, des roches, pis un winch pour s’en sortir. Tout est inventé pis fait maison. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612292346';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612300012';
 import * as THREE from 'three';
-import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612292346';
-import {soudeur,deuxCotes} from './souder.js?v=2612292346';
-import {personne} from './foule.js?v=2612292346';
-import {tordre} from './autos.js?v=2612292346';
-import {APTITUDE} from './trail.js?v=2612292346';
-import {petite,aPetite} from './horsroute.js?v=2612292346';
+import {voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612300012';
+import {soudeur,deuxCotes} from './souder.js?v=2612300012';
+import {personne} from './foule.js?v=2612300012';
+import {tordre} from './autos.js?v=2612300012';
+import {APTITUDE} from './trail.js?v=2612300012';
+import {petite,aPetite} from './horsroute.js?v=2612300012';
 export const TX=13200;export const surTrail=x=>x>=11400&&x<15000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const FIN=930,LARG=33,ZG=318,CLE='chezmoi_trail';
@@ -121,7 +121,7 @@ function effet_(v,e,dt){const x=e.x-TX,z=e.z,s=Math.sin(e.cap),c=Math.cos(e.cap)
  /* la bouette : ça freine, ça patine, pis si t’arrêtes dedans tu cales */if(m>.05){v*=Math.exp(-m*cr*(3.0-2.15*tt)*dt);/* arrêté dedans, ça fait ventouse */const suce=cr>.5&&Math.abs(v)<1.1?.46*cr:0;if(e.a)v-=e.a*2.1*dt*m*Math.min(1,cr*(1.28-.62*tt)+suce);const sens=e.a?1:e.r?-1:0;if(sens&&derSens&&sens!==derSens&&pogne>.1)pogne=Math.max(0,pogne-.16*(.6+tt));if(sens)derSens=sens;if(sens&&Math.abs(v)<1.5&&m>.4)pogne+=dt*cr*(1.05-.62*tt);else pogne=Math.max(0,pogne-dt*.35);if(pogne>=1&&!colle){colle=true;dire('🟤 T’es pogné ben dur ! Sors le winch 🪝',5000)}}else{pogne=Math.max(0,pogne-dt*.8);if(m<.02)colle=false}
  if(colle){roue+=dt;return 0}
  if(eauP>.05)v*=Math.exp(-eauP*(1.5-.5*tt)*dt);/* hors du sentier, ça brasse */if(dtr(x,z)>3.2&&!ob)v*=Math.exp(-.30*Math.max(.1,1.5-tt)*dt);
- const mx=(dtr(x,z)<3.2?1:.7)*(tt>.7?11.5:9);/* la bouette colle, l’eau la décolle */if(Math.abs(v)>.8||colle){const U=k.char.objet()?.userData.int?.userData.usure;if(m>.1)U?.embouer?.(dt*m*(.075+.028*Math.min(6,Math.abs(v))));else if(eauP>.12)U?.embouer?.(-dt*.10)}if(v>mx)v=Math.max(mx,v-6*dt);if(Math.abs(v)<.12&&!e.a&&!e.r&&Math.abs(p)<.34)v=0;return v}
+ const sel=/^(quad|vtt)/.test(e.cle),mx=sel?(dtr(x,z)<3.2?1:.82)*(/sport|course/.test(e.cle)?18.5:15.3):(dtr(x,z)<3.2?1:.7)*(tt>.7?11.5:9);/* la bouette colle, l’eau la décolle */if(Math.abs(v)>.8||colle){const U=k.char.objet()?.userData.int?.userData.usure;if(m>.1)U?.embouer?.(dt*m*(.075+.028*Math.min(6,Math.abs(v))));else if(eauP>.12)U?.embouer?.(-dt*.10)}if(v>mx)v=Math.max(mx,v-6*dt);if(Math.abs(v)<.12&&!e.a&&!e.r&&Math.abs(p)<.34)v=0;return v}
 /* la caisse suit le terrain, sur ses ressorts */
 function poser(auto,dim,dt,roulis,v){const I=auto.userData.int;if(!I)return;const x=auto.position.x-TX,z=auto.position.z,s=Math.sin(auto.rotation.y),c=Math.cos(auto.rotation.y),[w,l]=dim,h0=hauteur(x,z),h=(a,b)=>hauteur(x+a*w*.78*c+b*l*.66*s,z-a*w*.78*s+b*l*.66*c)-h0,hg=h(1,1),hd=h(-1,1),ag=h(1,-1),ad=h(-1,-1),av=(hg+hd)/2,ar=(ag+ad)/2,G_=(hg+ag)/2,D=(hd+ad)/2,u=Math.min(1,dt*9);
  /* la hauteur se suit pour vrai, même quand le milieu du char passe par-dessus une bûche */if(hp!==null&&Math.abs(hp-h0)<1.3)lev+=hp-h0;hp=h0;const vise=(av+ar)/2+(colle?-.12*pogne:0);vy+=((vise-lev)*150-vy*15)*Math.min(.04,dt);lev+=vy*Math.min(.04,dt);if(Math.abs(lev-vise)>.30)lev=vise+Math.sign(lev-vise)*.30;tang+=(-Math.atan2(av-ar,l*1.32)-tang)*u;roul+=(Math.atan2(G_-D,w*1.56)+roulis-roul)*u;const br=colle&&(roue%1<.99)?Math.sin(T*43)*.007:0;I.position.y=lev;I.rotation.x=tang;I.rotation.z=roul+br;tordre(I,[hg,hd,ag,ad],w*.78,l*.66,dt)}
@@ -139,7 +139,7 @@ function gicler(x,y,z,n,f,cap,eau){const u=boues.userData,p=boues.geometry.attri
 /* ce que les roues arrachent : de la garnotte dans le chemin, du gazon pis de la terre à côté, de la bouette dans la bouette. Jamais de boucane blanche dans le bois. */
 function giclure(X,z,f,cap){const x=X-TX;if(!boues||!la)return false;const[m]=boue(x,z),eau=!surPont(x,z)&&Math.abs(z-ZG)<=24&&EAUG-hauteur(x,z)>.08,q=eau?true:m>.12?null:dtr(x,z)<2.6?'g':'h';if(Math.random()<.35+.6*f)gicler(x,hauteur(x,z)+(eau?.1:0),z,q===null?8:6,.45+.75*f,cap,q);if(q===null){const U=k.char.objet()?.userData.int?.userData.usure;U?.embouer?.(.004*f)}return true}
 function voler(dt){const u=boues.userData,p=boues.geometry.attributes.position;for(let i=0;i<u.n;i++){if(u.t[i]<=0)continue;u.t[i]-=dt;u.v[i*3+1]-=9.8*dt;const x=p.getX(i)+u.v[i*3]*dt,y=p.getY(i)+u.v[i*3+1]*dt,z=p.getZ(i)+u.v[i*3+2]*dt;if(u.t[i]<=0||y<sol0(x,z)-.05){u.t[i]=0;p.setY(i,-900);continue}p.setXYZ(i,x,y,z)}p.needsUpdate=true}
-return{get pris(){return patine>0||ventre>.05||assis>0||colle},basculer:()=>bL.click(),giclure,actionW:()=>{if(!bW.hidden)bW.click()},lignes:LIGNES,get ventre(){return ventre},charger,pret:()=>!!G&&!!ciel,entrer,choisirMoment,effet,poser,garer,get etat(){return{...etat,pogne,colle,winch:!!winch,course}},gars:()=>gars,treuil,aider,DEPART:()=>({x:TX+axe(8),z:8,cap:Math.atan2(deriv(8),1)}),
+return{get pris(){return patine>0||ventre>.05||assis>0||colle},basculer:()=>bL.click(),giclure,/* un coup de clutch : ça décolle de la bouette pis de la roche, un coup à la fois */coup(f){patine=Math.max(patine,.35*f);assis=0;if(colle||pogne>.1){pogne=Math.max(0,pogne-.26*f);if(colle&&pogne<.62){colle=false;dire('🦶 T’es sorti, bon coup de clutch !',2200)}}},actionW:()=>{if(!bW.hidden)bW.click()},lignes:LIGNES,get ventre(){return ventre},charger,pret:()=>!!G&&!!ciel,entrer,choisirMoment,effet,poser,garer,get etat(){return{...etat,pogne,colle,winch:!!winch,course}},gars:()=>gars,treuil,aider,DEPART:()=>({x:TX+axe(8),z:8,cap:Math.atan2(deriv(8),1)}),
  hauteur:(x,z)=>hauteur(x-TX,z),sol:()=>G?-G.position.y:0,portee:z=>{const w=lisse(700,880,z);return[mix(70,420,w),230*Math.pow(18,w)]},
  permis(x,z,r=.3){x-=TX;/* les côtes de chaque bord se montent : le bord du terrain est loin dans le bois */if(z<-8||z>964||Math.abs(x)>(Math.abs(z-ZG)<27?70:96))return false;for(const[a,b,q]of autourA(x,z)){const dx=x-a,dz=z-b,s=(q||.35)+r;if(dx*dx+dz*dz<s*s)return false}if(Math.hypot(x+13,z-22)<3.6)return false;for(let zz=40+94*Math.round((z-40)/94),i=0;i<1;i++)if(Math.abs(x-22)<3&&Math.abs(z-zz)<3)return false;if(gars?.a&&gars.etat<2&&Math.hypot(x-gars.a.obj.position.x,z-gars.a.obj.position.z)<1.5+r)return false;return true},
  depart(){hp=null;lig=null;petite.on=false;course={t:0,go:false,fini:false,b:0};pogne=0;colle=false;lacherW();tang=roul=lev=vy=0},

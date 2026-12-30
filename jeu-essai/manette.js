@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2612292346';
-import {manetteDirecte} from './hid.js?v=2612292346';
+import {boutonBoite} from './boite.js?v=2612300012';
+import {manetteDirecte} from './hid.js?v=2612300012';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -9,7 +9,7 @@ const ACTIONS=[['a','Avancer / gaz','KeyW',12],['r','Reculer / frein','KeyS',13]
  ['courir','Courir','ShiftLeft',7],['sauter','Sauter (à pied)','',2],['porte','Cogner / embarquer','KeyE',0],['coucou','Coucou','KeyC',1],['tel','Téléphone','KeyT',11],['dodo','Me coucher','KeyN',-1],
  ['chien','Appeler le chien','KeyF',4],['vue','Changer de vue','KeyV',5],['menu','Menu','KeyM',9],['promener','Me promener / aménager','KeyP',8],['frein','Frein à main en char, sauter à pied','Space',-1],['vitp','Vitesse +','KeyX',-1],['vitm','Vitesse −','KeyZ',-1],['feux','Phares','KeyL',-1],['flash','Flasher les phares','KeyK',-1],['arriere','Regarder en arrière','KeyB',-1],['route','Me remettre sur la route','KeyR',-1],['nitro','Nitro (si ton char en a)','KeyQ',-1],['petite','P’tite vitesse (4x4)','KeyG',-1],['winch','Winch (4x4)','KeyU',-1]];
 /* en char : [clé, nom, réglage de départ] ; b = bouton, a = axe avec son sens */
-const CHAR=[['gauche','Tourner à gauche','a0-'],['droite','Tourner à droite','a0+'],['gaz','Gaz','b7'],['frein','Frein et recul','b6'],['main','Frein à main','b0'],['vitp','Vitesse +','b5'],['vitm','Vitesse −','b4'],['vue','Changer de vue','b3'],['arriere','Regarder en arrière','b1'],['flash','Flasher les phares','b2'],['feux','Phares','b12'],['porte','Débarquer','b13'],['menu','Menu','b9'],['nitro','Nitro','b10']];
+const CHAR=[['gauche','Tourner à gauche','a0-'],['droite','Tourner à droite','a0+'],['gaz','Gaz','b7'],['frein','Frein et recul','b6'],['main','Frein à main','b0'],['vitp','Vitesse +','b5'],['vitm','Vitesse −','b4'],['vue','Changer de vue','b3'],['arriere','Regarder en arrière','b1'],['flash','Flasher les phares','b2'],['feux','Phares','b12'],['porte','Débarquer','b13'],['menu','Menu','b9'],['nitro','Nitro','b10'],['clutch','Clutch (en manuelle)','b11']];
 const FLECHES={ArrowUp:'a',ArrowDown:'r',ArrowLeft:'g',ArrowRight:'d'};
 const BOUTONS=['✕ / A','○ / B','□ / X','△ / Y','L1 / LB','R1 / RB','L2 / LT','R2 / RT','Select','Start','L3','R3','Croix ↑','Croix ↓','Croix ←','Croix →','PS / Accueil'];
 const CLE='chezmoi-controles';let choix;
@@ -33,7 +33,7 @@ const choixEcran=()=>[...document.querySelectorAll('#ract button,#vact button,#t
 const fermeture=()=>{const P=panneau();if(!P)return false;const f=[...P.querySelectorAll('button')].filter(voit).find(b=>/^(✕|×|fermer|retour|annuler|laisse faire|me lever)/i.test(b.textContent.replace(/^[^\p{L}✕×]+/u,'').trim()));if(f)f.click();else if(P.id==='plus')menu.fermer();else return false;return true};
 {const c=document.createElement('style');c.textContent='body.physique #ract{counter-reset:touche}body.physique #ract button::before{counter-increment:touche;content:counter(touche);display:inline-block;min-width:1.25em;margin-right:7px;padding:1px 3px;border-radius:5px;background:#ffb43b;color:#1a1206;font-size:.78em;font-weight:900;text-align:center;line-height:1.35}#aide[hidden]{display:none!important}#aide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;background:#0f1726f7;border:1px solid #ffffff30;border-radius:16px;padding:16px 18px;color:#eef3ff;font-size:14px}#aide h3{margin:0 0 10px;font-size:18px}#aide .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px 18px}#aide .g div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff14;padding:4px 0}#aide kbd{background:#ffffff1c;border-radius:6px;padding:2px 8px;font:700 13px system-ui,sans-serif;white-space:nowrap}#aide button{margin-top:12px}';document.head.append(c)}
 const aide=document.createElement('div');aide.id='aide';aide.hidden=true;document.body.append(aide);
-function montrerAide(){if(!aide.hidden){aide.hidden=true;return}const n=c=>nomTouche(choix.touche[c]||'')||'—',L=[['Bouger','Flèches ou '+['a','g','r','d'].map(n).join(' ')],['Courir',n('courir')],['Boutons à l’écran','1 à 9'],['Le premier bouton, embarquer, cogner',n('porte')],['Changer de vue',n('vue')],['Regarder autour','Souris'],['Monter, baisser la vue','PageUp PageDown'],['Coucou',n('coucou')],['Mon animal',n('chien')],['Téléphone',n('tel')],['Menu',n('menu')],['Fermer un panneau','Échap'],['Frein à main en char, sauter à pied',n('frein')],['Vitesse + et −',n('vitp')+' '+n('vitm')],['Phares, flasher',n('feux')+' '+n('flash')],['Regarder en arrière',n('arriere')],['Me remettre sur la route',n('route')],['Nitro, si ton char en a',n('nitro')],['4x4 : p’tite vitesse, winch',n('petite')+' '+n('winch')]];aide.textContent='';const h=document.createElement('h3');h.textContent='⌨️ Les commandes';const g=document.createElement('div');g.className='g';for(const[a,b]of L){const d=document.createElement('div'),s=document.createElement('span'),q=document.createElement('kbd');s.textContent=a;q.textContent=b;d.append(s,q);g.append(d)}const f=document.createElement('button');f.textContent='Fermer';f.onclick=()=>{aide.hidden=true};aide.append(h,g,f);aide.hidden=false}
+function montrerAide(){if(!aide.hidden){aide.hidden=true;return}const n=c=>nomTouche(choix.touche[c]||'')||'—',L=[['Bouger','Flèches ou '+['a','g','r','d'].map(n).join(' ')],['Courir',n('courir')],['Boutons à l’écran','1 à 9'],['Le premier bouton, embarquer, cogner',n('porte')],['Changer de vue',n('vue')],['Regarder autour','Souris'],['Monter, baisser la vue','PageUp PageDown'],['Coucou',n('coucou')],['Mon animal',n('chien')],['Téléphone',n('tel')],['Menu',n('menu')],['Fermer un panneau','Échap'],['Frein à main en char, sauter à pied',n('frein')],['Vitesse + et −',n('vitp')+' '+n('vitm')],['Phares, flasher',n('feux')+' '+n('flash')],['Regarder en arrière',n('arriere')],['Clutch (boîte manuelle)',n('courir')],['Me remettre sur la route',n('route')],['Nitro, si ton char en a',n('nitro')],['4x4 : p’tite vitesse, winch',n('petite')+' '+n('winch')]];aide.textContent='';const h=document.createElement('h3');h.textContent='⌨️ Les commandes';const g=document.createElement('div');g.className='g';for(const[a,b]of L){const d=document.createElement('div'),s=document.createElement('span'),q=document.createElement('kbd');s.textContent=a;q.textContent=b;d.append(s,q);g.append(d)}const f=document.createElement('button');f.textContent='Fermer';f.onclick=()=>{aide.hidden=true};aide.append(h,g,f);aide.hidden=false}
 /* ---------- clavier ---------- */
 let attente=null,premiere=false;
 const tient=new Map();
@@ -43,6 +43,7 @@ addEventListener('keydown',e=>{
  if(e.target.closest?.('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
  const a=ACTIONS.find(x=>choix.touche[x[0]]===e.code)?.[0]||FLECHES[e.key]||(e.code==='ShiftRight'&&choix.touche.courir==='ShiftLeft'?'courir':null);
  if(!a){doigt(false);const n=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(n&&!e.repeat){const b=choixEcran()[n[1]-1];if(b){e.preventDefault();b.click()}}else if(e.code==='Escape'){if(!aide.hidden)aide.hidden=true;else fermeture()}else if(e.code==='KeyH'&&!e.repeat)montrerAide();return}doigt(false);if(!premiere){premiere=true;try{if(!localStorage.getItem('chezmoi_aide')){localStorage.setItem('chezmoi_aide','1');dire('⌨️ H : voir toutes les commandes',5000)}}catch(e){}}
+ if(a==='courir'&&k.enChar?.()){/* en char, la touche pour courir devient la clutch */touches.clutch=1;tient.set(e.code,'clutch');e.preventDefault();return}
  if(MARCHE.includes(a)){if(marche()){if(a==='frein'&&!e.repeat&&k.pied?.())k.sauter?.();if(a==='frein')document.activeElement?.blur?.();touches[a]=1;tient.set(e.code,a);e.preventDefault()}}
  else if(!e.repeat)FAIRE[a]()});
 addEventListener('keyup',e=>{const a=tient.get(e.code);if(a){touches[a]=0;tient.delete(e.code)}});
@@ -102,7 +103,7 @@ function menus(p,neuf,t){const P=panneau();if(!P){viser(null);direction=null;ret
  return true}
 
 /* ---------- à chaque image ---------- */
-const mettre=(a,v)=>{v=v?1:0;if(v!==(axes[a]||0)){touches[a]=v;axes[a]=v}},lacher=()=>{for(const a of MARCHE)mettre(a,0);if(k.analog)k.analog.x=k.analog.y=0;etat.actif=false;etat.dir=etat.gaz=etat.frein=etat.rx=0;etat.main=etat.arriere=etat.nitro=false};
+const mettre=(a,v)=>{v=v?1:0;if(v!==(axes[a]||0)){touches[a]=v;axes[a]=v}},lacher=()=>{for(const a of MARCHE)mettre(a,0);if(k.analog)k.analog.x=k.analog.y=0;etat.actif=false;etat.dir=etat.gaz=etat.frein=etat.rx=0;etat.main=etat.arriere=etat.nitro=etat.clutch=false};
 let bouge=0;
 function tour(t){requestAnimationFrame(tour);if(k.casque?.())return;/* dans le casque, c’est lui qui bat la mesure */battre(t)}
 function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
@@ -113,11 +114,11 @@ function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.m
  if(menus(p,neuf,t)){lacher();return}
  const enChar=!!k.enChar?.(),jeu=!!k.jeu?.();const z=choix.confort.zone;
  if(enChar){const g=zone(valeur(p,source(p,'gauche')),z),d=zone(valeur(p,source(p,'droite')),z),brut=g-d,cr=bval(p.buttons[14]||0)-bval(p.buttons[15]||0),s=Math.sign(brut)*Math.pow(Math.abs(brut),1.45),dir=Math.max(-1,Math.min(1,(cr&&source(p,'gauche')[0]!=='b'?cr:s*(.65+.35*choix.confort.sens))));
-  etat.dir=dir;etat.gaz=zone(valeur(p,source(p,'gaz')),.05);etat.frein=zone(valeur(p,source(p,'frein')),.05);etat.main=valeur(p,source(p,'main'))>.4;etat.arriere=valeur(p,source(p,'arriere'))>.5;etat.nitro=valeur(p,source(p,'nitro'))>.5;
+  etat.dir=dir;etat.gaz=zone(valeur(p,source(p,'gaz')),.05);etat.frein=zone(valeur(p,source(p,'frein')),.05);etat.main=valeur(p,source(p,'main'))>.4;etat.arriere=valeur(p,source(p,'arriere'))>.5;etat.nitro=valeur(p,source(p,'nitro'))>.5;etat.clutch=valeur(p,source(p,'clutch'))>.5;
   /* la croix du haut pis du bas marche aussi si personne s’en sert */
   const rx=p.mapping==='standard'?p.axes[2]||0:0;etat.rx=Math.abs(rx)>.2?rx:0;
-  if(Math.abs(dir)>.02||etat.gaz>.02||etat.frein>.02||etat.main||etat.rx)bouge=t;etat.actif=t-bouge<4000;for(const a of['a','r','g','d','frein'])mettre(a,0);mettre('arriere',etat.arriere);
-  for(const [a] of CHAR){if(['gauche','droite','gaz','frein','main','arriere','nitro'].includes(a))continue;const v=valeur(p,source(p,a))>.5;if(v&&!avSrc[a])FAIRE[a]?.();avSrc[a]=v}
+  if(Math.abs(dir)>.02||etat.gaz>.02||etat.frein>.02||etat.main||etat.clutch||etat.rx)bouge=t;etat.actif=t-bouge<4000;for(const a of['a','r','g','d','frein'])mettre(a,0);mettre('arriere',etat.arriere);
+  for(const [a] of CHAR){if(['gauche','droite','gaz','frein','main','arriere','nitro','clutch'].includes(a))continue;const v=valeur(p,source(p,a))>.5;if(v&&!avSrc[a])FAIRE[a]?.();avSrc[a]=v}
   if(k.analog)k.analog.x=k.analog.y=0;return}
  etat.actif=false;avSrc={};if(!k.sport?.(neuf,appuye,p))for(const [a] of ACTIONS){const i=choix.bouton[a];if(i>=0&&!MARCHE.includes(a)&&neuf[i]&&!(jeu&&[0,7].includes(i)))FAIRE[a](true)}
  const x=p.axes[0]||0,y=p.axes[1]||0,pied=!!k.analog&&k.pied()&&marche()&&!jeu,pousse=pied&&Math.hypot(x,y)>.2;if(k.analog){k.analog.x=pousse?x:0;k.analog.y=pousse?y:0}

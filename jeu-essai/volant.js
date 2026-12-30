@@ -1,7 +1,7 @@
 /* Volant pis pédales (Fanatec, Logitech, Thrustmaster…) : le navigateur les voit comme des manettes, chacune à sa façon.
    On apprend donc les axes en regardant ce qui bouge. Le retour de force passe par ffb.js (WebHID). */
-import {ffb,force} from './ffb.js?v=2612292346';
-import {boutonBoite} from './boite.js?v=2612292346';
+import {ffb,force} from './ffb.js?v=2612300012';
+import {boutonBoite} from './boite.js?v=2612300012';
 const CLE='chezmoi_volant';
 const ETAPES=[['centre','Volant droit, lâche les pédales, pis touche « Prêt »'],['gauche','Tourne à GAUCHE jusqu’où tu veux que ce soit le bout, pis tiens'],['droite','Tourne à DROITE pareil, pis tiens'],['gaz','Pèse le GAZ au fond, pis tiens'],['frein','Pèse le FREIN au fond, pis tiens'],['main','FREIN À MAIN : tire le levier ou pèse sur un bouton du volant'],['plus','Vitesse + : la palette de droite'],['moins','Vitesse − : la palette de gauche']];
 const FACULTATIF=['main','plus','moins'];
@@ -26,7 +26,7 @@ function maj(){if(cal){suivre();return}if(!r){etat.actif=false;return}const m=li
  for(const c of['plus','moins']){const on=!!r[c]&&(part(m,r[c])??0)>.5;if(on&&!av[c])k.boite(c==='plus'?1:-1);av[c]=on}}
 
 /* les boutons placés : l’embrayage est une pédale, la grille en H tient tant que le levier est là */
-function actions(m){const q=c=>act[c]?part(m,act[c])??0:0,e=q('emb');etat.emb=e;if(e>.05)etat.gaz*=1-Math.min(1,e*1.4);etat.nitro=q('nitro')>.5;const h=['r1','r2','r3','r4','r5','r6','rr'];if(h.some(c=>act[c])){let n=null;for(const c of h)if(act[c]&&q(c)>.5)n=c;if(n==='rr'){bh=true;const v=k.vitesse?.()||0;if(v<1.2){const a=etat.gaz;etat.gaz=v<-.4?etat.frein:0;etat.frein=v<-.4?0:0;if(a>.02)etat.frein=a}}else{if(n&&avA.h!==n)k.mettre?.(+n[1]);bh=!!n}avA.h=n}
+function actions(m){const q=c=>act[c]?part(m,act[c])??0:0,e=q('emb');etat.emb=e;etat.gazBrut=etat.gaz;if(e>.05)etat.gaz*=1-Math.min(1,e*1.4);etat.nitro=q('nitro')>.5;const h=['r1','r2','r3','r4','r5','r6','rr'];if(h.some(c=>act[c])){let n=null;for(const c of h)if(act[c]&&q(c)>.5)n=c;if(n==='rr'){bh=true;const v=k.vitesse?.()||0;if(v<1.2){const a=etat.gaz;etat.gaz=v<-.4?etat.frein:0;etat.frein=v<-.4?0:0;if(a>.02)etat.frein=a}}else{if(n&&avA.h!==n)k.mettre?.(+n[1]);bh=!!n}avA.h=n}
  for(const[c]of ACTIONS){if(c==='emb'||c==='nitro'||c[0]==='r'&&c.length===2)continue;const on=q(c)>.5;if(on!==!!avA[c]){avA[c]=on;if(on||c==='klaxon')k.action?.(c,on)}}}
 /* « pèse sur le bouton que tu veux » */function ecouter(m){let b=null;for(const[c,v]of m){const z=apprend.base.get(c);if(z===undefined)continue;if([r.dir.c,r.gaz.c,r.frein?.c].includes(c))continue;const e=Math.abs(v-z);if(e>.45&&(!b||e>b.e))b={c,v,e,z}}if(!b){apprend.n=0;return}if(++apprend.n>2){act[apprend.a]={c:b.c,a:b.z,b:b.v};apprend=null;gardeG();dessiner();dire('C’est placé !')}}
 /* la force dans le volant : appelée à chaque image quand on conduit */

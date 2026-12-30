@@ -1,7 +1,7 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612292346';
+import {OX} from './quartier.js?v=2612300012';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -166,7 +166,7 @@ const style=document.createElement('style');style.textContent=`#voisins[hidden],
 #jase.mini>:not(:first-child){display:none!important}#jlog{height:110px;overflow:auto;margin:6px 0;font-size:14px}#jase input{flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #ffffff40;background:#152238;color:#fff}
 #jase .r,#cogne .r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #bcogner,#bretour{position:fixed;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}#bcogner{bottom:252px}#bretour{bottom:200px}
-body.visite #bmarche,body.visite #bsauve,body.visite #bmongarage,body.visite #bville,body.visite #bmaison,body.visite #bmarue,body.visite #broute,body.visite #bdodo,body.visite #brue,body.visite #bas,body.visite #sel{display:none!important}`;document.head.append(style);
+body.visite #bmarche,body.visite #bsauve,body.visite #bmongarage,body.visite #bville,body.visite #bmaison,body.visite #bmarue,body.visite #broute,body.visite #bremettre,body.visite #bdodo,body.visite #brue,body.visite #bas,body.visite #sel{display:none!important}`;document.head.append(style);
 
 const pan=boite('voisins','');
 const bouton=(txt,f,parent)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=f;parent?.append(b);return b};
