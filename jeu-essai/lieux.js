@@ -1,12 +1,12 @@
 /* Des p’tites places de Sainte-Brigitte : l’Île Enchanteresse (pas de rampe, pas de quai : tu portes ton canot pis tu t’arranges), les sablières avec leurs tas de gravier.
    Emplacements © les contributeurs d’OpenStreetMap ; les installations sont inventées et faites maison. */
 import * as THREE from 'three';
-import {SAISON,eauA} from './terrain.js?v=2612300420';
-import {matiere,atelier} from './parcs.js?v=2612300420';
-import {bras} from './foule.js?v=2612300420';
-import {poing} from './prise.js?v=2612300420';
-import {pits} from './donnees.js?v=2612300420';
-import {rueMat} from './sol.js?v=2612300420';
+import {SAISON,eauA} from './terrain.js?v=2612300354';
+import {matiere,atelier} from './parcs.js?v=2612300354';
+import {bras} from './foule.js?v=2612300354';
+import {poing} from './prise.js?v=2612300354';
+import {pits} from './donnees.js?v=2612300354';
+import {rueMat} from './sol.js?v=2612300354';
 const PI=Math.PI,GAM=[-150,1955];
 /* un canot : la coque effilée des deux bouts, les plats-bords en frêne, deux bancs, le joug au milieu */
 const LC=4.8,WC=.90,HC=.37,sec=t=>{const e=Math.min(t,1-t);return[Math.max(.012,Math.sin(Math.min(1,e/.46)*PI/2)**.85*WC/2),HC*(1+.52*Math.max(0,1-e/.24)**2),HC*.10*Math.max(0,1-e/.16)**2]};

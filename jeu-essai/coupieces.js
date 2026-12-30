@@ -1,9 +1,9 @@
 /* Le décor des cours à scrap : la bâtisse de tôle, les vraies portes de garage, les remorques, la presse à chars pis le dépôt des voisins. Tout est dessiné par nous. */
 import * as THREE from 'three';
-import {matiere} from './parcs.js?v=2612300420';
-import {neiger} from './ponts.js?v=2612300420';
-import {SAISON} from './terrain.js?v=2612300420';
-import {BRUIT3} from './epaves.js?v=2612300420';
+import {matiere} from './parcs.js?v=2612300354';
+import {neiger} from './ponts.js?v=2612300354';
+import {SAISON} from './terrain.js?v=2612300354';
+import {BRUIT3} from './epaves.js?v=2612300354';
 const PI=Math.PI,al=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
 const toile=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const POL='"Arial Black",system-ui,sans-serif';
