@@ -1,7 +1,7 @@
 /* La radio du Coin des Voisins. Chargée seulement quand on ouvre l’onglet Radio (voir « rmMorceau » dans index.html). */
 (function(){
 const MIN=88,MAX=108,NB=32,$=id=>document.getElementById("rd-"+id),DEMO=!!window.RADIO_DEMO;
-const SERVERS=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info"];
+const SERVERS=["https://de1.api.radio-browser.info","https://fi1.api.radio-browser.info"];
 const PATH="/json/stations/search?countrycode=CA&state=quebec&hidebroken=true&order=clickcount&reverse=true&limit=400";
 const ALIAS=[[/ckoi/i,96.9,"mtl"],[/rouge/i,107.3,"mtl"],[/\bchoi\b|radio x/i,98.1,"qc"],[/fm\s?93/i,93.3,"qc"]];
 const CITY={mtl:[45.50,-73.57],qc:[46.81,-71.21]};

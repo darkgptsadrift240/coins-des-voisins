@@ -3403,6 +3403,16 @@ html body #profile-modal>.glass-panel:hover,html body #admin-modal>.glass-panel:
         <div id="admin-members-list" class="space-y-2 text-xs"></div>
       </div>
 
+      <div class="glass-card-inner p-4 space-y-2" id="ad-outils">
+        <h4 class="font-bold text-sm text-sky-300">Mes outils gratuits</h4>
+        <ul class="space-y-2 text-sm text-slate-200">
+          <li><a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Google Colab</a> : un ordi de Google avec carte graphique, gratuit mais limité. Bon pour les voix.</li>
+          <li><a href="https://huggingface.co/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Hugging Face</a> : des milliers de modèles de voix, d’images et de texte. Toujours vérifier la licence avant de s’en servir.</li>
+          <li><a href="https://www.audacityteam.org/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">Audacity</a> : enregistrer et nettoyer ta voix.</li>
+          <li><a href="https://renderdoc.org/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-300 underline">RenderDoc</a> : voir comment une image de jeu est dessinée, pour trouver ce qui ralentit.</li>
+        </ul>
+      </div>
+
       <div class="glass-card-inner p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h4 class="font-bold text-sm text-sky-300">Copie de sauvegarde et lien du site</h4>
@@ -7202,7 +7212,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=3bc88138"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=b94afc61"},admin:{f:"morceaux/admin.js?v=09831538"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=75f00c93"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=5e7915a8"}};
+ const M={radio:{f:"morceaux/radio.js?v=d800c73e"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=17e1d203"},admin:{f:"morceaux/admin.js?v=09831538"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=75f00c93"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=5e7915a8"},cherche:{f:"morceaux/cherche.js?v=d24fa3af"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
@@ -7226,8 +7236,8 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
  // le lien direct du jeu vers la table de mixage
  if(location.hash==="#table-de-mixage")rmMorceau("radio").catch(()=>{});
  // le journal du coin, l'agenda pis les bris : dès qu'un voisin est connecté, sans retarder la page
- const plus=()=>{try{if(!M.plus.p&&state.currentUserId)rmMorceau("plus").catch(()=>{})}catch(e){}};
- document.addEventListener("rm:textes",plus);setTimeout(plus,1200);setInterval(()=>{if(!M.plus.p)plus()},4000);
+ const plus=()=>{try{if(state.currentUserId){if(!M.plus.p)rmMorceau("plus").catch(()=>{});if(!M.cherche.p)rmMorceau("cherche").catch(()=>{})}}catch(e){}};
+ document.addEventListener("rm:textes",plus);setTimeout(plus,1200);setInterval(()=>{if(!M.plus.p||!M.cherche.p)plus()},4000);
  // une partie avec moi dedans : on charge les jeux tout de suite, pour la pastille et les nouvelles
  const partie=()=>{try{const c=state.currentUserId;if(c&&Object.values(state.gm||{}).some(g=>g&&!g.hd&&Array.isArray(g.p)&&g.p.includes(c)))rmMorceau("jeux").then(()=>{try{window.renderAll&&window.renderAll()}catch(e){}}).catch(()=>{})}catch(e){}};
  document.addEventListener("rm:textes",()=>{if(!M.jeux.p)partie()});setTimeout(()=>{if(!M.jeux.p)partie()},2500);

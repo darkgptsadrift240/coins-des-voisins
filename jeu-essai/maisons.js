@@ -1,8 +1,9 @@
 /* Les maisons de Sainte-Brigitte : à leur vraie place, à leur vraie grandeur, avec leur vraie hauteur pis la couleur de leur toit vue du ciel.
    L’année décide du genre : bungalow de brique des années 70, cottage, jumelé récent, chalet… Les façades sont inventées, c’est pas des portraits. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612292101';
-import {uTerrain,SAISON} from './terrain.js?v=2612292101';
+import {hauteur} from './relief.js?v=2612292346';
+import {choisir,batir} from './architecture.js?v=2612292346';
+import {uTerrain,SAISON} from './terrain.js?v=2612292346';
 const S=512,PI=Math.PI;
 /* ---------- les matières, une par étage dans la même pile ---------- */
 export const M_={clin:0,brique:1,pierre:2,toit:3,beton:4,crepi:5,fen:6,porte:7,garage:8,neige:9,bois:10,tole:11,blanc:12,patio:13,fen2:14,bardeau:15,fenN:16,clinV:17,pierreE:18};const NM=19;
@@ -66,13 +67,13 @@ export function chantier(){const A={p:[],n:[],t:[],c:[],i:[]},B={p:[],n:[],t:[],
   for(const[a,b,c,f]of F){const l=Math.hypot(b[0]-a[0],b[2]-a[2]),l2=Math.hypot(c[0]-f[0],c[2]-f[2]),h=Math.hypot((a[0]+b[0]-c[0]-f[0])/2,m,(a[2]+b[2]-c[2]-f[2])/2),o=(l-l2)/2;const poser=(Q,la,cc,dy,k,ee)=>{const n0=Q.p.length/3;quad(Q,mv(a,dy,k),mv(b,dy,k),mv(c,dy,k),mv(f,dy,k),la,cc,0,0,l*ee,h*ee);const t=Q.t;t[(n0+2)*3]=(l-o)*ee;t[(n0+3)*3]=o*ee};poser(A,M_[no],co,0,1,e);const g=v=>mv([v[0],v[1]-ep,v[2]]);quad(A,g(a),g(b),mv(b),mv(a),M_.blanc,'#f1f1ee',0,0,1,.1);poser(B,M_.neige,'#ffffff',.17,.985,.3);quad(B,mv(a,.02,.995),mv(b,.02,.995),mv(b,.17,.985),mv(a,.17,.985),M_.neige,'#eaf0f8',0,0,l*.3,.06)}
   dessus(cx,cz,2*W,2*D,yb-ep,'blanc','#c9c9c6')}
  /* un toit plat, avec son parapet */function plat(cx,cz,w,d,y,co,cp='#3a3d42'){boite(cx,cz,w+.16,d+.16,y-.1,y+.34,'blanc',cp);dessus(cx,cz,w+.1,d+.1,y+.18,'toit',co);dessus(cx,cz,w-.2,d-.2,y+.34,'neige','#ffffff',B)}
- return{A,B,sur(l){L={x:l.x,z:l.z,s:Math.sin(l.t),c:Math.cos(l.t),niv:l.niv}},mur,boite,dessus,plaque,pignon,quatre,plat,quad:(...a)=>quad(A,...a),
+ return{A,B,sur(l){L={x:l.x,z:l.z,s:Math.sin(l.t),c:Math.cos(l.t),niv:l.niv}},mur,boite,dessus,plaque,pignon,quatre,plat,quad:(...a)=>quad(A,...a),quadN:(a,b,c,d,u0,v0,u1,v1)=>quad(B,a,b,c,d,M_.neige,'#ffffff',u0,v0,u1,v1),
   finir(g,{ombre=true}={}){for(const[Q,m,n]of[[A,mat,'maisons'],[B,matN,'neige-toits']]){if(!Q.p.length)continue;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(Q.p,3));G.setAttribute('normal',new THREE.BufferAttribute(Int8Array.from(Q.n,v=>Math.round(v*127)),3,true));G.setAttribute('aT',new THREE.Float32BufferAttribute(Q.t,3));G.setAttribute('color',new THREE.BufferAttribute(Uint8Array.from(Q.c,v=>Math.round(Math.min(1,v)*255)),3,true));G.setIndex(Q.p.length/3>65535?new THREE.Uint32BufferAttribute(Q.i,1):new THREE.Uint16BufferAttribute(Q.i,1));const o=new THREE.Mesh(G,m);o.name=n;o.castShadow=ombre;o.receiveShadow=true;if(n==='neige-toits'){o.userData.hiver=true;o.visible=SAISON.value<.5}g.add(o)}}}}
 /* ---------- une maison ---------- */
 const CLAIRS=['#f1efe8','#e6dfcf','#d9d6cd','#cfd6d9','#e4d6bd','#c9cfc4','#efe7d6','#d3c7b1'],MODERNES=['#3f454c','#585e65','#8a8f94','#2f3439','#6d6a64','#4b5a63','#b8bcbd','#7c6f60'],CHALET=['#8a5a34','#6e4527','#a06a3c','#5a4632','#7a3b26'],PORTES=['#f2f2ee','#7a2c22','#2f4a3b','#2d3f5c','#4a2f1c','#1c1f23','#b3862f'],BRIQUES=['#c9785c','#b5654c','#d8a98a','#a8887a','#cdb49c','#8f5647'];
 const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 /* la vraie couleur du toit, vue du ciel, remise en plein jour */export function toitVrai(v){let r=(v>>11&31)*8+4,g=(v>>5&63)*4+2,b=(v&31)*8+4;const l=(r+g+b)/3||1,k=Math.max(58,Math.min(205,l*1.02))/l;r*=k;g*=k;b*=k;const m=(r+g+b)/3;/* un peu plus de couleur que la photo voilée */return hex(m+(r-m)*1.3,m+(g-m)*1.3,m+(b-m)*1.3)}
-export function maison(T,l,rnd){const H=(a,b)=>a+rnd()*(b-a),au=L=>L[rnd()*L.length|0],{w,d}=l,f=d/2,an=l.an||1985,g=l.genre,ju=l.lien>=2&&l.lien<=4,toit=toitVrai(l.rgb),lum=()=>{const r=rnd();return r<.34?1:r<.46?2:0};T.sur(l);
+export function maison(T,l,rnd){const H=(a,b)=>a+rnd()*(b-a),au=L=>L[rnd()*L.length|0],{w,d}=l,f=d/2,an=l.an||1985,g=l.genre,ju=l.lien>=2&&l.lien<=4,toit=toitVrai(l.rgb),lum=()=>{const r=rnd();return r<.34?1:r<.46?2:0};T.sur(l);/* un style à part : canadienne, boomtown, fermette… */{const st=choisir(l);if(st){batir(T,l,rnd,st,toit,M_);return}}
  const A_=w*d,etage2=g===5||!g&&l.et>=2||l.hp>7.4&&g!==4&&A_<190,demi=g===4,mobile=g===3||w/d>2.6&&A_<110&&an<2000;
  const base=l.base=mobile?.55:an<1960?.45:H(.35,.75),mu=mobile?2.45:etage2?5.25:demi?2.95:g===2?3.25:2.55,he=base+mu;let rise=l.hp>he+.7?l.hp-he+.1:d*(an>1998?.36:an<1950?.52:.27);rise=Math.max(.75,Math.min(rise,demi?d*.62:d*.48,4.6));if(mobile)rise=.7;
  l.h=he;l.toit=he+rise;const moderne=an>=2016&&rnd()<.42&&!ju,plat=moderne&&l.hp<he+1&&l.hp>2;

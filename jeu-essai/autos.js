@@ -1,21 +1,21 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612292101';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612292101';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612292101';
-import {surToit} from './toit.js?v=2612292101';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612292101';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612292101';
+import {plierRue} from './morceaux.js?v=2612292346';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612292346';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612292346';
+import {surToit} from './toit.js?v=2612292346';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612292346';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612292346';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612292101';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612292346';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612292101';
-import {chaleur} from './chaleur.js?v=2612292101';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612292101';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612292101';
-import {SAISON as SA_} from './terrain.js?v=2612292101';
-import {reel as reel_} from './specs.js?v=2612292101';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612292101';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612292346';
+import {chaleur} from './chaleur.js?v=2612292346';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612292346';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612292346';
+import {SAISON as SA_} from './terrain.js?v=2612292346';
+import {reel as reel_} from './specs.js?v=2612292346';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612292346';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -189,7 +189,7 @@ export function conduite(k){
  /* ---------- avancer sans rester pogné : on glisse le long de l’obstacle, pis si on est coincé pour vrai, on se fait dégager ---------- */
  /* le coup : la caisse saute, penche, pis le char vire de bord selon où ça a cogné (pas en course) */
  const SEC={y:0,vy:0,x:0,wx:0,z:0,wz:0,vr:0,t:0};let coupDu=0;const secouer=(a,b,fc)=>{if(k.course?.()||coupDu>performance.now())return;coupDu=performance.now()+260;const f=Math.min(1,fc/16);SEC.vy=Math.max(SEC.vy,.35+2.3*f);SEC.wx+=-b*(1.1+3.4*f);SEC.wz+=a*(.8+2.6*f);SEC.vr+=-a*b*(.25+1.9*f);SEC.t=1.6;const A=auto.position,c=auto.rotation.y,s=Math.sin(c),q=Math.cos(c);k.fracas?.({g:auto,a,b,f:fc,x:A.x+a*dim[0]*.9*q+b*dim[1]*.94*s,z:A.z-a*dim[0]*.9*s+b*dim[1]*.94*q,vx:s*v+q*lat,vz:q*v-s*lat,cap:c})};
- const ressort=(dt,I)=>{if(SEC.t<=0)return;SEC.t-=dt;SEC.vy-=9.8*dt;SEC.y+=SEC.vy*dt;if(SEC.y<0){SEC.y=0;SEC.vy=SEC.vy<-.7?-SEC.vy*.32:0}for(const[p,w]of[['x','wx'],['z','wz']]){SEC[w]+=(-SEC[p]*170-SEC[w]*9)*dt;SEC[p]+=SEC[w]*dt;SEC[p]=Math.max(-.16,Math.min(.16,SEC[p]))}SEC.vr*=Math.exp(-dt*2.6);if(SEC.t<=0)SEC.y=SEC.vy=SEC.x=SEC.wx=SEC.z=SEC.wz=SEC.vr=0;I.position.y+=SEC.y;I.rotation.x+=SEC.x;I.rotation.z+=SEC.z};
+ const ressort=(dt,I)=>{if(SEC.t<=0){SEC.vr=0;return}SEC.t-=dt;SEC.vy-=9.8*dt;SEC.y+=SEC.vy*dt;if(SEC.y<0){SEC.y=0;SEC.vy=SEC.vy<-.7?-SEC.vy*.32:0}for(const[p,w]of[['x','wx'],['z','wz']]){SEC[w]+=(-SEC[p]*170-SEC[w]*9)*dt;SEC[p]+=SEC[w]*dt;SEC[p]=Math.max(-.16,Math.min(.16,SEC[p]))}SEC.vr*=Math.exp(-dt*2.6);if(SEC.t<=0)SEC.y=SEC.vy=SEC.x=SEC.wx=SEC.z=SEC.wz=SEC.vr=0;I.position.y+=SEC.y;I.rotation.x+=SEC.x;I.rotation.z+=SEC.z};
  let coince=0,neige=0,repere=null;const essais=[.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4];
  function avancer(x,z,cap,dt,usure){const A=auto.position,c0=auto.rotation.y;
   const bord=k.pousser?.(x,z);if(bord){A.x=bord[0];A.z=bord[1];auto.rotation.y=cap;v*=Math.max(0,1-dt*2.4);return true}
@@ -215,7 +215,7 @@ export function conduite(k){
  bRoute.onclick=()=>{bRoute.blur();remettre()};
  /* la neige sous le char : sa hauteur en avant, en arrière pis de chaque bord */
  let lev=0,tang=0,roul=0;
-  function assiette(dt,roulis){const I=auto.userData.int;if(!I)return;const TT=k.tout?.(auto.position.x);if(TT){neige=0;TT.poser(auto,dim,dt,roulis,v);return}const A=auto.position,s=Math.sin(auto.rotation.y),c=Math.cos(auto.rotation.y),[w,l]=dim,F=(a,b)=>k.fond?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0,h=(a,b)=>Math.min(1.1,k.neige?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0),f1=F(1,1),f2=F(-1,1),f3=F(1,-1),f4=F(-1,-1),av=(h(-1,1)+h(1,1))/2,ar=(h(-1,-1)+h(1,-1))/2,g=(h(1,1)+h(1,-1))/2,d=(h(-1,1)+h(-1,-1))/2,m=(av+ar)/2;
+  function assiette(dt,roulis){const I=auto.userData.int;if(!I)return;const TT=k.tout?.(auto.position.x);if(TT){neige=0;TT.poser(auto,dim,dt,roulis,v);/* le coup s’éteint ici aussi, sinon le char vire en rond pour toujours */ressort(dt,I);return}const A=auto.position,s=Math.sin(auto.rotation.y),c=Math.cos(auto.rotation.y),[w,l]=dim,F=(a,b)=>k.fond?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0,h=(a,b)=>Math.min(1.1,k.neige?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0),f1=F(1,1),f2=F(-1,1),f3=F(1,-1),f4=F(-1,-1),av=(h(-1,1)+h(1,1))/2,ar=(h(-1,-1)+h(1,-1))/2,g=(h(1,1)+h(1,-1))/2,d=(h(-1,1)+h(-1,-1))/2,m=(av+ar)/2;
   neige=Math.max(m,h(0,0))*flotte;const u=Math.min(1,dt*13);lev+=(m*.8+(f1+f2+f3+f4)/4-lev)*u;tang+=(-Math.atan2((av-ar)*.8+(f1+f2-f3-f4)/2,l*1.4)-tang)*u;roul+=(Math.atan2((g-d)*.8+(f1+f3-f2-f4)/2,w*1.5)+roulis-roul)*u;I.position.y=lev;I.rotation.x=tang+plonge;I.rotation.z=roul+(neige>.1?Math.sin(performance.now()*.021)*.006*Math.min(1,Math.abs(v)/3):0);{const q=dommage();if(q!==RIEN){I.rotation.z+=q.penche;I.rotation.x+=q.pique}}ressort(dt,I);tordre(I,[f1+h(1,1)*.8,f2+h(-1,1)*.8,f3+h(1,-1)*.8,f4+h(-1,-1)*.8],w*.75,l*.7,dt)}
  /* chaque roue reste collée à son bout de terrain pendant que la caisse penche : i = avant gauche, avant droite, arrière gauche, arrière droite */
 
@@ -264,7 +264,7 @@ export function conduite(k){
    {const g=dt>0?(v-(conduire_.v??v))/dt:0;conduire_.v=v;axs+=(THREE.MathUtils.clamp(g,-26,14)-axs)*Math.min(1,dt*9);/* le nez plonge au frein, lève au gaz */plonge+=(THREE.MathUtils.clamp(-axs*.0021,-.022,.046)*Math.min(1.5,T_.r)-plonge)*Math.min(1,dt*8)}
    /* l’off-road : la pente, la bouette, le ruisseau */const TT=k.tout?.(auto.position.x);const HR=Dy&&!TT&&k.terre?k.terre(auto.position.x,auto.position.z,auto.rotation.y,auto.userData.cle,v,{a:t.a&&!place_?GAZ:0,r:!!t.r},dt,dim[1]):null;if(HR)v=HR.v;solR_=HR?HR.adh:1;if(TT)v=TT.effet(v,{a:t.a?GAZ:0,r:!!t.r,cap:auto.rotation.y,x:auto.position.x,z:auto.position.z,cle:auto.userData.cle,l:dim[1],w:dim[0]},dt);if(place_||force_)v=0;if(v>max)v=Math.max(max,v-(herbe?9:neige>.06?5+neige*16:6)*dt);if(C_?.lim&&v>C_.lim)v=Math.max(C_.lim,v-16*dt);if(v<-2&&neige>.06)v=Math.min(-1.6,v+4*neige*dt);
    aideT=Math.max(0,aideT-dt);if(!att&&!mort_&&!place_&&!force_&&(coince>.35||(t.a||t.r)&&Math.abs(v)<.5&&neige>.2))aideT=6;if(aideT>0&&t.frein&&!t.a&&Math.abs(v)<.8&&!att){if(remettre())return true}
-   if((t.a||t.r)&&!place_&&!force_&&!k.tout?.(auto.position.x)?.pris&&!k.attendre?.()){const A=auto.position;if(!repere||Math.hypot(A.x-repere[0],A.z-repere[1])>.45){repere=[A.x,A.z];coince=0}else degager(dt)}else{repere=null;coince=0}
+   if((t.a||t.r)&&!place_&&!force_&&!k.tout?.(auto.position.x)?.pris&&!k.attendre?.()){const A=auto.position;if(!repere||Math.hypot(A.x-repere[0],A.z-repere[1])>.45){repere=[A.x,A.z];coince=0}else if(k.tout?.(A.x))/* dans le bois, jamais de saut tout seul : tu recules, tu sors le winch, ou tu pèses sur « Me remettre » */coince+=dt;else degager(dt)}else{repere=null;coince=0}
    /* le drift : frein à main en roulant, l’arrière décroche ; les gaz le gardent en glisse, le contre-volant le replace */
    if(t.frein&&!(k.facile?.()&&!vol&&sd)){if(v>3.2&&!glisse&&!(k.facile?.()&&!vol)){glisse=true;rot=0}else if(!glisse)v-=Math.sign(v)*Math.min(Math.abs(v),7*dt)}
    /* drift facile : tu tiens la flèche du bord où tu veux aller, le char contre-braque pis se tient tout seul */

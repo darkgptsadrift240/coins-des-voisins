@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 if(window.rmGlobe)return;
-const S=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info"],D=Math.PI/180,MONDE="rm_globe_monde_v1",JOUR=864e5;
+const S=["https://de1.api.radio-browser.info","https://fi1.api.radio-browser.info"],D=Math.PI/180,MONDE="rm_globe_monde_v1",JOUR=864e5;
 const el=(t,p,o={})=>{const e=document.createElement(t);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);if(p)p.append(e);return e},borne=(v,a,b)=>Math.max(a,Math.min(b,v));
 let noms;try{noms=new Intl.DisplayNames(["fr-CA","fr"],{type:"region"})}catch(e){}
 const nomPays=c=>{try{return noms&&noms.of(c)||c}catch(e){return c}},drapeau=c=>/^[A-Z]{2}$/.test(c||"")?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"";

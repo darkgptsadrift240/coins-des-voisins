@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2612292101';
-import {manetteDirecte} from './hid.js?v=2612292101';
+import {boutonBoite} from './boite.js?v=2612292346';
+import {manetteDirecte} from './hid.js?v=2612292346';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -85,7 +85,7 @@ function toucher(dt,e){const v=choix.confort.vibre;if(!v)return;phV+=dt*(6+Math.
 
 /* ---------- les menus à la croix ---------- */
 const voit=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'};
-/* les barres de pilotage sont pas des menus : sinon la manette choisit des boutons au lieu de conduire */const BARRES=new Set(['hebar','drbar','tbar','kay','rvb','lbar','chbar','pact','rlx','derb','cirv']);
+/* les barres de pilotage sont pas des menus : sinon la manette choisit des boutons au lieu de conduire */const BARRES=new Set(['hebar','drbar','tbar','kay','rvb','lbar','chbar','pact','rlx','derb','cirv',/* la p’tite barre du film reste ouverte pendant qu’on conduit */'filmb']);
 function panneau(){let m=null,mz=4;for(const e of document.body.children){if(!(e instanceof HTMLElement)||e.hidden||BARRES.has(e.id)||['SCRIPT','STYLE','CANVAS'].includes(e.tagName))continue;const s=getComputedStyle(e);if(s.display==='none'||s.position!=='fixed'||s.pointerEvents==='none')continue;const z=+s.zIndex||0;if(z<5||z<mz)continue;if(e.querySelectorAll('button,input,select,a').length<1||!voit(e)||e.getBoundingClientRect().height<80&&e.id!=='plus')continue;m=e;mz=z}return m}
 let vise=null;const stv=document.createElement('style');stv.textContent='.pvise{outline:3px solid #ffb43b!important;outline-offset:2px}';document.head.append(stv);
 const viser=e=>{if(vise&&vise!==e)vise.classList.remove('pvise');vise=e;if(e){e.classList.add('pvise');e.scrollIntoView?.({block:'nearest',inline:'nearest'})}};

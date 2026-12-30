@@ -1,9 +1,9 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612292101';
-import {SAISON} from './terrain.js?v=2612292101';
-import {noel} from './saison.js?v=2612292101';
+import {hauteur} from './relief.js?v=2612292346';
+import {SAISON} from './terrain.js?v=2612292346';
+import {noel} from './saison.js?v=2612292346';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -189,7 +189,7 @@ export function village(k){
  const CHARS=['#b3b8be','#23262b','#f0f1f2','#7c1f1f','#1f3a5c','#5f666d','#3d4a3a','#8a6a3c','#2d2f33','#a12a22'];
  /* autour d’une vraie maison : les lumières de Noël, la couronne, le bonhomme, les chars, la boîte à malle, le bac */
  function autour(l){const{w,d,h}=l,f=d/2,E=l.ent,pe=l.pe||0,b=l.base||0;if(rnd()<.45)chez(l,'couronne',pe,b+1.55,f+.13);
-  if(NOEL&&rnd()<.5){const q=au(['guirc','guirb','guirf','guirc']),n=Math.max(4,Math.round(w+.4));for(let i=0;i<n;i++)chez(l,q,(i-(n-1)/2)*(w+.4)/n,h-.12,f+.46,0,(w+.4)/n)}
+  const nv=l.style?l.noel:[h-.12,f+.46];/* les lumières suivent la vraie corniche du style */if(NOEL&&nv&&rnd()<.5){const q=au(['guirc','guirb','guirf','guirc']),n=Math.max(4,Math.round(w+.4));for(let i=0;i<n;i++)chez(l,q,(i-(n-1)/2)*(w+.4)/n,nv[0],nv[1],0,(w+.4)/n)}
   if(l.chem){const [x,z]=sur(l,l.chem[0],l.chem[2]);chem.push([x,l.chem[1]+(l.niv-hauteur(x,z)),z,rnd()*9])}
   const cote=E?(E.ox<0?1:-1):(rnd()<.5?1:-1),libre=(lx,lz,r=1)=>{const [x,z]=sur(l,lx,lz),p=k.proche(x,z,30);return(!p||p.d>r+1.6)&&!k.mouille(x,z)&&!k.maisons.pres(x,z,30).some(q=>q!==l&&Math.hypot(q.x-x,q.z-z)<q.r+r)},pose=(nom,lx,lz,ry=0,c,s=1)=>{if(!libre(lx,lz))return false;const [x,z]=sur(l,lx,lz);met(nom,x,0,z,l.t+ry,s,s,s,c,caisse(l.x,l.z));k.entrees.mettre(x,z,x,z,{x,z});return true};
   const R=rnd();if(NOEL&&R<.10)pose('bonhomme',cote*w*.34,f+H(3.6,5.2),H(-.4,.4),au(['#c0272d','#1f5fa8','#2a7a48','#e0a52c']),H(.9,1.12));else if(NOEL&&R<.22)pose('sapinlum',cote*w*.36,f+H(3.6,5.4),0,undefined,H(.8,1.15));else if(NOEL&&R<.30)pose('renne',cote*w*.24,f+4,H(-.8,.8));

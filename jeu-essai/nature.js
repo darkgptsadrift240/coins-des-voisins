@@ -76,7 +76,7 @@ export function matSol(niveau){const L0=new THREE.TextureLoader(),L={load:u=>{le
  m.onBeforeCompile=s=>{s.uniforms.gr={value:grave};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mel;varying float vMel;varying vec3 vMonde;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMel=mel;vMonde=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gr;varying float vMel;varying vec3 vMonde;float hz(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float bz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1,0)),f.x),mix(hz(i+vec2(0,1)),hz(i+vec2(1,1)),f.x),f.y);}float vG;')
    .replace('#include <map_fragment>',`vec3 he=texture2D(map,vMapUv*.8).rgb*mix(vec3(.66,.7,.55),vec3(1.22,1.08,.9),bz(vMonde.xz*.35)*.55+bz(vMonde.xz*1.7)*.45);
- vec3 g1=texture2D(gr,vMapUv).rgb,g2=texture2D(gr,vMapUv.yx*.37+.31).rgb;vec3 gg=mix(g1,g2,smoothstep(.42,.58,bz(vMonde.xz*.45)))*mix(.82,1.12,bz(vMonde.xz*.22));
+ vec3 g1=texture2D(gr,vMapUv).rgb,g2=texture2D(gr,vMapUv.yx*.37+.31).rgb;/* pas encore arrivée : du gravier ordinaire, pas du noir */if(dot(g1,vec3(1.))<.001)g1=g2=vec3(.22,.18,.135);vec3 gg=mix(g1,g2,smoothstep(.42,.58,bz(vMonde.xz*.45)))*mix(.82,1.12,bz(vMonde.xz*.22));
  vG=smoothstep(.36,.64,vMel+(bz(vMonde.xz*3.1)-.5)*.5);gg*=mix(1.,.5,smoothstep(${(niveau+.2).toFixed(2)},${(niveau+.03).toFixed(2)},vMonde.y));gg=mix(gg,gg*vec3(.42,.62,.6),smoothstep(${niveau.toFixed(2)},${(niveau-.7).toFixed(2)},vMonde.y));diffuseColor.rgb*=mix(he,gg,vG);`)
    .replace('#include <normal_fragment_maps>','vec3 nAv=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(nAv,normal,vG));')};return m}
 
