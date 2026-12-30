@@ -1,10 +1,10 @@
 /* Les vraies affaires proches de toi : les autos stationnées, les bacs, les bornes-fontaines, les bancs…
    De loin, le décor cuit suffit ; de proche, le modèle détaillé prend sa place. Des copies : un seul dessin par sorte, même s’il y en a vingt. */
-import {HAUT} from './haut.js?v=2612300354';
+import {HAUT} from './haut.js?v=2612300435';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612300354';
+import {charger,matOmbre,geoOmbre} from './vehicules.js?v=2612300435';
 const CAP=26,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
 const h_=q=>Math.abs(Math.floor(q[1]*7.3+q[3]*13.7));
 /* nom du décor → [dossier, modèles au choix, distance] */

@@ -1,9 +1,9 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612300354';
-import {hauteur,REL,trailA,raidir} from './relief.js?v=2612300354';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612300354';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2612300354';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612300435';
+import {hauteur,REL,trailA,raidir} from './relief.js?v=2612300435';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612300435';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2612300435';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
@@ -22,6 +22,7 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   if(dans){s.t=sa>.5?'sable':ro>.5?'roc':'trail';s.mu=.70+.10*ro-.13*sa-.10*Math.min(1,pl);s.K=.115+.07*sa-.02*ro;s.mou=.012+.045*sa+.02*pl;s.cr=.028+.018*sa;s.rug=.018+.02*ro}
   else{const w=bois(x,z),g=m<.5&&tondu(x,z)<4;s.t=g?'gazon':sa>.5?'sable':ro>.5?'roc':'bois';s.mu=(g?.62:.58)+.12*ro-.10*sa-.10*Math.min(1,pl);s.K=.13+.06*sa;s.mou=g?.008:.025+.05*sa+.025*pl;s.cr=g?.028:.045+.012*sa;s.rug=g?.008:w>3?.040:.028}
   return s}
+ /* les traces, par sorte de sol : profondeur de base, par pouce d’enfoncement, bourrelet, terre à nu, ce que le patinage ajoute (creux, terre) */const TR={poudre:[.48,2.8,.80,0,.03,.02],tapee:[.20,2.2,.34,0,.03,.03],bouette:[.52,2.0,1,1,.03,.1],sable:[.34,2.6,.75,.10,.04,.05],trail:[.20,2.4,.32,.18,.03,.09],bois:[.26,2.4,.34,.30,.05,.16],gazon:[.16,1.8,.14,.06,.05,.20]};
  const M=machine3({haut,sol});
  /* mesurer la machine une fois : où sont les roues, leur grosseur */const MES=new Map();
  function mesurer(g,dim){const J=g.userData.int,rs=J.userData.roues||[];let R=[];for(const r of rs){const p=r.pivot.position;let l=0;r.tourne?.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.boundingBox||o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;l=Math.max(l,Math.min(.45,b.max.x-b.min.x))}});R.push({x:p.x,y:r.y0??r.r,z:p.z,r:r.r*(r.pivot.scale.y||1),l:Math.max(.13,Math.min(l||.25,.42)*.9),av:p.z>0})}
@@ -44,8 +45,8 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   if((tR-=dt)<0){tR=.12;pres(x,z)}
   const D=e.D,st=sorteDe(cle),truck=st==='truck'||st==='cote',bas=petite.on&&truck,s0=M.roues[M.roues.length-1].sol,cp=capable(cle);
   /* brasser : gaz, recul, gaz, recul… la roue tasse sa pente pis remonte dessus */{const s=e.gaz>.2?1:e.recul>.2?-1:0;if(s&&s!==sens&&sens&&(colle>.3||elan>0)){elan=Math.min(8,elan+1);for(const o of M.roues){o.cr*=.40;o.e*=.70}tBr=1.9}if(s)sens=s;/* tant qu’il avance, il garde son élan */tBr=Math.max(0,tBr-(Math.abs(M.etat.v)>.55&&s?dt*.3:dt));if(!tBr)elan=0}
-  const A=(D.veut||D.a0*1.3)*1.18*(e.sup||1)*(e.coupe?.45:1),P=D.P*(e.sup||1)*(e.coupe?.5:1);
-  M.avancer(dt,{gaz:e.gaz,frein:e.frein,recul:e.recul,main:e.main,dir:e.dir,direct:e.direct,A:(e.tire!==undefined&&e.tire!==null?Math.min(A,D.P*e.tire*(e.sup||1)*1.05):A)*(tBr>0?1.35:1),P,V:D.V*(st==='neige'?1:1),D:D.D,fr:D.fr*1.42*(st==='neige'?.75:1),mu:(e.mu||1)*(1+.13*elan)*(SAISON.value<.5&&(st==='vtt'||st==='quad'||st==='vttsport'||st==='vttcourse'||st.startsWith('vtt3'))?1.12:1),trac:e.trac,bar:trac.bar&&truck,bas,vb:petite.mx,mou:trac.mou,aide:e.aide,fou:e.fou,mi:st==='neige'?.08:truck?.07:.05,tire:tir,tas:Math.min(1,elan/6)});
+  /* la remorque : le moteur la traîne, les freins aussi */const rq=k.charge?.()||null,rk=rq?rq.k:1;const A=(D.veut||D.a0*1.3)*1.18*(e.sup||1)*(e.coupe?.45:1)*rk,P=D.P*(e.sup||1)*(e.coupe?.5:1)*rk;
+  M.avancer(dt,{gaz:e.gaz,frein:e.frein,recul:e.recul,main:e.main,dir:e.dir,direct:e.direct,A:(e.tire!==undefined&&e.tire!==null?Math.min(A,D.P*e.tire*(e.sup||1)*1.05):A)*(tBr>0?1.35:1),P,V:D.V*(st==='neige'?1:1),D:D.D,tire2:rq?rq.f:null,fr:D.fr*1.42*(st==='neige'?.75:1)*(.15+.85*rk),mu:(e.mu||1)*(1+.13*elan)*(SAISON.value<.5&&(st==='vtt'||st==='quad'||st==='vttsport'||st==='vttcourse'||st.startsWith('vtt3'))?1.12:1),trac:e.trac,bar:trac.bar&&truck,bas,vb:petite.mx,mou:trac.mou,aide:e.aide,fou:e.fou,mi:st==='neige'?.08:truck?.07:.05,tire:tir,tas:Math.min(1,elan/6)});
   const t=M.etat;rug+=((M.roues.reduce((a,o)=>a+(o.sol.rug||0),0)/M.roues.length)-rug)*Math.min(1,dt*6);
   /* pogné : les roues virent, le char bouge pas */const veut=e.gaz>.3||e.recul>.3,vt=Math.abs(t.v);if(veut&&vt<.45&&t.creux>.05&&t.contacts>1)colle=Math.min(2.4,colle+dt);else if(vt>.9||!veut&&t.creux<.05)colle=Math.max(0,colle-dt*(vt>.9?4:.4));
   if(colle>1.5&&T-colleDit>9){colleDit=T;k.dire(k.winch(cle)?'🟤 T’es pogné ! Brasse-le : gaz, recul, gaz, recul. Sinon, sors le winch 🪝':'🟤 T’es pogné ! Brasse-le : gaz, recul, gaz, recul',4600)}
@@ -60,12 +61,13 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   dernier={x:X-k.RX,z,c:cap,v,l:lat};
   camper(X-k.RX,z,dt,dir);
   raidir(I,true);
-  /* ce qui revole */const W=M.roues,n=(I.userData.roues||[]).length;if((tEff-=dt)<0&&t.contacts){tEff=.045;const v_=Math.abs(t.v);for(const o of W){if(o.air||o.ski&&v_<5)continue;const s=o.sol,gl=o.gli;if(s.t==='bouette'&&(gl>1.2||v_>2.5)&&!(o.av&&gl<2))k.gicler(k.RX+o.x_-Math.sin(cap)*o.r,o.z_-Math.cos(cap)*o.r,2+(gl>5?2:0),cap,bo(.35+gl*.07+v_*.03,.3,1.25));else if(s.t==='eau'&&v_>.8)k.gicler(k.RX+o.x_,o.z_,2,cap,bo(.35+v_*.10,.3,1.3),true);else if(s.t==='poudre'&&(v_>3||gl>2)&&!o.av)k.poudre?.(k.RX+o.x_,o.z_,cap,bo(.25+v_*.05+gl*.05,.2,1.3));else if((s.t==='sable'||s.t==='trail'||s.t==='bois')&&(gl>2.2||v_>7)&&!o.av)k.poussiere?.(k.RX+o.x_,o.z_,cap,bo(gl*.08+v_*.03,.15,1),s.t)}}
+  /* les traces dans le mou */if(k.orn)for(let i=0;i<M.roues.length;i++){const o=M.roues[i],s=o.sol,T_=TR[s.t];if(!T_||o.air||t.enAir||o.chenille&&i<M.roues.length-1){k.orn.lever(i);continue}const gl=o.ski?0:o.gli,p=T_[0]+o.e*T_[1]+Math.min(.25,gl*T_[4]);k.orn.rouler(i,o.x_,o.z_,o.l*(o.ski?.42:.5),p,T_[2]+Math.min(.5,gl*.05)*T_[2]*2,T_[3]+Math.min(1,gl*T_[5]),o.ski?'ski':o.chenille?'chenille':o.av&&t.v>=0?'avant':'pneu')}
+  /* ce qui revole */const W=M.roues,n=(I.userData.roues||[]).length;if((tEff-=dt)<0&&t.contacts){tEff=.045;const v_=Math.abs(t.v);for(const o of W){if(o.air||o.ski&&v_<5)continue;const s=o.sol,gl=o.gli;if(s.t==='bouette'&&(gl>1||v_>1.6))k.gerbe?.(k.RX+o.x_,o.z_,cap,gl*Math.sign(o.u-t.v||1),t.v,Math.sign(o.x||1),false,bo(s.mou*3.4,.3,1));else if(s.t==='eau'&&v_>.8)k.gerbe?.(k.RX+o.x_,o.z_,cap,gl,t.v,Math.sign(o.x||1),true,1);else if(s.t==='poudre'&&(v_>3||gl>2)&&!o.av)k.poudre?.(k.RX+o.x_,o.z_,cap,bo(.25+v_*.05+gl*.05,.2,1.3));else if((s.t==='sable'||s.t==='trail'||s.t==='bois')&&(gl>2.2||v_>7)&&!o.av)k.poussiere?.(k.RX+o.x_,o.z_,cap,bo(gl*.08+v_*.03,.15,1),s.t)}}
   const u=I.userData.usure;if(u?.embouer){const s=W[n?n-1:0].sol;if(s.t==='bouette'&&Math.abs(t.v)>.8)u.embouer(dt*(.03+.007*Math.min(8,Math.abs(t.v))));else if(s.t==='eau')u.embouer(-dt*.12)}
   return t}
  /* le chauffeur : assis dessus, penché avec, son corps qui travaille */
  function asseoir(P,q){if(!auto||!I)return false;const t=M.etat,z_=vA.set((q[3]||0)+t.lean[0]*.9,q[0]-.84,q[1]+t.lean[1]*.8).applyQuaternion(I.quaternion),c=auto.rotation.y;P.position.set(auto.position.x+Math.cos(c)*z_.x+Math.sin(c)*z_.z,I.position.y+z_.y,auto.position.z-Math.sin(c)*z_.x+Math.cos(c)*z_.z);Q1.setFromAxisAngle(Y,c);Q2.setFromEuler(eA.set(t.lean[1]*.7,0,-t.lean[0]*1.25));P.rotation.order='YXZ';P.quaternion.copy(Q1).multiply(I.quaternion).multiply(Q2);raidir(P,true);return true}
  const vA=new THREE.Vector3(),eA=new THREE.Euler();
- return{veiller,RX:k.RX,get tour(){return M.etat.tour},la,conduire,placer,asseoir,quitter,M,sol,haut,get actif(){return!!auto},get etat(){return auto?{...M.etat,colle,leve,m:k.mou(auto.position.x,auto.position.z),b:M.roues.reduce((a,o)=>Math.max(a,o.sol.t==='bouette'?o.sol.mou*3.6:0),0)}:null},get colle(){return colle>1.1},get leve(){return auto?leve:0},
+ return{veiller,poudre:(...q)=>k.poudre?.(...q),RX:k.RX,get tour(){return M.etat.tour},la,conduire,placer,asseoir,quitter,M,sol,haut,get actif(){return!!auto},get etat(){return auto?{...M.etat,colle,leve,m:k.mou(auto.position.x,auto.position.z),b:M.roues.reduce((a,o)=>Math.max(a,o.sol.t==='bouette'?o.sol.mou*3.6:0),0)}:null},get colle(){return colle>1.1},get leve(){return auto?leve:0},
   /* le câble : tire vers ce point-là (carte), f = la force */tirer(ax,az,f){if(!auto||!f){tir=null;return}const o=O,dx=ax-o.x,dz=az-o.z,dy=hauteur(ax,az)+.9-(o.y+.45),l=Math.hypot(dx,dz,dy)||1;tir=[dx/l*f,dy/l*f,dz/l*f,M.L*.62]},
   lancer(f,tr){if(auto)M.lancer(f,tr)}}}

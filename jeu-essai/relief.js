@@ -2,8 +2,9 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {inscrire} from './leger.js?v=2612300354';
-import {uClarte} from './clarte.js?v=2612300354';
+import {PHARE,PHARE_GL} from './phare.js?v=2612300435';
+import {inscrire} from './leger.js?v=2612300435';
+import {uClarte} from './clarte.js?v=2612300435';
 export const REL={/* les roches plus basses que ça passent sous les roues (la vraie physique les monte) */passe:0,on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
@@ -60,10 +61,12 @@ if(rR.x>3000.)relDy=relH(rR)-uRelA.y;/* un char avec la vraie physique : il est 
 mvPosition=modelViewMatrix*mvPosition;mvPosition.xyz+=viewMatrix[1].xyz*relDy;
 gl_Position=projectionMatrix*mvPosition;
 `;
+/* les phares du char éclairent tout ce qui est en avant : arbres, maisons, poteaux, chars. phare.js donne la formule, ici on la pose dans toutes les matières */
+function eclairer(s,m){const f=s.fragmentShader;if(f.includes('phareA(')||m.name==='herbe'||!f.includes('#include <lights_fragment_begin>'))return false;const ou=f.includes('#include <opaque_fragment>')?'#include <opaque_fragment>':(f.match(/gl_FragColor\s*=\s*vec4\(\s*outgoingLight/)||[])[0];if(!ou)return false;Object.assign(s.uniforms,PHARE);s.fragmentShader=f.replace('#include <common>','#include <common>\nvarying vec3 vPhW;\n'+PHARE_GL).replace(ou,`if(uPhI>0.){float p_=phareA(vPhW.xz);if(p_>.004){vec2 q_=uPh.xy-vPhW.xz;float f_=length(q_);vec3 nW_=normalize((vec4(normal,0.)*viewMatrix).xyz);/* le faisceau monte un peu avec la distance, pas jusqu’en haut des arbres */outgoingLight+=min(diffuseColor.rgb*2.1+.02,vec3(.95))*vec3(1.,.93,.80)*p_*(.30+.95*clamp(dot(nW_,normalize(vec3(q_.x,f_*.05+.2,q_.y))),0.,1.))*(1.-smoothstep(1.2+f_*.09,3.2+f_*.20,vPhW.y));}}\n${ou}`);return true}
 function retoucher(s,m){if(!m||m.plat||/^Background/.test(m.name)||s.vertexShader.includes('float relH('))return;/* pas deux fois *//* le ciel, lui, monte pas avec les côtes */let v=s.vertexShader,ok=false;
  if(v.includes('#include <project_vertex>')){v=v.replace('#include <project_vertex>',PROJ(m.relV));ok=true;if(v.includes('#include <worldpos_vertex>'))v=v.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0\nworldPosition.y+=relDy;worldPosition.w=1.;\n#endif')}
  else if(v.includes('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );')){/* les images qui font face */v=v.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );','vec4 mvPosition=modelViewMatrix*vec4(0.,0.,0.,1.);if(uRelA.x>.5&&modelMatrix[3].x>3000.)mvPosition.xyz+=viewMatrix[1].xyz*(modelMatrix[3].w>1.5?(modelMatrix[3].w-2.)*1000.:relH(modelMatrix[3].xz)-uRelA.y);');ok=true}
- if(!ok)return;s.vertexShader=DECL+v;s.uniforms.uFin=U.uFin;s.uniforms.uFinA=U.uFinA;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
+ if(!ok)return;if(v.includes('mvPosition=modelViewMatrix*mvPosition;')&&eclairer(s,m))v='varying vec3 vPhW;\n'+v.replace('mvPosition=modelViewMatrix*mvPosition;','vPhW=(modelMatrix*mvPosition).xyz;vPhW.y+=relDy;vPhW.x-=uRelA.z;mvPosition=modelViewMatrix*mvPosition;');s.vertexShader=DECL+v;s.uniforms.uFin=U.uFin;s.uniforms.uFinA=U.uFinA;s.uniforms.uRel=U.uRel;s.uniforms.uRelA=U.uRelA;s.uniforms.uRelB=U.uRelB}
 /* toutes les matières passent par ici, celles d’hier comme celles de demain */
 let branche=false;
 /* (la case du coin, w : la seule qui fait jamais croire au jeu que l’objet est viré à l’envers) « raide » : ces morceaux-là suivent leur char, pas les bosses du terrain. Le signal voyage dans une case vide de la matrice, juste le temps de dessiner */
