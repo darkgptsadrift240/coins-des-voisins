@@ -1,7 +1,7 @@
 /* Les vitrines vues d’en dedans : juste avant que tu rentres, on prend la vraie vue du dehors (la rue, la météo, l’heure), pis on la met derrière les vitres.
    Ça bouge avec toi comme une vraie fenêtre. Une seule photo par visite : après, ça coûte presque rien. */
 import * as THREE from 'three';
-import {matiere as m} from './tas.js?v=2612300354';
+import {matiere as m} from './tas.js?v=2612300420';
 const PI=Math.PI,YC=1.62,ZC=.12,LOIN=13;let T=null,M=null;const U={uV:{value:null},uO:{value:new THREE.Vector4(0,0,0,0)},uK:{value:new THREE.Vector4(1.2,.6,1,0)},uC:{value:new THREE.Vector3(.8,.85,.9)}};
 /* la photo : R dessine le dehors dans un coin de l’écran (il est noir à ce moment-là), pis on copie. Mêmes programmes que d’habitude : rien à recompiler */
 export function regarder(R,scene,{x,z,cap},{niveau=0,exclure=null}={}){const px=R.getPixelRatio(),S=R.getSize(new THREE.Vector2()),W=Math.min(S.x,1100),H=Math.min(S.y,W/2),w=Math.floor(W*px),h=Math.floor(H*px),th=1.65,c=new THREE.PerspectiveCamera(2*Math.atan(th*H/W)*180/PI,W/H,.12,3000);

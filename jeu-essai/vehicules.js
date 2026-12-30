@@ -1,10 +1,10 @@
 /* Les vrais véhicules du village : autos, camions de compagnie, police, ambulance, autobus, vidanges, pompiers…
    Modèles libres (voir CREDITS.txt), une seule image par véhicule : six ou sept dessins, pas plus. Chargés seulement quand on en a besoin. */
-import {lustrer} from './lustre.js?v=2612300354';
+import {lustrer} from './lustre.js?v=2612300420';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {charger as chargerTrail} from './trail.js?v=2612300354';
-import {dansVehicule} from './bonshommes.js?v=2612300354';
+import {charger as chargerTrail} from './trail.js?v=2612300420';
+import {dansVehicule} from './bonshommes.js?v=2612300420';
 const pris=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const PEINTURES=['#e9ebee','#aeb4bb','#2a2d33','#8e1b1f','#1f3f73','#365b46','#6d7379','#7a5a3a','#b8b19d','#14161a','#51657c','#a8461f'];
 export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale','berline','leve','pickup'];
@@ -26,8 +26,8 @@ export function charger(n){if(/^(trail|cote)_|^moto|^vtt3[st]/.test(n))return ch
   /* les bords plats d’un camion, pour y poser le nom de la compagnie */if(/^cube|^panel/.test(n)){const v=V();let mx=0;M.corps.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(v.z<-.4&&v.z>-M.L/2+.5&&v.y>1.3&&v.y<M.h-.35)mx=Math.max(mx,Math.abs(v.x))}});M.flanc=mx}
   return M}).catch(e=>{pris.delete(n);throw e});pris.set(n,p);return p}
 /* l’ombre douce en dessous : sans ça, un char a l’air de flotter */
-let omb=null;export function matOmbre(){if(omb)return omb;const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.filter='blur(7px)';x.fillStyle='#000';x.beginPath();x.roundRect(13,14,38,100,8);x.fill();x.fill();const t=new THREE.CanvasTexture(c);omb=new THREE.MeshBasicMaterial({map:t,color:'#0a0e16',transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});omb.name='ombre';return omb}
-export const geoOmbre=(L,l)=>new THREE.PlaneGeometry(l*1.62,L*1.26).rotateX(-Math.PI/2).translate(0,.025,0);
+let omb=null;export function matOmbre(){if(omb)return omb;const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.filter='blur(7px)';x.fillStyle='#000';x.beginPath();x.roundRect(13,14,38,100,8);x.fill();x.fill();const t=new THREE.CanvasTexture(c);omb=new THREE.MeshBasicMaterial({map:t,color:'#0a0e16',transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-40});omb.name='ombre';return omb}
+export const geoOmbre=(L,l)=>new THREE.PlaneGeometry(l*1.62,L*1.26,4,6).rotateX(-Math.PI/2).translate(0,.025,0);
 const affiches=new Map();
 /* le nom de la compagnie, peint sur les deux bords */
 function affiche([nom,sous,fond,encre]){const c0=nom+fond;if(affiches.has(c0))return affiches.get(c0);const c=document.createElement('canvas');c.width=512;c.height=224;const x=c.getContext('2d');x.clearRect(0,0,512,224);x.fillStyle=fond;x.beginPath();x.roundRect(6,150,500,20,10);x.fill();x.textAlign='center';x.textBaseline='middle';let p=78;do{x.font=`italic 900 ${p}px system-ui,sans-serif`;p-=2}while(x.measureText(nom).width>490);x.fillStyle=encre;x.fillText(nom,256,84);x.font='700 30px system-ui,sans-serif';x.fillText(sous,256,200,490);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});affiches.set(c0,m);return m}
