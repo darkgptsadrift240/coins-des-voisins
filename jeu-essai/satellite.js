@@ -1,10 +1,10 @@
 /* La vue satellite : le vrai jeu, vu du ciel, de 80 m jusqu’à toute la municipalité d’un coup. On glisse, on zoome, on pique une place pis on s’y fait déposer.
    Rues et noms © les contributeurs d’OpenStreetMap. La couche des vrais noms et des chemins privés vit dans la base du site : seul le compte administrateur peut la lire. */
 import * as THREE from 'three';
-import {carteDonnees} from './donnees.js?v=2612291938';
-import {uTerrain} from './terrain.js?v=2612291938';
-import {estPatron} from './bourse.js?v=2612291938';
-import {identite,sessionFraiche} from './voisins.js?v=2612291938';
+import {carteDonnees} from './donnees.js?v=2612292101';
+import {uTerrain} from './terrain.js?v=2612292101';
+import {estPatron} from './bourse.js?v=2612292101';
+import {identite,sessionFraiche} from './voisins.js?v=2612292101';
 const BAS=80,HAUT=24000,OUV=50,TAN=Math.tan(OUV/2*Math.PI/180);
 /* ---------- la couche de l’administrateur ---------- */
 let secret=null,demande=null,voirS=false;

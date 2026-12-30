@@ -30,7 +30,7 @@ export function manche(k){const {dire,menu}=k;let r=null,g={...G0},act={};try{co
   const B=(a,i)=>act[a]?(part(m,act[a])??0)>.5:bv(M.buttons[i]||0)>.5,E={};for(const[a,i]of[['photo',0],['vue',1],['poser',2],['haut',4],['bas',3],['menu',8]]){const v=B(a,i);E[a]=v&&!avB[a];avB[a]=v}
   return{x,y,l,hx,hy,G:pris?G:null,haut:avB.haut?1:0,bas:avB.bas?1:0,neuf:E}}
  /* ce que l’hélico pis le drone veulent savoir */
- function vol(){const q=lire();if(!q)return null;let h=q.haut,b=q.bas;if(q.G!==null&&!h&&!b){if(g.centre){const v=(q.G-.5)*2,z=.16,w=Math.abs(v)<z?0:(Math.abs(v)-z)/(1-z);v>0?h=w:b=w}else h=q.G}return{av:q.y,ro:-q.x,h,b,x:q.l,y:0,rx:q.hx,ry:q.hy,neuf:q.neuf,manche:1}}
+ function vol(){const q=lire();if(!q)return null;let h=q.haut,b=q.bas;if(q.G!==null&&!h&&!b){if(g.centre){const v=(q.G-.5)*2,z=.16,w=Math.abs(v)<z?0:(Math.abs(v)-z)/(1-z);v>0?h=w:b=w}else h=q.G}return{av:q.y,ro:-q.x,h,b,gaz:q.G/* l’avion : la manette des gaz, telle quelle */,x:q.l,y:0,rx:q.hx,ry:q.hy,neuf:q.neuf,manche:1}}
  /* ---------- le panneau ---------- */
  const pan=document.createElement('div');pan.id='pmanche';pan.style.cssText='position:fixed;inset:0;display:none;z-index:7;background:#0b1220f5;overflow:auto;padding:14px';document.body.append(pan);
  const el=(t,x,p,s)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(s)e.style.cssText=s;p.append(e);return e};
