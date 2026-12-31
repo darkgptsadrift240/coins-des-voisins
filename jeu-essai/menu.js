@@ -1,4 +1,4 @@
-import {barreMenu} from './cherche.js?v=2612302210';
+import {barreMenu} from './cherche.js?v=2612302239';
 /* le menu « Plus » : pour que la barre du haut reste courte sur un téléphone */
 export function menu(){
 const haut=document.getElementById('haut'),b=document.createElement('button'),p=document.createElement('div');b.id='bplus';b.textContent='☰ Plus';p.id='plus';

@@ -1,9 +1,9 @@
 /* Pêcher n’importe où au village : au bord de la rivière, d’un ruisseau ou d’un lac l’été ; l’hiver, on perce la glace des lacs.
    C’est la même canne pis les mêmes poissons que chez nous (peche.js) : ici on trouve juste la bonne place, pis de quel bord est l’eau. */
 import * as THREE from 'three';
-import {eauA,courant,SAISON} from './terrain.js?v=2612302210';
-import {lacA} from './ruisseaux.js?v=2612302210';
-import {hauteur} from './relief.js?v=2612302210';
+import {eauA,courant,SAISON} from './terrain.js?v=2612302239';
+import {lacA} from './ruisseaux.js?v=2612302239';
+import {hauteur} from './relief.js?v=2612302239';
 const calme=(x,z)=>{const c=courant(x,z);return Math.hypot(c[0],c[1])<.25};
 /* un lac : de l’eau qui bouge pas, pis assez grande. Le bord de la rivière compte pas */
 export const surLac=(x,z,m=-.4)=>{const l=lacA(x,z);if(l!==null)return l<m;if(eauA(x,z)>m||!calme(x,z))return false;for(let i=0;i<16;i++){const a=i*.7854,r=i<8?15:6.5,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(eauA(X,Z)<.5&&!calme(X,Z))return false}return true};

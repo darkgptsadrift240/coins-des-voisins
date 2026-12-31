@@ -1,6 +1,6 @@
 /* Le sol des cours à scrap : de la terre pis du gravier, bosselé pour vrai, avec des trous d’eau (gelés l’hiver) pis les ornières du loader. Les chars pis le monde sentent les bosses. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612302210';
+import {SAISON} from './terrain.js?v=2612302239';
 const h2=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)},br=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v},doux=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const dedans=(P,x,z)=>{let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])o=!o}return o},seg=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)},bord=(P,x,z)=>{let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++)m=Math.min(m,seg(x,z,P[j],P[i]));return m};
 let Z=[];

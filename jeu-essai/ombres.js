@@ -1,7 +1,7 @@
 /* Les ombres du soleil en deux morceaux : une nette autour de toi, une grande pour tout ce qu’on voit alentour (arbres, maisons, poteaux).
    La grande est refaite de temps en temps seulement : le décor, lui, bouge pas. */
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2612302210';
+import {REL} from './relief.js?v=2612302239';
 let pose=false;
 /* dans le code des lumières : la 2e lumière n’éclaire pas, elle prête son ombre à la première */
 export function brancherOmbres(){if(pose)return;pose=true;const C=THREE.ShaderChunk,av=C.lights_fragment_begin,i=av.indexOf('for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {'),j=av.indexOf('RE_Direct( directLight',i),k=av.indexOf(';',j)+1;if(i<0||j<0)return;

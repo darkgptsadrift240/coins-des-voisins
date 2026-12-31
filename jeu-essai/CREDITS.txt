@@ -250,3 +250,9 @@ Nous les avons allégés, nettoyés, tournés et remis à la bonne grandeur. Lic
 L’histoire de Pierrot et du carnet de son père est inventée par nous.
 Dans les fiches, les autres photos sont affichées directement de Wikimedia Commons, avec le lien vers le photographe et la licence.
 Les faits viennent des documents nommés au bas de chaque fiche (Géologie Québec, Ville de Québec, Sépaq, BAnQ, L’Encyclopédie canadienne, etc.).
+
+PONT SUSPENDU DE LA TRAIL (pontrail.js)
+Modèle fait par nous, pièce par pièce, avec la même photo de planches que nos planchers (m/plancher.jpg). Aucune photo du vrai pont n’est dans le jeu.
+
+LES ARBRES QUI TOMBENT (abattre.js)
+L’énergie pour casser un tronc vient de Dorren et Berger (2006), « Stem breakage of trees and energy dissipation during rockfall impacts », Tree Physiology.

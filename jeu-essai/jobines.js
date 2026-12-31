@@ -1,8 +1,8 @@
 /* Gagner sa vie : la livraison de poutine, la ferraille, le bois de chauffage, les gageures de nuit. Tout est en points du jeu, jamais en vrai argent.
    Les clients sont inventés. Les maisons sont juste des bâtisses de la carte (© les contributeurs d’OpenStreetMap) : aucun nom, aucune adresse. */
-import {remorque} from './remorque.js?v=2612302210';
-import {victime} from './victime.js?v=2612302210';
-import {gratte} from './gratte.js?v=2612302210';
+import {remorque} from './remorque.js?v=2612302239';
+import {victime} from './victime.js?v=2612302239';
+import {gratte} from './gratte.js?v=2612302239';
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)],CLE='chezmoi_jobs';
 const QUI=['Une gang qui déménage','La gardienne pis trois ti-culs','Les gars de la voirie','Un lendemain de veille','La partie de cartes du jeudi','Un gars tout seul avec deux poutines','La chorale','L’équipe de hockey mineur','Une fille qui étudie','Le quart de nuit','Grand-maman, qui dit que c’est pour les petits','Un souper de fiançailles'],MERCI=['Aie, est encore chaude ! Garde la monnaie.','Skouik skouik ! T’es un champion.','T’as pas niaisé, toi !','Ah ben, le fromage fait encore du bruit !'],BOF=['Est frette un peu… mais bon.','La sauce est sur le bord du sac, mon homme.','T’es-tu passé par Chibougamau ?'];
 const BAZOU=['berline','familiale','hayon','blanche','rouge','verte','quatre'],TEINTES=['#8b2d22','#3f5f86','#7d7a6c','#46603f','#b59a4a','#5c4a62'];

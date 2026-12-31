@@ -1,22 +1,22 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612302210';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612302210';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612302210';
-import {surToit} from './toit.js?v=2612302210';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612302210';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612302210';
+import {plierRue} from './morceaux.js?v=2612302239';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612302239';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612302239';
+import {surToit} from './toit.js?v=2612302239';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612302239';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612302239';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612302210';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612302239';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612302210';
-import {chaleur} from './chaleur.js?v=2612302210';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612302210';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612302210';
-import {SAISON as SA_} from './terrain.js?v=2612302210';
-import {reel as reel_} from './specs.js?v=2612302210';
-import {machine3Peut} from './machine3.js?v=2612302210';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612302210';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612302239';
+import {chaleur} from './chaleur.js?v=2612302239';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612302239';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612302239';
+import {SAISON as SA_} from './terrain.js?v=2612302239';
+import {reel as reel_} from './specs.js?v=2612302239';
+import {machine3Peut} from './machine3.js?v=2612302239';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612302239';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];

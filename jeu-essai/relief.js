@@ -2,9 +2,9 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {PHARE,PHARE_GL} from './phare.js?v=2612302210';
-import {inscrire} from './leger.js?v=2612302210';
-import {uClarte} from './clarte.js?v=2612302210';
+import {PHARE,PHARE_GL} from './phare.js?v=2612302239';
+import {inscrire} from './leger.js?v=2612302239';
+import {uClarte} from './clarte.js?v=2612302239';
 export const REL={/* les roches plus basses que ça passent sous les roues (la vraie physique les monte) */passe:0,on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
@@ -15,6 +15,10 @@ const PT_=(()=>{try{return matchMedia('(max-width:820px)').matches}catch(e){retu
 const FN={d:null,T:new Map(),n:256,pas:2,x0:0,z0:0,ech:.05,W:256*NF,i:1e9,j:1e9,buf:null,t:null,v:0,q:0};
 export function finA(x,z){if(!FN.d)return 0;const u=(x-FN.x0)/FN.pas,v=(z-FN.z0)/FN.pas,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,n=FN.n;let a=0,D=null,k=1e9;const q=(p,r)=>{const m=Math.floor(p/n),o=Math.floor(r/n),c=o*4096+m;if(c!==k){k=c;D=FN.T.get(c)||null}return D&&D.a?D.a[(r-o*n)*n+p-m*n]-128:0};const A=q(i,j),B=q(i+1,j),C=q(i,j+1),E=q(i+1,j+1);if(!(A||B||C||E))return 0;a=(A*(1-f)+B*f)*(1-g)+(C*(1-f)+E*f)*g;return a*FN.ech}
 export const hauteur=(x,z)=>hauteurBase(x,z)+finA(x,z);
+/* le pont de la trail (pontrail.js) : sur = t’es dessus ; h = la hauteur du tablier, ou null à côté. Le même endroit a deux sols : le tablier pis le fond de la rivière */
+export const PONT={sur:false,h:()=>null,proche:()=>false,permis:()=>null,libre:()=>true,x:1e9,z:0};
+/* le sol où t’es pour vrai */export const socle=(x,z)=>{if(PONT.sur){const t=PONT.h(x,z);if(t!==null)return t}return hauteur(x,z)};
+const suivrePont=(x,z)=>{const t=PONT.proche(x,z)?PONT.h(x,z):null;if(t===null)PONT.sur=false;else if(!PONT.sur){const h=hauteur(x,z);/* on monte dessus par les bouts, où la terre est de niveau. Si on vient d’apparaître là, on regarde juste le sol */if(h>t-.55||Math.hypot(x-PONT.x,z-PONT.z)<4&&REL.h0>t-.55&&PONT.h(PONT.x,PONT.z)!==null&&REL.h0>h+.6)PONT.sur=true}PONT.x=x;PONT.z=z};
 /* la trail la plus proche : v = vers le centre en demi-largeurs, d = distance (1 = le bord), b = bouette 0 à 1 */
 export function trailA(x,z){if(!FN.d)return null;const u=(x-FN.x0)/FN.pas,v=(z-FN.z0)/FN.pas,i=Math.floor(u),j=Math.floor(v),n=FN.n,m=Math.floor(i/n),o=Math.floor(j/n),t=FN.T.get(o*4096+m);if(!t?.p)return null;const f=u-i,g=v-j,A=t.p,X=i-m*n,Z=j-o*n,X2=Math.min(n-1,X+1),Z2=Math.min(n-1,Z+1),q=k=>(A[(Z*n+X)*3+k]*(1-f)+A[(Z*n+X2)*3+k]*f)*(1-g)+(A[(Z2*n+X)*3+k]*(1-f)+A[(Z2*n+X2)*3+k]*f)*g,vx=(q(0)-128)/25.4,vz=(q(1)-128)/25.4,d=Math.hypot(vx,vz);return d>4?null:{vx,vz,d,b:q(2)/255}}
 export async function chargerFin(){if(FN.d)return;try{const r=await fetch('q/fin/fin.json?n=3');if(!r.ok)return;const d=await r.json();Object.assign(FN,{n:d.n,pas:d.pas,x0:d.x0,z0:d.z0,ech:d.ech});const met=(c,k)=>{const[i,j]=c.split('_').map(Number),K=j*4096+i;let t=FN.T.get(K);if(!t)FN.T.set(K,t={i,j,a:null,p:null,h:false,s:false,e:0});t[k]=true};for(const c of d.t)met(c,'h');for(const c of d.s||[])met(c,'s');FN.d=d}catch(e){}}
@@ -32,7 +36,7 @@ export function trou(x,z){const R=REL,K=R.creux;if(!K)return 0;const u=(x-R.x0)/
 export const dy=(x,z)=>REL.on&&x>3000?hauteur(x-REL.X,z)-REL.h0:0;
 export const pente=(x,z,dx,dz,l=2)=>REL.H?(hauteur(x+dx*l,z+dz*l)-hauteur(x-dx*l,z-dz*l))/(2*l):0;
 /* à chaque image, avant de dessiner */
-export function suivre(la,x,z){const on=la&&REL.pret&&x-REL.X<REL.bord;REL.on=on;if(on)suivreFin(x-REL.X,z);if(on)REL.h0=hauteur(x-REL.X,z);U.uRelA.value.set(on?1:0,REL.h0,REL.X,0)}
+export function suivre(la,x,z){const on=la&&REL.pret&&x-REL.X<REL.bord;REL.on=on;if(on)suivreFin(x-REL.X,z);if(on){suivrePont(x-REL.X,z);REL.h0=socle(x-REL.X,z)}else PONT.sur=false;U.uRelA.value.set(on?1:0,REL.h0,REL.X,0)}
 let lisse_=false;export const lisse=v=>{lisse_=v};
 export const DECL={toString(){return(lisse_?'\n#define REL_LISSE\n':'')+DECL_}};
 const DECL_=`
