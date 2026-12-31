@@ -1,5 +1,5 @@
 /* Les règles de la course : gommes, usure, essence, dégâts, points de performance (PP) pis les setups. Tout est maison, réglé pour la conduite de ce jeu-ci. */
-import {NEUF} from './degats.js?v=2612302153';
+import {NEUF} from './degats.js?v=2612302210';
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* clé, nom, lettre, couleur, adhérence, vitesse d’usure, température idéale */
 export const GOMMES={t:['Tendre','T','#ff4b3a',1.07,1.9,.50],m:['Moyenne','M','#f3c64a',1,1,.55],d:['Dure','D','#eef1f6',.94,.52,.62],g:['Drift','G','#b36bff',.86,.62,.4],p:['Pluie','P','#3f9dff',.93,1.3,.3]};
