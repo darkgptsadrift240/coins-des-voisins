@@ -1,0 +1,1 @@
+import{FORMES,chargerFossiles,forme,fossile,lambert,matiere,peau,petite,pierre,preparer}from"./m-5WQ5OOJF.js";import"./m-TJILYRDH.js";import"./m-BNGJC2HY.js";import"./m-6UTAS2DD.js";export{FORMES,chargerFossiles,forme,fossile,lambert,matiere,peau,petite,pierre,preparer};

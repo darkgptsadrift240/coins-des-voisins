@@ -208,5 +208,45 @@ Photos de James St. John, licence CC BY 2.0 (https://creativecommons.org/license
 - fossile crino : https://commons.wikimedia.org/wiki/File:Nautiloid_&_crinoid_columnals_in_limestone_(Kope_Formation,_Upper_Ordovician;_Route_52_roadcut,_east_of_Cincinnati,_Ohio,_USA).jpg
 - fossile grapto : https://commons.wikimedia.org/wiki/File:Geniculograptus_pygmaeus_fossil_graptolites_(Kope_Formation,_Upper_Ordovician;_Kenton_County,_Kentucky,_USA)_(17389529022).jpg
 Le trilobite Cryptolithus (f_crypto) est dessiné par nous.
+Les roches, les fossiles, les outils et le matériel de camping en 3D (q/roches/v/) sont de vrais objets numérisés, publiés sur Sketchfab et tirés de la collection Objaverse.
+Nous les avons allégés, nettoyés, tournés et remis à la bonne grandeur. Licence CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/
+- gneiss : « Granitoid Gneiss », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/bdc2f72c32fa44fba46f7709014aca10
+- feldspath : « K-Feldspar », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/4c448a3506a747d68fc2a7d6860a16bf
+- quartz : « Quartz », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/40dbf45ad43b485fa9188a5507e8fed4
+- mica noir : « biotite », de rockdoc, CC BY 4.0, https://sketchfab.com/3d-models/e5dcb6ae31a344f8b288b4de1789b58b
+- mica doré (muscovite, teintée or par nous) : « MUSCOVITE », de MSU GGP, CC BY 4.0, https://sketchfab.com/3d-models/583cc1a3060b46c18567f6e2d05f0570
+- amphibolite : « Amphibolite », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/b6f9dc677dad41bda7b59331a408da65
+- mangérite : « Charnockite, Brazil », de Sara Carena, CC BY 4.0, https://sketchfab.com/3d-models/8e0ab94ed8b64d6e89c70213cacd3de6
+- grenats (taches foncées teintées rouge vin par nous, étiquettes de musée enlevées) : « Garnet », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/61cb356aca08403d809d9595b352f9a0
+- hornblende : « HORNBLENDE », de MSU GGP, CC BY 4.0, https://sketchfab.com/3d-models/8cbecc6babfd4f73882ea5d13c2f13e6
+- pyroxénite : « Clinopyroxenite, Point Sal ophiolite, CA », de WVU Volcanology and Petrology Lab, CC BY 4.0, https://sketchfab.com/3d-models/15e401fcb41540cda05dbdf88826a9dc
+- quartzite : « Quartzite », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/9902e1d81bca4df4abfed8bf7c13ab6a
+- marbre : « Marble », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/3e6a621e4b084e44b78e71e9eabfad99
+- anorthosite : « Anorthosite », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/ddd9e83f338b42d5bedf65f73951b51b
+- calcaire : « Limestone », de EDUROCK – EDUCATIONAL VIRTUAL ROCK COLLECTION, CC BY 4.0, https://sketchfab.com/3d-models/bbcdce6590e045c7b7437aae4885d0f4
+- fossile flexi : « Trilobite: Flexicalymene meeki (PRI 41460) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/f9196ab8802245988a3542f1eb1c0f3c
+- fossile iso : « Trilobite: Isotelus sp. (PRI 45502) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/ddc820bb5e3a422b9693912322e23acc
+- fossile tri : « Trilobite: Triarthrus eatoni (PRI 76772) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/bb37e9db5d1b4f7a9cb3fb75ee00a43f
+- fossile rafi : « Brachiopod: Rafinesquina fracta (PRI 76903) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/fb28659340fd42aaa09d12159f983fcb
+- fossile platy : « Brachiopod: Platystrophia cypha (PRI 76923) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/1e28ac9ff111488ea54f581cc286b87e
+- fossile gastro : « Maclurites sp. (PRI 76290) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/599bd5a042834883b3bd2e397f48370f
+- fossile ortho : « Orthoceras », de Marc de RAFELIS, CC BY 4.0, https://sketchfab.com/3d-models/4b416da936954b80b589d6b2fd43cd01
+- fossile praso : « Bryozoan: Monticulipora sp. (PRI 49737) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/ae01d612c88c4be4a822feb8e59acbb3
+- fossile crino : « Crinoid stem segments (PRI 76733) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/2a2bbd2914a74c279b621de9904d5cd3
+- fossile grapto : « Graptolites: Didymograptus artus 1 (PRI 76792) », de Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/cf6adba1374a40a48431722e2a970b56
+- fossile bryo : « Bryozoans », de UQ School of Earth and Environmental Sciences, CC BY 4.0, https://sketchfab.com/3d-models/be1517b4a63d4a3aa607e39c38f30f74
+- l’aimant : « Magnet », de Zambur, CC BY 4.0, https://sketchfab.com/3d-models/4a39c91de8c74bfd82005266bb503e6e
+- la loupe : « Vintage_Magnifying_Glass_LP », de Vitor.GomesPT, CC BY 4.0, https://sketchfab.com/3d-models/87a860d71e804167ad09c289356a8bd6
+- la bouteille de vinaigre : « Small medicine glass bottle », de (._. ), CC BY 4.0, https://sketchfab.com/3d-models/dd6423946f424934b7eabc5013fdac37
+- la brosse : « Toothbrush.1 », de IR4jeckkkkkk, CC BY 4.0, https://sketchfab.com/3d-models/a1b75957d10e4e79a3b18cdba0ecf038
+- le clou : « Nail 2 8x70 », de He6ojwa, CC BY 4.0, https://sketchfab.com/3d-models/f49e0e7ba28042d1b9b1b0ec7210b12a
+- la main (l’ongle) : « Hand », de DJMaesen, CC BY 4.0, https://sketchfab.com/3d-models/046563449b144c67a2f8cc54bf86835b
+- la main (soupeser) : « Male Hand », de Lassi Kaukonen, CC BY 4.0, https://sketchfab.com/3d-models/26b30d91fa114254a8defeca49042434
+- la glacière : « Esky Cooler », de rileylane, CC BY 4.0, https://sketchfab.com/3d-models/1424536a79474381b1a85f7691656b88
+- la table pliante : « Folding Table », de AHMED KCHIKICH, CC BY 4.0, https://sketchfab.com/3d-models/dba1b4270fee431290c464742f5fd4f5
+- la chaise de camping : « Camping Chair », de lpfeffer, CC BY 4.0, https://sketchfab.com/3d-models/46b592f41c1f441ca19faadd2b4bb90a
+- le sac à dos : « Old Soviet Backpack », de TwilightFox, CC BY 4.0, https://sketchfab.com/3d-models/bb89dfa7ec13478e85645497dfeafdcd
+- le fanal : « Old Lantern », de TunZharif, CC BY 4.0, https://sketchfab.com/3d-models/685ae71072744c459e74d9e7a17766a0
+L’histoire de Pierrot et du carnet de son père est inventée par nous.
 Dans les fiches, les autres photos sont affichées directement de Wikimedia Commons, avec le lien vers le photographe et la licence.
 Les faits viennent des documents nommés au bas de chaque fiche (Géologie Québec, Ville de Québec, Sépaq, BAnQ, L’Encyclopédie canadienne, etc.).

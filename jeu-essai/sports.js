@@ -1,9 +1,9 @@
 /* Les terrains de sport du village, pour vrai : paniers au basket, frappeur au baseball, tirs de barrage au soccer, tennis, pickleball, pis le skatepark.
    Une seule touche fait l’action (Espace, le gros bouton ou la manette), les flèches font le reste. Tout est calculé ici : rebonds sur l’anneau, rotation, pente des modules. */
 import * as THREE from 'three';
-import {bras,jambe} from './foule.js?v=2612302100';
-import {saisir} from './prise.js?v=2612302100';
-import {TERRAINS} from './parcs.js?v=2612302100';
+import {bras,jambe} from './foule.js?v=2612302153';
+import {saisir} from './prise.js?v=2612302153';
+import {TERRAINS} from './parcs.js?v=2612302153';
 const PI=Math.PI,G9=9.81,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>v<a?a:v>b?b:v,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),H=(a,b)=>a+Math.random()*(b-a),A=L=>L[Math.floor(Math.random()*L.length)],doux=u=>{u=borne(u,0,1);return u*u*(3-2*u)};
 const CLE='chezmoi_sports',NOM={basketball:['🏀','Jouer au basket'],baseball:['⚾','Aller au bâton'],soccer:['⚽','Tirer des penaltys'],tennis:['🎾','Jouer au tennis'],pickleball:['🏓','Jouer au pickleball'],skateboard:['🛹','Embarquer sur le skate']};
 export function sports(k){
