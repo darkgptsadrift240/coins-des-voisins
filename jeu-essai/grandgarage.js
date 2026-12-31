@@ -1,32 +1,32 @@
 /* Le gros garage : une vraie bâtisse où on entre à pied (ou en char). En bas, l’atelier avec les autos pis le drift ; en haut, un étage par sorte de char, avec un monte-charge (etages.js).
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612311719';
-import {editeur} from './livree.js?v=2612311719';
+import {tissu} from './housse.js?v=2612311816';
+import {editeur} from './livree.js?v=2612311816';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2612311719';
-import {tr as tr_} from './langue.js?v=2612311719';
+import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2612311816';
+import {tr as tr_} from './langue.js?v=2612311816';
 /* les pancartes parlent la langue du joueur */const ecrit=(x,t,...a)=>ecrit_(x,tr_(t),...a);
-import {objet} from './proches.js?v=2612311719';
-import {matieres} from './lueur.js?v=2612311719';
-import {vitre,placer} from './regard.js?v=2612311719';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612311719';
-import {pieces,mettrePieces} from './bourse.js?v=2612311719';
-import {atelier as formes} from './trail.js?v=2612311719';
-import {coque} from './motoneige.js?v=2612311719';
-import {brasier} from './brasier.js?v=2612311719';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612311719';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612311719';
-import {chemin,conducteur} from './valet.js?v=2612311719';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612311719';
-import {PALETTE} from './atelier.js?v=2612311719';
-import {OX} from './quartier.js?v=2612311719';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612311719';
-import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2612311719';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311719';
-import {artisteDe,artistesDe} from './banque.js?v=2612311719';
-import {noteDe,boiteNotes} from './noteschars.js?v=2612311719';
-import {estPatron as patron_} from './bourse.js?v=2612311719';
+import {objet} from './proches.js?v=2612311816';
+import {matieres} from './lueur.js?v=2612311816';
+import {vitre,placer} from './regard.js?v=2612311816';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612311816';
+import {pieces,mettrePieces} from './bourse.js?v=2612311816';
+import {atelier as formes} from './trail.js?v=2612311816';
+import {coque} from './motoneige.js?v=2612311816';
+import {brasier} from './brasier.js?v=2612311816';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612311816';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612311816';
+import {chemin,conducteur} from './valet.js?v=2612311816';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612311816';
+import {PALETTE} from './atelier.js?v=2612311816';
+import {OX} from './quartier.js?v=2612311816';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612311816';
+import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2612311816';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311816';
+import {artisteDe,artistesDe} from './banque.js?v=2612311816';
+import {noteDe,boiteNotes} from './noteschars.js?v=2612311816';
+import {estPatron as patron_} from './bourse.js?v=2612311816';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,WR=36,XM=-12.2/* le monte-charge, en bas */,PLEIN=22/* passé ça, une sorte s’en va sur son étage à elle */,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -319,7 +319,7 @@ body.ggmodif #haut,body.ggmodif #mini,body.ggmodif #zoom,body.ggmodif #tbar,body
    else if(j){const b=el('div',null,'barre'),i=el('i');i.style.width='0%';i.id='gavance';b.append(i);c.append(el('div','🧽 Ça lave…'),b)}
    else for(const[n,q,id]of[['🧽 Lavage complet, avec la cire','complet','glcomplet'],['💦 Rinçage vite fait','vite','glvite']]){const b=el('button',n,q==='complet'?'gros':'');b.id=id;b.onclick=()=>SE.laver(q);c.append(b)}fins(c,p)}
   else if(page==='montre'){const s=SE.poste('montre'),sur=p.poste==='montre';if(!sur){c.append(el('div','Ton char sur le plateau, les lumières baissent, la caméra se promène autour.'));const b=el('button','✨ Le mettre en montre','gros');b.id='gmontre';b.onclick=()=>amener(p,'montre');c.append(b)}
-   else{const I=p.g?.userData.int.userData,O=I?.pentures,L=el('div',null,'li'),bo=(n,on,f,id)=>{const b=el('button',n,on?'on':'');b.id=id;b.onclick=()=>{f();peindre()};L.append(b)};bo('🎬 Caméra de film',s.cine,()=>{s.cine=!s.cine;s.libre=0;if(!s.cine){orb.ba=orb.a;orb.bd=orb.d;orb.be=orb.e}},'gcine');bo('🔄 Le plateau tourne',s.tourne,()=>{s.tourne=!s.tourne},'gtourne');bo('💡 Les phares',p.ph,()=>{p.ph=!p.ph;I?.lumieres?.(p.ph?1:0,0,0)},'gphares');if(O){bo('🚪 Les portes',!!O.ouvertes,()=>{O.portes(O.ouvertes?0:1);suivreO(O)},'gportes');bo('🔧 Le capot',!!O.capotOuvert,()=>{O.capot(O.capotOuvert?0:1);suivreO(O)},'gcapot')}bo('📸 Prendre une photo',false,()=>k.photo(defs[cle].nom.replace(/ \(.*/,'')),'gphoto');c.append(L);const Vs=liste(cle);if(Vs.length){c.append(el('b','Montrer une autre version'));const f=el('div',null,'f'),act=nomVersion(cle);for(const v of[null,...Vs]){const b=el('button',v?v.n:'D’origine',(v?v.n:'d’origine')===act?'on':'');b.onclick=()=>{mettreVersion(cle,v);peindre()};f.append(b)}c.append(f)}c.append(el('b','La couleur des LED'));const f=el('div',null,'f');for(const h of['#ffdcab','#ffffff','#38b6ff','#ff3b30','#a35bff','#3bd16f','#ff4fa3']){const b=el('button');b.style.cssText='width:38px;height:32px;background:'+h;b.setAttribute('aria-label','LED '+h);b.className=deco.led===h?'on':'';b.onclick=()=>{deco.led=h;sauverDeco();peindre()};f.append(b)}c.append(f)}fins(c,p)}
+   else{const I=p.g?.userData.int.userData,O=I?.pentures,L=el('div',null,'li'),bo=(n,on,f,id)=>{const b=el('button',n,on?'on':'');b.id=id;b.onclick=()=>{f();peindre()};L.append(b)};bo('🎬 Caméra de film',s.cine,()=>{s.cine=!s.cine;s.libre=0;if(!s.cine){orb.ba=orb.a;orb.bd=orb.d;orb.be=orb.e}},'gcine');bo('🔄 Le plateau tourne',s.tourne,()=>{s.tourne=!s.tourne},'gtourne');bo('💡 Les phares',p.ph,()=>{p.ph=!p.ph;I?.lumieres?.(p.ph?1:0,0,0)},'gphares');if(O){bo('🚪 Les portes',!!O.ouvertes,()=>{if(O.soude){dire('🛡️ Les portes sont soudées : tu rentres par la fenêtre, comme au derby');return}O.portes(O.ouvertes?0:1);suivreO(O)},'gportes');bo('🔧 Le capot',!!O.capotOuvert,()=>{O.capot(O.capotOuvert?0:1);suivreO(O)},'gcapot')}bo('📸 Prendre une photo',false,()=>k.photo(defs[cle].nom.replace(/ \(.*/,'')),'gphoto');c.append(L);const Vs=liste(cle);if(Vs.length){c.append(el('b','Montrer une autre version'));const f=el('div',null,'f'),act=nomVersion(cle);for(const v of[null,...Vs]){const b=el('button',v?v.n:'D’origine',(v?v.n:'d’origine')===act?'on':'');b.onclick=()=>{mettreVersion(cle,v);peindre()};f.append(b)}c.append(f)}c.append(el('b','La couleur des LED'));const f=el('div',null,'f');for(const h of['#ffdcab','#ffffff','#38b6ff','#ff3b30','#a35bff','#3bd16f','#ff4fa3']){const b=el('button');b.style.cssText='width:38px;height:32px;background:'+h;b.setAttribute('aria-label','LED '+h);b.className=deco.led===h?'on':'';b.onclick=()=>{deco.led=h;sauverDeco();peindre()};f.append(b)}c.append(f)}fins(c,p)}
   else if(page==='des'){const it=p.g?.userData.int,ok=it?k.livrees.poser(it,cle):null;if(ok===null){c.append(el('div','⏳ Le char finit d’arriver…'));setTimeout(()=>{if(page==='des'&&modif===p)peindre()},600)}else if(!ok&&!k.livrees.vivant(cle))c.append(el('div','Ce véhicule-là a pas de tôle à dessiner dessus.'));else editeur(c,cle,k.livrees,{dire,ecussons:k.ecussons,redessiner:peindre,son:()=>k.son('clic'),couleurKit:c_=>{const h=teinteDe(reglages[c_]||{})||'#c1121f';return/^#(f|e|d)[0-9a-f](f|e|d)/i.test(h)?'#c1121f':h}})}
   else if(page==='pein'){const cu=teinteDe(reglages[cle]||{}),pal=el('div',null,'pal'),sur=p.poste==='pein',st=sur?SE.poste('pein'):null,met=h=>{if(sur&&h){if(!st.job)st.choix=h;return}couleurDe(cle,h);k.son('pschit')};if(sur){if(st.job){const b=el('div',null,'barre'),i=el('i');i.style.width='0%';i.id='gavance';b.append(i);c.append(el('b','🎨 Ça peinture…'),b,el('div','L’arche passe l’apprêt, revient avec la couleur, pis les lampes font cuire le vernis.'));fins(c,p);return}c.append(el('div','Choisis ta couleur, pis pars l’arche.'))}else{const b=el('button','🎨 L’amener dans la chambre à peinture','gros');b.id='gpein';b.onclick=()=>amener(p,'pein');c.append(b)}for(const h of PALETTE){const q=el('button');q.style.background=h;q.title=h;q.dataset.c=h;q.setAttribute('aria-label','Couleur '+h);q.className=(cu===h?'on':'')+(st?.choix===h?' ch':'');q.onclick=()=>{met(h);peindre()};pal.append(q)}c.append(pal);const l=el('label','🌈 N’importe quelle couleur :'),i=el('input');i.type='color';i.value=st?.choix||(/^#[0-9a-f]{6}$/i.test(cu||'')?cu:'#c1121f');let te=0;i.oninput=()=>{clearTimeout(te);te=setTimeout(()=>met(i.value),90)};i.onchange=()=>{met(i.value);setTimeout(peindre,120)};l.append(i);c.append(l);if(sur){const b=el('button',st.choix?'▶️ Peinturer de cette couleur-là':'Choisis une couleur en premier','gros');b.id='gpeinturer';b.disabled=!st.choix;if(st.choix){b.style.background=st.choix;b.style.color=clair(st.choix)?'#111':'#fff'}b.onclick=()=>SE.peinturer(st.choix);c.append(b)}c.append(el('b','Le fini'));const fi=el('div',null,'f');FINIS.forEach((n,j)=>{const q=el('button',n);q.dataset.fini=j;q.className=((reglages[cle]||{}).pf||0)===j?'on':'';q.onclick=()=>{const R=r();if(j)R.pf=j;else delete R.pf;habiller(cle);k.sauver();k.son('pschit');peindre()};fi.append(q)});c.append(fi,el('b','Bandes pis motifs'));const mo=el('div',null,'opts');c.append(mo);k.options(mo,cle,q=>/^(d|li|c2|ca)$/.test(q));if(!mo.children.length)mo.previousSibling.remove();const d=el('button','↩️ Couleur d’origine');d.onclick=()=>{couleurDe(cle,null);delete r().pf;habiller(cle);k.sauver();peindre()};c.append(d);fins(c,p)}
   else{const mo=el('div',null,'opts');c.append(mo);k.options(mo,cle,q=>!/^c$/.test(q))}

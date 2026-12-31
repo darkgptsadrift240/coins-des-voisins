@@ -1,14 +1,14 @@
 /* Les étages du gros garage : une sorte de char par étage, un vrai monte-charge pour y aller, pis le mur de photos à l’entrée.
    On voit toujours juste un étage à la fois. Chaque salle se bâtit la première fois qu’on y monte, pis elle s’allonge toute seule quand il rentre des nouveaux chars. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2612311719';
-import {tr as tr_} from './langue.js?v=2612311719';
+import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2612311816';
+import {tr as tr_} from './langue.js?v=2612311816';
 /* les pancartes parlent la langue du joueur */const ecrit=(x,t,...a)=>ecrit_(x,tr_(t),...a);
-import {matieres} from './lueur.js?v=2612311719';
-import {objet} from './proches.js?v=2612311719';
-import {lumiere} from './regard.js?v=2612311719';
-import {PHOTOS} from './photos_gar.js?v=2612311719';
-import {caseDe} from './catalogue.js?v=2612311719';
+import {matieres} from './lueur.js?v=2612311816';
+import {objet} from './proches.js?v=2612311816';
+import {lumiere} from './regard.js?v=2612311816';
+import {PHOTOS} from './photos_gar.js?v=2612311816';
+import {caseDe} from './catalogue.js?v=2612311816';
 const PI=Math.PI,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},borne=(v,a,b)=>v<a?a:v>b?b:v;
 /* d’un plancher à l’autre ; la cabine, en dedans ; le trou de la porte */
 export const HE=7.2,CA={w:4.3,l:7.6,h:3.5},OUV={w:4.3,h:3.3};

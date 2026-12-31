@@ -2,10 +2,10 @@
    pis tu le ramènes sans le briser ni l’échapper. Ce que t’apportes reste là pour de bon : la place se monte avec tes voyages.
    Le poids est vrai (machine3.js, lester) : le derrière s’écrase, les pneus calent plus, pis en hauteur ça verse plus vite. Tout est bâti ici, morceau par morceau. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2612311719';
-import {hauteur,REL,raidir} from './relief.js?v=2612311719';
-import {REU} from './donnees.js?v=2612311719';
-import {tr as tr_} from './langue.js?v=2612311719';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2612311816';
+import {hauteur,REL,raidir} from './relief.js?v=2612311816';
+import {REU} from './donnees.js?v=2612311816';
+import {tr as tr_} from './langue.js?v=2612311816';
 const CLE='chezmoi_voyages',SEUIL=7.5,PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PRES=8.2,PRET=7.5;
 /* x, z : où c’est dans le bois. w, h, l : la grosseur sur le truck. fr : à quel point c’est fragile. slot : où ça va sur la place (à droite, au fond, viré de combien) */
 export const VOYAGES=[

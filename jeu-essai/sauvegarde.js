@@ -1,6 +1,6 @@
 /* la copie de sûreté : un fichier avec la maison, le bonhomme, les photos, les 3D pis les contrôles */
-import {relire} from './bourse.js?v=2612311719';
-import {copieQuartier} from './copie_quartier.js?v=2612311719';
+import {relire} from './bourse.js?v=2612311816';
+import {copieQuartier} from './copie_quartier.js?v=2612311816';
 const POINTS=['chezmoi_bourse','chezmoi_jardin','chezmoi_terrains','chezmoi_sucre','chezmoi_jobs','chezmoi_histoire','chezmoi_chasse_v1_histoire','chezmoi_versions','chezmoi_livrees','chezmoi_livret','chezmoi_granges','chezmoi_encan','chezmoi_cle','chezmoi_casque','chezmoi_garage','chezmoi_mecanique','chezmoi_essais','chezmoi_drift','chezmoi_volant','chezmoi_usure','chezmoi_kayak','chezmoi_peche','chezmoi_circuit','chezmoi_fantome','chezmoi_fete','chezmoi_volume','chezmoi_tatou','chezmoi_ami','chezmoi_echecs','chezmoi_trail','chezmoi_sports','chezmoi_carnet','chezmoi_golf','chezmoi_citoyen','chezmoi_kermesse','chezmoi_epluchette','chezmoi_chute','chezmoi_chien','chezmoi_robe','chezmoi_moteur','chezmoi_gaz','chezmoi_stock','chezmoi_sac','chezmoi_tripes','chezmoi_expe','chezmoi_frigo','chezmoi_camion','chezmoi_decor','chezmoi_boue','chezmoi_trous','chezmoi_roches','chezmoi_trail_m','chezmoi_skate','chezmoi_derby','chezmoi_rallye','chezmoi_cielparty','chezmoi_sentier','chezmoi_defi','chezmoi_fait','chezmoi_accrocs'];
 export function sauvegarde(k){
 const {$,menu,bd,sauver,charger,controles,dire}=k;

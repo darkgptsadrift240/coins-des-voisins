@@ -3,10 +3,10 @@
    Pas de feu : juste un fanal. On fait pas de feu n’importe où dans le bois. La tente est bâtie ici ; le reste du stock vient de roches_vraies.js. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {hauteur,REL,raidir} from './relief.js?v=2612311719';
-import {eauA,SAISON} from './terrain.js?v=2612311719';
-import {objet} from './roches_vraies.js?v=2612311719';
-import {uCa} from './herbe.js?v=2612311719';
+import {hauteur,REL,raidir} from './relief.js?v=2612311816';
+import {eauA,SAISON} from './terrain.js?v=2612311816';
+import {objet} from './roches_vraies.js?v=2612311816';
+import {uCa} from './herbe.js?v=2612311816';
 const CLE='chezmoi_camp',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,PRES=4.6,PRES_CHAR=9.5;
 /* la toile : le tissage, les coutures, un peu de crasse dans le bas */
 const toiles={};function toile(c){if(toiles[c])return toiles[c];const e=document.createElement('canvas');e.width=256;e.height=256;const x=e.getContext('2d'),r=n=>{const s=Math.sin(n*127.1+7.7)*43758.5;return s-Math.floor(s)};x.fillStyle=c;x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle='rgba(0,0,0,'+(.03+.03*r(i))+')';x.fillRect(i,0,1,256);x.fillStyle='rgba(255,255,255,'+(.02+.03*r(i+9))+')';x.fillRect(0,i,256,1)}

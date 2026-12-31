@@ -1,8 +1,8 @@
 /* La vie du bois. Chaque bête a son nez, ses oreilles, ses yeux, ses heures, ses coins. Elle laisse des pistes, elle broute, elle dort, elle guette, elle se sauve. Quand elle est touchée, on suit la balle dans le corps, organe par organe. */
 import * as THREE from 'three';
-import {beteOs,chargerBete} from './faune3d.js?v=2612311719';
-import {ESPECES,present,enRut} from './ch_especes.js?v=2612311719';
-import {BORD,hauteur,eauA,niveauEau,milieu,couvert,LAC,ETANG,CHAMP,autour,arbresDe,h2} from './ch_monde.js?v=2612311719';
+import {beteOs,chargerBete} from './faune3d.js?v=2612311816';
+import {ESPECES,present,enRut} from './ch_especes.js?v=2612311816';
+import {BORD,hauteur,eauA,niveauEau,milieu,couvert,LAC,ETANG,CHAMP,autour,arbresDe,h2} from './ch_monde.js?v=2612311816';
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},al=(a,b)=>a+Math.random()*(b-a),tour=a=>Math.atan2(Math.sin(a),Math.cos(a)),un=L=>L[Math.random()*L.length|0];
 const pris={};/* le corps en volumes simples, mesuré sur le modèle lui-même */
 function corps(nom,geo,h){if(pris[nom])return pris[nom];const P=geo.attributes.position,sk=geo.attributes.skinIndex,O=h.pos,o=h.o,q=n=>O[o[n]],oi=h.pattes===2,hip=q('L Thigh'),av=oi?null:q('L UpperArm'),cou=q('Neck'),tete=q('Head'),z0=hip[2],z1=oi?cou[2]:av[2],Lb=z1-z0;let T={};const pan=z=>{let hi=-9,lo=9,w=0;for(let i=0;i<P.count;i++){const n=h.os[sk.getX(i)];if(!/Pelvis|Spine|Neck$|Clavicle|UpperArm|Thigh/.test(n))continue;if(Math.abs(P.getZ(i)-z)>Lb*.14)continue;const y=P.getY(i);hi=Math.max(hi,y);if(/Pelvis|Spine|Neck$|Clavicle/.test(n)){lo=Math.min(lo,y);w=Math.max(w,Math.abs(P.getX(i)))}}return{hi,lo:lo>8?hi*.5:lo,w:w||h.h*.14}};const c=pan(z1-Lb*.12),v=pan(z0+Lb*.42);T.c=c;T.v=v;const dp=c.hi-c.lo,dv=v.hi-v.lo;

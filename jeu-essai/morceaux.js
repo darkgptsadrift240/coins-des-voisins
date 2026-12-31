@@ -1,7 +1,7 @@
 /* La tôle qui plie pis les morceaux qui décollent. Marche sur n’importe quel char du jeu : on regarde sa forme, on trouve le pare-chocs, les miroirs, les vitres.
    Rien est effacé pour de bon : neuf() remet le char comme il était. */
 import * as THREE from 'three';
-import {tolierDe,vierge} from './cabosse.js?v=2612311719';
+import {tolierDe,vierge} from './cabosse.js?v=2612311816';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PAS=/ombre|roue|pneu|jante|rim|tire|wheel|reserve|bonhomme|poste|habitacle|halo/i;
 /* ---------- ce qui revole ---------- */
 const VOL=[];let scene_=null,eclats=null;
@@ -22,7 +22,7 @@ export function tolerie(int){if(int.userData.tolerie)return int.userData.tolerie
  const bon=o=>{for(let q=o;q&&q!==int;q=q.parent)if(PAS.test(q.name||'')||q.userData.habitacle)return false;return o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!PAS.test([].concat(o.material)[0]?.name||'')&&o.geometry?.attributes.position?.count<90000&&o.visible};
  const roues=()=>new Set((int.userData.roues||[]).map(r=>r.pivot).filter(Boolean));
  function lister(){const R=roues();L=[];int.updateWorldMatrix(true,true);inv.copy(int.matrixWorld).invert();int.traverse(o=>{if(!bon(o))return;for(let q=o;q&&q!==int;q=q.parent)if(R.has(q))return;L.push({o,m:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)})})}
- function preparer(){lister();T=tolierDe(int);/* la grosseur du char se prend sur la tôle neuve */B=new THREE.Box3();for(const{o,m}of L){const P=vierge(o.geometry).attributes.position,n=Math.max(1,Math.floor(P.count/900));for(let i=0;i<P.count;i+=n)B.expandByPoint(v.fromBufferAttribute(P,i).applyMatrix4(m))}}
+ function preparer(){lister();T=tolierDe(int);/* la grosseur du char se prend sur la tôle neuve */B=new THREE.Box3();for(const{o,m}of L){if(o.name==='perfo')continue;const P=vierge(o.geometry).attributes.position,n=Math.max(1,Math.floor(P.count/900));for(let i=0;i<P.count;i+=n)B.expandByPoint(v.fromBufferAttribute(P,i).applyMatrix4(m))}}
  /* enlève les triangles qui sont dans la zone ; garde : un moins gros morceau à lancer */
  function detacher(zone,o){const S=arracher(zone,o);if(S.length)CP.push([zone,o]);return S}
  function arracher(zone,{vitres=false}={}){const S=[];for(const{o,m}of L){const verre=/verre|vitre|glass/i.test(o.material.name||'')||o.material.transparent&&o.material.opacity<.99;if(verre!==vitres&&!(!vitres&&verre===false))continue;if(vitres&&!verre)continue;const g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count;if(!n)continue;const A=[],C=[];let x,y,z;for(let t=0;t<n;t+=3){x=y=z=0;const i=[0,1,2].map(k=>I?I.getX(t+k):t+k);for(const k of i){v.fromBufferAttribute(P,k).applyMatrix4(m);x+=v.x/3;y+=v.y/3;z+=v.z/3}(zone(x,y,z)?A:C).push(i[0],i[1],i[2])}if(!A.length)continue;const mk=X=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(X);q.boundingSphere=g.boundingSphere;q.boundingBox=g.boundingBox;return q};o.geometry=mk(C);o.geometry.userData.base=g;/* le morceau garde sa propre copie des points */const d=mk(A);for(const k of['position','normal'])if(d.attributes[k])d.setAttribute(k,d.attributes[k].clone());S.push([d,o])}return S}

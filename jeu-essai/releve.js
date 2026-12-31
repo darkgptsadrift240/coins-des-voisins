@@ -1,0 +1,22 @@
+/* Le relevé d’un char : où est la tôle, vue d’en haut, d’en dessous, d’en avant, d’en arrière pis des deux côtés.
+   Avant, chaque mesure (le toit, le bas des portes, la place d’un rack) lançait un rayon à travers les vingt mille triangles du char : jusqu’à un tiers de seconde par char.
+   Là, on dessine les triangles une seule fois dans six petites cartes, pis chaque question coûte presque rien. Les cartes servent pour tous les chars du même modèle. */
+import * as THREE from 'three';
+const PAS=.02,UN=2500/* un quart de millimètre, en entiers */,VIDE=32767,MAX=14;
+const TOUS=new Map();
+/* L : [{g : la géométrie, s : la sorte de tôle}] */
+function dessiner(L){const B=new THREE.Box3(),v=new THREE.Vector3();const X=L.map(({g,s})=>{const P=g.attributes.position,n=P.count,T=new Float32Array(n*3);for(let i=0;i<n;i++){T[i*3]=P.getX(i);T[i*3+1]=P.getY(i);T[i*3+2]=P.getZ(i);B.expandByPoint(v.set(T[i*3],T[i*3+1],T[i*3+2]))}return{T,I:g.index?.array||null,n:g.index?g.index.count:n,s:s||''}});
+ if(B.isEmpty())return null;const x0=B.min.x-PAS,y0=B.min.y-PAS,z0=B.min.z-PAS,nx=Math.ceil((B.max.x-x0)/PAS)+2,ny=Math.ceil((B.max.y-y0)/PAS)+2,nz=Math.ceil((B.max.z-z0)/PAS)+2,neuve=n=>new Int16Array(n).fill(VIDE);if(nx*nz>4e5||ny*nz>4e5||nx*ny>4e5)return null;
+ const haut=neuve(nx*nz),bas=neuve(nx*nz),avant=neuve(nx*ny),arriere=neuve(nx*ny),gauche=neuve(ny*nz),droite=neuve(ny*nz),quoi=new Uint8Array(nx*nz),sortes=[''];
+ /* un triangle à plat dans une carte : (u, w) la place, p la profondeur ; plus : garde le plus grand, moins : le plus petit */
+ const tri=(A,B_,n1,n2,u1,w1,p1,u2,w2,p2,u3,w3,p3,q)=>{const a=Math.max(0,Math.ceil(Math.min(u1,u2,u3))),b=Math.min(n1-1,Math.floor(Math.max(u1,u2,u3)));if(a>b)return;const c=Math.max(0,Math.ceil(Math.min(w1,w2,w3))),d=Math.min(n2-1,Math.floor(Math.max(w1,w2,w3)));if(c>d)return;const D=(w2-w3)*(u1-u3)+(u3-u2)*(w1-w3);if(D>-1e-9&&D<1e-9)return;const k=1/D,e1=(w2-w3)*k,e2=(u3-u2)*k,f1=(w3-w1)*k,f2=(u1-u3)*k;
+  for(let w=c;w<=d;w++)for(let u=a;u<=b;u++){const r=e1*(u-u3)+e2*(w-w3),s=f1*(u-u3)+f2*(w-w3),t=1-r-s;if(r<-1e-5||s<-1e-5||t<-1e-5)continue;const p=Math.round((r*p1+s*p2+t*p3)*UN),i=w*n1+u;if(A[i]===VIDE||p>A[i]){A[i]=p;if(q)quoi[i]=q}if(B_[i]===VIDE||p<B_[i])B_[i]=p}};
+ for(const{T,I,n,s}of X){let q=sortes.indexOf(s);if(q<0){q=sortes.length;sortes.push(s)}q=q||0;for(let i=0;i<n;i+=3){const a=(I?I[i]:i)*3,b=(I?I[i+1]:i+1)*3,c=(I?I[i+2]:i+2)*3,ax=(T[a]-x0)/PAS,ay=(T[a+1]-y0)/PAS,az=(T[a+2]-z0)/PAS,bx=(T[b]-x0)/PAS,by=(T[b+1]-y0)/PAS,bz=(T[b+2]-z0)/PAS,cx=(T[c]-x0)/PAS,cy=(T[c+1]-y0)/PAS,cz=(T[c+2]-z0)/PAS;
+   tri(haut,bas,nx,nz,ax,az,T[a+1],bx,bz,T[b+1],cx,cz,T[c+1],q||255);tri(avant,arriere,nx,ny,ax,ay,T[a+2],bx,by,T[b+2],cx,cy,T[c+2],0);tri(gauche,droite,nz,ny,az,ay,T[a],bz,by,T[b],cz,cy,T[c],0)}}
+ /* entre quatre carreaux : la moyenne si c’est la même tôle, sinon le plus proche */
+ const lire=(A,n1,n2,u,w)=>{const a=Math.floor(u),b=Math.floor(w);if(a<0||b<0||a>=n1-1||b>=n2-1)return null;const i=b*n1+a,p=A[i],q=A[i+1],r=A[i+n1],s=A[i+n1+1],fu=u-a,fw=w-b;if(p!==VIDE&&q!==VIDE&&r!==VIDE&&s!==VIDE&&Math.max(p,q,r,s)-Math.min(p,q,r,s)<.03*UN)return((p*(1-fu)+q*fu)*(1-fw)+(r*(1-fu)+s*fu)*fw)/UN;const m=A[(fw>.5?b+1:b)*n1+(fu>.5?a+1:a)];return m===VIDE?null:m/UN};
+ return{/* la hauteur de la tôle vue d’en haut, pis vue d’en dessous */haut:(x,z)=>lire(haut,nx,nz,(x-x0)/PAS,(z-z0)/PAS),bas:(x,z)=>lire(bas,nx,nz,(x-x0)/PAS,(z-z0)/PAS),/* jusqu’où ça va en avant, en arrière */avant:(x,y)=>lire(avant,nx,ny,(x-x0)/PAS,(y-y0)/PAS),arriere:(x,y)=>lire(arriere,nx,ny,(x-x0)/PAS,(y-y0)/PAS),/* jusqu’où ça va de côté (s : 1 ou -1) */cote:(y,z,s)=>lire(s>0?gauche:droite,nz,ny,(z-z0)/PAS,(y-y0)/PAS),/* quelle sorte de tôle est sur le dessus */sorte:(x,z)=>{const a=Math.round((x-x0)/PAS),b=Math.round((z-z0)/PAS);if(a<0||b<0||a>=nx||b>=nz||haut[b*nx+a]===VIDE)return null;const q=quoi[b*nx+a];return q===255?'':sortes[q]}}}
+/* cle : le modèle ; L : une fonction qui donne les morceaux (on l’appelle juste si y faut mesurer) */
+export function relever(cle,L){let c=TOUS.get(cle);if(c!==undefined){TOUS.delete(cle);TOUS.set(cle,c);return c}c=dessiner(L());TOUS.set(cle,c);if(TOUS.size>MAX)TOUS.delete(TOUS.keys().next().value);return c}
+/* un viseur qui répond comme un rayon tiré d’en dehors, droit sur un des six bords */
+export const viser=C=>(x,y,z,a,b,c)=>{const p=b<0?C.haut(x,z):b>0?C.bas(x,z):c<0?C.avant(x,y):c>0?C.arriere(x,y):C.cote(y,z,a<0?1:-1);return p===null?null:b?new THREE.Vector3(x,p,z):c?new THREE.Vector3(x,y,p):new THREE.Vector3(p,y,z)};
