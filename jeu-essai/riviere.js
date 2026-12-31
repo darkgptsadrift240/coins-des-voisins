@@ -2,11 +2,11 @@
    On peut aussi mettre son kayak à l’eau n’importe où au bord de la rivière ou d’un lac. Le courant vient de la carte (q/courant.png) ; la pagaie, le roulis pis l’esquimautage sont calculés ici. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {eauA,courant,SAISON} from './terrain.js?v=2612301743';
-import {trou,dy,pente as cote} from './relief.js?v=2612301743';
-import {viser,bras} from './foule.js?v=2612301743';
-import {saisir} from './prise.js?v=2612301743';
-import {surLac} from './bordeau.js?v=2612301743';
+import {eauA,courant,SAISON} from './terrain.js?v=2612301952';
+import {trou,dy,pente as cote} from './relief.js?v=2612301952';
+import {viser,bras} from './foule.js?v=2612301952';
+import {saisir} from './prise.js?v=2612301952';
+import {surLac} from './bordeau.js?v=2612301952';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>v<a?a:v>b?b:v,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),fr=(v,n=1)=>v.toFixed(n).replace('.',',');
 const pente=(x,z)=>{const e=2.5,a=(eauA(x+e,z)-eauA(x-e,z))/(2*e),b=(eauA(x,z+e)-eauA(x,z-e))/(2*e);return[a,b]};
 /* la ligne du milieu de la rivière, du haut jusqu’en bas : calculée d’avance (outils-carte/osm/axe_riviere.py), un point aux 11 m */
