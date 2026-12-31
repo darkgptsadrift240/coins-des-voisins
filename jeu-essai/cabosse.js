@@ -1,7 +1,7 @@
 /* La tôle se cabosse pour vrai : on pousse les points de la carrosserie autour du choc, pis on froisse un peu.
    Chaque char garde ses bosses jusqu’à la réparation. Personne se fait mal : c’est juste de la tôle. */
 import * as THREE from 'three';
-import {squelette,accrocher,poserTole} from './squelette.js?v=2612311112';
+import {squelette,accrocher,poserTole} from './squelette.js?v=2612311258';
 const PAS=/ombre|roue|pneu|jante|rim|tire|wheel|reserve/i,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),h=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
 /* racine : le char (Z en avant) ; sauf : ce qu’on touche pas (les roues) */
 export function tolier(racine,{sauf=()=>false,max=.42,petit=false}={}){let L=null,n=0,X=null;

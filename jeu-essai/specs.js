@@ -1,5 +1,6 @@
 /* Les vraies fiches : chaque char du jeu est calé sur le vrai genre de machine qui l’a inspiré. Noms inventés, chiffres réalistes (fiches de fabricants pis essais de l’époque).
    [chevaux, couple lb-pi, poids kg, part du poids en avant, 0 à 100 en s, pointe km/h, freinage 100 à 0 en m, tenue en g, régime de puissance] */
+import {BANQUE} from './banque.js?v=2612311258';
 export const REEL={
  glisse:[140,152,1224,.53,9.2,193,45,.81,5600],panda:[124,110,970,.53,8.5,197,46,.80,6600],rotor:[146,138,1240,.505,8.4,206,42,.86,6500],roadster:[116,100,990,.52,8.8,190,46,.86,6500],turbo:[256,253,1195,.39,5.5,250,41,.87,5500],
  auto:[375,480,1650,.57,6.3,212,57,.73,5000],coupe:[271,312,1360,.55,8.2,200,54,.73,6000],fastback:[300,430,1590,.56,6.6,196,54,.72,5400],
@@ -9,6 +10,7 @@ export const REEL={
  quad:[30,26,265,.49,10.5,95,46,.62,6500],vtt:[45,44,330,.49,8.6,105,46,.60,6500],vttsport:[48,46,192,.47,5.2,130,42,.72,7500],vttcourse:[54,38,175,.47,4.7,136,40,.76,8800],
  cote_carcajou:[181,114,760,.44,4.6,135,46,.70,8000],cote_castor:[72,50,800,.46,9.4,100,50,.58,6750],
  motoneige:[120,80,245,.44,4.0,160,58,.62,8000],motosport:[165,108,222,.42,3.4,150,56,.64,7900],mototravail:[95,75,330,.43,5.3,130,62,.56,7000],motoancienne:[32,33,172,.42,13,92,70,.50,6500],vtt3sport:[40,29,126,.38,4.9,120,48,.60,8000],vtt3travail:[27,21,190,.39,8.6,98,52,.56,6800]};
+for(const c in BANQUE)REEL[c]=BANQUE[c].sp;
 /* d’un vrai mètre au mètre du jeu : au cadran, 1 m/s du jeu = 6,2 km/h */
 export const ECHELLE=6.2/3.6;
 /* un char qu’on connaît pas encore : une fiche moyenne, pour jamais casser */

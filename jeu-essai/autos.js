@@ -1,30 +1,31 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612311112';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612311112';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612311112';
-import {surToit} from './toit.js?v=2612311112';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612311112';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612311112';
+import {plierRue} from './morceaux.js?v=2612311258';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612311258';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612311258';
+import {surToit} from './toit.js?v=2612311258';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612311258';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612311258';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612311112';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612311258';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612311112';
-import {chaleur} from './chaleur.js?v=2612311112';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612311112';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612311112';
-import {SAISON as SA_} from './terrain.js?v=2612311112';
-import {reel as reel_} from './specs.js?v=2612311112';
-import {machine3Peut} from './machine3.js?v=2612311112';
-import {aPiece} from './bourse.js?v=2612311112';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612311112';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612311258';
+import {chaleur} from './chaleur.js?v=2612311258';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612311258';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612311258';
+import {BANQUE,estBanque} from './banque.js?v=2612311258';
+import {SAISON as SA_} from './terrain.js?v=2612311258';
+import {reel as reel_} from './specs.js?v=2612311258';
+import {machine3Peut} from './machine3.js?v=2612311258';
+import {aPiece} from './bourse.js?v=2612311258';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612311258';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
 /* clé, caisse dans le fichier, emoji, nom, longueur */
 const LISTE=[['auto','sport','🏎️','Auto sport',3.9],['berline','sedan','🚗','Berline',4],['compacte','compact','🚙','Compacte',3.5],['hayon','hatchback','🚗','Hatchback',3.6],
  ['coupe','coupe','🚘','Muscle 71',3.9],['fastback','coupe','🐎','Fastback 70',3.9],['familiale','wagon','🚙','Familiale',4.1],['vus','suv','🚙','VUS',4.1],['toutterrain','offroad','🛞','Tout-terrain',3.8],
- ['fourgonnette','minivan','🚐','Fourgonnette',4.2],['camion','pickup','🚚','Pick-up',4.6],['gratte','pickup','🚜','Pick-up à gratte',4.6],['remorqueuse','pickup','🚛','Remorqueuse',4.6],...Object.keys(CAMIONS).map(c=>[c,'offroad','🛻',CAMIONS[c].nom,CAMIONS[c].L*.92])];
+ ['fourgonnette','minivan','🚐','Fourgonnette',4.2],['camion','pickup','🚚','Pick-up',4.6],['gratte','pickup','🚜','Pick-up à gratte',4.6],['remorqueuse','pickup','🚛','Remorqueuse',4.6],...Object.keys(BANQUE).map(c=>[c,'coupe',BANQUE[c].e,BANQUE[c].n,BANQUE[c].L]),...Object.keys(CAMIONS).map(c=>[c,'offroad','🛻',CAMIONS[c].nom,CAMIONS[c].L*.92])];
 export const VEHICULES=new Set([...CHARS.map(x=>x[0]),...LISTE.map(x=>x[0]),'quad',...Object.keys(ENGINS)]);
 
 const GL=new GLTFLoader();let chars;
@@ -146,8 +147,8 @@ export function declarer({A,defs,cats}){
 
 /* chaque char a son tempérament, en balade (les courses ont leurs propres réglages) : a = accélération, v = pointe, d = tenue dans les courbes, b = freins, r = roulis */
 /* quelles roues poussent : av = traction, ar = propulsion, 4 = les quatre */
-const TRAC={compacte:'av',berline:'av',hayon:'av',fourgonnette:'av',vus:'4',toutterrain:'4',gratte:'4',quad:'4',vtt:'4',vttsport:'ar',vttcourse:'ar',motoneige:'4'};export const traction=c=>TRAC[c]||(/^(trail|cote|moto)/.test(c)?'4':'ar');
-export const TEMPER={auto:{a:1.38,v:1.16,d:1.12,b:1.12,r:.7},berline:{a:.96,v:1,d:.94,b:.96,r:1.25},compacte:{a:1.02,v:.98,d:1.05,b:1.02,r:.95},hayon:{a:.98,v:.93,d:1.06,b:1.02,r:1},coupe:{a:1.24,v:1.10,d:1.05,b:1.06,r:.85},fastback:{a:1.27,v:1.12,d:1.03,b:1.05,r:.85},familiale:{a:.88,v:.95,d:.90,b:.92,r:1.35},vus:{a:.94,v:.96,d:.88,b:.94,r:1.45},toutterrain:{a:.86,v:.80,d:.84,b:.88,r:1.7},fourgonnette:{a:.74,v:.84,d:.78,b:.82,r:1.8},camion:{a:1.04,v:.96,d:.86,b:.90,r:1.45},gratte:{a:.80,v:.74,d:.80,b:.82,r:1.4},remorqueuse:{a:.60,v:.72,d:.70,b:.74,r:1.6},quad:{a:1.10,v:.64,d:1.08,b:1,r:1},vtt:{a:.95,v:.58,d:1,b:.95,r:1.2},vttsport:{a:1.25,v:.72,d:1.14,b:1.02,r:1},vttcourse:{a:1.34,v:.78,d:1.16,b:1.04,r:.9},motoneige:{a:1.02,v:.74,d:.92,b:.86,r:1.1},motosport:{a:1.42,v:1.04,d:1.02,b:.95,r:.9},mototravail:{a:.88,v:.62,d:.86,b:.84,r:1.4},motoancienne:{a:.72,v:.50,d:.84,b:.74,r:1.2},vtt3sport:{a:1.22,v:.66,d:.98,b:.90,r:1.45},vtt3travail:{a:.86,v:.50,d:.90,b:.86,r:1.5},glisse:{a:1.12,v:1.06,d:1.06,b:1.06,r:.85},panda:{a:.98,v:.97,d:1.10,b:1.04,r:.95},roadster:{a:.97,v:.96,d:1.12,b:1.06,r:.9},rotor:{a:1.16,v:1.09,d:1.08,b:1.08,r:.8},turbo:{a:1.30,v:1.17,d:1.02,b:1.10,r:.8}};for(const c in APTITUDE)TEMPER[c]=APTITUDE[c].t;for(const c in COTES)TEMPER[c]=COTES[c].t;const NEUTRE={a:1,v:1,d:1,b:1,r:1};/* les chenilles : elles flottent sur la neige, mais ça roule pas vite */const CHEN={};export const temper=c=>{const T=TEMPER[c]||NEUTRE;return chenillable(c)&&reglages[c]?.ch?CHEN[c]||(CHEN[c]={...T,a:T.a*.92,v:T.v*.70,d:T.d*.92,r:T.r*1.05}):T};
+const TRAC={compacte:'av',berline:'av',hayon:'av',fourgonnette:'av',vus:'4',toutterrain:'4',gratte:'4',quad:'4',vtt:'4',vttsport:'ar',vttcourse:'ar',motoneige:'4'};export const traction=c=>TRAC[c]||(estBanque(c)?BANQUE[c].t:0)||(/^(trail|cote|moto)/.test(c)?'4':'ar');
+export const TEMPER={auto:{a:1.38,v:1.16,d:1.12,b:1.12,r:.7},berline:{a:.96,v:1,d:.94,b:.96,r:1.25},compacte:{a:1.02,v:.98,d:1.05,b:1.02,r:.95},hayon:{a:.98,v:.93,d:1.06,b:1.02,r:1},coupe:{a:1.24,v:1.10,d:1.05,b:1.06,r:.85},fastback:{a:1.27,v:1.12,d:1.03,b:1.05,r:.85},familiale:{a:.88,v:.95,d:.90,b:.92,r:1.35},vus:{a:.94,v:.96,d:.88,b:.94,r:1.45},toutterrain:{a:.86,v:.80,d:.84,b:.88,r:1.7},fourgonnette:{a:.74,v:.84,d:.78,b:.82,r:1.8},camion:{a:1.04,v:.96,d:.86,b:.90,r:1.45},gratte:{a:.80,v:.74,d:.80,b:.82,r:1.4},remorqueuse:{a:.60,v:.72,d:.70,b:.74,r:1.6},quad:{a:1.10,v:.64,d:1.08,b:1,r:1},vtt:{a:.95,v:.58,d:1,b:.95,r:1.2},vttsport:{a:1.25,v:.72,d:1.14,b:1.02,r:1},vttcourse:{a:1.34,v:.78,d:1.16,b:1.04,r:.9},motoneige:{a:1.02,v:.74,d:.92,b:.86,r:1.1},motosport:{a:1.42,v:1.04,d:1.02,b:.95,r:.9},mototravail:{a:.88,v:.62,d:.86,b:.84,r:1.4},motoancienne:{a:.72,v:.50,d:.84,b:.74,r:1.2},vtt3sport:{a:1.22,v:.66,d:.98,b:.90,r:1.45},vtt3travail:{a:.86,v:.50,d:.90,b:.86,r:1.5},glisse:{a:1.12,v:1.06,d:1.06,b:1.06,r:.85},panda:{a:.98,v:.97,d:1.10,b:1.04,r:.95},roadster:{a:.97,v:.96,d:1.12,b:1.06,r:.9},rotor:{a:1.16,v:1.09,d:1.08,b:1.08,r:.8},turbo:{a:1.30,v:1.17,d:1.02,b:1.10,r:.8}};/* les chars de la banque : tiré de leur vraie fiche */const bo_=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v))*100)/100;for(const c in BANQUE){const[,,,,t,v,f,g]=BANQUE[c].sp;TEMPER[c]={a:bo_(1.58*(4.5/t)**.6,.42,1.62),v:bo_((v/185)**.8,.62,1.4),d:bo_(.30+.93*g,.70,1.2),b:bo_((48/f)**.6,.70,1.16),r:bo_(2.6-1.9*g,.7,1.8)}}for(const c in APTITUDE)TEMPER[c]=APTITUDE[c].t;for(const c in COTES)TEMPER[c]=COTES[c].t;const NEUTRE={a:1,v:1,d:1,b:1,r:1};/* les chenilles : elles flottent sur la neige, mais ça roule pas vite */const CHEN={};export const temper=c=>{const T=TEMPER[c]||NEUTRE;return chenillable(c)&&reglages[c]?.ch?CHEN[c]||(CHEN[c]={...T,a:T.a*.92,v:T.v*.70,d:T.d*.92,r:T.r*1.05}):T};
 /* ---------- conduire ---------- */
 const doigt=matchMedia('(pointer: coarse)').matches,siege_=new THREE.Vector3();
 export function conduite(k){

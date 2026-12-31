@@ -271,3 +271,61 @@ La p’tite radio : voir NOS POSTES DE RADIO.
 NOS POSTES DE RADIO (nosradios.js, m/radio/)
 Seize tounes originales, composées pour le jeu, par le code : Le cerceau, La deuxième bûche, Pick-up bleu, La route à Ti-Paul, Le reel du winch, La gigue du différentiel, Trente-sept pouces, Barré des deux bouts, Phares qui lèvent, Minuit sur l’asphalte, Pluie sur la tôle, Café de trail, Y manque un boulon, L’huile est dans la cour, Tongs pis bottes d’eau, Blé d’Inde.
 Instruments : « FluidR3 GM » de Frank Wen (licence MIT) ; les synthés, l’ampli et la pluie : faits maison. Aucune licence à payer, aucune redevance.
+
+LA BANQUE DE CHARS (banque.js, m/b/)
+Quarante-sept chars : les formes 3D viennent de deux artistes, licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr). Un gros merci à eux autres.
+MODIFIÉS par nous : allégés, remontés (roues, portes, capot, intérieur), écussons et écritures ôtés, et toutes les images faites avec des photos (feux, phares, pneus, roues, grilles) redessinées par nous. Les noms dans le jeu sont inventés ; aucun lien avec les vraies compagnies de chars.
+Les noms ci-dessous sont les titres donnés par les artistes : la licence demande de les écrire.
+
+★ LEXYC16 — https://sketchfab.com/Lexyc16 — 18 chars
+- notre « Long nez 71 » : « Nissan Fairlady Z S30(240Z) 1978 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-fairlady-z-s30240z-1978-0d9286ebb8cc426e993e1d398b874a34
+- notre « Centrale 91 » : « Honda NSX 1990 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/honda-nsx-1990-1cc15628a00a4739a6b6c01128927c8d
+- notre « Grand coupé 92 » : « Lexus SC300 1993 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/lexus-sc300-1993-2070ca6185464d8f9dd44a59e674392b
+- notre « Coupé Pop 90 » : « Nissan Onevia », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-onevia-2fdfe3d9551d4ed088fc1173498456ed
+- notre « Pop Hatch 90 » : « Nissan 180SX », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-180sx-562b13e0e8ff40ecb39202b57811b5ef
+- notre « Deux-faces 98 » : « Nissan Sileighty », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-sileighty-4d0987132bcc4aa9b5609dc3f979b8e7
+- notre « Carré 88 » : « Nissan Silvia S13 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-silvia-s13-e398ad20e83d42e581ab43438d5b6e49
+- notre « Large 96 » : « Nissan 200SX Silvia S14 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-200sx-silvia-s14-f2a917a924734a89a020e7f970e55e7c
+- notre « Carrée 87 » : « BMW M3 E30 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/bmw-m3-e30-81e322dbf656444d861e53e8b402c1db
+- notre « Carrée 90 » : « BMW M3 Coupe (E30) 1986 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/bmw-m3-coupe-e30-1986-8fa21fe97a6042a2a09e0b09fd546b91
+- notre « Muscle 70 » : « Classic Muscle car », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/classic-muscle-car-641efc889e5f4543bae51d0922e6f4b3
+- notre « Bête 90 » : « Nissan Skyline R32 GT-R », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-skyline-r32-gt-r-8810e677eca543a6b840cf67dd064aa4
+- notre « Bête 99 » : « Nissan Skyline R34 GT-R », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c
+- notre « Fusée 90 » : « Nissan Fairlady 300ZX (Z32) 1989 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-fairlady-300zx-z32-1989-8c04336a4ed84f6f836760db8256f9f0
+- notre « Rotative 93 » : « Mazda RX-7 FD », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/mazda-rx-7-fd-d35ff630df614771b82e7b2f59035b1e
+- notre « Montagne 86 » : « Toyota Corolla AE86 Trueno », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/toyota-corolla-ae86-trueno-fe02fba6302e450ea8424591493341ea
+- notre « Nerveuse 95 » : « Honda Integra Type-R DB8 », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/honda-integra-type-r-db8-c592bf582a1b430daaef753418fab22f
+- notre « Nez de requin 23 » : « Nissan Z Proto », de Lexyc16, CC BY 4.0, https://sketchfab.com/3d-models/nissan-z-proto-db9a5f7ae9d84a0fb01cac96afe3e69c
+
+★ DANIEL ZHABOTINSKY — https://sketchfab.com/DanielZhabotinsky — 29 chars
+- notre « P’tit pick-up 78 » : « Compact Pickup '78 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/compact-pickup-78-low-poly-model-30700a84311c4bea9ef722f0773ce92a
+- notre « Pick-up de derby » : « Derby utility coupe '78 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/derby-utility-coupe-78-low-poly-model-2c4ae9799ae44457b391a4fd07c68a51
+- notre « Pick-up sport 91 » : « High performance truck - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/high-performance-truck-low-poly-model-91c3814711da49ceb39d8011a7d8f3eb
+- notre « Coureur des bois 78 » : « Jeep CJ6 Extended - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/jeep-cj6-extended-low-poly-model-22732575b0644cc9b65cf21857288189
+- notre « Grand-père levé » : « Old Ford Lifted Pickup - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/old-ford-lifted-pickup-low-poly-model-aa216ce078814eb5b0e07906a8e9e072
+- notre « Hot rod à boîte » : « Hot rod "Sharp visor" - low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/hot-rod-sharp-visor-low-poly-model-615c5e209563406196090d7e21ec224d
+- notre « Van à boîte » : « Chevy Centurion truck », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/chevy-centurion-truck-8afc803cb73f4cb3be463e6620aef655
+- notre « Vieux de l’armée » : « Volvo TP21 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/volvo-tp21-low-poly-model-a23116cf46b048f593b4ae39f00d8304
+- notre « Hot rod 33 » : « '33 Hot rod - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/33-hot-rod-low-poly-model-c880d700b7ec445ea9718e1b73f97e3e
+- notre « Coupé 33 » : « '33 Ford Coupe -Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/33-ford-coupe-low-poly-model-1f00f875bd594469ad41e377585dc0fc
+- notre « Char de derby » : « Demolition derby car - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/demolition-derby-car-low-poly-model-4d9d28e987cd4eb3a929b739b486fc75
+- notre « Vieux taxi » : « Old Taxicab - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/old-taxicab-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4
+- notre « Plage 57 » : « Classic american sportcar '57 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/classic-american-sportcar-57-low-poly-model-a6840c4f4b4b45ca805d0f76e809f042
+- notre « Sanremo 66 » : « Fida Sanremo - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/fida-sanremo-low-poly-model-b2261c471645417a8b7e5882d541c248
+- notre « Futur rouillé » : « Retro futuristic coupe -Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/retro-futuristic-coupe-low-poly-model-bd2c52a36c2f4251a140ac69164b8cbc
+- notre « Puce de rallye 83 » : « Generic Group B Hatchback », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/generic-group-b-hatchback-d78bdfc34e024ac7926853f9ae863190
+- notre « Rallye 89 » : « Italian Group A '89 Hot Hatch - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/italian-group-a-89-hot-hatch-low-poly-model-97b15b067111443ebe05840137b49c65
+- notre « Prototype 95 » : « Prototipo Speciale '95 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/prototipo-speciale-95-low-poly-model-3ab977050c334c13b6abb5de078b4957
+- notre « Coin de papier » : « 70s italian concept car », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/70s-italian-concept-car-669ba2899b9c4c09a495620a78ef852c
+- notre « Inox 81 » : « DMC-12 '81 Custom - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/dmc-12-81-custom-low-poly-model-ef6411864cd24046aad6ae75dbdb7ea7
+- notre « Station-wagon 72 » : « Trans-am Datsun 510 Bluebird Wagon », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/trans-am-datsun-510-bluebird-wagon-2e63fb0a8f7e4ea9b3cbf796e8373d49
+- notre « Hatch 07 » : « '07 Generic Coupe - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/07-generic-coupe-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1
+- notre « Serpent 00 » : « Ford Mustang SVT Cobra R '00 », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/ford-mustang-svt-cobra-r-00-857f048c4bbb40b4be4fb0b765a52116
+- notre « Puce 67 » : « British Compact '67 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/british-compact-67-low-poly-model-1269720ec7b84c899eac77c1d325141e
+- notre « Berline 83 » : « Generic sedan 1983 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/generic-sedan-1983-low-poly-model-eea2763894544966b76463b0923266c0
+- notre « Camion blindé » : « Ford F700 Armored Truck », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/ford-f700-armored-truck-26e809cce40e4359a3199649f12ef295
+- notre « Camion cube 85 » : « Light Box Truck - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/light-box-truck-low-poly-model-cbc508a5ad424d79b2f2c8a3de7e1cd3
+- notre « Coin de rallye 74 » : « Lancia Stratos - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/lancia-stratos-low-poly-model-3e896215812e445281f6516aef4bb572
+- notre « Prototype 72 » : « Melkus Group 7 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/melkus-group-7-low-poly-model-b14a9954f81342e8b7dee0b0ba8c168d
+
+Le pick-up « ORIGNAL » : bâti sur « Conquer '89 Pickup » de Daniel Zhabotinsky (CC BY 4.0, plus haut) ; le devant, la barre de poussée, le winch, les lumières, les pneus et le derrière sont faits par nous.

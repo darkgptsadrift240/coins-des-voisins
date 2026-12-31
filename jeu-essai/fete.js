@@ -1,9 +1,10 @@
 /* La fête au bord de l’eau : les noms au-dessus des têtes, jaser avec le monde, l’expo d’autos pis le gros show de DJ. */
+import {BANQUE} from './banque.js?v=2612311258';
 import * as THREE from 'three';
-import {STYLES as GENRES} from './styles.js?v=2612311112';
-import {show as leShow} from './show.js?v=2612311112';
-import {scenePsy,ECRAN} from './scene.js?v=2612311112';
-import {decors,DECORS} from './decors.js?v=2612311112';
+import {STYLES as GENRES} from './styles.js?v=2612311258';
+import {show as leShow} from './show.js?v=2612311258';
+import {scenePsy,ECRAN} from './scene.js?v=2612311258';
+import {decors,DECORS} from './decors.js?v=2612311258';
 const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* des surnoms inventés, dans l’ordre des places */
 const NOMS=['DJ Sirop','Miss Pétard','Ti-Loup','Cocotte','Gros Bras','Frisette','Ti-Coune','Zaza','Bobby Boucane','La Grande Lou','Monsieur Gazon','Mémé Disco','Le Cousin'];
@@ -39,7 +40,7 @@ const actes={trinquer(I,p){tourner(I,p);k.trinquer();dit(I,pige(['Santé ! 🍻'
 /* ---------- l’expo d’autos ---------- */
 let lum=null;const autos=[];const EXPO=[['glisse',{c:2,li:1,ai:2,la:1,n:1},14.9,11.6,1],['panda',{n:4},14.9,14.9,1],['rotor',{c:8,ai:3,la:1,li:4,n:5},14.9,18.2,1],['turbo',{c:7,ai:1,li:3,n:3},23.9,11.6,-1],['auto',{c:1,r:3,d:1,n:2},23.9,14.9,-1],['coupe',{c:4,d:3,r:1,n:4},23.9,18.2,-1]];
 /* six places, un char par personne. Une place = le char de la maison, ou celui d’un voisin, ou le tien. */
-const panneauDe=a=>toile(512,320,g=>{const o=a.occ,cle=o?o.cle:a.cle,nom=k.nomDe(cle);g.fillStyle='#0f1726';g.fillRect(0,0,512,320);g.fillStyle=o?'#167a43':'#c2541b';g.fillRect(0,0,512,12);g.textAlign='center';g.fillStyle='#fff';let s=62;g.font=`800 ${s}px system-ui,sans-serif`;while(g.measureText(nom).width>470)g.font=`800 ${s-=3}px system-ui,sans-serif`;g.fillText(nom,256,92);g.font='600 34px system-ui,sans-serif';g.fillStyle='#bcd0f0';g.fillText(o?(o.id==='moi'?'c’est le tien':'à '+o.nom):{glisse:'4 cylindres turbo',panda:'4 cylindres, 7 400 tours',rotor:'moteur rotatif turbo',roadster:'4 cylindres, décapotable',turbo:'6 à plat turbo',auto:'V8',coupe:'V8',fastback:'V8'}[cle]||'',256,152);g.fillStyle='#ffd36b';g.font='900 72px system-ui,sans-serif';g.fillText(k.pp(cle,(o?o.vc:a.vc)||{})+' PP',256,240);g.fillStyle='#9fb0cc';g.font='600 27px system-ui,sans-serif';g.fillText(o?o.id==='moi'?'embarque quand tu veux':'demande-lui pour l’essayer':'approche-toi pour embarquer',256,292)});
+const panneauDe=a=>toile(512,320,g=>{const o=a.occ,cle=o?o.cle:a.cle,nom=k.nomDe(cle);g.fillStyle='#0f1726';g.fillRect(0,0,512,320);g.fillStyle=o?'#167a43':'#c2541b';g.fillRect(0,0,512,12);g.textAlign='center';g.fillStyle='#fff';let s=62;g.font=`800 ${s}px system-ui,sans-serif`;while(g.measureText(nom).width>470)g.font=`800 ${s-=3}px system-ui,sans-serif`;g.fillText(nom,256,92);g.font='600 34px system-ui,sans-serif';g.fillStyle='#bcd0f0';g.fillText(o?(o.id==='moi'?'c’est le tien':'à '+o.nom):{glisse:'4 cylindres turbo',panda:'4 cylindres, 7 400 tours',rotor:'moteur rotatif turbo',roadster:'4 cylindres, décapotable',turbo:'6 à plat turbo',auto:'V8',coupe:'V8',fastback:'V8'}[cle]||{quatre:'4 cylindres',quatreT:'4 cylindres turbo',six:'6 cylindres en ligne',sixT:'6 en ligne turbo',v6:'V6',v6T:'V6 turbo',v8:'V8',rotatif:'moteur rotatif turbo'}[BANQUE[cle]?.m]||'',256,152);g.fillStyle='#ffd36b';g.font='900 72px system-ui,sans-serif';g.fillText(k.pp(cle,(o?o.vc:a.vc)||{})+' PP',256,240);g.fillStyle='#9fb0cc';g.font='600 27px system-ui,sans-serif';g.fillText(o?o.id==='moi'?'embarque quand tu veux':'demande-lui pour l’essayer':'approche-toi pour embarquer',256,292)});
 const ecrire=a=>{a.pan.material.map?.dispose();a.pan.material.map=panneauDe(a);a.pan.material.needsUpdate=true};
 function poserAuto(a){a.obj?.removeFromParent();a.obj=null;const o=a.occ;if(o?.id==='moi'||a.sorti&&!o){ecrire(a);return}const v=k.vehicule(o?o.cle:a.cle,o?o.vc:a.vc);if(v){a.obj=v.obj;v.obj.position.set(a.x,haut(a.x,a.z)+.02,a.z);v.obj.rotation.y=a.cap;G.add(v.obj)}a.ob.forEach(q=>q[2]=1);ecrire(a)}
 function expo(){const L=petit?EXPO.filter((_,i)=>i!==2&&i!==5):EXPO,noir=M('#1b1d23',{roughness:.6}),tap=M('#8a1420',{roughness:.95});for(const[cle,vc,x,z,s]of L){const a={n:EXPO.findIndex(e=>e[0]===cle),cle,vc,x,z,cap:s*Math.PI/2,nom:k.nomDe(cle),occ:null};autos.push(a);a.ob=[-1.3,0,1.3].map(d=>[x+d,z,1]);obst.push(...a.ob);

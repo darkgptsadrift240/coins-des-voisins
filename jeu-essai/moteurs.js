@@ -11,6 +11,10 @@ export const MOTEURS={
  /* le V8 à vilebrequin en croix : chaque rangée tousse à intervalles inégaux, c’est ça le gargouillement */
  v8:{feu:[0,.125,.25,.375,.5,.625,.75,.875],rang:[0,1,1,0,1,0,0,1],lp:[.45,.55,.5,.62,.48,.58,.53,.65],lm:3.1,rau:.7,clair:3100,creux:.14,bas:720,haut:6000,adm:.5,turbo:0},
  v6:{feu:egal(6),rang:[0,1,0,1,0,1],lp:[.35,.42,.38,.45,.36,.41],lm:3,rau:.45,clair:2700,creux:.08,bas:750,haut:6200,adm:.4,turbo:0},
+ /* le six en ligne : ben doux, ben rond ; pis les six qui poussent avec un turbo */
+ six:{feu:egal(6),lp:[.36,.38,.40,.39,.37,.38],lm:2.9,rau:.34,clair:3300,creux:.06,bas:760,haut:6800,adm:.5,turbo:0},
+ sixT:{feu:egal(6),lp:[.24,.26,.28,.27,.25,.26],lm:3,rau:.46,clair:3400,creux:.08,bas:820,haut:7800,adm:.7,turbo:1},
+ v6T:{feu:egal(6),rang:[0,1,0,1,0,1],lp:[.28,.33,.30,.35,.29,.32],lm:2.9,rau:.46,clair:2900,creux:.08,bas:780,haut:6900,adm:.6,turbo:.9},
  /* les p’tits moteurs : skidoos, 4 roues, 3 roues. Eux autres passent jamais dans un tuyau de char (voir « petit moteur », plus bas).
     tp : 2 ou 4 temps ; imp : le coup dans le tuyau (montée, descente, en millisecondes) ; pot : les retours d’onde du pot [ms, force] ; ton : ce qui résonne [Hz, finesse, force] ; eq : graves → aigus, en décibels */
  /* un skidoo moderne : deux cylindres, deux temps, un pot accordé. Ça « braille », pis au ralenti ça fait ring-ding-ding */

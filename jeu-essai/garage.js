@@ -1,14 +1,16 @@
 /* « Mon garage » : on choisit son véhicule sur les photos, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612311112';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612311258';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612311112';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612311112';
-import {PNEUS} from './pneus.js?v=2612311112';
-import {aSnorkel} from './trail.js?v=2612311112';
-import {profil,fiche} from './dyna.js?v=2612311112';
-import {courbes} from './dyno.js?v=2612311112';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311112';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612311112';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612311258';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612311258';
+import {PNEUS} from './pneus.js?v=2612311258';
+import {aSnorkel} from './trail.js?v=2612311258';
+import {profil,fiche} from './dyna.js?v=2612311258';
+import {courbes} from './dyno.js?v=2612311258';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311258';
+import {artisteDe} from './banque.js?v=2612311258';
+import {noteDe} from './noteschars.js?v=2612311258';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612311258';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
@@ -61,7 +63,7 @@ body.garage #bas,body.garage #sel{display:none!important}
   ong.textContent='';for(const[id,e,t]of ONGLETS){if(id==='conduite'&&!CHARS.some(x=>x[0]===cle))continue;const b=document.createElement('button'),i=document.createElement('i'),q=document.createElement('span');i.textContent=e;q.textContent=t;b.append(i,q);b.dataset.onglet=id;b.className=id===onglet?'on':'';b.onclick=()=>{onglet=id;peindreListe();peindreOptions();opts0.scrollTop=0};ong.append(b)}}
  const ordre=()=>liste().sort((a,b)=>sorteDe(a)-sorteDe(b));for(const b of p.querySelectorAll('[data-pas]'))b.onclick=()=>{const L=ordre(),i=L.indexOf(cle);montrer(L[(i+ +b.dataset.pas+L.length)%L.length])};p.querySelector('[data-tous]').onclick=()=>CAT.ouvrir();
  /* toutes les photos : ceux de ta cour en premier, après par sorte */let choisi_=false;const CAT=catalogue({id:'gcat',titre:()=>'🚗 Choisis ton char',fermer:()=>{if(!choisi_)fermer()},choisir:c=>{choisi_=true;CAT.fermer();montrer(c)},
-  groupes(){const D=dehors().filter(g=>!g.userData.pret).map(g=>g.userData.cle),f=c=>{let hp=0;try{hp=courbes(c,reglages[c]||{},pieces(c)).f.hp}catch(e){}return{cle:c,nom:defs[c].nom.replace(/ \(.*/,''),emo:defs[c].emo,sous:(hp?hp+' ch · ':'')+genreDe(c),etiq:D.includes(c)?'🏡 dans ta cour':'',on:c===cle&&choisi_,mots:defs[c].nom+' '+RANGEES[sorteDe(c)][6]}},T=liste(),G=[],L=[...new Set(D)];if(L.length)G.push({t:'🏡 Dans ta cour',coul:'#6fe08a',note:estPatron()?'':L.length+' / '+PLACES_MAX,raccourci:1,L:L.map(f)});const R=derniers().filter(c=>T.includes(c)&&!L.includes(c)).slice(0,6);if(R.length)G.push({t:'🕘 Tes derniers sortis',coul:'#ffb43b',raccourci:1,L:R.map(f)});RANGEES.forEach(([t,coul,,,e],i)=>{const q=T.filter(c=>sorteDe(c)===i);if(q.length)G.push({t:e+' '+t,coul,note:String(q.length),L:q.map(f)})});return G}});
+  groupes(){const D=dehors().filter(g=>!g.userData.pret).map(g=>g.userData.cle),f=c=>{let hp=0;try{hp=courbes(c,reglages[c]||{},pieces(c)).f.hp}catch(e){}return{cle:c,nom:defs[c].nom.replace(/ \(.*/,''),emo:defs[c].emo,sous:(hp?hp+' ch · ':'')+genreDe(c),etiq:D.includes(c)?'🏡 dans ta cour':'',pt:noteDe(c),on:c===cle&&choisi_,mots:defs[c].nom+' '+RANGEES[sorteDe(c)][6]+' '+artisteDe(c)}},T=liste(),G=[],L=[...new Set(D)];if(L.length)G.push({t:'🏡 Dans ta cour',coul:'#6fe08a',note:estPatron()?'':L.length+' / '+PLACES_MAX,raccourci:1,L:L.map(f)});const R=derniers().filter(c=>T.includes(c)&&!L.includes(c)).slice(0,6);if(R.length)G.push({t:'🕘 Tes derniers sortis',coul:'#ffb43b',raccourci:1,L:R.map(f)});RANGEES.forEach(([t,coul,,,e],i)=>{const q=T.filter(c=>sorteDe(c)===i);if(q.length)G.push({t:e+' '+t,coul,note:String(q.length),L:q.map(f)})});return G}});
  /* le kit du char de drift : une pièce s’achète une fois, après elle est à toi */
  function peindreKit(c){for(const [k_,nom,noms,cout,pour] of KIT){if(pour&&!pour.includes(cle))continue;const vals=noms||NOMS_C,b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);b.dataset.kit=k_;b.dataset.o=OU[k_]||'look';b.className=v?'on':'';const suiv=(v+1)%vals.length,du=cout&&suiv&&!aPiece(cle,k_,suiv)&&!(k_==='to'&&suiv===1);/* la toile vient avec le char */
    s.textContent=vals[v]+(du?' → '+vals[suiv]+' : '+cout+' points':'');
