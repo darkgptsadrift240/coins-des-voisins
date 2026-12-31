@@ -1,10 +1,10 @@
 /* La vue satellite : le vrai jeu, vu du ciel, de 80 m jusqu’à toute la municipalité d’un coup. On glisse, on zoome, on pique une place pis on s’y fait déposer.
    Rues et noms © les contributeurs d’OpenStreetMap. La couche des vrais noms et des chemins privés vit dans la base du site : seul le compte administrateur peut la lire. */
 import * as THREE from 'three';
-import {carteDonnees} from './donnees.js?v=2612311000';
-import {uTerrain} from './terrain.js?v=2612311000';
-import {estPatron} from './bourse.js?v=2612311000';
-import {identite,sessionFraiche} from './voisins.js?v=2612311000';
+import {carteDonnees} from './donnees.js?v=2612311049';
+import {uTerrain} from './terrain.js?v=2612311049';
+import {estPatron} from './bourse.js?v=2612311049';
+import {identite,sessionFraiche} from './voisins.js?v=2612311049';
 const BAS=80,HAUT=24000,OUV=50,TAN=Math.tan(OUV/2*Math.PI/180);
 /* ---------- la couche de l’administrateur ---------- */
 let secret=null,demande=null,voirS=false;
@@ -35,7 +35,7 @@ export function satellite(k){const {cam,scene,RX,dy}=k;let on=false,x=0,z=0,h=30
   const la=h*TAN*w/H*1.15+40,lo=h*TAN*1.3+40,dans=(X,Z)=>Math.abs(X-x)<la&&Math.abs(Z-z)<lo,B=[];const libre=(X,Y,l,e=8)=>{if(X<-20||Y<-10||X>w+20||Y>H+10)return false;for(const b of B)if(Math.abs(b[0]-X)<b[2]+l&&Math.abs(b[1]-Y)<b[3]+e)return false;B.push([X,Y,l,e]);return true};
   const ecrire=(t,X,Y,px,co='#fff',gras='600')=>{g.font=gras+' '+px+'px system-ui,sans-serif';const l=g.measureText(t).width/2+5;if(!libre(X,Y,l,px*.62))return false;g.lineWidth=px*.28;g.strokeStyle='rgba(8,14,20,.82)';g.strokeText(t,X,Y);g.fillStyle=co;g.fillText(t,X,Y);return true};
   const trait=(p,co,la_,ti_)=>{let dd=false;for(const a of p)if(dans(a[0],a[1])){dd=true;break}if(!dd)return false;g.beginPath();p.forEach((a,i)=>{const[X,Y]=P(a[0],a[1]);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.setLineDash(ti_||[]);g.strokeStyle='rgba(8,14,20,.6)';g.lineWidth=la_+2;g.stroke();g.strokeStyle=co;g.lineWidth=la_;g.stroke();g.setLineDash([]);return true};
-  if(s){/* les sentiers pis les chemins privés */const ep=h<900?2.6:h<4000?1.8:1.1;for(const t of D.sentiers)if(t.p.length>1)trait(t.p,'#ffe08a',ep*.7,h<2500?[5,5]:null);for(const t of s.prives)trait(t.p,COULS[t.a]||'#ff5a4d',ep,h<4000?[8,5]:null)}
+  if(s){/* les sentiers pis les chemins privés */const ep=h<900?2.6:h<4000?1.8:1.1;for(const t of D.sentiers)if(t.p.length>1&&!t.inv)trait(t.p,'#ffe08a',ep*.7,h<2500?[5,5]:null);for(const t of s.prives)trait(t.p,COULS[t.a]||'#ff5a4d',ep,h<4000?[8,5]:null)}
   const e=k.guide?.route?.();if(e)trait(e,'#4aa3ff',4);
   if(m){const[X,Y]=P(m.x,m.z);B.push([X,Y,14,14]);g.save();g.translate(X,Y);g.rotate(Math.atan2(m.dz,m.dx)+Math.PI/2);g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.fillStyle='#1e8bff';g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fill();g.restore()}
   if(choix){const[X,Y]=P(choix.x,choix.z);B.push([X,Y-14,12,16]);g.beginPath();g.arc(X,Y-19,11,Math.PI*.8,Math.PI*2.2);g.lineTo(X,Y);g.closePath();g.fillStyle='#e02f2f';g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fill()}

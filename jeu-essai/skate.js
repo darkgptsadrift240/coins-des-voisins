@@ -2,8 +2,8 @@
    La physique est à nous : la planche colle à la forme du module, l’élan se garde dans les courbes, pis en haut du quarter tu montes dans les airs pour redescendre dedans.
    Le corps bouge pour vrai : genoux, hanches, dos, mains, tout suit la planche ou le guidon. */
 import * as THREE from 'three';
-import {personne,bras,jambe} from './foule.js?v=2612311000';
-import {haut,M as MODS,RAILS,SALLE,LETTRES,batir} from './skate_parc.js?v=2612311000';
+import {personne,bras,jambe} from './foule.js?v=2612311049';
+import {haut,M as MODS,RAILS,SALLE,LETTRES,batir} from './skate_parc.js?v=2612311049';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,PI=Math.PI,sm=t=>{t=bo(t);return t*t*(3-2*t)},G=10.4,Y=V(0,1,0),CLE='chezmoi_skate';
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 /* nom, points, durée, ce qui vire (r : roulis, y : à plat, x : en long, w : le cadre autour du guidon, b : le guidon, f : tout le monde) */

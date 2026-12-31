@@ -1,27 +1,27 @@
 /* Le gros garage : une vraie bâtisse où on entre à pied (ou en char). En bas, l’atelier avec les autos pis le drift ; en haut, un étage par sorte de char, avec un monte-charge (etages.js).
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612311000';
-import {editeur} from './livree.js?v=2612311000';
+import {tissu} from './housse.js?v=2612311049';
+import {editeur} from './livree.js?v=2612311049';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612311000';
-import {objet} from './proches.js?v=2612311000';
-import {matieres} from './lueur.js?v=2612311000';
-import {vitre,placer} from './regard.js?v=2612311000';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612311000';
-import {pieces,mettrePieces} from './bourse.js?v=2612311000';
-import {atelier as formes} from './trail.js?v=2612311000';
-import {coque} from './motoneige.js?v=2612311000';
-import {brasier} from './brasier.js?v=2612311000';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612311000';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612311000';
-import {chemin,conducteur} from './valet.js?v=2612311000';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612311000';
-import {PALETTE} from './atelier.js?v=2612311000';
-import {OX} from './quartier.js?v=2612311000';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612311000';
-import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2612311000';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311000';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612311049';
+import {objet} from './proches.js?v=2612311049';
+import {matieres} from './lueur.js?v=2612311049';
+import {vitre,placer} from './regard.js?v=2612311049';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612311049';
+import {pieces,mettrePieces} from './bourse.js?v=2612311049';
+import {atelier as formes} from './trail.js?v=2612311049';
+import {coque} from './motoneige.js?v=2612311049';
+import {brasier} from './brasier.js?v=2612311049';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612311049';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612311049';
+import {chemin,conducteur} from './valet.js?v=2612311049';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612311049';
+import {PALETTE} from './atelier.js?v=2612311049';
+import {OX} from './quartier.js?v=2612311049';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612311049';
+import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2612311049';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311049';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,WR=36,XM=-12.2/* le monte-charge, en bas */,PLEIN=22/* passé ça, une sorte s’en va sur son étage à elle */,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;

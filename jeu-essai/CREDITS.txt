@@ -263,3 +263,7 @@ Le rond de roches et les bûches : « Campfire » de filthycent (Sketchfab, CC B
 
 LES MOTEURS EN DESSOUS DES CAPOTS (q/objets/)
 Le V8 : « Old V8 » de wburton, https://sketchfab.com/3d-models/9f9683452b184f6e8d04cdd6434ba6f8 (Sketchfab, CC BY 4.0), allégé et recoloré.
+
+LA RÉUNION DE 4X4 (reunion.js, poste.js, m/radio/)
+La p’tite trail, le ruisseau et la clairière : inventés, posés sur le relief du Québec. Le décor est fait maison ; le feu : voir LES FEUX DE CAMP ; le monde : Microsoft Rocketbox (MIT).
+La toune de la radio (« Le cerceau ») : composée par nous, par le code, et jouée avec les instruments « FluidR3 GM » de Frank Wen (licence MIT). Aucune licence à payer.

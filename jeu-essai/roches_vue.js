@@ -1,8 +1,8 @@
 /* Regarder une trouvaille de proche : la tourner, la laver, la gratter, passer l’aimant, pis deviner c’est quoi. Dessiné avec le même rendu que le jeu, à la place du décor : rien de plus à charger pour l’ordi. */
 import * as THREE from 'three';
-import {pierre,fossile,chargerFossiles,preparer} from './roches_modeles.js?v=2612311000';
-import {outil as vraiOutil} from './roches_vraies.js?v=2612311000';
-import {SORTES,PLACES,SOURCES,PHOTOS,GENRE,PTS,LISTE,urlPhoto} from './roches_fiches.js?v=2612311000';
+import {pierre,fossile,chargerFossiles,preparer} from './roches_modeles.js?v=2612311049';
+import {outil as vraiOutil} from './roches_vraies.js?v=2612311049';
+import {SORTES,PLACES,SOURCES,PHOTOS,GENRE,PTS,LISTE,urlPhoto} from './roches_fiches.js?v=2612311049';
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,do_=t=>t*t*(3-2*t),vir=n=>String(n).replace('.',',');
 const CSS=`body.rex_>*:not(canvas):not(#rex){visibility:hidden!important}#rex[hidden]{display:none!important}#rex{position:fixed;inset:0;z-index:31;color:#f6efe2;font:500 15px/1.42 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}#rex .z{position:absolute;inset:0;cursor:grab}#rex .z.b{cursor:cell}#rex .z:active{cursor:grabbing}
 #rex .p{position:absolute;right:0;top:0;bottom:0;width:min(420px,42vw);background:#171310f2;box-shadow:-8px 0 30px #0007;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}#rex h2{margin:0 0 9px;font-size:23px;line-height:1.15;text-wrap:balance;padding-right:40px}#rex h3{margin:15px 0 3px;font-size:15.5px;color:#ffcf8a}#rex p{margin:0 0 6px}#rex small{opacity:.78}

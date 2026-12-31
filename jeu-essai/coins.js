@@ -1,11 +1,12 @@
 /* Les p’tits coins de Sainte-Brigitte qui étaient vides sur la carte : le cimetière, le camping, les belvédères, l’observatoire, les tours pis les chutes de la rivière aux Pins.
    Emplacements © les contributeurs d’OpenStreetMap ; tout le reste est inventé et fait maison. Le cimetière : aucun nom sur les pierres. */
 import * as THREE from 'three';
-import {SAISON,uTerrain,eauA} from './terrain.js?v=2612311000';
-import {matiere,cadre} from './parcs.js?v=2612311000';
-import {neiger} from './ponts.js?v=2612311000';
-import {placerGranges} from './granges.js?v=2612311000';
-import {placerPiste} from './aerodrome.js?v=2612311000';
+import {SAISON,uTerrain,eauA} from './terrain.js?v=2612311049';
+import {matiere,cadre} from './parcs.js?v=2612311049';
+import {neiger} from './ponts.js?v=2612311049';
+import {placerGranges} from './granges.js?v=2612311049';
+import {placerPiste} from './aerodrome.js?v=2612311049';
+import {placerReunion} from './reunion.js?v=2612311049';
 /* du solide : tout à la même hauteur que le centre */const droit=(k,x,z,f)=>A=>{const h=k.hauteur(x,z);A.decal=(a,b)=>h-k.hauteur(a,b);f(A);A.decal=null};
 const PI=Math.PI,S=()=>SAISON.value;
 const dedans=(P,x,z)=>{let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)o=!o}return o};
@@ -25,7 +26,8 @@ export function coinsDuVillage(k){const {D,RX}=k;const L=[];let camp=null,obs=nu
    else if(q.s==='observatoire'){/* la place la plus plate autour */let m=null;for(let a=0;a<24;a++)for(const r of[0,12,24,36,48]){const x=P[0][0]+Math.sin(a/24*2*PI)*r,z=P[0][1]+Math.cos(a/24*2*PI)*r,h=k.hauteur(x,z);let e=0;for(let b=0;b<8;b++)e=Math.max(e,Math.abs(k.hauteur(x+Math.sin(b*PI/4)*6,z+Math.cos(b*PI/4)*6)-h));e+=r*.02;if(!m||e<m[0])m=[e,x,z]}const x=m[1],z=m[2];/* une vraie clairière : aucun arbre autour, le ciel est dégagé de tous bords */zone(x,z,.4,74,74);mur(x,z,.4,8,8);met(x,z,.4,droit(k,x,z,observatoire));obs={x:x+Math.sin(.4)*8.5,z:z+Math.cos(.4)*8.5,cap:.4+PI,porte:[x+Math.sin(.4)*5.2,z+Math.cos(.4)*5.2]};L.push({s:'observatoire',x,z})}
    else if(q.s==='chute')eau(q.s,P[0][0],P[0][1],met,zone,rnd)}
   try{GR=placerGranges({D,k,maisons,met,zone,mur,proche:k.proche})}catch(e){console.warn('granges',e)}
-  try{placerPiste({k,met,zone,mur})}catch(e){console.warn('piste',e)}}
+  try{placerPiste({k,met,zone,mur})}catch(e){console.warn('piste',e)}
+  try{placerReunion({k,D,mur,maisons,pancarte,coin})}catch(e){console.warn('réunion',e)}}
  /* ---------- le cimetière : des rangées de pierres, la grande croix, la clôture de fer ---------- */
  function cimetiere(P,met,zone,rnd){const c=cadre(P),s=Math.sin(c.t),q=Math.cos(c.t),W=(a,b)=>[c.x+q*a+s*b,c.z-s*a+q*b];zone(c.x,c.z,c.t,c.w+2,c.l+2);const G=['#8d8f92','#6d6f73','#a9a6a1','#8a7470','#3c3e42','#b9b6b0'],fl=['#d94f6b','#f2c94c','#f4f1ea','#8e5bc0','#e8843a'];
   const nl=Math.max(1,Math.floor((c.l-9)/5.0));for(let i=0;i<nl;i++){const L_=[];const b=-c.l/2+5+i*((c.l-10)/Math.max(1,nl-1));for(let a=-c.w/2+3.5;a<c.w/2-3;a+=2.5){if(Math.abs(a)<2.6||Math.abs(a)<5&&Math.abs(b)<4)continue;const[x,z]=W(a,b);if(!dedans(P,x,z)||rnd()<.17)continue;L_.push([a+(rnd()-.5)*.25,rnd(),rnd(),rnd(),rnd()])}

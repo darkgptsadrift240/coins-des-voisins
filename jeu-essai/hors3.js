@@ -1,12 +1,13 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612311000';
-import {hauteur,REL,trailA,raidir,PONT,socle} from './relief.js?v=2612311000';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612311000';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2612311000';
-import {profond,courantDoux,PASSE} from './gue.js?v=2612311000';
-import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612311000';
-import {reglages} from './autos.js?v=2612311000';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612311049';
+import {hauteur,REL,trailA,raidir,PONT,socle} from './relief.js?v=2612311049';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612311049';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2612311049';
+import {profond,courantDoux,PASSE} from './gue.js?v=2612311049';
+import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612311049';
+import {reglages} from './autos.js?v=2612311049';
+import {surREU} from './donnees.js?v=2612311049';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
@@ -22,12 +23,12 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   if(k.dep?.madriers.length){const q=k.dep.dessus(x,z);if(q!==null){s.plat=1;s.t='pont';s.mu=k.dep.prise();s.K=.07;s.mou=0;s.cr=.012;s.rug=.004;return s}}
   /* dans un banc de neige : c’est mou, ça retient, pis ça mord pareil */if(hiver&&k.bancs&&k.bancs.porte(x,z,.5)>.05){s.t='poudre';s.mu=.46;s.K=.20;s.mou=.045;s.cr=.06;s.neige=1;s.creuse=.5;s.rug=.012;s.chute=.05;return s}
   if(m<.01){/* la rue, une entrée, un pont */s.t='dur';if(hiver){s.mu=.50;s.K=.12;s.mou=.012;s.cr=.02;s.neige=1}else{s.mu=.94-.20*Math.min(1,pl);s.K=.07;s.mou=0;s.cr=.013}return s}
-  const tr=trailA(x,z),dans=tr&&tr.d<1.15,e=eauA(x,z);
+  const tp=surREU(x,z),tr=tp?{d:0,b:0}:trailA(x,z),dans=tr&&tr.d<1.15,e=eauA(x,z);
   if(e<-.15){if(hiver&&profond(x,z)>.05)return dansLEau(s,x,z,e);if(hiver){s.t='glace';s.mu=.17;s.K=.05;s.mou=0;s.cr=.012;s.glace=1;return s}/* le gué : des roches rondes, l’eau retient */return dansLEau(s,x,z,e)}
-  const b=m>.2?boueA(x,z):0;
+  const b=m>.2&&!tp?boueA(x,z):0;
   if(hiver){s.neige=1;if(dans){const g=tr.b>.35?bo((tr.b-.35)/.3):0;/* la trail tapée ; les trous sont gelés */s.t=g>.5?'glace':'tapee';s.mu=.54-.30*g;s.K=.13-.06*g;s.mou=.03*(1-g);s.cr=.026;s.glace=g>.5?1:0;s.rug=.018}
    else{const bo_=bois(x,z);s.t='poudre';s.mu=.47;s.K=.20;s.mou=(bo_>3?.15:.12)+.05*Math.sin(x*.05)*Math.sin(z*.043);s.cr=.03;s.creuse=.8;s.rug=.03;s.chute=.05}return s}
-  const c=codeSol(x,z),sa=Math.max(sable(x,z),doux(.66,.90,c)),ro=1-doux(.10,.34,c);
+  const c=tp?.4:codeSol(x,z),sa=tp?0:Math.max(sable(x,z),doux(.66,.90,c)),ro=1-doux(.10,.34,c);
   if(b>.04){/* la bouette : ça glisse, ça cale, mais des gros crampons qui virent vite se vident pis mordent */s.t='bouette';s.mu=(.33+.13*cap)*(1-.25*b)+.10*(1-b);s.K=.34;s.mou=.05+.25*b;s.cr=.05;s.nettoie=.25+.45*cap;s.creuse=1.15-.55*cap;s.chute=.04;s.rug=.02;if(b<.35){const q=b/.35;s.mu=.60*(1-q)+s.mu*q;s.mou*=q;s.K=.14*(1-q)+s.K*q}return s}
   if(dans){s.t=sa>.5?'sable':ro>.5?'roc':'trail';s.mu=.70+.10*ro-.13*sa-.10*Math.min(1,pl);s.K=.115+.07*sa-.02*ro;s.mou=.012+.045*sa+.02*pl;s.cr=.028+.018*sa;s.rug=.018+.02*ro}
   else{const w=bois(x,z),g=m<.5&&tondu(x,z)<4;s.t=g?'gazon':sa>.5?'sable':ro>.5?'roc':'bois';s.mu=(g?.62:.58)+.12*ro-.10*sa-.10*Math.min(1,pl);s.K=.13+.06*sa;s.mou=g?.008:.025+.05*sa+.025*pl;s.cr=g?.028:.045+.012*sa;s.rug=g?.008:w>3?.040:.028}

@@ -1,7 +1,7 @@
 /* La lumière du ciel, version rapide. Three.js va lire l’image du ciel quatre fois par pixel, avec une lecture très lente sur les petites cartes graphiques.
    Une surface mate reçoit une lumière si douce que six couleurs suffisent (dessus, dessous, quatre côtés) : on les mesure une fois par ciel, pis on les mélange selon l’angle. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612311000';
+import {SAISON} from './terrain.js?v=2612311049';
 const P=new THREE.Matrix3(),N=new THREE.Matrix3(),faits=new WeakMap();
 export const uClarte={uAP:{value:P},uAN:{value:N}};
 let fait=false;
