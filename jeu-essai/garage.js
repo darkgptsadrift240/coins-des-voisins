@@ -1,13 +1,13 @@
 /* « Mon garage » : on choisit son véhicule, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612302336';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612310517';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612302336';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612302336';
-import {PNEUS} from './pneus.js?v=2612302336';
-import {aSnorkel} from './trail.js?v=2612302336';
-import {profil,fiche} from './dyna.js?v=2612302336';
-import {courbes} from './dyno.js?v=2612302336';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612302336';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612310517';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612310517';
+import {PNEUS} from './pneus.js?v=2612310517';
+import {aSnorkel} from './trail.js?v=2612310517';
+import {profil,fiche} from './dyna.js?v=2612310517';
+import {courbes} from './dyno.js?v=2612310517';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612310517';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
@@ -17,7 +17,7 @@ const VITRINE={x:-6.7,z:5.5,r:.95};
 const PORTE=[-7.4,3.6];
 export const bloqueGarage=(x,z,m=0)=>x>-9.35-m&&x<-5.45+m&&z>-.75-m&&z<2.95+m;
 
-const OPTIONS=[['sn','🤿 Snorkel',['Posé : passe dans l’eau creuse','Enlevé'],0],['gm','🛞 Sorte de pneus',PNEUS.map(q=>q.n+' : '+q.q.toLowerCase()),0],['rf','🛡️ Renforts',['D’origine','Cage et barres (+48 kg)','Blindé de derby (+165 kg)'],0],['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres',['Claires','Teintées','Très teintées'],1],
+const OPTIONS=[['sn','🤿 Snorkel',['Posé : passe dans l’eau creuse','Enlevé'],0],['gm','🛞 Sorte de pneus',PNEUS.map(q=>q.n+' : '+q.q.toLowerCase()),0],['rf','🛡️ Renforts',['D’origine','Cage et barres (+48 kg)','Blindé de derby (+165 kg)'],0],['c','🎨 Couleur',NOMS_C,1],['d','🏁 Bandes',['Aucune','Blanches','Noires','Rouges','Jaunes'],1],['r','🛞 Mags',['D’origine','Chrome','Noirs','Or','Rouges'],1],['v','🖼️ Vitres (celle d’en avant reste claire)',['Claires','Teintées','Très teintées','Noires','Miroir'],1],
  ['n','💡 Néons',['Aucun','Bleu','Mauve','Vert','Rouge','Orange'],0],['h','↕️ Hauteur',['Normale','Levé','Baissé'],1],['p','🚜 Gros pneus',['Non','Oui'],1],['ch','❄️ Chenilles',['Des roues','Des chenilles'],0],['b','🔦 Barre de lumières',['Non','Oui'],1],
  ['s','🎿 Sur le toit',['Rien','Skis','Planches à neige','Vélo sur son rack'],1],['a','🎄 Sapin sur le toit',['Non','Oui'],1],['o','🦌 Bois de renne',['Non','Oui'],1],['m','⚙️ Moteur',['D’origine','Sport','Gros moteur'],0],['x','🔊 Silencieux',['D’origine','Sport','Ça gronde'],0]];
 
@@ -56,7 +56,7 @@ body.garage #bas,body.garage #sel{display:none!important}
  function peindreListe(){rangee.innerHTML='';for(const c of liste()){const b=document.createElement('button'),n=dehors().filter(g=>g.userData.cle===c).length;b.textContent=defs[c].emo+' '+defs[c].nom+(n?' ✓':'');b.className=c===cle?'on':'';b.onclick=()=>montrer(c);rangee.append(b)}
   $('gcompte').textContent=estPatron()?dehors().length+' dehors':dehors().length+' / '+PLACES_MAX+' dans la cour';const la=dehors().some(g=>g.userData.cle===cle);$('gsortir').textContent=la?'⬆️ Le rentrer au garage':'⬇️ Le sortir dans ma cour'}
  /* le kit du char de drift : une pièce s’achète une fois, après elle est à toi */
- function peindreKit(c){for(const [k_,nom,noms,cout] of KIT){const vals=noms||NOMS_C,b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);b.dataset.kit=k_;b.className=v?'on':'';const suiv=(v+1)%vals.length,du=cout&&suiv&&!aPiece(cle,k_,suiv);
+ function peindreKit(c){for(const [k_,nom,noms,cout,pour] of KIT){if(pour&&!pour.includes(cle))continue;const vals=noms||NOMS_C,b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);b.dataset.kit=k_;b.className=v?'on':'';const suiv=(v+1)%vals.length,du=cout&&suiv&&!aPiece(cle,k_,suiv)&&!(k_==='to'&&suiv===1);/* la toile vient avec le char */
    s.textContent=vals[v]+(du?' → '+vals[suiv]+' : '+cout+' points':'');
    b.onclick=()=>{if(du){if(solde()<cout){/* pas assez : on saute à la prochaine qu’on a déjà */let n=suiv;while(n&&!aPiece(cle,k_,n))n=(n+1)%vals.length;if(n===v||!v&&!n){dire('« '+vals[suiv]+' » coûte '+cout+' points. Il t’en manque '+(cout-solde())+'.');return}poserKit(k_,n);return}acheterPiece(cle,k_,suiv,cout);dire(vals[suiv]+' : c’est à toi')}poserKit(k_,suiv)};opts.append(b)}}
  function titre(x){const t=document.createElement('div');t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=x;opts.append(t)}

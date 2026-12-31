@@ -12,15 +12,15 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), fichiers allégés pou
   « 1992 Nissan Silvia S13 » : bagged_ls (https://sketchfab.com/lstance)
   « Toyota AE86 Sprinter Trueno Zenki » : Martin Trafas (https://sketchfab.com/Bexxie)
   « FREE 1975 Porsche 911 (930) Turbo » : Lionsharp Studios (https://sketchfab.com/lionsharp)
-  « 1985 Mazda RX-7 MK2 (FC) Coupe » : Res1n (https://sketchfab.com/Res1n)
-  « Realistic JDM Rim Pack » : Visthétique (https://sketchfab.com/visthetique), jantes allégées
+  « Mazda RX-7 FC » et « Mazda Miata MX-5 NA » : Lexyc16 (https://sketchfab.com/Lexyc16 ; 8ac0df459f514950ab83ac37109a06ab, d51fcd44b74f4daf8012c41e0400c041) ; les toits de la petite décapotable sont faits maison
+  « Alloy Wheel Rims (Free) » : Imagigoo, et « WATANABE rim » : Uzair Anis (Sketchfab, CC BY 4.0) : jantes allégées, sans marque
   Les noms et les formes de ces autos appartiennent à leurs fabricants ; le jeu n’est lié à aucun d’eux.
 
 - Chiens : « Barry — PetFlow team, the University of Hong Kong » (https://github.com/jackysywk/barry).
   Modifié : pelages repeints (berger allemand, malamute, husky et autres), malamute étoffé, animations et textures allégées.
 
 Domaine public (CC0) : « BarramundiFish » (poissons, recolorés), « Lantern » (lampadaire), « DiffuseTransmissionTeacup » (tasse), « SheenChair », « GlassVaseFlowers », « BoomBox » (Khronos glTF Sample Assets).
-Plancher, brique : textures des exemples three.js (https://github.com/mrdoob/three.js).
+Plancher, brique : faits maison ; le grain vient de photos de Poly Haven (domaine public, CC0).
 Éclairage de pièce : BabylonJS Assets (https://github.com/BabylonJS/Assets), CC BY 4.0.
 Personnages : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt).
 
@@ -46,7 +46,7 @@ Circuits de course
 Le party, la boutique de tatou et les intérieurs de char
 - Nouveaux personnages et gestes de marche : Microsoft Rocketbox (licence MIT, voir LICENCE_Rocketbox.txt), modèles allégés.
 - Motifs de tatou : une dizaine dessinés pour « Chez moi » (encre.js) ; les 32 autres viennent d’Openclipart (openclipart.org), domaine public (CC0), recadrés et recolorés. Merci à leurs auteurs, dont johnny_automatic, liftarn, architetto francesco et Graig Ryan Smith. Collection : github.com/cyanidecupcake/openclipart-svg.
-- Intérieurs : tirés de « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas et de « 1985 Mazda RX-7 MK2 (FC) Coupe » de Res1n (Sketchfab, CC BY 4.0), allégés, volant déplacé à gauche, écusson enlevé.
+- Intérieurs : tirés de « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas (Sketchfab, CC BY 4.0), allégés, volant déplacé à gauche, écusson enlevé.
 
 Les animaux réalistes (poules, coq, canards, oies, moineau, vaches, chevreuil, beagle, âne, chèvres, chevaux, cochon, mouton)
   Microsoft Rocketbox, licence MIT (voir LICENCE_Rocketbox.txt). Allégés, puis animés maison (marche, tête, queue).
@@ -87,15 +87,16 @@ Tous ont été modifiés pour le jeu : allégés, remis à l’échelle, texture
 - « Convenience Store Shelves » par ellieharrodine · « Groceries Pack » par tulex_art · « Display Case for Groceries » par Kirill Chechin · « Game Ready Food Asset Pack » et « Sub Sandwich » par Meerschaum Digital · « Low Poly Soda Pack » par BillieBones · « Package Low » par Bowen154
 - « Slush machine » par timmy · « Soda Fountain Machine » par diegogarcia_05 · « Soda Fountain Fast Food Cup » par arctiem · « Coffee Shop Cup » par David Zerba
 - « Low poly bar table and booths set » par anDDDres · « Table Chair Restaurant Pack » par chris_models
-- « Church Pew Bench » par tori.cane · « Candlestands » par soidev · « Empty Cross » par VHM777 · « Game Assets / Old Organ » par Valentin.Szabo · « Stained Glass Window, Southwark Cathedral » par Thomas Flynn · « Dome window | Stained glass » par lavakongen
+- « Church Pew Bench » par tori.cane · « Candlestands » par soidev · « Empty Cross » par VHM777 · « Game Assets / Old Organ » par Valentin.Szabo · « Dome window | Stained glass » par lavakongen
 - « Fire Hose Cabinet » par RED2000 · « Fire extinguisher » par Nick Pekarsky · « Closed Cardboard Box » par sharpened · « Parcel 01 » par tblunden
 - « Mannequin (1900s) » par Aleksei Moskvin · « sneakers » par abazibiz · « Teddy Bear » par Schmoldt5000 · « BMX Bike » par Erdem Dağdelen · « Basketball Hoop » par paethon · « Lawn Mower Low Poly » par Batuhan13
 Objets, textures de neige, d’asphalte, de planchers et ciel d’hiver (Winter Lake 01) : Poly Haven (polyhaven.com), domaine public (CC0). La rue d’hiver, le stationnement et le plancher de vinyle sont composés à partir de ces photos.
-Montagnes boisées, bacs à roulettes, boîtes à malle, façades, enseignes, intérieurs, feu, fumée, eau, sirène, orgue et GPS : faits maison. Commerces, compagnies, prix et noms : inventés. Pompiers, police, pharmaciens, clients : personnages Microsoft Rocketbox (licence MIT), modifiés.
+Vitraux de l’église (la rivière, les sapins, le soleil), montagnes boisées, bacs à roulettes, boîtes à malle, façades, enseignes, intérieurs, feu, fumée, eau, sirène, orgue et GPS : faits maison. Commerces, compagnies, prix et noms : inventés. Pompiers, police, pharmaciens, clients : personnages Microsoft Rocketbox (licence MIT), modifiés.
 
 Véhicules ajoutés, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), modifiés : allégés, recolorés, sans écussons ni plaques, roues, skis et guidons séparés :
 - « American Muscle car » de massive-graphisme, https://sketchfab.com/3d-models/american-muscle-car-35d0e4c2310344f88823d7dbf955af26
-- « 1965 Ford Mustang » de David_Holiday, https://sketchfab.com/3d-models/1965-ford-mustang-7e93cc22b96a4788897a513374ef4486
+- « Ford Mustang Mach 1 » de BaldGuyMartin, https://sketchfab.com/3d-models/fd8d342bb5ad45a999c5908fa0311b58
+- « American Muscle '71 - Low poly model » de Daniel Zhabotinsky, https://sketchfab.com/3d-models/955edc733c6d44fabc0ad7c246a15896
 - « Quad Bike 3d » de Tech developers, https://sketchfab.com/3d-models/quad-bike-3d-aa9d465112c8419a832f204e0d97fa52
 - « Suzuki Quadzilla 500 ATV » et « Yamaha raptor ATV » de moto man 135, https://sketchfab.com/csharp122705
 
@@ -256,3 +257,9 @@ Modèle fait par nous, pièce par pièce, avec la même photo de planches que no
 
 LES ARBRES QUI TOMBENT (abattre.js)
 L’énergie pour casser un tronc vient de Dorren et Berger (2006), « Stem breakage of trees and energy dissipation during rockfall impacts », Tree Physiology.
+
+LES FEUX DE CAMP (q/objets/)
+Le rond de roches et les bûches : « Campfire » de filthycent (Sketchfab, CC BY 4.0), allégé ; flammes, fumée et braises : faites maison.
+
+LES MOTEURS EN DESSOUS DES CAPOTS (q/objets/)
+Le V8 : « Old V8 » de wburton, https://sketchfab.com/3d-models/9f9683452b184f6e8d04cdd6434ba6f8 (Sketchfab, CC BY 4.0), allégé et recoloré.

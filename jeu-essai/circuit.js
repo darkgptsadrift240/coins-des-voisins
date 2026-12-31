@@ -1,31 +1,32 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {regimeSimple} from './boite.js?v=2612302336';
-import {TRACES,AUTOUR} from './traces.js?v=2612302336';
-import {ambiance} from './ambiance.js?v=2612302336';
-import {matSol,plantes} from './nature.js?v=2612302336';
-import {asseoir} from './bonshommes.js?v=2612302336';
-import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2612302336';
-import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2612302336';
-import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612302336';
-import {croquis} from './croquis.js?v=2612302336';
-import {surDerby} from './derby.js?v=2612302336';
-import {meteo as meteoP} from './meteo.js?v=2612302336';
-import {fondu} from './nature.js?v=2612302336';
-import {cinema,TAILLE as FT} from './reprise.js?v=2612302336';
-import {permis,epreuves,MEDAILLES,PERMIS} from './permis.js?v=2612302336';
-import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2612302336';
-import {poudre,fumer} from './poudre.js?v=2612302336';
-import {realisateur} from './realisateur.js?v=2612302336';
-import {radio} from './radio.js?v=2612302336';
-import {equipe} from './equipe.js?v=2612302336';
-import {telemetrie} from './telemetrie.js?v=2612302336';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612302336';
-import {reel} from './specs.js?v=2612302336';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2612302336';
-import {stand} from './stand.js?v=2612302336';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612302336';
+import {regimeSimple} from './boite.js?v=2612310517';
+import {DRIFT} from './lesdrifts.js?v=2612310517';
+import {TRACES,AUTOUR} from './traces.js?v=2612310517';
+import {ambiance} from './ambiance.js?v=2612310517';
+import {matSol,plantes} from './nature.js?v=2612310517';
+import {asseoir} from './bonshommes.js?v=2612310517';
+import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2612310517';
+import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2612310517';
+import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2612310517';
+import {croquis} from './croquis.js?v=2612310517';
+import {surDerby} from './derby.js?v=2612310517';
+import {meteo as meteoP} from './meteo.js?v=2612310517';
+import {fondu} from './nature.js?v=2612310517';
+import {cinema,TAILLE as FT} from './reprise.js?v=2612310517';
+import {permis,epreuves,MEDAILLES,PERMIS} from './permis.js?v=2612310517';
+import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2612310517';
+import {poudre,fumer} from './poudre.js?v=2612310517';
+import {realisateur} from './realisateur.js?v=2612310517';
+import {radio} from './radio.js?v=2612310517';
+import {equipe} from './equipe.js?v=2612310517';
+import {telemetrie} from './telemetrie.js?v=2612310517';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612310517';
+import {reel} from './specs.js?v=2612310517';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2612310517';
+import {stand} from './stand.js?v=2612310517';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2612310517';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5],['rallye','🏔️ Rallye du Coin','six spéciales · 2 à 4 km','De vrais chemins de campagne, un copilote, pis le chrono',0,0],['derby','💥 Arène du Village','derby de démolition','La bouette, les vieux bazous, pis le dernier qui roule gagne',0,0]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -123,7 +124,7 @@ const TEINTES=['#2f8bff','#ffd23b','#3ddc84','#c56bff','#ff8f3b','#5fe0e6','#ff6
 let modeles=[];
 /* les adversaires roulent dans le même calibre que toi : même tenue, mêmes freins, même moteur, à leur façon */
 let calP=null;function calibrer(){const F=k.phys?.();if(!F||!T?.kl)return;calP=F;vitesses(T,F.G*1.16*.90,F.fr*1.16*.80,v=>Math.min(F.a0,F.P/Math.max(1,v))*.92-F.D*v*v,F.V);if(T.ligne){T.ligne.removeFromParent();T.ligne.geometry?.dispose();T.ligne=null;ligneIdeale(O.ligne)}}
-async function preparerAutos(n){calibrer();while(modeles.length<n){const mien=k.quel?.(),L=['glisse','panda','rotor','turbo'].filter(c=>c!==mien),c=L[modeles.length%L.length],v=k.vehicule(c);if(!v)break;v.obj.traverse(o=>{if(o.isMesh)o.castShadow=!petit});const te=TEINTES[modeles.length%7];asseoir(v.obj.children[0],{casque:te,linge:['#22252b','#f0efe9','#1d3a6b','#7a1f1f'][modeles.length%4]});modeles.push({v,c})}for(const m of modeles)m.v.obj.removeFromParent();autos=[];const F=NIVEAUX[O.niveau][1];
+async function preparerAutos(n){calibrer();while(modeles.length<n){const mien=k.quel?.(),L=DRIFT.filter(c=>c!==mien),c=L[modeles.length%L.length],v=k.vehicule(c);if(!v)break;v.obj.traverse(o=>{if(o.isMesh)o.castShadow=!petit});const te=TEINTES[modeles.length%7];asseoir(v.obj.children[0],{casque:te,linge:['#22252b','#f0efe9','#1d3a6b','#7a1f1f'][modeles.length%4]});modeles.push({v,c})}for(const m of modeles)m.v.obj.removeFromParent();autos=[];const F=NIVEAUX[O.niveau][1];
  for(let i=0;i<Math.min(n,modeles.length);i++){const {v,c}=modeles[i];G.add(v.obj);const h=((i*37+T.n)%13)/13-.5;autos.push({id:i+1,nom:NOMS[i],char:c,o:v.obj,int:v.obj.children[0],s:0,v:0,l:0,x:0,z:0,cap:0,teinte:TEINTES[i],force:F*(1-i*.013+h*.018),ph:i*2.1,b:0,e:etatChar(eau>.32?'p':['t','m','m','d'][i%4]),arrets:0,stand:0,attente:0,qualif:0,fin:0,pen:0})}}
 function placer(a,b){const q=((a.s/T.pas)%T.n+T.n)%T.n,i=Math.floor(q),r=q-i,j=(i+1)%T.n,p=T.p[i],n=T.p[j],d=T.d[i],e=T.d[j],dx=d.x*(1-r)+e.x*r,dz=d.z*(1-r)+e.z*r;a.x=p.x*(1-r)+n.x*r+dz*a.l;a.z=p.z*(1-r)+n.z*r-dx*a.l;a.dir=Math.atan2(dx,dz);a.i=i;a.cap=a.dir+(a.pente||0)+b;a.o.position.set(a.x,0,a.z);a.o.rotation.y=a.cap}
 const surLigne=(a,s,l)=>{a.s=s;a.l=l;a.v=0;a.b=0;a.pente=0;a.vl=0;a.tr=0;a.stand=0;a.attente=0;placer(a,0)};
@@ -226,7 +227,7 @@ function sonsAutres(p,cap,moi){if(!k.sons)return;const L=[];for(const a of autos
 const fantome=(()=>{let o=null,D=null,R=null,cle='';const CF='chezmoi_fantome';const tout=()=>{try{return JSON.parse(localStorage.getItem(CF))||{}}catch(e){return{}}};
  return{oublier(){D=null},cacher(){if(o)o.visible=false},debutTour(){R=[]},noter(t,x,z,cap){if(!R)return;const n=Math.floor(t*10);while(R.length<=n&&R.length<2400)R.push([Math.round(x*10),Math.round(z*10),Math.round(cap*100)])},
   garder(t){if(!R)return;const m=tout();m[T.cle]={t:+t.toFixed(2),c:k.quel?.()||'glisse',d:R.flat()};try{localStorage.setItem(CF,JSON.stringify(m))}catch(e){}D=null;this.charger()},
-  charger(){const m=tout()[T.cle];D=m&&Array.isArray(m.d)&&m.d.every(Number.isFinite)?m:null;if(D&&O.fantome&&(!o||cle!==D.c)){o?.removeFromParent();const v=k.vehicule(['glisse','panda','rotor','turbo'].includes(D.c)?D.c:'glisse');cle=D.c;o=v?.obj;if(o){const mat=new THREE.MeshStandardMaterial({color:'#8fd0ff',transparent:true,opacity:.26,depthWrite:false,roughness:.4});let n=0;const w=()=>{o.traverse(q=>{if(q.isMesh){q.castShadow=false;if(q.name==='reserve'||q.material?.visible===false)return;q.material=mat;q.renderOrder=3}});if(n++<12)setTimeout(w,400)};w();o.visible=false}}},
+  charger(){const m=tout()[T.cle];D=m&&Array.isArray(m.d)&&m.d.every(Number.isFinite)?m:null;if(D&&O.fantome&&(!o||cle!==D.c)){o?.removeFromParent();const v=k.vehicule(DRIFT.includes(D.c)?D.c:'glisse');cle=D.c;o=v?.obj;if(o){const mat=new THREE.MeshStandardMaterial({color:'#8fd0ff',transparent:true,opacity:.26,depthWrite:false,roughness:.4});let n=0;const w=()=>{o.traverse(q=>{if(q.isMesh){q.castShadow=false;if(q.name==='reserve'||q.material?.visible===false)return;q.material=mat;q.renderOrder=3}});if(n++<12)setTimeout(w,400)};w();o.visible=false}}},
   maj(t){const la_=O.fantome&&D&&o&&jeu&&['essais','qualif'].includes(jeu.phase)&&jeu.tour>0;if(!o)return;o.visible=!!la_;if(!la_)return;if(o.parent!==G)G.add(o);const q=t*10,i=Math.floor(q),r=q-i,n=D.d.length/3;if(i+1>=n){o.visible=false;return}const A=D.d,a=i*3,b=a+3;o.position.set((A[a]*(1-r)+A[b]*r)/10,0,(A[a+1]*(1-r)+A[b+1]*r)/10);let e=(A[b+2]-A[a+2])/100;e=Math.atan2(Math.sin(e),Math.cos(e));o.rotation.y=A[a+2]/100+e*r},get temps(){return D?.t||0}}})();
 /* ---------- la ligne idéale au sol ---------- */
 function ligneIdeale(on){if(!T)return;if(on&&!T.ligne){const g=new THREE.Color('#38e07a'),j=new THREE.Color('#ffd23b'),r=new THREE.Color('#ff3b2a'),P=T.p.map((p,i)=>V(p.x+T.d[i].z*T.o[i],0,p.z-T.d[i].x*T.o[i])),n=T.n,D=P.map((p,i)=>P[(i+1)%n].clone().sub(P[(i+n-1)%n]).normalize());T.ligne=ruban(P,D,[[-.24,.052],[.24,.052]],new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}),{teinte:i=>{const a=(T.vm[(i+3)%n]-T.vm[i])/(3*T.pas)*T.vm[i];return a<-3.2?r:a<-1?j:g},garde:i=>i%2===0});T.ligne.receiveShadow=false}if(T.ligne)T.ligne.visible=!!on}

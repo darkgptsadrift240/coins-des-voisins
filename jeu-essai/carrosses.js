@@ -1,18 +1,19 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe} from './cabosse.js?v=2612302336';
+import {usureTole,embouable,boueDe} from './cabosse.js?v=2612310517';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612302336';
-import {ouvrants} from './ouvrants.js?v=2612302336';
-import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612302336';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2612302336';
-import {TROIS,ficheTrois} from './troisroues.js?v=2612302336';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2612310517';
+import {ouvrants} from './ouvrants.js?v=2612310517';
+import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2612310517';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2612310517';
+import {TROIS,ficheTrois} from './troisroues.js?v=2612310517';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
  auto:{f:'sport',e:.88,col:'#d1571a',ph:.80,fr:.78,t:'jaune',S:{z:[-.62,.74],y:[.22,.95],x:.72,pb:[.82,.22],k:{x:.64,y:.86,z:[.86,2.12]},f:'glisse'}},
- coupe:{f:'coupe',e:.90,col:'#1b2f57',ph:.72,fr:.70,S:{z:[-.53,.62],y:[.28,.88],x:.62,pb:[.74,.22],k:{x:.60,y:.70,z:[.80,2.0]},f:'glisse'}},
+ coupe:{f:'coupe',e:.90,col:'#1b2f57',ph:.61,fr:.71,S:{z:[-.70,.695],y:[.26,.925],x:.66,pb:[.73,.16],k:{x:.79,y:.76,z:[.665,2.235]},f:'glisse'}},
+ fastback:{f:'fastback',e:.90,col:'#1c4f8f',ph:.63,fr:.69,S:{z:[-.665,.69],y:[.30,.945],x:.68,pb:[.655,.15],k:{x:.672,y:.735,z:[.735,2.345],zb:2.06},f:'glisse'}},
  berline:{f:'berline',e:.90,col:'#5b1a22',ph:.72,fr:.75,S:{z:[-.13,.90],y:[.24,.885],x:.66,pb:[.96,.41],k:{x:.66,y:.70,z:[1.00,2.28]},f:'ae86'}},
  compacte:{f:'blanche',e:.92,col:'#1d5fa8',ph:.70,fr:.85,t:'blanc',S:{z:[-.17,.98],y:[.24,.955],x:.60,pb:[1.22,.40],k:{x:.56,y:.70,z:[1.26,1.86]},f:'ae86'}},
  hayon:{f:'hayon',e:.93,col:'#d9a514',ph:.66,fr:1.0,S:{z:[-.55,.75],y:[.20,.90],x:.62,pb:[1.02,.25],k:{x:.56,y:.68,z:[1.06,1.74]},f:'ae86'}},
@@ -59,7 +60,7 @@ export function carrosse(p,cle,o){const N=NEUFS[cle],K=N.e;const reserve=new THR
   if(cle==='gratte')o.ajouts(serie,cle,L,I.toitY,larg);
   {const q=new THREE.Mesh(geoOmbre(L,larg),matOmbre());q.renderOrder=-1;q.name='ombre';q.geometry.boundingBox=new THREE.Box3();p.add(q)}
   /* les phares pis les feux : attachés juste quand c’est allumé */const lg=new THREE.Group(),av=[],ar=[];for(const s of[1,-1]){const a=halo('#fff2cf',1);a.position.set(s*larg*.36,N.ph*K,b.max.z+.05);const r=halo('#ff2015',.6);r.position.set(s*larg*.38,N.fr*K,b.min.z-.05);lg.add(a,r);av.push(a);ar.push(r)}const sg=new THREE.PlaneGeometry(6,10).rotateX(-Math.PI/2).translate(0,.05,b.max.z+5);sg.boundingBox=new THREE.Box3();const sol=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:av[0].material.map,color:'#ffe9bd',transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));lg.add(sol);
-  let ou=null;if(N.S){const S={};for(const k in N.S){const v=N.S[k];S[k]=k==='k'?{x:v.x*K,y:v.y*K,z:v.z.map(q=>q*K)}:Array.isArray(v)?v.map(q=>q*K):typeof v==='number'?v*K:v}try{ou=ouvrants(p,cab,corps,verre,S,{couleur:()=>(o.reglage()||{}).in??N.in??0,teinte:()=>(o.reglage()||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}}
+  let ou=null;if(N.S){const S={};for(const k in N.S){const v=N.S[k];S[k]=k==='k'?{x:v.x*K,y:v.y*K,z:v.z.map(q=>q*K),...(v.zb?{zb:v.zb*K}:{})}:Array.isArray(v)?v.map(q=>q*K):typeof v==='number'?v*K:v}try{ou=ouvrants(p,cab,corps,verre,S,{couleur:()=>(o.reglage()||{}).in??N.in??0,teinte:()=>(o.reglage()||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}}
   pret={peint:mats.peinture||null,rep:N.t?mats.caisse:null,vitre,jante,j0:[jante.metalness,jante.roughness],roues,acc,serie,cab,sn,I,ou,lum:{g:lg,av,ar,sol},dy:0};p.userData.roues=roues;/* les bosses */const uBo={value:p.userData.fixe?0:boueDe(cle)};embouable(mats.peinture,uBo);embouable(mats.caisse,uBo);embouable(jante,uBo,'roue');embouable(vitre,uBo,'vitre');cab.traverse(q=>{if(q.name==='vitres-ar')embouable(q.material,uBo,'vitre')});p.userData.usure=usureTole(p,{boue:uBo,cle:p.userData.fixe?null:cle,avant:()=>ou?.tailler?.(),sauf:q=>roues.some(r=>r.pivot===q)||q===serie||q===lg||q===I||q.name==='interieur'});habiller()}).catch(e=>console.warn('carrosse',cle,e))}
 /* ---------- les 4 roues pis les motoneiges ---------- */
 /* L : longueur, s : [hauteur du siège, recul], pe : inclinaison du dos, g : hauteur du guidon au-dessus du siège */

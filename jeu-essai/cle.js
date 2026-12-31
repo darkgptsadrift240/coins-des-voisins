@@ -2,7 +2,7 @@
    C’est au choix : « automatique » reste comme avant. En course, au rallye pis au derby, le moteur tourne déjà. */
 const CLE='chezmoi_cle';
 /* les vieux chars à carburateur : y ont un choke. [seconde de démarreur de plus] */
-const CARBU=new Set(['glisse','panda','coupe','auto','trail_sauterelle','trail_maringouin','trail_quatrevents','motoancienne','motoneige','vtt3travail','vtt3sport','quad']),SANS=new Set(['kart','velo']);
+const CARBU=new Set(['glisse','panda','coupe','fastback','auto','trail_sauterelle','trail_maringouin','trail_quatrevents','motoancienne','motoneige','vtt3travail','vtt3sport','quad']),SANS=new Set(['kart','velo']);
 export function cleDeContact(k){const {dire}=k;let mode=0;try{mode=localStorage.getItem(CLE)==='1'?1:0}catch(e){}
  let cle='',marche=true,choke=false,t=0,but=0,rate=false,son=0,essais=0,chaudA=0,avisC=0;
  const froid=()=>{const e=k.eau();return Number.isFinite(e)?e:20},carbu=()=>CARBU.has(cle),actif=()=>mode===1&&!!k.char()&&!k.exempt();

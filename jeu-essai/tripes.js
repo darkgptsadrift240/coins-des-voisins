@@ -2,10 +2,10 @@
    L’hiver sur la neige, le reste de l’année sur un tapis mouillé : on glisse à l’année longue. Tout est fait maison, sauf les personnages (Microsoft Rocketbox, MIT). */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON,bruit as bruitTex} from './terrain.js?v=2612302336';
-import {atelier,matiere} from './parcs.js?v=2612302336';
-import {tex} from './sol.js?v=2612302336';
-import {personne,plusDeGestes,manteau} from './foule.js?v=2612302336';
+import {SAISON,bruit as bruitTex} from './terrain.js?v=2612310517';
+import {atelier,matiere} from './parcs.js?v=2612310517';
+import {tex} from './sol.js?v=2612310517';
+import {personne,plusDeGestes,manteau} from './foule.js?v=2612310517';
 const PI=Math.PI,borne=(v,a,b)=>v<a?a:v>b?b:v,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const NC=6,PAS=4.4,LARG=NC*PAS,S0=2,ARR=52,DEP=206,FIN=208,LT=17.4,LS=46,LH=208;/* couloirs, largeur, bas, ligne d’arrivée, départ, tapis */
 const COUL=['#d8372f','#2f6fd0','#f0b429','#2f9a57','#8a4fc0','#ef7a24'],CLE='chezmoi_tripes';
@@ -61,7 +61,7 @@ export function tripes(k){
  function stationnement(A){if(!hiver()){/* l’été : des tables à pique-nique avec leur parasol, à la place des skidoos */const C=['#d8372f','#2f6fd0','#f0b429'];for(let i=0;i<3;i++){const x=-6.5+i*3.6,z=-1.2;A.b('bois',0,1.7,.07,.80,x,.76,z);for(const e of[-.72,.72])A.b('bois',0,1.7,.06,.28,x,.45,z+e);for(const e of[-.62,.62]){A.b('bois',0,.09,.80,.09,x+e,.38,z-.26,.42).b('bois',0,.09,.80,.09,x+e,.38,z+.26,-.42);A.b('bois',0,.08,.08,1.6,x+e,.42,z)}A.cyl('plast','#e8e4da',.03,2.5,x,1.25,z,8);const g=new THREE.ConeGeometry(1.45,.52,8,1,true);A.met('plast',g.translate(x,2.42,z),C[i])}return}/* les skidoos en rang, à côté du chalet */const C=['#c8202a','#1f4fa8','#f2b21c','#1c1d20','#2c8a4a'];for(let i=0;i<5;i++)skidoo(A,-7+i*2.0,-1.0,.16,C[i]);A.met('ens_ski',plan(2.6,.8,-3,1.75,2.4));A.met('ens_ski',plan(2.6,.8,-3,1.75,2.34,PI));for(const x of[-4.2,-1.8])A.b('bois',0,.10,2.2,.10,x,1.1,2.37)}
 
  function ranger({coin,maisons,lots}){
-  matiere('couloir',matCouloir());matiere('ens_arr',enseigne('ARRIVÉE','','#1c2f45',1024,180));matiere('ens_dep',enseigne('BRAVO !','','#1c2f45',1024,180));matiere('ens_haut',enseigne('GLISSADES DEUX-BOSSES','6 couloirs · 160 m · tripes fournies','#8d2f2a',1400,312));matiere('ens_ch',enseigne('BAR-RESTO LA P’TITE VITE','Déjeuners · Poutine · Broue · Chocolat chaud','#3a2416',1280,260));matiere('ens_ski',enseigne('SKIDOOS','Bienvenue aux motoneigistes','#1f4fa8',512,158));matiere('ens_tapis',enseigne('TAPIS · MONTE ICITTE','','#1c2f45',512,118));
+  matiere('couloir',matCouloir());matiere('ens_arr',enseigne('ARRIVÉE','','#1c2f45',1024,180));matiere('ens_dep',enseigne('BRAVO !','','#1c2f45',1024,180));matiere('ens_haut',enseigne('GLISSADES DEUX-BOSSES','6 couloirs · 160 m · tripes fournies','#8d2f2a',1400,312));matiere('ens_ch',enseigne('BAR-RESTO LA P’TITE VITE','Déjeuners · Poutine · Broue · Chocolat chaud','#3a2416',1280,260));matiere('ens_ski',enseigne('MOTONEIGES','Bienvenue aux motoneigistes','#1f4fa8',512,158));matiere('ens_tapis',enseigne('TAPIS · MONTE ICITTE','','#1c2f45',512,118));
   for(let i=0;i<NC;i++)matiere('num'+i,enseigne(String(i+1),'',COUL[i],256,186));matiere('vitreC',new THREE.MeshStandardMaterial({color:'#2b2118',roughness:.15,metalness:.2,emissive:'#ffb25e',emissiveIntensity:.55}));matiere('ampoule',new THREE.MeshBasicMaterial({color:'#ffdf9a'}));if(hiver())matiere('neigeb',new THREE.MeshStandardMaterial({color:'#eef3fa',roughness:.9}));
   const met=(s,w,t,f)=>{const[x,z]=W(s,w),c=coin(x,z);(c.jeux||(c.jeux=[])).push({x,z,t,f})},dec=(s0,f)=>A=>f({...A,...Object.fromEntries(['b','cyl','met','bar','ici'].map(n=>[n,A[n]]))});
   /* tout est écrit en (w, y, s) : le coin de la carte est posé au bas de la côte */const org=(s0,f)=>met(s0,0,q.a,A=>{A.ici(0,-s0,0,()=>f(A))});org(50,bas);org(150,haut);met(CH.s,CH.w,CH.t,chalet);met(P.s-9,P.w+3,CH.t+PI/2,stationnement);

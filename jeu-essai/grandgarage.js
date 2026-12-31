@@ -1,31 +1,31 @@
 /* Le gros garage : une vraie salle où on entre à pied (ou en char). Tous les véhicules sont stationnés dedans, à leur place.
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612302336';
-import {editeur} from './livree.js?v=2612302336';
+import {tissu} from './housse.js?v=2612310517';
+import {editeur} from './livree.js?v=2612310517';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612302336';
-import {objet} from './proches.js?v=2612302336';
-import {matieres} from './lueur.js?v=2612302336';
-import {vitre,placer} from './regard.js?v=2612302336';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612302336';
-import {pieces,mettrePieces} from './bourse.js?v=2612302336';
-import {atelier as formes} from './trail.js?v=2612302336';
-import {coque} from './motoneige.js?v=2612302336';
-import {brasier} from './brasier.js?v=2612302336';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612302336';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612302336';
-import {chemin,conducteur} from './valet.js?v=2612302336';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612302336';
-import {PALETTE} from './atelier.js?v=2612302336';
-import {OX} from './quartier.js?v=2612302336';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612302336';
+import {tas,matiere as m,toile,ecrit} from './tas.js?v=2612310517';
+import {objet} from './proches.js?v=2612310517';
+import {matieres} from './lueur.js?v=2612310517';
+import {vitre,placer} from './regard.js?v=2612310517';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612310517';
+import {pieces,mettrePieces} from './bourse.js?v=2612310517';
+import {atelier as formes} from './trail.js?v=2612310517';
+import {coque} from './motoneige.js?v=2612310517';
+import {brasier} from './brasier.js?v=2612310517';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612310517';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612310517';
+import {chemin,conducteur} from './valet.js?v=2612310517';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612310517';
+import {PALETTE} from './atelier.js?v=2612310517';
+import {OX} from './quartier.js?v=2612310517';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612310517';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,W=36,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,PI_=2.95,XI=8.3/* les îlots */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
 /* qui va où, dans l’ordre en partant de la porte. Un char ajouté plus tard se range tout seul dans la dernière rangée */
-const RANGEES=[['LES AUTOS','#2f7fe0',/^(auto|berline|compacte|hayon|coupe|familiale)$/],['DRIFT','#e0552f',/^(glisse|panda|rotor|turbo)$/],['CAMIONS ET VUS','#3aa35a',/^(vus|toutterrain|fourgonnette|camion|gratte|remorqueuse)$/],['4X4 DE TRAIL','#d99a1c',/^trail_/],['3 ROUES, 4 ROUES, CÔTE À CÔTE','#9a55d6',/^(quad|vtt|cote_)/],['MOTONEIGES','#35b6d8',/^moto/],['LES AUTRES','#7d8894',/./]];
-const GENRE={auto:'Muscle américain',berline:'Berline familiale',compacte:'Compacte',hayon:'Citadine à hayon',coupe:'Coupé sport classique',familiale:'Familiale (station-wagon)',glisse:'Coupé de drift, propulsion',panda:'Petit coupé de drift',rotor:'Sportive à moteur rotatif',turbo:'Sportive turbo',vus:'Utilitaire sport',toutterrain:'Tout-terrain 4x4',fourgonnette:'Fourgonnette',camion:'Pick-up',gratte:'Pick-up de déneigement',remorqueuse:'Dépanneuse',quad:'4 roues d’origine',vtt:'4 roues de travail',vttsport:'4 roues sport',vttcourse:'4 roues de course',cote_carcajou:'Côte à côte sport',cote_castor:'Côte à côte de travail',motoneige:'Motoneige de sentier',motosport:'Motoneige de montagne',mototravail:'Motoneige utilitaire',motoancienne:'Motoneige de collection',vtt3sport:'3 roues de course, années 80',vtt3travail:'3 roues de travail, années 80',trail_tarentule:'Crawler à roches',trail_grosjean:'Truck de bouette'},genreDe=c=>GENRE[c]||(/^trail_/.test(c)?'Camion hors-piste':/^cote_/.test(c)?'Côte à côte':/^moto/.test(c)?'Motoneige':/^(vtt|quad)/.test(c)?'4 roues':'Véhicule');
+const RANGEES=[['LES AUTOS','#2f7fe0',/^(auto|berline|compacte|hayon|coupe|familiale)$/],['DRIFT','#e0552f',/^(glisse|panda|rotor|turbo|roadster)$/],['CAMIONS ET VUS','#3aa35a',/^(vus|toutterrain|fourgonnette|camion|gratte|remorqueuse)$/],['4X4 DE TRAIL','#d99a1c',/^trail_/],['3 ROUES, 4 ROUES, CÔTE À CÔTE','#9a55d6',/^(quad|vtt|cote_)/],['MOTONEIGES','#35b6d8',/^moto/],['LES AUTRES','#7d8894',/./]];
+const GENRE={auto:'Muscle américain',berline:'Berline familiale',compacte:'Compacte',hayon:'Citadine à hayon',coupe:'Muscle classique 1971',fastback:'Fastback classique 1970',familiale:'Familiale (station-wagon)',glisse:'Coupé de drift, propulsion',panda:'Petit coupé de drift',rotor:'Sportive à moteur rotatif',roadster:'Petite décapotable, propulsion',turbo:'Sportive turbo',vus:'Utilitaire sport',toutterrain:'Tout-terrain 4x4',fourgonnette:'Fourgonnette',camion:'Pick-up',gratte:'Pick-up de déneigement',remorqueuse:'Dépanneuse',quad:'4 roues d’origine',vtt:'4 roues de travail',vttsport:'4 roues sport',vttcourse:'4 roues de course',cote_carcajou:'Côte à côte sport',cote_castor:'Côte à côte de travail',motoneige:'Motoneige de sentier',motosport:'Motoneige de montagne',mototravail:'Motoneige utilitaire',motoancienne:'Motoneige de collection',vtt3sport:'3 roues de course, années 80',vtt3travail:'3 roues de travail, années 80',trail_tarentule:'Crawler à roches',trail_grosjean:'Truck de bouette'},genreDe=c=>GENRE[c]||(/^trail_/.test(c)?'Camion hors-piste':/^cote_/.test(c)?'Côte à côte':/^moto/.test(c)?'Motoneige':/^(vtt|quad)/.test(c)?'4 roues':'Véhicule');
 const DECO0={mur:'#ffffff',bas:'#2b3037',ligne:'#b3221c',sol:'#eef1f3',neon:'#f6faff',led:'#ffdcab',nom:'MON GARAGE',sous:'Vivre pis laisser rouler'},ZONES=[['mur','Les murs'],['bas','Le bas des murs'],['ligne','La ligne'],['sol','Le plancher'],['neon','Les tubes'],['led','Les lumières LED']],THEMES=[['Classique',{}],['✨ Huppé',{mur:'#d9d3c8',bas:'#17191d',ligne:'#d9a441',sol:'#7f868f',neon:'#fff6e8',led:'#ffc878'}],['Miami',{mur:'#e9e4f4',bas:'#1b1533',ligne:'#ff4fa3',sol:'#b9b6cf',neon:'#f4f0ff',led:'#38e0ff'}],['Nuit',{mur:'#4a5160',bas:'#14171d',ligne:'#22b8cf',sol:'#9aa2ab',neon:'#bfe3ff'}],['Course',{mur:'#f4f4f4',bas:'#c1121f',ligne:'#101114',sol:'#d3d7db',neon:'#ffffff'}],['Chalet',{mur:'#e7cfa6',bas:'#5b3a22',ligne:'#2f5d3a',sol:'#c9b79c',neon:'#ffe6bd'}],['Bleu nordique',{mur:'#e9f1fa',bas:'#1e2a78',ligne:'#ffc21a',sol:'#e3e9ef',neon:'#eaf4ff'}]];
 const COUL=/^#[0-9a-f]{6}$/i,propreDeco=d=>{const o={...DECO0};for(const[z]of ZONES)if(COUL.test(d?.[z]))o[z]=d[z];for(const z of['nom','sous'])if(typeof d?.[z]==='string'&&d[z].trim())o[z]=d[z].slice(0,z==='nom'?18:34);return o},lireJ=(c,v)=>{try{return JSON.parse(localStorage.getItem(c))||v}catch(e){return v}},garderJ=(c,v)=>{try{localStorage.setItem(c,JSON.stringify(v))}catch(e){}};
 /* grandeur de la housse avant d’avoir mesuré le vrai char : demi-largeur, demi-longueur, hauteur */

@@ -2,11 +2,11 @@
    Modèle à deux essieux, formule « magique » des pneus en version simple (les travaux publics de Pacejka, pis la page de Marco Monster) : écrit ici au complet.
    Vitesses en unités du jeu : 1 unité = 6,2 km/h au cadran. */
 const borne=(v,a,b)=>v<a?a:v>b?b:v,mel=(a,b,t)=>a+(b-a)*t;
-import {reel,ECHELLE} from './specs.js?v=2612302336';
-import {auSec} from './pneus.js?v=2612302336';
+import {reel,ECHELLE} from './specs.js?v=2612310517';
+import {auSec} from './pneus.js?v=2612310517';
 export const POINTE=13.5*2.87;const CENT=100/6.2,GE=9.81/ECHELLE;/* GE : un g, dans les mètres du jeu */
 /* ce que les pièces donnent en puissance : moteur monté, turbo, puce */
-export const puissance=(R,pf,kit=true,cle='')=>{const tu=pf.t||cle==='turbo';return[1,1.14,1.32][R.m||0]*(1+(cle==='turbo'?.13:.20)*(pf.t||0)+(tu?.04*(pf.e||0):0))*(1+.025*(pf.a||0))*(1+.035*(pf.l||0))*(1+(tu?.075:.035)*(pf.i||0))*(1+.05*(pf.k||0))*(kit?1+.07*(R.pu||0):1)};
+export const puissance=(R,pf,kit=true,cle='')=>{const tu=pf.t||cle==='turbo';return[1,1.14,1.32][R.m||0]*(1+(cle==='turbo'?.13:.20)*(pf.t||0)+(tu?.04*(pf.e||0):0))*(1+.025*(pf.a||0))*(1+.02*(R.fi||0))*(1+.035*(pf.l||0))*(1+(tu?.075:.035)*(pf.i||0))*(1+.05*(pf.k||0))*(kit?1+.07*(R.pu||0):1)};
 /* le calage : on cherche la puissance utile qui donne au char d’origine son vrai 0 à 100. A : ce que le moteur peut tirer en première, g : ce que les pneus motrices prennent */
 const CAL=new Map();const cent=(A,P,D,but=CENT)=>{let v=0,t=0;while(v<but&&t<60){v+=(Math.min(A,P/Math.max(.5,v))-D*v*v)*.01;t+=.01}return t};
 function caler(c,trac){const k=c+trac;if(CAL.has(k))return CAL.get(k);const[hp,,kg,wf,t100,vm,,g]=reel(c),moto=/^moto/.test(c),selle=/^(quad|vtt)/.test(c),pil=moto||selle?80:75,moy=CENT/t100,mot=moto?1.7:selle&&trac==='ar'?.92:trac==='4'?1:trac==='av'?wf-.04:1-wf+.07,G=g*GE,pr=Math.max(G*mot*1.06,moy*1.28),A=moy*(kg>2500?1.45:1.75),V=vm/6.2,/* l’air : ce que la vraie puissance pousse à la vraie pointe */Dr=hp*745.7*.84/(kg+pil)/ECHELLE**2/V**3,air=P=>Math.min(Dr,.93*P/V**3);const but=Math.min(CENT,V*.955);let a=.2,b=260;for(let i=0;i<44;i++){const P=(a+b)/2;cent(Math.min(A,pr),P,air(P),but)>t100?a=P:b=P}const P=(a+b)/2,o={P,A,pr,G,V,D:air(P),pil,kg,wf};CAL.set(k,o);return o}

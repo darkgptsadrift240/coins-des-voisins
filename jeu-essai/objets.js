@@ -1,0 +1,9 @@
+/* Les vrais objets 3D trouvés chez du monde qui les donne (voir CREDITS.txt) : allégés, dans q/objets. Une peau peut servir à plusieurs formes. */
+import * as THREE from 'three';
+const Q=new URL('./q/objets/',import.meta.url).href,V='?n=1',CH=new THREE.TextureLoader(),F=new Map(),P=new Map();
+const lire=b=>{const h=new Uint32Array(b,0,4),n=h[1],ni=h[2];if(h[0]!==0x31565252)throw Error('objet : fichier inconnu');let o=16;const I=h[3]===2?new Uint16Array(b,o,ni):new Uint32Array(b,o,ni);o+=h[3]===2?(ni+ni%2)*2:ni*4;const p=new Int16Array(b,o,n*3);o+=Math.ceil(n*6/4)*4;const q=new Int8Array(b,o,n*3);o+=n*3+(4-n*3%4)%4;const u=new Uint16Array(b,o,n*2),G=new THREE.BufferGeometry();G.setIndex(new THREE.BufferAttribute(I,1));G.setAttribute('position',new THREE.BufferAttribute(p,3,true));G.setAttribute('normal',new THREE.BufferAttribute(q,3,true));G.setAttribute('uv',new THREE.BufferAttribute(u,2,true));G.computeBoundingSphere();G.computeBoundingBox();return G};
+const memo=(M,k,f)=>{if(!M.has(k)){const p=f().catch(e=>{M.delete(k);console.warn('objet',k,e);return null});M.set(k,p)}return M.get(k)};
+/* une forme pis sa peau ; si le réseau lâche : null, pis on garde l’ancien dessin */
+export const forme=(n,peau=n)=>Promise.all([memo(F,n,()=>fetch(Q+n+'.m'+V).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(lire)),memo(P,peau,()=>CH.loadAsync(Q+peau+'.webp'+V).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t}))]).then(([G,t])=>G&&t?{G,t}:null);
+/* un objet prêt à poser : l = sa plus grande longueur, en mètres */
+export async function objet(n,{peau=n,l=1,mat={}}={}){const o=await forme(n,peau);if(!o)return null;const b=o.G.boundingBox,m=new THREE.Mesh(o.G,new THREE.MeshStandardMaterial({map:o.t,roughness:.75,...mat}));m.scale.setScalar(l/Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z));m.userData.bas=-b.min.y*m.scale.y;m.castShadow=m.receiveShadow=true;return m}

@@ -8,7 +8,7 @@ body.marche:not(.auto):not(.touche) .bauto{top:calc(98px + env(safe-area-inset-t
 body.marche:not(.auto):not(.touche) .bauto button,body.marche:not(.auto):not(.touche) .bprom button{font-size:13px!important;padding:6px 11px!important;min-height:0!important;background:#0f1726b8}
 #bautre{pointer-events:auto;order:9;min-width:40px}
 body.marche:not(.auto):not(.autres) #bchien,body.marche:not(.auto):not(.autres) #bcapot,body.marche:not(.auto):not(.autres) #bportes{display:none!important}
-#bautre[hidden]{display:none!important}
+#bautre[hidden],body.pagaie #bautre,body.riviere #bautre,body.pagaie .bprom,body.pagaie #bguide{display:none!important}
 /* la cote de bon voisin : juste quand elle bouge */
 #citoyen:not(.bouge){display:none!important}
 /* la ligne de mission, rapetissée : la flèche pis la distance, à côté de la carte */

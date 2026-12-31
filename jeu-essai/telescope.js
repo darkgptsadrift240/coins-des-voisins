@@ -1,7 +1,7 @@
 /* Le guide pour un vrai télescope : où pointer, en direct, avec les coordonnées à rentrer.
    Les positions : Astronomy Engine de Don Cross (licence MIT), revérifiées avec un deuxième calcul indépendant (moins d’une demi-minute d’arc d’écart).
    Étoiles, constellations, objets de Messier : d3-celestial d’Olaf Frohn (BSD). Tout se calcule sur l’appareil : une fois la page ouverte, ça marche sans internet. */
-import {lunette} from './lunette.js?v=2612302336';
+import {lunette} from './lunette.js?v=2612310517';
 const A=window.Astronomy,$=id=>document.getElementById(id),R=Math.PI/180,m360=a=>((a%360)+360)%360;
 const el=(t,p,o={},...L)=>{const e=document.createElement(t);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);for(const x of L)e.append(x);p?.append(e);return e};
 const nf=(v,n=1)=>v.toLocaleString('fr-CA',{minimumFractionDigits:n,maximumFractionDigits:n}),d2=n=>String(n).padStart(2,'0');
@@ -53,7 +53,7 @@ function temps(){const T=$('temps');T.textContent='';const b=(x,on,f)=>el('butto
 const cache=()=>sA>BAS;
 function cible(t){const q=L.find(a=>a.id===choisi)||L[0],B=$('cible');if(!q)return;const p=place(q,t);
  if(B.dataset.id!==q.id+epoque+cache()){B.dataset.id=q.id+epoque+cache();B.textContent='';
-  el('div',B,{id:'nom',textContent:q.e+' '+q.n});{const f=q.g==='etoile'?q.n:q.id;if(FICHE_.has(f))el('button',B,{id:'quoi',textContent:'ℹ️ C’est quoi ça? Toute la description',style:'margin:8px 0 4px',onclick:()=>import('./fiches_ciel.js?v=2612302336').then(m=>m.ouvrirFiche(f)).catch(()=>{})})}el('div',B,{className:'petit',id:'cv'});
+  el('div',B,{id:'nom',textContent:q.e+' '+q.n});{const f=q.g==='etoile'?q.n:q.id;if(FICHE_.has(f))el('button',B,{id:'quoi',textContent:'ℹ️ C’est quoi ça? Toute la description',style:'margin:8px 0 4px',onclick:()=>import('./fiches_ciel.js?v=2612310517').then(m=>m.ouvrirFiche(f)).catch(()=>{})})}el('div',B,{className:'petit',id:'cv'});
   if(cache()){el('p',B,{textContent:'Le soleil est levé : je montre pas où pointer. Pèse « Préparer ma soirée ».'});return}
   const g=el('div',B,{className:'gros'});for(const[i,n]of[['az','Direction'],['alt','Hauteur']]){const c=el('div',g);el('i',c,{textContent:n});el('b',c,{id:'c'+i});el('span',c,{id:'s'+i})}
   el('div',B,{id:'bou',className:'petit'});

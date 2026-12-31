@@ -1,24 +1,24 @@
 /* « Chasse et survie » : le jeu dans le jeu. Toi à la première personne dans 1,2 km de bois. Rien d’ici roule tant que t’es pas dedans.
    Mode Chasse : la vraie loi (saisons, armes, heures, une bête par coupon). Mode Survie : tout, tout le temps. */
 import * as THREE from 'three';
-import * as M from './ch_monde.js?v=2612302336';
-import {decor} from './ch_decor.js?v=2612302336';
-import {ARMES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,trait,avance,air,angleZero,permise,table} from './ch_armes.js?v=2612302336';
-import {ESPECES,loi,trappable,present,SAISON_DE,TRAPPE,DROIT} from './ch_especes.js?v=2612302336';
-import {faune as fauneDe,traces} from './ch_faune.js?v=2612302336';
-import {mains as mainsDe,fleche3,batirArme} from './ch_mains.js?v=2612302336';
-import {neuf,corps,signes,LINGE,OBJETS,MORTS} from './ch_corps.js?v=2612302336';
-import {degatsMonde,sorteDeM} from './ch_degats.js?v=2612302336';
-import {camp as campDe} from './ch_camp.js?v=2612302336';
-import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612302336';
-import {PETITS,batir,dessous,UTILE,ambiance} from './ch_petits.js?v=2612302336';
-import {sonsBois} from './ch_sons.js?v=2612302336';
-import {beteOs} from './faune3d.js?v=2612302336';
-import {uPerce} from './conifere.js?v=2612302336';
-import {planques,dresser,caisseDe,GENRE} from './ch_planques.js?v=2612302336';
-import {champDeTir,LIGNE,LOIN} from './ch_tir.js?v=2612302336';
-import {interfaceBois} from './ch_ui.js?v=2612302336';
-import {bucheron} from './ch_bucheron.js?v=2612302336';
+import * as M from './ch_monde.js?v=2612310517';
+import {decor} from './ch_decor.js?v=2612310517';
+import {ARMES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,trait,avance,air,angleZero,permise,table} from './ch_armes.js?v=2612310517';
+import {ESPECES,loi,trappable,present,SAISON_DE,TRAPPE,DROIT} from './ch_especes.js?v=2612310517';
+import {faune as fauneDe,traces} from './ch_faune.js?v=2612310517';
+import {mains as mainsDe,fleche3,batirArme} from './ch_mains.js?v=2612310517';
+import {neuf,corps,signes,LINGE,OBJETS,MORTS} from './ch_corps.js?v=2612310517';
+import {degatsMonde,sorteDeM} from './ch_degats.js?v=2612310517';
+import {camp as campDe} from './ch_camp.js?v=2612310517';
+import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612310517';
+import {PETITS,batir,dessous,UTILE,ambiance} from './ch_petits.js?v=2612310517';
+import {sonsBois} from './ch_sons.js?v=2612310517';
+import {beteOs} from './faune3d.js?v=2612310517';
+import {uPerce} from './conifere.js?v=2612310517';
+import {planques,dresser,caisseDe,GENRE} from './ch_planques.js?v=2612310517';
+import {champDeTir,LIGNE,LOIN} from './ch_tir.js?v=2612310517';
+import {interfaceBois} from './ch_ui.js?v=2612310517';
+import {bucheron} from './ch_bucheron.js?v=2612310517';
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},al=(a,b)=>a+Math.random()*(b-a),tour=a=>Math.atan2(Math.sin(a),Math.cos(a)),un=L=>L[Math.random()*L.length|0];
 export const CLE='chezmoi_chasse_v1';
 const JM=[31,28,31,30,31,30,31,31,30,31,30,31],T_=[[-18,-8],[-16,-6],[-9,0],[-1,8],[5,17],[11,22],[14,25],[13,23],[8,18],[2,11],[-4,3],[-13,-4]];
@@ -127,7 +127,7 @@ const feuPres=()=>{let m=null,d=6;for(const f of K.feux){const q=Math.hypot(f.x-
   const tx=J.x-Math.sin(J.cap)*.9,tz=J.z-Math.cos(J.cap)*.9;{let g=null,d=1.9;for(const t of M.autour(tx,tz,3)){M.arbresDe(t);for(const q of t.P){const k=Math.hypot(q.x-tx,q.z-tz)-(q.g==='roche'?q.s*.4:.2);if(k<d&&!q.pris){d=k;g=q}}}if(g){if(!g.vu&&(g.g!=='roche'||g.s<.95))p(g.g==='roche'?'🪨 Retourner la roche':g.g==='tronc'?'🪵 Soulever le tronc pourri':'🪵 Fouiller la souche',()=>retourner(g),2.2);if(g.g==='roche'&&g.s<.62)p('🪨 Prendre une roche plate',()=>{mets('pierre');sauter(.02);msg('🪨 Roche ramassée.')},6);if(g.g==='tronc'&&(a('hache')||a('scie')))p('🪚 Faire du bois avec le tronc',()=>tache(25,'Tu scies et tu fends',5,()=>{mets('bois',5);g.pris=true;son.hache();msg('🪵 5 bûches. Le bois mort tombé est souvent humide : l’épinette morte debout brûle mieux.')}),3)}}
   const t=arbrePres(tx,tz,1.7);if(t){const n=M.ESS[t.ess][0];p('🌲 '+n,()=>ui.ouvrir('arbre',t),3)}
   {const pi=TR.pres(tx,tz,1.7)||TR.pres(J.x,J.z,1.3);if(pi)p(pi.k<12?'🐾 Regarder la piste':pi.k<14?'🩸 Regarder le sang':'💩 Regarder ça',()=>lirePiste(pi),2.6)}
-  if(M.eauA(tx,tz)>.06||M.eauA(J.x-Math.sin(J.cap)*2.2,J.z-Math.cos(J.cap)*2.2)>.06){if(saison===0){p('🧊 La glace',()=>msg('10 cm de belle glace claire portent une personne, 15 cm un skidoo. La glace blanche est deux fois moins forte. Près du courant, jamais.',7000),5)}p('💧 Remplir ta gourde',()=>{if(!a('chaudron')&&!a('eau')&&!survie())return;mets('eaubrute',2);sauter(.05);son.plouf();msg('🫗 2 litres. Fais-la bouillir une minute avant de boire : la fièvre du castor, c’est pas drôle.',5000)},2.4);if(a('canne')||a('hamecon_'))p('🎣 Pêcher',()=>pecher(),2.8)}
+  if(M.eauA(tx,tz)>.06||M.eauA(J.x-Math.sin(J.cap)*2.2,J.z-Math.cos(J.cap)*2.2)>.06){if(saison===0){p('🧊 La glace',()=>msg('10 cm de belle glace claire portent une personne, 15 cm une motoneige. La glace blanche est deux fois moins forte. Près du courant, jamais.',7000),5)}p('💧 Remplir ta gourde',()=>{if(!a('chaudron')&&!a('eau')&&!survie())return;mets('eaubrute',2);sauter(.05);son.plouf();msg('🫗 2 litres. Fais-la bouillir une minute avant de boire : la fièvre du castor, c’est pas drôle.',5000)},2.4);if(a('canne')||a('hamecon_'))p('🎣 Pêcher',()=>pecher(),2.8)}
   L.sort((x,y)=>x.d-y.d);return L}
  const libre=q=>{q.prise=null;q.b=null;q.arme=false},oterLot=q=>{if(q.g)D.scene.remove(q.g)};
  function voirPetit(k){G.vus[k]=(G.vus[k]||0)+1;if(UTILE[k]&&Math.random()<.9){mets(UTILE[k][0],UTILE[k][1])}ui.fiche(k)}

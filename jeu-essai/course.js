@@ -1,5 +1,5 @@
 /* Les règles de la course : gommes, usure, essence, dégâts, points de performance (PP) pis les setups. Tout est maison, réglé pour la conduite de ce jeu-ci. */
-import {NEUF} from './degats.js?v=2612302336';
+import {NEUF} from './degats.js?v=2612310517';
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* clé, nom, lettre, couleur, adhérence, vitesse d’usure, température idéale */
 export const GOMMES={t:['Tendre','T','#ff4b3a',1.07,1.9,.50],m:['Moyenne','M','#f3c64a',1,1,.55],d:['Dure','D','#eef1f6',.94,.52,.62],g:['Drift','G','#b36bff',.86,.62,.4],p:['Pluie','P','#3f9dff',.93,1.3,.3]};
@@ -9,7 +9,7 @@ export const OPTIONS={mode:'course',tours:5,autres:4,niveau:1,grille:'essais',us
 const LIMITES={tours:[1,50],autres:[0,7],niveau:[0,3],usure:[0,3],essence:[0,3],arrets:[0,3],degats:[0,2],meteo:[0,3],puits:[0,1],radio:[0,1],rembo:[0,1],penalites:[0,1],ligne:[0,1],aide:[0,1],fantome:[0,1],temps:[0,3],ppmax:[380,720]};
 export function options(o){const r={...OPTIONS};if(o&&typeof o==='object'){for(const c in LIMITES)if(Number.isFinite(+o[c]))r[c]=Math.round(borne(+o[c],...LIMITES[c]));if(['course','essai','drift','tandem'].includes(o.mode))r.mode=o.mode;if(['essais','dernier','premier'].includes(o.grille))r.grille=o.grille;if(['libre','limite','egal'].includes(o.pp))r.pp=o.pp;if(GOMMES[o.gomme])r.gomme=o.gomme}return r}
 /* les points de performance : plus le char est fort, léger, turbo pis collé, plus ça monte */
-const BASE={glisse:415,panda:385,rotor:435,turbo:450,auto:460,coupe:430};
+const BASE={glisse:415,panda:385,rotor:435,roadster:380,turbo:450,auto:460,coupe:430};
 export const pp=(cle,r={},p={},gomme='m')=>Math.round((BASE[cle]||340)+(r.m||0)*34+(r.pu||0)*26+(r.po||0)*15+(p.t||0)*24+(p.c||0)*3+((p.a||0)+(p.l||0)+(p.i||0)+(p.k||0)+(p.t?p.e||0:0))*7+(p.w||0)*8+(p.g||0)*4+(p.f||0)*5+(p.u||0)*5+(p.q||0)*10+(p.z||0)*5+(r.ap||0)*7+(r.fr||0)*8+({1:6,2:-6}[r.pn]||0)+{t:14,m:0,d:-10,g:-22}[gomme]);
 /* le facteur qui met tout le monde égal, ou qui tient ceux qui dépassent la limite */
 export const reglePP=(o,mien)=>o.pp==='egal'?borne(1+(500-mien)/900,.78,1.18):o.pp==='limite'&&mien>o.ppmax?borne(1-(mien-o.ppmax)/700,.7,1):1;

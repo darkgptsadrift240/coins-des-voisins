@@ -1,8 +1,8 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612302336';
-import {croise} from './croise.js?v=2612302336';
+import {OX} from './quartier.js?v=2612310517';
+import {croise} from './croise.js?v=2612310517';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -163,7 +163,7 @@ function maj(dt,s){if(!moi)return;
     /* un char qui roule : on le fait avancer nous autres mêmes, pis on corrige doucement quand son message arrive */const n_=gens.size+1,W=g.w,ag=W?Math.min((performance.now()-g.pos.t)/1000,g.pos.dir?.6:Math.max(.25,n_*n_/50)*1.25+.2):0,tx=g.pos.x+(W?W[0]*ag:0),tz=g.pos.z+(W?W[1]*ag:0);if(W&&ag>0){g.au.x+=W[0]*dt;g.au.z+=W[1]*dt}
     const dx=tx-g.au.x,dz=tz-g.au.z,d=Math.hypot(dx,dz),f=Math.min(1,dt*(g.pos.dir?9:W?4:6));g.au.x+=dx*f;g.au.z+=dz*f;
     let dc=g.pos.c+(W?W[2]*Math.min(ag,.7):0)-(g.cap??g.pos.c);dc=Math.atan2(Math.sin(dc),Math.cos(dc));g.cap=(g.cap??g.pos.c)+dc*f;
-    const y=g.au.x<-400&&rue.pret()?rue.hauteur(g.au.x,g.au.z)-rue.sol():k.surLeBord?.(g.au.x)?k.hBord(g.au.x,g.au.z,!!g.kay)+(g.kay?Math.sin(s*1.6+g.au.x)*.018:0):g.pt?k.hPont?.(g.au.x,g.au.z)||0:0,sc=g.pos.d?k.sceneDedans:scene;
+    const y=g.au.x<-400&&rue.pret()?rue.hauteur(g.au.x,g.au.z)-rue.sol():k.surLeBord?.(g.au.x)?k.hBord(g.au.x,g.au.z,!!g.kay)+(g.kay?Math.sin(s*1.6+g.au.x)*.018:0):g.pt?k.hPont?.(g.au.x,g.au.z)||0:(g.yn=(g.yn||0)+((k.hNeige?.(g.au.x,g.au.z,!!g.auto)||0)-(g.yn||0))*Math.min(1,dt*9)),sc=g.pos.d?k.sceneDedans:scene;
     if(g.auto){if(g.auto.obj.parent!==sc)sc.add(g.auto.obj);g.auto.obj.position.set(g.au.x,y,g.au.z);g.auto.obj.rotation.y=g.cap}
     if(g.perso){const o=g.perso.obj;if(o.parent!==sc)sc.add(o);o.visible=!g.auto;o.position.set(g.au.x,y,g.au.z);o.rotation.y=g.cap;if(g.kay){if(g.kay.parent!==sc)sc.add(g.kay);const q=Math.sin(g.cap),w=Math.cos(g.cap);g.kay.position.set(g.au.x+q*.32,y+.335,g.au.z+w*.32);g.kay.rotation.y=g.cap;(g.perso.assis?g.perso.assis(s):g.perso.anime(s,false))}else if(o.visible){if(g.pos.da&&d<.12&&g.perso.danse){g.dansait=true;g.perso.danse(s,g.pos.da)}else{if(g.dansait){g.dansait=false;g.perso.debout?.()}g.perso.anime(s,d>.08)}}}
     {const n=g.pos.po?.n||'';if(n!==(g.poN||'')){g.poN=n;g.poS?.removeFromParent();g.poS=n?etiquette('♪ '+n,{h:.2,fond:'#7a1f5ae6'}):null}if(g.poS){if(g.poS.parent!==sc)sc.add(g.poS);g.poS.visible=!g.auto;g.poS.position.set(g.au.x,y+1.93,g.au.z)}}
