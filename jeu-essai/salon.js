@@ -1,7 +1,7 @@
 /* La course entre voisins : un salon privé. Celui qui l’ouvre choisit la piste pis les règles, invite du monde, pis donne le départ.
    Tout le monde voit les vrais chars des autres (couleur, mags, pièces), se parle de vive voix, pis part au même instant. */
-import {liens} from './lien.js?v=2612302239';
-import {options,pp} from './course.js?v=2612302239';
+import {liens} from './lien.js?v=2612302336';
+import {options,pp} from './course.js?v=2612302336';
 const num=Number.isFinite,B=(v,a,b)=>Math.max(a,Math.min(b,v)),T=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n),PLACES=6;
 const TEINTES=['#2f8bff','#ffd23b','#3ddc84','#c56bff','#ff8f3b'];
 export function salon(k){/* k : voisinage, dire, CIRCUITS, moiFiche(), nettoyerFiche(), fiche(f), pistes, allerCourse(o), gagner, toc, nomChar(c), emo(c) */
@@ -26,11 +26,11 @@ export function salon(k){/* k : voisinage, dire, CIRCUITS, moiFiche(), nettoyerF
   if(m.t==='c-etat'){const e=m.e;let neuf_=false;if(!e||typeof e!=='object')return;if(!S){if(attend_?.de!==g.id||attend_.code!==e.code)return;attend_=null;S={code:e.code,hote:g.id,membres:new Map(),reg:null,ph:'salon'};chat=[];res=null;neuf_=true}if(S.hote!==g.id||e.code!==S.code)return;
    const c=k.pistes().CIRCUITS.find(c=>c[0]===e.reg?.piste);S.reg={piste:c?c[0]:k.pistes().CIRCUITS[1][0],moment:['jour','soir','nuit'].includes(e.reg?.moment)?e.reg.moment:'jour',O:options({...e.reg?.O,mode:'course',autres:0})};const vus=new Set();for(const x of(Array.isArray(e.m)?e.m:[]).slice(0,PLACES)){if(typeof x?.id!=='string')continue;vus.add(x.id);const n=x.id===moi()?S.membres.get(x.id)?.nom||T(x.nom,24):V().nomDe?.(x.id)||T(x.nom,24);S.membres.set(x.id,{nom:n,f:x.id===moi()?maFiche():k.nettoyerFiche(x.f)});if(x.id!==moi())L.ouvrir(x.id)}
    for(const i of[...S.membres.keys()])if(!vus.has(i)){if(i===moi()){dire('🏁 '+g.nom+' t’a sorti du salon',4000);quitter(true);return}enlever(i)}if(neuf_)ouvrir();else dessiner();return}
-  /* un lien qui se présente avant l’annonce de l’hôte : on le garde de côté */if(/^s-(sd|gl)$/.test(m.t)&&(S?m.sc===S.code&&!S.membres.has(g.id):attend_&&m.sc===attend_.code)){L.signal(g.id,m);return}
+  /* un lien qui se présente avant l’annonce de l’hôte : on le garde de côté */if(/^s-(sd|gl|cl|x)$/.test(m.t)&&(S?m.sc===S.code&&!S.membres.has(g.id):attend_&&m.sc===attend_.code)){L.signal(g.id,m);return}
   if(!S||m.sc&&m.sc!==S.code)return;
   if(m.t==='c-bye'){if(m.code===S.code)enlever(g.id,'a quitté le salon');return}
   if(!S.membres.has(g.id))return;
-  if(m.t==='s-sd'||m.t==='s-gl'||m.t==='s-ms')L.signal(g.id,m)}
+  if(/^s-(cl|x|ms)$/.test(m.t))L.signal(g.id,m)}
  /* ---------- ce qui arrive en direct ---------- */
  function recuDirect(id,m){if(!S||!S.membres.has(id))return;
   if(m.q==='e'){if(course&&Array.isArray(m.d)&&m.d.length>=8&&m.d.every(num))k.pistes().voisin(id,m.d);return}

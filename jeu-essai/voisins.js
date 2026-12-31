@@ -1,8 +1,8 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612302239';
-import {croise} from './croise.js?v=2612302239';
+import {OX} from './quartier.js?v=2612302336';
+import {croise} from './croise.js?v=2612302336';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -34,7 +34,7 @@ export function identite(){try{const e=JSON.parse(localStorage.getItem(CLE_SITE)
 
 export function voisins(k){
 const {$,dire,scene,rue}=k;
-let moi=identite(),ws=null,num=0,joint=false,battement=0,reessai=0,delai=2000,tPos=0,dernier='',actif=false,hote=null;
+let moi=identite(),ws=null,num=0,joint=false,battement=0,reessai=0,delai=2000,tPos=0,tDir=0,tVc=0,dernier='',derDir='',derVc='',actif=false,hote=null;
 const gens=new Map(),rangees=new Map();
 const prefs=(()=>{try{return JSON.parse(localStorage.getItem(CLE_JEU))||{}}catch(e){return{}}})();
 const garder=()=>{try{localStorage.setItem(CLE_JEU,JSON.stringify(prefs))}catch(e){}};
@@ -53,8 +53,8 @@ const poser=(o)=>{if(!moi)return;prefs[moi.id]={...monPref(),...o};garder()};
 /* ---------- le fil avec Supabase (protocole Realtime 1.0.0) ---------- */
 const SALON='realtime:chezmoi-voisins';
 const envoyer=(event,payload,topic=SALON)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++num),join_ref:topic===SALON?'1':null}))};
-const diffuser=o=>{if(joint)envoyer('broadcast',{type:'broadcast',event:'m',payload:{...o,de:moi.id}})};
-const fiche=()=>({g:k.genre(),lk:k.look(),maison:maMaison()||'',libre:monPref().libre!==false,chez:hote||moi.id});
+const diffuser=o=>{/* du monde de ma gang : direct d’un appareil à l’autre */if(o.a&&!/^g-/.test(o.t)&&k.direct?.(o.a,o))return;if(joint)envoyer('broadcast',{type:'broadcast',event:'m',payload:{...o,de:moi.id}})};
+const fiche=()=>({g:k.genre(),lk:k.look(),maison:maMaison()||'',libre:monPref().libre!==false,chez:hote||moi.id,ga:k.gang?.taille?.()||0});
 const annoncer=()=>{if(joint)envoyer('presence',{type:'presence',event:'track',payload:fiche()})};
 function relier(){if(!actif||!moi||ws&&ws.readyState<2)return;clearTimeout(reessai);
   try{ws=new WebSocket(moi.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(moi.cle)+'&vsn=1.0.0')}catch(e){return plusTard()}
@@ -63,11 +63,11 @@ function relier(){if(!actif||!moi||ws&&ws.readyState<2)return;clearTimeout(reess
     clearInterval(battement);battement=setInterval(()=>envoyer('heartbeat',{},'phoenix'),20000)};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic!==SALON)return;const p=m.payload||{};
     if(m.event==='phx_reply'&&m.ref==='1'){if(p.status==='ok'){joint=true;delai=2000;dernier='';annoncer();dire('Tu es en direct avec les voisins');rendre()}else{console.warn('salon refusé',p.response);ws.close(1000,'fin')}}
-    else if(m.event==='presence_state'){for(const [id,v] of Object.entries(p))entre(id,v.metas,true)}
+    else if(m.event==='presence_state'){for(const g of[...gens.values()]){g.refs.clear();if(!p[g.id]&&!(k.gang?.directs?.()||[]).includes(g.id))retirer(g.id)}for(const [id,v] of Object.entries(p))entre(id,v.metas,true)}
     else if(m.event==='presence_diff'){for(const [id,v] of Object.entries(p.joins||{}))entre(id,v.metas);for(const [id,v] of Object.entries(p.leaves||{}))sort(id,v.metas)}
     else if(m.event==='broadcast'&&p.event==='m')recu(p.payload||{});
     else if(m.event==='phx_error'||m.event==='phx_close')ws.close(1000,'fin')};
-  ws.onclose=()=>{if(moiWs!==ws)return;clearInterval(battement);joint=false;for(const id of [...gens.keys()])retirer(id);rendre();plusTard()};
+  ws.onclose=()=>{if(moiWs!==ws)return;clearInterval(battement);joint=false;/* le salon est tombé : ceux de ma gang branchés direct restent */const D=k.gang?.directs?.()||[];for(const id of [...gens.keys()])if(!D.includes(id))retirer(id);rendre();plusTard()};
   ws.onerror=()=>{}}
 function plusTard(){if(!actif)return;clearTimeout(reessai);reessai=setTimeout(relier,delai);delai=Math.min(30000,delai*2)}
 function couper(){actif=false;clearTimeout(reessai);clearInterval(battement);joint=false;if(ws){envoyer('phx_leave',{});const w=ws;ws=null;try{w.close(1000,'fin')}catch(e){}}for(const id of [...gens.keys()])retirer(id);rendre()}
@@ -82,7 +82,7 @@ function entre(id,metas,tout){if(id===moi.id||!metas?.length)return;const nom=me
   let g=gens.get(id);const neuf=!g;if(neuf){g={id,nom,refs:new Set(),pos:null,au:new THREE.Vector3(),perso:null,auto:null};gens.set(id,g)}
   for(const x of metas)g.refs.add(x.phx_ref);
   const lk={};for(const c in f.lk||{})if(Number.isInteger(f.lk[c])&&f.lk[c]>=0)lk[c]=f.lk[c];
-  const avant=JSON.stringify(g.f?.lk)+g.f?.g;g.f={g:f.g===1?1:0,lk,maison:MAISONS.some(m=>m[0]===f.maison)?f.maison:'',libre:f.libre!==false,chez:typeof f.chez==='string'?f.chez:id};
+  const avant=JSON.stringify(g.f?.lk)+g.f?.g;g.f={g:f.g===1?1:0,lk,maison:MAISONS.some(m=>m[0]===f.maison)?f.maison:'',libre:f.libre!==false,chez:typeof f.chez==='string'?f.chez:id,ga:Number.isInteger(f.ga)?borne(f.ga,0,6):0};k.gang?.la?.(id);
   if(g.perso&&avant!==JSON.stringify(g.f.lk)+g.f.g){g.perso.ote();g.perso=null}
   if(neuf){if(!tout){dire(nom+' vient d’arriver');k.arrive?.(nom)}dernier=''}/* le nouveau a besoin de savoir où on est */
   marquer();rendre()}
@@ -90,10 +90,10 @@ function sort(id,metas){const g=gens.get(id);if(!g)return;for(const x of metas||
 function retirer(id){const g=gens.get(id);if(!g)return;g.perso?.ote();g.auto?.ote();g.nomS?.removeFromParent();g.poS?.removeFromParent();gens.delete(id);
   if(jase?.id===id)finJase('est parti');k.voisinParti?.(id,g.nom);if(cogne?.id===id)fermerCogne();if(hote===id){dire(g.nom+' est parti : tu retournes chez toi',5000);quitterVisite()}marquer()}
 
-function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
+function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;if(/^g-/.test(m.t||'')){if(pourMoi)k.gang?.recu(m,g);return}/* bloqué : je le vois encore passer, mais il peut pus m’achaler */if(m.t!=='p'&&m.t!=='k'&&k.gang?.bloque(g.id))return;
   if(m.t==='k'){k.rame()?.voisin(g.id,g.nom,m);return}
   if(m.t==='course'){if(!k.rame()?.actif())dire('🛶 '+g.nom+' part une course de kayak : ☰ Plus pour embarquer',7000);return}
-  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,vc:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,ky:typeof m.ky==='string'&&/^#[0-9a-f]{6}$/i.test(m.ky)?m.ky:null,da:typeof m.da==='string'&&/^[a-z0-9]{2,14}$/.test(m.da)?m.da:null,po:m.po&&typeof m.po.n==='string'?{n:texte(m.po.n,46),s:typeof m.po.s==='string'&&/^[a-z0-9& ]{2,16}$/.test(m.po.s)?m.po.s:''}:null,t:performance.now()};{/* où il s’en va : entre deux messages, on devine */const w=g.pos.v&&Array.isArray(m.w)&&m.w.length===3&&m.w.every(Number.isFinite)?[borne(m.w[0],-60,60),borne(m.w[1],-60,60),borne(m.w[2],-3,3)]:null;g.w=w;g.rg=Number.isInteger(m.rg)?borne(m.rg,0,5):undefined;g.pt=m.pt===1}g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;changer_(g,monde_(m.mo));if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
+  if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,dir:m.dir_===1,vc:m.vk===1?g.pos?.v===m.v?g.pos.vc:null:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,ky:typeof m.ky==='string'&&/^#[0-9a-f]{6}$/i.test(m.ky)?m.ky:null,da:typeof m.da==='string'&&/^[a-z0-9]{2,14}$/.test(m.da)?m.da:null,po:m.po&&typeof m.po.n==='string'?{n:texte(m.po.n,46),s:typeof m.po.s==='string'&&/^[a-z0-9& ]{2,16}$/.test(m.po.s)?m.po.s:''}:null,t:performance.now()};{/* où il s’en va : entre deux messages, on devine */const w=g.pos.v&&Array.isArray(m.w)&&m.w.length===3&&m.w.every(Number.isFinite)?[borne(m.w[0],-60,60),borne(m.w[1],-60,60),borne(m.w[2],-3,3)]:null;g.w=w;g.rg=Number.isInteger(m.rg)?borne(m.rg,0,5):undefined;g.pt=m.pt===1}g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;changer_(g,monde_(m.mo));if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
   if(/^mix/.test(m.t||'')&&(m.t==='mix'||pourMoi)){k.mix?.(g,m);return}
   if(!pourMoi)return;
   if(m.t==='vx'){k.voix?.(m,g);return}
@@ -125,10 +125,10 @@ function allerVoir(g){if(!g.pos)return;pan.hidden=true;if(!autreSaison(g)){if(g.
 /* après le rechargement : dès qu’il est là, on va le trouver */
 const suivreInv=setInterval(()=>{if(!inv||inv.fait||!moi){if(!inv||inv.fait)clearInterval(suivreInv);return}if(!k.pretMonde?.())return;tInv+=.5;const g=gens.get(inv.id);if(g?.pos&&g.mo){inv.fait=1;k.inviteFaite?.();k.memeCiel?.(g.mo);k.rejoindre(g.pos.x,g.pos.z,g.pos.c,g.pos.v);dire(SA[monMonde()?.[0]??0]+' Te v’là avec '+g.nom,4500)}else if(tInv>45){inv.fait=1;k.inviteFaite?.();dire(inv.nom+' est pus là. T’es resté dans sa saison : « Revenir dans ma saison » est dans 👥 Voisins.',7000)}},500);
 /* ---------- ma position, envoyée juste quand elle change ---------- */
-function position(){if(!joint||!gens.size||!k.marche()||k.invisible?.())return;const n=gens.size+1,attente=Math.max(.25,n*n/50)*1000,maintenant=performance.now();if(maintenant-tPos<attente)return;
+function position(){if(!gens.size||!k.marche()||k.invisible?.())return;const D=k.gang?.directs?.()||[];if(!joint&&!D.length)return;const n=gens.size+1-D.length,/* tout le monde est branché direct : le salon a juste besoin de savoir qu’on est encore là */attente=n<2?8000:Math.max(.25,n*n/50)*1000,maintenant=performance.now(),salon_=maintenant-tPos>=attente,dir_=D.length&&maintenant-tDir>=80;if(!salon_&&!dir_)return;
   const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id},ex=k.expo?.(),ky=k.enKayak?.(),da=k.danse?.();if(ex)o.ex=ex;const mo=monMonde();if(mo)o.mo=mo;if(v){const q=k.elan?.();if(q&&(Math.abs(q[0])>.15||Math.abs(q[1])>.15))o.w=q.map(x=>+x.toFixed(1));const r=k.regime?.();if(r)o.rg=r}if(k.surPont?.())o.pt=1;/* sur le pont de la trail */if(ky)o.ky=ky;if(da)o.da=da;/* le poste que t’écoutes : seulement si t’as dit oui */if(monPref().station===true){const q=k.poste?.();if(q)o.po={n:String(q.n).slice(0,46),s:String(q.s||'').slice(0,16)}}const s=JSON.stringify(o);
-  if(s===dernier&&maintenant-tPos<8000)return;tPos=maintenant;dernier=s;diffuser(o)}
-const timer=setInterval(position,100);
+  if(dir_&&(s!==derDir||maintenant-tDir>1000)){tDir=maintenant;derDir=s;/* la fiche du char (couleur, mags…) change pas à chaque fois : on la redit aux trois secondes, le reste du temps ça ménage les données du téléphone */const V=JSON.stringify(o.vc),leger=V===derVc&&maintenant-tVc<3000,o2=leger?{...o,vc:undefined,vk:1}:o;if(!leger){derVc=V;tVc=maintenant}for(const id of D)k.gang.envoyer(id,{q:'p',m:o2},true)}if(!salon_||s===dernier&&maintenant-tPos<8000)return;tPos=maintenant;dernier=s;diffuser(o)}
+const timer=setInterval(position,40);
 /* avant de disparaître pour vrai (l’hélico de l’admin) : un dernier mot qui dit juste « rentré chez lui », sans dire où t’étais */
 function cacher(){if(!joint||!gens.size)return;dernier='';diffuser({t:'p',x:0,z:0,c:0,d:1,v:null,vc:null,chez:moi.id})}
 
@@ -160,8 +160,8 @@ function maj(dt,s){if(!moi)return;
     const v=vu?g.pos.v:null;if(g.auto&&g.auto.cle!==v){g.auto.ote();g.auto=null}if(v&&!g.auto)g.auto=k.creerVehicule(v,g.pos.vc);
     if(g.kay&&(!vu||!g.pos.ky)){g.kay.removeFromParent();g.kay=null;g.perso?.debout?.()}if(vu&&g.pos.ky&&!g.kay)g.kay=k.faireKayak?.(g.pos.ky)||null;
     if(!vu){if(g.perso)g.perso.obj.visible=false;if(g.nomS)g.nomS.visible=false;if(g.poS)g.poS.visible=false;continue}
-    /* un char qui roule : on le fait avancer nous autres mêmes, pis on corrige doucement quand son message arrive */const n_=gens.size+1,W=g.w,ag=W?Math.min((performance.now()-g.pos.t)/1000,Math.max(.25,n_*n_/50)*1.25+.2):0,tx=g.pos.x+(W?W[0]*ag:0),tz=g.pos.z+(W?W[1]*ag:0);if(W&&ag>0){g.au.x+=W[0]*dt;g.au.z+=W[1]*dt}
-    const dx=tx-g.au.x,dz=tz-g.au.z,d=Math.hypot(dx,dz),f=Math.min(1,dt*(W?4:6));g.au.x+=dx*f;g.au.z+=dz*f;
+    /* un char qui roule : on le fait avancer nous autres mêmes, pis on corrige doucement quand son message arrive */const n_=gens.size+1,W=g.w,ag=W?Math.min((performance.now()-g.pos.t)/1000,g.pos.dir?.6:Math.max(.25,n_*n_/50)*1.25+.2):0,tx=g.pos.x+(W?W[0]*ag:0),tz=g.pos.z+(W?W[1]*ag:0);if(W&&ag>0){g.au.x+=W[0]*dt;g.au.z+=W[1]*dt}
+    const dx=tx-g.au.x,dz=tz-g.au.z,d=Math.hypot(dx,dz),f=Math.min(1,dt*(g.pos.dir?9:W?4:6));g.au.x+=dx*f;g.au.z+=dz*f;
     let dc=g.pos.c+(W?W[2]*Math.min(ag,.7):0)-(g.cap??g.pos.c);dc=Math.atan2(Math.sin(dc),Math.cos(dc));g.cap=(g.cap??g.pos.c)+dc*f;
     const y=g.au.x<-400&&rue.pret()?rue.hauteur(g.au.x,g.au.z)-rue.sol():k.surLeBord?.(g.au.x)?k.hBord(g.au.x,g.au.z,!!g.kay)+(g.kay?Math.sin(s*1.6+g.au.x)*.018:0):g.pt?k.hPont?.(g.au.x,g.au.z)||0:0,sc=g.pos.d?k.sceneDedans:scene;
     if(g.auto){if(g.auto.obj.parent!==sc)sc.add(g.auto.obj);g.auto.obj.position.set(g.au.x,y,g.au.z);g.auto.obj.rotation.y=g.cap}
@@ -202,8 +202,8 @@ function rendre(force){bv.textContent='👥 Voisins'+(gens.size?' ('+gens.size+'
   bouton(monPref().libre===false?'🔕 Pas dérangé (toucher pour ouvrir)':'🔔 Ouvert aux visites',()=>{poser({libre:monPref().libre===false});annoncer();rendre(true)},r).id='vlibre';bouton(monPref().station===true?'🎵 Mon poste : visible (toucher pour cacher)':'🎵 Montrer le poste que j’écoute',()=>{poser({station:monPref().station!==true});dernier='';rendre(true)},r).id='vposte';
   bouton('🙈 Ne plus me montrer',()=>{poser({montrer:false});partager(true);couper();marquer();rendre(true)},r).id='vcacher';
   if(k.saisonPretee?.())bouton('🔙 Revenir dans ma saison',()=>k.maSaison(),r).id='vsaison';
-  el('h4','En ligne',col);if(!gens.size)el('p','Personne d’autre pour l’instant.',col);
-  for(const g of gens.values()){const d=el('div','',col);d.className='vg';const b=el('b',(g.mo?SA[g.mo[0]]+' ':'')+g.nom,d);el('small',ou(g)+(g.mo?' · '+EN[g.mo[0]]:'')+(g.f.libre?'':' · pas dérangé'),b);
+  if(k.gang)bouton('🎧 Ma gang : se parler, jouer ensemble',()=>{pan.hidden=true;k.gang.ouvrir()},col).id='vgang';el('h4','En ligne',col);if(!gens.size)el('p','Personne d’autre pour l’instant.',col);
+  for(const g of gens.values()){const d=el('div','',col);d.className='vg';const b=el('b',(g.mo?SA[g.mo[0]]+' ':'')+g.nom,d);el('small',ou(g)+(g.mo?' · '+EN[g.mo[0]]:'')+(g.f.libre?'':' · pas dérangé')+(g.f.ga>1?' · 🎧 '+g.f.ga+' sur 6':''),b);if(k.gang)bouton('🎧 Gang',()=>k.gang.fiche(g.id),d);
     bouton(attend===g.id?'Ça cogne…':'👋 Cogner',()=>cogner(g),d).disabled=!g.f.libre||attend===g.id||!!jase;
     bouton('👀 Voir sa cour',()=>voirCour(g.id,g.nom),d).disabled=!rangees.get(g.id);
     if(g.pos&&zonePartagee(g.pos.x))bouton('📍 Aller voir',()=>allerVoir(g),d)}
@@ -288,6 +288,6 @@ async function lireRangees(){if(!moi||Date.now()-tPartage<20000)return;tPartage=
 function commencer(){if(!moi||!monPref().montrer)return;actif=true;relier();rafraichir();marquer();lireRangees();partager()}
 addEventListener('online',()=>{delai=2000;relier()});
 commencer();
-return{croise:croise_,visible:()=>!!(moi&&actif),seMontrer:()=>{if(!moi)return;poser({montrer:true});commencer();partager(true);rendre(true)},cacher,chez,maj,ouvrir,partager,annoncer,demanderPret,envoyerA:(t,a,o)=>diffuser({...o,t,a}),enLigne:()=>[...gens.values()].filter(g=>g.pos&&performance.now()-g.pos.t<30000&&g.f?.libre!==false).map(g=>({id:g.id,nom:g.nom})),ouEst:id=>{const g=gens.get(id);return g?.pos?{x:g.pos.x,z:g.pos.z,c:g.pos.c}:null},autoDe:id=>{const g=gens.get(id);return g?.auto&&g.pos?.v?{x:g.au.x,z:g.au.z,y:g.auto.obj.position.y,c:g.cap??g.pos.c}:null},exposes:()=>[...gens.values()].filter(g=>g.ex&&g.pos&&performance.now()-g.pos.t<30000&&g.pos.x>2000&&g.pos.x<2900).map(g=>({id:g.id,nom:g.nom,s:g.ex[0],cle:g.ex[1],vc:g.ex[2]})),moiId:()=>moi?.id||'',monNom:()=>moi?.nom||'',nomDe:id=>gens.get(id)?.nom||moi?.membres.get(id)||'',presents:()=>[...gens.keys()],diffuser:o=>diffuser(o),auParty:()=>[...gens.values()].filter(g=>g.pos&&performance.now()-g.pos.t<30000&&k.surLeBord?.(g.pos.x)).map(g=>g.id),kayaks:()=>[...gens.values()].filter(g=>g.pos?.ky&&performance.now()-g.pos.t<30000).map(g=>({x:g.au.x,z:g.au.z})),obj:id=>gens.get(id)?.perso?.obj||null,pres:(x,z,r)=>[...gens.values()].filter(g=>g.pos&&!g.auto&&!g.kay&&performance.now()-g.pos.t<30000&&Math.hypot(g.au.x-x,g.au.z-z)<r).map(g=>({id:g.id,nom:g.nom,x:g.au.x,z:g.au.z,cap:g.cap,da:g.pos.da,po:g.pos.po})),quelquUnA:(x,z,r)=>{for(const g of gens.values())if(g.pos&&performance.now()-g.pos.t<30000&&Math.hypot(g.pos.x-x,g.pos.z-z)<r)return true;return false},kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},
+return{croise:croise_,visible:()=>!!(moi&&actif),seMontrer:()=>{if(!moi)return;poser({montrer:true});commencer();partager(true);rendre(true)},cacher,chez,maj,ouvrir,partager,annoncer,demanderPret,envoyerA:(t,a,o)=>diffuser({...o,t,a}),enLigne:()=>[...gens.values()].filter(g=>g.pos&&performance.now()-g.pos.t<30000&&g.f?.libre!==false).map(g=>({id:g.id,nom:g.nom})),ouEst:id=>{const g=gens.get(id);return g?.pos?{x:g.pos.x,z:g.pos.z,c:g.pos.c}:null},autoDe:id=>{const g=gens.get(id);return g?.auto&&g.pos?.v?{x:g.au.x,z:g.au.z,y:g.auto.obj.position.y,c:g.cap??g.pos.c}:null},exposes:()=>[...gens.values()].filter(g=>g.ex&&g.pos&&performance.now()-g.pos.t<30000&&g.pos.x>2000&&g.pos.x<2900).map(g=>({id:g.id,nom:g.nom,s:g.ex[0],cle:g.ex[1],vc:g.ex[2]})),moiId:()=>moi?.id||'',monNom:()=>moi?.nom||'',nomDe:id=>gens.get(id)?.nom||moi?.membres.get(id)||'',presents:()=>[...gens.keys()],diffuser:o=>diffuser(o),auParty:()=>[...gens.values()].filter(g=>g.pos&&performance.now()-g.pos.t<30000&&k.surLeBord?.(g.pos.x)).map(g=>g.id),kayaks:()=>[...gens.values()].filter(g=>g.pos?.ky&&performance.now()-g.pos.t<30000).map(g=>({x:g.au.x,z:g.au.z})),obj:id=>gens.get(id)?.perso?.obj||null,pres:(x,z,r)=>[...gens.values()].filter(g=>g.pos&&!g.auto&&!g.kay&&performance.now()-g.pos.t<30000&&Math.hypot(g.au.x-x,g.au.z-z)<r).map(g=>({id:g.id,nom:g.nom,x:g.au.x,z:g.au.z,cap:g.cap,da:g.pos.da,po:g.pos.po})),quelquUnA:(x,z,r)=>{for(const g of gens.values())if(g.pos&&performance.now()-g.pos.t<30000&&Math.hypot(g.pos.x-x,g.pos.z-z)<r)return true;return false},kayak:p=>{if(gens.size)diffuser({t:'k',...p})},depart:()=>{if(gens.size)diffuser({t:'course'})},enVisite:()=>enVisite,fermer(){clearInterval(timer);couper()},/* ce qui arrive en direct d’un de ma gang */recuDirect:(id,m)=>{if(!moi||!m||typeof m!=='object')return;recu({...m,de:id,a:moi.id,dir_:1})},monInfo:id=>{const g=gens.get(id);return g?{nom:g.nom,ga:g.f?.ga||0,v:g.pos?.v||null,x:g.pos?.x,z:g.pos?.z,d:!!g.pos?.d,vu:!!g.pos&&performance.now()-g.pos.t<30000,mo:g.mo||null,autre:autreSaison(g)}:null},allerVoir:id=>{const g=gens.get(id);if(g?.pos)allerVoir(g)},joint:()=>joint,noms:()=>[...gens.values()].filter(g=>g.vu_&&g.nomS?.visible).map(g=>({id:g.id,s:g.nomS})),
   etat:()=>({joint,moi:moi&&{id:moi.id,nom:moi.nom},gens:[...gens.values()].map(g=>({id:g.id,nom:g.nom,maison:g.f.maison,pos:g.pos&&[g.pos.x,g.pos.z],perso:!!g.perso,auto:g.auto?.cle||null,vu:!!g.perso?.obj.visible})),hote,lumieres:lumieres.children.length,voix:pc?.connectionState||null,rangees:[...rangees.keys()]})};
 }

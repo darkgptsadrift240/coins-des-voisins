@@ -1,22 +1,22 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612302239';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612302239';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612302239';
-import {surToit} from './toit.js?v=2612302239';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612302239';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612302239';
+import {plierRue} from './morceaux.js?v=2612302336';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612302336';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612302336';
+import {surToit} from './toit.js?v=2612302336';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612302336';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612302336';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612302239';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612302336';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612302239';
-import {chaleur} from './chaleur.js?v=2612302239';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612302239';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612302239';
-import {SAISON as SA_} from './terrain.js?v=2612302239';
-import {reel as reel_} from './specs.js?v=2612302239';
-import {machine3Peut} from './machine3.js?v=2612302239';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612302239';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612302336';
+import {chaleur} from './chaleur.js?v=2612302336';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612302336';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612302336';
+import {SAISON as SA_} from './terrain.js?v=2612302336';
+import {reel as reel_} from './specs.js?v=2612302336';
+import {machine3Peut} from './machine3.js?v=2612302336';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612302336';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -354,7 +354,7 @@ export function conduite(k){
      P.g.position.set(auto.position.x,0,auto.position.z);P.cap=auto.rotation.y;return Math.abs(v)>.05}},
   maj(){if(!auto)statio=0;else if(statio===2){statio=0;v=0;debarquer();k.clac?.()}{const h=!auto||!k.auDoigt?.()||!!k.repare?.();if(bPark.hidden!==h)bPark.hidden=h;if(!h){const t=statio?'🅿️ On se range…':'🚪 Débarquer';if(bPark.textContent!==t){bPark.textContent=t;bPark.classList.toggle('va',!!statio)}}}{const h=!(auto&&k.auDoigt?.()&&k.pieces?.(auto.userData.cle)?.n);if(bNit.hidden!==h){bNit.hidden=h;if(h)k.touches.nitro=0}}{const n=performance.now();if(auto&&Math.abs(v)>1.2)rouleA=n;document.body.classList.toggle('roule',!!auto&&n-rouleA<900)}if(auto&&(!marche()||mode()!=='dehors'||!items.dehors.includes(auto)))debarquer();
    {const h=!(auto&&aideT>0)||!!k.repare?.();if(bRoute.hidden!==h){bRoute.hidden=h;const t_=k.trois?.actif&&(k.trois.etat?.m||0)>.02?'↩️ Me remettre au dernier bon boutte':'↩️ Me remettre sur la route';bRoute.textContent=doigt?t_:t_+' (Espace)'}}
-   if(auto){const rp=k.repare?.(),mo=B_.mort()&&Math.abs(v)<.9;{const P=persos.dehors,q=rp?null:siegeDe(auto.userData.cle);P.g.visible=!!rp||!!q||!!k.auVolant?.();P.monte=q;if(q&&k.trois?.asseoir(P.g,q));else if(q){const c=auto.rotation.y;/* il penche avec son char */const I=auto.userData.int,z_=siege_.set(q[3]||0,q[0]-.84,q[1]);if(I)z_.applyEuler(I.rotation);P.g.position.set(auto.position.x+Math.cos(c)*z_.x+Math.sin(c)*z_.z,auto.position.y+(I?.position.y||0)+z_.y,auto.position.z-Math.sin(c)*z_.x+Math.cos(c)*z_.z);P.g.rotation.order='YXZ';P.g.rotation.set(I?.rotation.x||0,c,I?.rotation.z||0)}}bAuto.hidden=false;bDeb.hidden=!mo||!!rp;const t=rp?k.motRep?.()||'…':mo?(doigt?'🔧 Réparer le moteur':'🔧 Réparer le moteur (E)'):doigt||Math.abs(v)>2.2?'🚪':'🚪 Débarquer (E)';if(bAuto.textContent!==t){bAuto.textContent=t;const c=t==='🚪';bAuto.classList.toggle('bdeb',c);bAuto.classList.toggle('bdebg',t.length>3&&t[1]!==undefined&&t.startsWith('🚪'));bAuto.title=c?'Débarquer (E)':'';if(c)bAuto.setAttribute('aria-label','Débarquer');else bAuto.removeAttribute('aria-label')}}
+   if(auto){const rp=k.repare?.(),mo=B_.mort()&&Math.abs(v)<.9;{const P=persos.dehors,q=rp?null:siegeDe(auto.userData.cle);P.g.visible=!!rp||!!q||!!k.auVolant?.();P.monte=q;if(q&&k.trois?.asseoir(P.g,q));else if(q){const c=auto.rotation.y;/* il penche avec son char */const I=auto.userData.int,z_=siege_.set(q[3]||0,q[0]-.84,q[1]);if(I)z_.applyEuler(I.rotation);P.g.position.set(auto.position.x+Math.cos(c)*z_.x+Math.sin(c)*z_.z,auto.position.y+(I?.position.y||0)+z_.y,auto.position.z-Math.sin(c)*z_.x+Math.cos(c)*z_.z);P.g.rotation.order='YXZ';P.g.rotation.set(I?.rotation.x||0,c,I?.rotation.z||0)}}bAuto.hidden=false;bDeb.hidden=!mo||!!rp;const t=rp?k.motRep?.()||'…':mo?(doigt?'🔧 Réparer le moteur':'🔧 Réparer le moteur (E)'):/* toujours le p’tit rond : un gros bouton à chaque arrêt, c’est dans la face */'🚪';if(bAuto.textContent!==t){bAuto.textContent=t;const c=t==='🚪';bAuto.classList.toggle('bdeb',c);bAuto.classList.toggle('bdebg',t.length>3&&t[1]!==undefined&&t.startsWith('🚪'));bAuto.title=c?'Débarquer (E)':'';if(c)bAuto.setAttribute('aria-label','Débarquer');else bAuto.removeAttribute('aria-label')}}
    else{bDeb.hidden=true;const g=marche()&&mode()==='dehors'?proche(persos.dehors.g.position):null;bAuto.hidden=!g;bAuto.classList.remove('bdeb','bdebg');bAuto.removeAttribute('aria-label');bAuto.title='';if(g)bAuto.textContent=doigt?'🚗 Embarquer':'🚗 Embarquer (E)'}
    const s=choisi();bCoul.hidden=!(s&&!marche()&&k.vehicule(s.userData.cle)&&!k.garageOuvert());if(!bCoul.hidden)bCoul.textContent='🔧 Modifier'}};
 }

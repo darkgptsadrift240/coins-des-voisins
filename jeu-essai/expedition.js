@@ -1,7 +1,7 @@
 /* Faire le trajet dans le jeu : des rubans orange dans le bois, un p’tit camp à chaque halte, le gué avec ses grosses roches. À ton rythme : ça se souvient où t’es rendu. */
 import * as THREE from 'three';
-import {atelier} from './parcs.js?v=2612302239';
-import {eauA,SAISON,uTerrain} from './terrain.js?v=2612302239';
+import {atelier} from './parcs.js?v=2612302336';
+import {eauA,SAISON,uTerrain} from './terrain.js?v=2612302336';
 const PI=Math.PI,CLE='chezmoi_expe',DIR=['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'],km=m=>m>=950?(m/1000).toFixed(1).replace('.',',')+' km':Math.max(5,Math.round(m/5)*5)+' m';
 export function expedition(k){/* k : scene, RX, hauteur, dire, ding, position, regard(), aller(x,z,cap), surPont */
  let E=null,G=null,F=null,T=0,feux=[],bilan=0;

@@ -1,8 +1,8 @@
 /* Les chars de tous les jours ouvrent aussi : portes d’en avant, capot, un moteur en dessous, pis un vrai intérieur derrière les vitres. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {couper,bouger,garnir,vitrePorte,dansContour} from './portes.js?v=2612302239';
-import {monter} from './habitacle.js?v=2612302239';
+import {couper,bouger,garnir,vitrePorte,dansContour} from './portes.js?v=2612302336';
+import {monter} from './habitacle.js?v=2612302336';
 /* mesuré sur chaque caisse : z = [arrière, avant] de la porte, y = [bas, ligne de vitre], x = l’épaisseur, pb = [pied, haut] du pare-brise, k = le capot, f = le moteur, fond = le mur d’en arrière de la cabine */
 export const OUVRE={
  sport:{z:[-.42,.52],y:[.20,.67],x:.56,pb:[1.15,.55],k:{x:.50,y:.45,z:[1.12,1.66]},f:'turbo'},
@@ -24,7 +24,7 @@ export function ouvrants(p,cab,corps,verre,S,{couleur=()=>0,teinte=()=>0,sorte='
   const part=L=>{const q=new THREE.BufferGeometry();for(const n of['position','normal','uv']){const a=g.attributes[n];if(!a)continue;const k=a.itemSize,f=new Float32Array(L.length*3*k);L.forEach((t,j)=>{for(let i=0;i<3;i++)for(let c=0;c<k;c++)f[(j*3+i)*k+c]=a.array[(t+i)*k+c]});q.setAttribute(n,new THREE.BufferAttribute(f,k))}return q};if(In.length){o.geometry=part(Ou);const n=new THREE.Mesh(part(In),o.material);n.name='dedans';cab.add(n);noirs.push(n)}else o.geometry=g}
  const VM=verre.material,o0=VM.opacity,t0=VM.transparent,VA=VM.clone();/* les vitres d’en arrière sont plus teintées : ça cache le fond du char */{const g=verre.geometry.index?verre.geometry.toNonIndexed():verre.geometry,P=g.attributes.position,Av=[],Ar=[],zl=S.z[0]-.06;for(let t=0;t<P.count;t+=3)((P.getZ(t)+P.getZ(t+1)+P.getZ(t+2))/3>zl||S.fond!==undefined?Av:Ar).push(t);if(Ar.length&&Av.length){const part=L=>{const q=new THREE.BufferGeometry();for(const n in g.attributes){const a=g.attributes[n],k=a.itemSize,f=new Float32Array(L.length*3*k);L.forEach((t,j)=>f.set(a.array.subarray(t*k,(t+3)*k),j*3*k));q.setAttribute(n,new THREE.BufferAttribute(f,k))}return q};verre.geometry=part(Av);const o=new THREE.Mesh(part(Ar),VA);o.renderOrder=3;o.name='vitres-ar';cab.add(o)}}
  const vitres=()=>{const v=!!H.vu;for(const n of noirs)n.visible=!v;VA.color.copy(VM.color);VA.transparent=v||t0;VA.opacity=v?[.80,.88,.95][teinte()]??.8:o0;VA.depthWrite=!v;VA.needsUpdate=true;VM.transparent=v||t0;VM.opacity=v?[.34,.42,.80][teinte()]??.4:o0;VM.depthWrite=!v;VM.needsUpdate=true};verre.renderOrder=3;
- const H=monter(cab,B,sorte,{bas:S.y[0]+(S.plancher??.04),couleur,montrer:vitres,cacher:vitres,fond:S.fond??null,forme});p.userData.habitacle=H;H.vitres=vitres;
+ const H=monter(cab,B,sorte,{bas:S.y[0]+(S.plancher??.04),couleur,montrer:vitres,cacher:vitres,fond:S.fond??null,arriere:S.arriere??null,forme});p.userData.habitacle=H;H.vitres=vitres;
  const ang=[0,0],but=[0,0],piv=[],noirM=new THREE.MeshStandardMaterial({color:'#101114',roughness:.85,side:THREE.DoubleSide});let fait=false,cap=0,butC=0,pc=null,moteur=null;const ajoute=(par,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=m!==VM;o.receiveShadow=true;par.add(o);return o};
  function tailler(){if(fait)return;fait=true;const gx=B.max.x+.012;for(const s of[1,-1]){const q=new THREE.Group();q.position.set(s*(S.x+.18),0,S.z[1]);cab.add(q);piv.push(q);const co=(x0,x1,y0,y1,z0,z1)=>s>0?{min:[x0,y0,z0],max:[x1,y1,z1]}:{min:[-x1,y0,z0],max:[-x0,y1,z1]},dx=-q.position.x,dz=-S.z[1];
    const prendre=(o,b)=>{const[d,h]=couper(o.geometry,b);if(!d)return null;o.geometry=h||o.geometry;const e=ajoute(q,d,o.material,dx,0,dz);e.renderOrder=o.renderOrder;return e};
