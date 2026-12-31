@@ -2,10 +2,10 @@
    À plusieurs, c’est un plus gros truck, plus creux : un seul en vient pas à bout, faut que tout le monde accroche sa sangle pis tire du même bord.
    Un seul ordinateur fait le calcul (celui qui a reçu l’appel) ; les autres envoient leur force pis regardent le truck bouger. Tout le monde est inventé. */
 import * as THREE from 'three';
-import {victime} from './victime.js?v=2612311049';
-import {hauteur,trailA,REL} from './relief.js?v=2612311049';
-import {eauA} from './terrain.js?v=2612311049';
-import {personne} from './foule.js?v=2612311049';
+import {victime} from './victime.js?v=2612311112';
+import {hauteur,trailA,REL} from './relief.js?v=2612311112';
+import {eauA} from './terrain.js?v=2612311112';
+import {personne} from './foule.js?v=2612311112';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui le retient, selon combien on est : deux trucks, ça prend presque deux fois plus fort */
 export const FORCE=[4.6,9.2,13.4,17.2,20.6,23.6];
@@ -59,7 +59,8 @@ export function sauvetage(k){/* k : scene, RX, dire, ding, clac, gagner(n), fabr
    /* trop loin, ça fait longtemps : quelqu’un d’autre l’a sorti */if(S.hote&&!VI.lie&&!F.size&&d>950){env({a:'non'});oter();tA=30;return}
    if(!VI.la)return;if(d<16&&!S.vu){S.vu=1;k.dire('🛟 '+S.qui.b,4600)}
    /* combien on est à tirer : ça se décide avant qu’il commence à bouger */if(S.hote&&VI.fait<.06){const n=1+amis(r.x,r.z,70).length;if(n!==n0||VI.retient!==FORCE[bo(n-1,0,5)]){n0=n;VI.retient=FORCE[bo(n-1,0,5)]}}else if(S.hote)n0=Math.max(n0,1+F.size);
-   const e=VI.maj(dt);if(e==='casse'){k.freiner?.(false);k.dire('🪝 Ta sangle a décroché !',2000);env({a:'d'})}if(VI.lie)S.aide=1;/* tout le câble est rentré : c’est au gaz que ça continue */if(VI.plein){VI.winch=false;k.freiner?.(false);k.dire('🪝 Ton câble est rentré au complet. Donne du gaz, y va suivre',2800)}
+   const e=VI.maj(dt);if(e==='casse'){k.freiner?.(false);k.dire('🪝 Ta sangle a décroché !',2000);env({a:'d'})}if(VI.lie)S.aide=1;/* tout le câble est rentré : c’est au gaz que ça continue */if(VI.plein){VI.winch=false;k.freiner?.(false);k.dire('🪝 Ton câble est rentré au complet. Donne du gaz, y va suivre',2800);S.pl=4.5;S.pf=VI.fait}
+   /* pis si ça bouge pus : on est calé nous autres avec */if(S.pl>0&&VI.lie&&!VI.winch){if(VI.fait>S.pf+.01){S.pf=VI.fait;S.pl=4.5}else if((S.pl-=dt)<=0)k.dire('🟤 T’es calé toi aussi. Décroche, va te placer plus loin sur du dur, pis raccroche : ce qui est fait reste fait',5200)}
    if((tE-=dt)<0){tE=.12;const f=VI.force;if(VI.lie){const o=k.objet(),l=(k.longueur(o)||2)+.1,s=Math.sin(o.rotation.y),c=Math.cos(o.rotation.y),b=(r.x-(o.position.x-k.RX))*s+(r.z-o.position.z)*c>0?1:-1;env({a:'f',x:A(f[0]),z:A(f[1]),b:VI.bout,hx:A(o.position.x-k.RX+s*l*b),hz:A(o.position.z+c*l*b)})}if(S.hote){tC-=.12;if(VI.fait>.001&&VI.fait!==S.fv){S.fv=VI.fait;publier('p')}else if(tC<0){tC=4;publier('la')}}}
    cordes();const n=(VI.lie?1:0)+[...F.values()].filter(q=>T-q.t<1.3).length;if(n||d<11&&k.enChar()){const pc=Math.round(VI.fait*100);pastille(n?'🛟 '+pc+' % sorti'+(n>1?' · '+n+' sangles':'')+(VI.lie&&VI.tension<.4&&!VI.winch?' · tire !':''):'🛟 Le truck à '+S.qui.n+' : accroche ta sangle');el.c.style.display=n?'block':'none';el.b.style.width=pc+'%'}
    /* loin : par où c’est, pis à combien. La flèche est selon où tu regardes */else if(d<960){const a=Math.atan2(r.x-x,r.z-z)-k.cap(),i=((Math.round(-a/(PI/4))%8)+8)%8;pastille('🛟 '+S.qui.n+' '+['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'][i]+' '+(d>60?Math.round(d*1.722/10)*10:Math.round(d*1.722))+' m');el.c.style.display='none'}else pastille('');

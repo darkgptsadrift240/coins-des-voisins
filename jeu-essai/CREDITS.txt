@@ -266,4 +266,8 @@ Le V8 : « Old V8 » de wburton, https://sketchfab.com/3d-models/9f9683452b184f6
 
 LA RÉUNION DE 4X4 (reunion.js, poste.js, m/radio/)
 La p’tite trail, le ruisseau et la clairière : inventés, posés sur le relief du Québec. Le décor est fait maison ; le feu : voir LES FEUX DE CAMP ; le monde : Microsoft Rocketbox (MIT).
-La toune de la radio (« Le cerceau ») : composée par nous, par le code, et jouée avec les instruments « FluidR3 GM » de Frank Wen (licence MIT). Aucune licence à payer.
+La p’tite radio : voir NOS POSTES DE RADIO.
+
+NOS POSTES DE RADIO (nosradios.js, m/radio/)
+Seize tounes originales, composées pour le jeu, par le code : Le cerceau, La deuxième bûche, Pick-up bleu, La route à Ti-Paul, Le reel du winch, La gigue du différentiel, Trente-sept pouces, Barré des deux bouts, Phares qui lèvent, Minuit sur l’asphalte, Pluie sur la tôle, Café de trail, Y manque un boulon, L’huile est dans la cour, Tongs pis bottes d’eau, Blé d’Inde.
+Instruments : « FluidR3 GM » de Frank Wen (licence MIT) ; les synthés, l’ampli et la pluie : faits maison. Aucune licence à payer, aucune redevance.

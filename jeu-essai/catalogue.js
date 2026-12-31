@@ -1,6 +1,6 @@
 /* Le catalogue des chars : toutes les photos, classées par sorte, avec une recherche. Sert au gros garage (le mur de photos) pis à « Mon garage » dans la cour.
    Les photos sont prises dans le jeu, sur le plateau de la salle de montre (m/garage_photos.webp). */
-import {PHOTOS} from './photos_gar.js?v=2612311049';
+import {PHOTOS} from './photos_gar.js?v=2612311112';
 /* les sortes : [nom, couleur, qui, id, émoji, p’tites machines, les autres mots qu’on peut chercher]. Un char ajouté plus tard se classe tout seul */
 export const RANGEES=[['LES AUTOS','#2f7fe0',/^(auto|berline|compacte|hayon|coupe|fastback|familiale)$/,'auto','🚗',0,'auto autos char voiture'],['DRIFT','#e0552f',/^(glisse|panda|rotor|turbo|roadster)$/,'drift','🏎️',0,'drift glisse sport'],['CAMIONS ET VUS','#3aa35a',/^(vus|toutterrain|fourgonnette|camion|gratte|remorqueuse)$/,'camion','🛻',0,'camion truck pick-up pickup vus suv van'],['4X4 DE TRAIL','#d99a1c',/^trail_/,'trail','🪵',0,'trail bouette 4x4 jeep truck camion hors-piste'],['3 ROUES, 4 ROUES, CÔTE À CÔTE','#9a55d6',/^(quad|vtt|cote_)/,'quad','🛞',1,'quad vtt 4 roues 3 roues fourwheeler cote a cote side by side'],['MOTONEIGES','#35b6d8',/^moto/,'moto','❄️',1,'motoneige skidoo ski-doo neige hiver'],['LES AUTRES','#7d8894',/./,'autre','🔑',0,'autre']];
 export const sorteDe=c=>RANGEES.findIndex(r=>r[2].test(c));

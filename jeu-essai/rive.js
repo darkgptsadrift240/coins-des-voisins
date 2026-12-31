@@ -1,27 +1,28 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612311049';
+import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2612311112';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612311112';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612311049';
-import {feuVivant} from './feuvivant.js?v=2612311049';
-import {objet as vraiObjet} from './objets.js?v=2612311049';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612311049';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612311049';
-import {ecouter as entendre,graphe} from './basse.js?v=2612311049';
-import {bar} from './bar.js?v=2612311049';
-import {chute} from './chute.js?v=2612311049';
-import {feux} from './feux.js?v=2612311049';
-import {epluchette} from './epluchette.js?v=2612311049';
-import {kermesse} from './kermesse.js?v=2612311049';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612311112';
+import {feuVivant} from './feuvivant.js?v=2612311112';
+import {objet as vraiObjet} from './objets.js?v=2612311112';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612311112';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612311112';
+import {ecouter as entendre,graphe} from './basse.js?v=2612311112';
+import {bar} from './bar.js?v=2612311112';
+import {chute} from './chute.js?v=2612311112';
+import {feux} from './feux.js?v=2612311112';
+import {epluchette} from './epluchette.js?v=2612311112';
+import {kermesse} from './kermesse.js?v=2612311112';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612311049';
-import {dansLaMain} from './prise.js?v=2612311049';
-import {fete} from './fete.js?v=2612311049';
-import {vie,porter,epi,serrer} from './vie.js?v=2612311049';
-import {tatou,LIEU} from './tatou.js?v=2612311049';
-import {festival} from './festival.js?v=2612311049';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612311049';
-import {pagayer} from './pagayer.js?v=2612311049';
-import {tableEchecs} from './tableechecs.js?v=2612311049';
+import {plusDeGestes,personne} from './foule.js?v=2612311112';
+import {dansLaMain} from './prise.js?v=2612311112';
+import {fete} from './fete.js?v=2612311112';
+import {vie,porter,epi,serrer} from './vie.js?v=2612311112';
+import {tatou,LIEU} from './tatou.js?v=2612311112';
+import {festival} from './festival.js?v=2612311112';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612311112';
+import {pagayer} from './pagayer.js?v=2612311112';
+import {tableEchecs} from './tableechecs.js?v=2612311112';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -33,7 +34,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612311049';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612311112';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -116,11 +117,11 @@ let soleil=null,hemi=null;
 /* ---------- le ciel de l’espace : on l’allume avec le bouton ou en touchant le ciel ---------- */
 let CP=null,cpEn=null,cpAvant=null,cpVeut=false;
 async function espace(v,garde){if(v===cpVeut&&(!v||CP?.on))return;cpVeut=v;try{localStorage.setItem('chezmoi_cielparty',v?'1':'')}catch(e){}if(!v){CP?.eteindre();bCiel.textContent='🌌 Ciel de l’espace';bCiel.setAttribute('aria-pressed','false');if(!garde&&cpAvant){const m=cpAvant;cpAvant=null;choisirMoment(m)}else if(dedans)eclairer();return}
- bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2612311049').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
+ bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2612311112').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
  if(!cpVeut||!dedans)return;if(moment!=='nuit'){cpAvant=moment;choisirMoment('nuit')}CP.allumer();eclairer();bCiel.textContent='🌙 Ciel normal';bCiel.setAttribute('aria-pressed','true');if(!espace.dit){espace.dit=1;dire('🌌 Les planètes sont dans le bon ordre. Touche-en une pour savoir c’est quoi !',6500)}}
 /* un doigt sur le ciel : pas à travers la scène ni les kiosques */
 const libre_=ray=>{const b=new THREE.Box3(),o=new THREE.Vector3(),dy=G.position.y;return![...MURS_,ECRAN_].some(q=>{b.min.set(RX+q[0],dy,q[2]);b.max.set(RX+q[1],dy+q[4],q[3]);const h=ray.ray.intersectBox(b,o);return h&&h.distanceTo(ray.ray.origin)<60})};
-function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2612311049').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
+function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2612311112').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
 function choisirMoment(m){if(CP?.on&&m!=='nuit')espace(false,true);moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
 function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;
@@ -237,18 +238,19 @@ function salutations(p){/* quelqu’un te voit arriver : il te salue une fois */
 
 /* ---------- la musique : les vrais postes de radio ---------- */
 const memo=(()=>{try{return JSON.parse(localStorage.getItem('chezmoi_rive'))||{}}catch(e){return{}}})();if(MOMENTS[memo.m])moment=memo.m;
-const SERVEURS=['de1','fi1','de2','all'].map(s=>'https://'+s+'.api.radio-browser.info'),STYLES=[['dance','💃 Dance'],['house','🏠 House'],['techno','⚙️ Techno'],['trance','🌌 Trance'],['psytrance','🍄 Psy'],['drum and bass','🥁 D&B'],['dubstep','🤖 Dubstep'],['hardstyle','🔨 Hardstyle'],['synthwave','🌇 Synthwave'],['chillout','🌊 Relax'],['pop','⭐ Pop'],['80s','🕺 80'],['90s','📼 90'],['disco','🪩 Disco'],['funk','🎷 Funk'],['country','🤠 Country'],['hip hop','🎤 Hip-hop'],['rnb','💜 R&B'],['rock','🎸 Rock'],['metal','🤘 Métal'],['punk','🧷 Punk'],['alternative','🎙️ Alternatif'],['rockabilly','🥤 Rock and roll'],['reggae','🌴 Reggae'],['latin','💃 Latino'],['afrobeat','🪘 Afro'],['blues','🎺 Blues'],['jazz','🎷 Jazz'],['folk','🪕 Folk'],['quebec','⚜️ Québec'],['classical','🎻 Classique'],['love','💞 Slow'],['christmas','🎄 Noël']];
+const SERVEURS=['de1','fi1','de2','all'].map(s=>'https://'+s+'.api.radio-browser.info'),STYLES=[['nous','🔥 Nos postes'],['dance','💃 Dance'],['house','🏠 House'],['techno','⚙️ Techno'],['trance','🌌 Trance'],['psytrance','🍄 Psy'],['drum and bass','🥁 D&B'],['dubstep','🤖 Dubstep'],['hardstyle','🔨 Hardstyle'],['synthwave','🌇 Synthwave'],['chillout','🌊 Relax'],['pop','⭐ Pop'],['80s','🕺 80'],['90s','📼 90'],['disco','🪩 Disco'],['funk','🎷 Funk'],['country','🤠 Country'],['hip hop','🎤 Hip-hop'],['rnb','💜 R&B'],['rock','🎸 Rock'],['metal','🤘 Métal'],['punk','🧷 Punk'],['alternative','🎙️ Alternatif'],['rockabilly','🥤 Rock and roll'],['reggae','🌴 Reggae'],['latin','💃 Latino'],['afrobeat','🪘 Afro'],['blues','🎺 Blues'],['jazz','🎷 Jazz'],['folk','🪕 Folk'],['quebec','⚜️ Québec'],['classical','🎻 Classique'],['love','💞 Slow'],['christmas','🎄 Noël']];
 const musique={poste:memo.p&&typeof memo.p.u==='string'&&/^https:/.test(memo.p.u)?memo.p:null,vol:typeof memo.v==='number'?borne(memo.v,0,1):.7,listes:{},son:null,actx:null,an:null,buf:null,veut:true,rate:0};
 /* on demande à deux serveurs en même temps : le premier qui répond gagne. La dernière bonne liste reste dans l’appareil une semaine. */
 const enCours={},demander_=(srv,style)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);return fetch(`${srv}/json/stations/search?tag=${encodeURIComponent(style)}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=60${style==='quebec'?'&countrycode=CA':''}`,{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(j=>{const vus=new Set(),l=[];for(const x of j){const u=x.url_resolved||x.url,n=String(x.name||'').trim().slice(0,46);if(!/^https:/.test(u)||/\.(m3u8?|pls)(\?|$)/i.test(u)||x.hls||!/mp3|aac/i.test(x.codec)||!n||vus.has(n)||vus.has(u))continue;vus.add(n);vus.add(u);l.push({n,u,s:style})}if(!l.length)throw new Error('vide');return l.slice(0,14)}).finally(()=>clearTimeout(t))};
 const garde_=s=>{try{const g=JSON.parse(localStorage.getItem('chezmoi_postes')||'{}')[s];return g&&Date.now()-g.t<6048e5&&Array.isArray(g.l)?g.l.filter(p=>p&&typeof p.n==='string'&&/^https:/.test(p.u)):null}catch(e){return null}},garder_=(s,l)=>{try{const G=JSON.parse(localStorage.getItem('chezmoi_postes')||'{}');G[s]={t:Date.now(),l};localStorage.setItem('chezmoi_postes',JSON.stringify(G))}catch(e){}};
+/* nos postes à nous : seize tounes faites pour le jeu, sans Internet pis sans licence */musique.listes.nous=NOS.map(p=>({n:nomNous(p),u:adresse(p.L[0][0]),s:'nous',id:p.id}));const nousDe=p=>p?.s==='nous'?NOS.find(q=>q.id===p.id||nomNous(q)===p.n):null;function prochaine(p,avance){const q=nousDe(p);if(!q)return;const t=toune(q,avance);p.u=adresse(t[0]);p.t=t[1]}
 async function postes(style){if(musique.listes[style])return musique.listes[style];if(!enCours[style])enCours[style]=(async()=>{for(const P of[SERVEURS.slice(0,2),SERVEURS.slice(2)])try{const l=await Promise.any(P.map(s=>demander_(s,style)));musique.listes[style]=l;garder_(style,l);return l}catch(e){}return[]})().finally(()=>{delete enCours[style]});const g=garde_(style);if(g?.length)return g;return enCours[style]}
 /* deux lecteurs : un qui passe par la table (basses, balance, battement pour vrai), pis un tout simple pour les postes qui refusent */
 let oreille={v:1,pan:0,db:0,hz:18000,coeur:0};
-function lecteur(riche){const q=riche?'riche':'simple';if(musique[q])return musique[q];const s=new Audio();s.preload='none';if(riche)s.crossOrigin='anonymous';s.addEventListener('error',()=>{if(!musique.veut||musique.son!==s||!s.getAttribute('src'))return;if(riche&&musique.sansAnalyse!==musique.poste?.u){/* ce poste refuse la table : on l’écoute quand même */musique.sansAnalyse=musique.poste.u;partir_();return}suivant()});if(riche){musique.table=graphe(musique.actx.createMediaElementSource(s),musique.actx)}return musique[q]=s}
+function lecteur(riche){const q=riche?'riche':'simple';if(musique[q])return musique[q];const s=new Audio();s.preload='none';if(riche)s.crossOrigin='anonymous';/* une toune à nous est finie : la suivante du même poste */s.addEventListener('ended',()=>{if(musique.son===s&&musique.veut&&nousDe(musique.poste)){prochaine(musique.poste,true);partir_();peindre()}});s.addEventListener('error',()=>{if(!musique.veut||musique.son!==s||!s.getAttribute('src'))return;if(riche&&musique.sansAnalyse!==musique.poste?.u){/* ce poste refuse la table : on l’écoute quand même */musique.sansAnalyse=musique.poste.u;partir_();return}suivant()});if(riche){musique.table=graphe(musique.actx.createMediaElementSource(s),musique.actx)}return musique[q]=s}
 function table_(){if(musique.sansTable)return false;try{const A=musique.actx||(musique.actx=new(window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume().catch(()=>{});return A.state==='running'}catch(e){musique.sansTable=true;return false}}
 addEventListener('pointerdown',()=>{if(musique.actx?.state==='suspended')musique.actx.resume().catch(()=>{})});
-function jouerPoste(p){if(musique.mix)musique.mix.choisi();musique.poste=p;musique.veut=true;musique.rate=0;if(!dedansOuProche(k.position()))musique.ici=true;choisirMoment(moment);partir_();peindre()}
+function jouerPoste(p){if(musique.mix)musique.mix.choisi();prochaine(p,musique.poste===p);musique.poste=p;musique.veut=true;musique.rate=0;if(!dedansOuProche(k.position()))musique.ici=true;choisirMoment(moment);partir_();peindre()}
 function partir_(){if(!musique.poste)return;const riche=musique.sansAnalyse!==musique.poste.u&&table_();const s=lecteur(riche),v=musique.son;if(v&&v!==s){v.pause();v.removeAttribute('src');v.load()}musique.son=s;s.src=musique.poste.u;s.volume=riche?1:0;s.play().catch(()=>{});dernierVol=0;/* un poste qui reste muet : on passe au suivant */clearTimeout(musique.guet);const u=musique.poste.u;musique.guet=setTimeout(()=>{if(musique.veut&&musique.son===s&&musique.poste?.u===u&&!s.paused&&!s.currentTime){dire('📻 Ce poste répond pas. J’essaie le suivant.',2500);suivant()}},9000)}
 async function suivant(){if(!musique.veut)return;if(++musique.rate>4){dire('Aucun poste répond en ce moment. Essaie un autre style.');return}const l=await postes(musique.poste?.s||'dance');if(!l.length)return;const i=l.findIndex(x=>x.u===musique.poste?.u),r=musique.rate;jouerPoste(l[(i+1)%l.length]);musique.rate=r}
 function couper(){if(musique.mix)musique.mix.choisi();musique.veut=false;musique.ici=false;if(musique.son){musique.son.pause();musique.son.removeAttribute('src');musique.son.load()}peindre()}
@@ -263,7 +265,7 @@ function sonner(p){const v=volumeA(p),site=siteJoue();musique.vol=k.volMusique?.
  if(musique.poste&&musique.veut&&v>0&&!musique.son&&dedansOuProche(p))jouerPoste(musique.poste);const s=musique.son;if(!s||!s.src)return;if(v<=0&&!s.paused){s.pause();return}if(v>0&&s.paused&&musique.veut&&!site&&musique.poste)s.play().catch(()=>{});if(s===musique.riche){dernierVol+=(vise-dernierVol)*.2;musique.table.poser(borne(dernierVol,0,1),oreille)}else if(Math.abs(vise-dernierVol)>.004){dernierVol+=(vise-dernierVol)*.2;s.volume=borne(dernierVol,0,1)}}
 const dedansOuProche=p=>surRive(p.x)||!!k.surCircuit?.(p.x);
 /* ce qui joue, pis si on connaît le titre */let titreEcran='';
-const quoiJoue=()=>{if(siteJoue())try{const r=radioSite(),i=r.info?.();return i?{n:i.n,t:i.t||'',g:i.g||'',u:'site:'+i.n}:{n:'La radio du Coin',t:'',u:'site'}}catch(e){}const s=musique.son;if(musique.poste&&musique.veut&&s&&!s.paused&&!k.radioJoue?.()&&dernierVol>.004)return{n:musique.poste.n,u:musique.poste.u,s:musique.poste.s||''};return null};
+const quoiJoue=()=>{if(siteJoue())try{const r=radioSite(),i=r.info?.();return i?{n:i.n,t:i.t||'',g:i.g||'',u:'site:'+i.n}:{n:'La radio du Coin',t:'',u:'site'}}catch(e){}const s=musique.son;if(musique.poste&&musique.veut&&s&&!s.paused&&!k.radioJoue?.()&&dernierVol>.004)return{n:musique.poste.n,u:musique.poste.u,s:musique.poste.s||'',t:musique.poste.s==='nous'?musique.poste.t||'':''};return null};
 /* le battement : une horloge à 118 coups par minute quand on peut pas écouter le poste */
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const joueQqch=()=>musique.essai||siteJoue()||!!(musique.son&&musique.veut&&!musique.son.paused&&musique.poste);
@@ -279,10 +281,10 @@ const css=document.createElement('style');css.textContent=`#rmus[hidden],#rmix[h
 body.kayak #rbar,body.kayak #ract,body.peche #rbar,body.peche #ract,body.kayak #rmus{display:none!important}`;document.head.append(css);
 const el=(t,p,o={})=>{const e=document.createElement(t);Object.assign(e,o);p.append(e);return e};
 const barre=el('div',document.body,{id:'rbar',hidden:true}),bMus=el('button',barre,{id:'bmus',textContent:'🎵 Musique'}),bMom=el('button',barre,{id:'bmoment'}),bCiel=el('button',barre,{id:'bciel',textContent:'🌌 Ciel de l’espace',onclick:()=>espace(!cpVeut)}),act=el('div',document.body,{id:'ract'}),pan=el('div',document.body,{id:'rmus',hidden:true});
-let style=memo.p?.s||'dance';
+let style=memo.p?.s||'nous';
 bMom.onclick=()=>{const l=Object.keys(MOMENTS);choisirMoment(l[(l.indexOf(moment)+1)%l.length]);bMom.textContent=MOMENTS[moment].nom};bMom.textContent=MOMENTS[moment].nom;
 bMus.onclick=()=>{pan.hidden=!pan.hidden;if(!pan.hidden)peindre()};
-async function peindre(){if(pan.hidden)return;pan.textContent='';el('h3',pan,{textContent:dedansOuProche(k.position())?'🎵 La musique du party':'📻 Choisis ta musique'});el('div',pan,{textContent:siteJoue()?'La radio du site joue sur la table de mixage':musique.mix?'🎛️ Le mix de '+(mixP().dj?.nom||'quelqu’un'):musique.poste&&musique.veut?'▶ '+musique.poste.n:'Choisis un poste',style:'opacity:.85'});
+async function peindre(){if(pan.hidden)return;pan.textContent='';el('h3',pan,{textContent:dedansOuProche(k.position())?'🎵 La musique du party':'📻 Choisis ta musique'});el('div',pan,{textContent:siteJoue()?'La radio du site joue sur la table de mixage':musique.mix?'🎛️ Le mix de '+(mixP().dj?.nom||'quelqu’un'):musique.poste&&musique.veut?'▶ '+musique.poste.n+(musique.poste.s==='nous'&&musique.poste.t?' · '+musique.poste.t:''):'Choisis un poste',style:'opacity:.85'});
  if(mixP().dj&&!musique.mix)el('button',pan,{id:'rmixe',textContent:'🎧 Écouter le mix de '+mixP().dj.nom,onclick:()=>{mixP().reprendre();peindre()}});
  const st=el('div',pan,{className:'st'});st.style.cssText='max-height:112px;overflow:auto';for(const[c,n]of STYLES)el('button',st,{textContent:n,className:c===style?'on':'',onclick:()=>{style=c;peindre()}});
  const li=el('div',pan,{className:'li',textContent:'Je cherche les postes…'}),s0=style,l=await postes(style);if(s0!==style||pan.hidden)return;li.textContent=l.length?'':'Les postes répondent pas. Réessaie dans une minute, ou choisis un autre style.';for(const p of l)el('button',li,{textContent:p.n,className:musique.veut&&musique.poste?.u===p.u?'on':'',onclick:()=>jouerPoste(p)});
