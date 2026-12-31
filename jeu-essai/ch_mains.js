@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {ARMES,calDe} from './ch_armes.js?v=2612301952';
+import {ARMES,calDe} from './ch_armes.js?v=2612302016';
 const PI=Math.PI,V=(x,y,z)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---------- les matières ---------- */
 let env=null;const mats={};

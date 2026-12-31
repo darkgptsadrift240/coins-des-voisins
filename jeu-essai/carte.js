@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612301952';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612301952';
-import {estPatron} from './bourse.js?v=2612301952';
+import {carteDonnees} from './donnees.js?v=2612302016';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612302016';
+import {estPatron} from './bourse.js?v=2612302016';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -76,6 +76,7 @@ export function carte(k){
   g.translate(W/2,W/2);g.rotate(tourne);g.scale(ech,ech);g.translate(-m.x,-m.z);fondMini(g,m.x,m.z,W/2/ech+8);chemin(g,ech);const e_=k.guide?.epingle(),M_=e_&&g.getTransform().transformPoint(new DOMPoint(e_.x,e_.z));
   g.setTransform(1,0,0,1,0,0);
   fleche(g,W/2,W/2,Math.atan2(m.dz,m.dx)+Math.PI/2+tourne,17);
+  /* ce qui est à voir proche d’ici : l’icône reste au bord quand c’est plus loin */for(const[t,x,z,p]of k.marques?.()||[]){const X=x-m.x,Z=z-m.z,D=Math.hypot(X,Z);if(D>p)continue;const c=Math.cos(tourne),s=Math.sin(tourne),a=(X*c-Z*s)*ech,b=(X*s+Z*c)*ech,d=Math.hypot(a,b),R=W/2-26,f=d>R?R/d:1;g.beginPath();g.arc(W/2+a*f,W/2+b*f,16,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle='#d97706';g.stroke();g.font='21px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#222';g.fillText(t,W/2+a*f,W/2+b*f+1)}
   if(M_){const d=Math.hypot(M_.x-W/2,M_.y-W/2),R_=W/2-20,f=d>R_?R_/d:1;pin(g,W/2+(M_.x-W/2)*f,W/2+(M_.y-W/2)*f+8,12)}
   /* le N de la boussole */
   const an=-Math.PI/2+tourne,r=W/2-19,nx=W/2+Math.cos(an)*r,ny=W/2+Math.sin(an)*r;

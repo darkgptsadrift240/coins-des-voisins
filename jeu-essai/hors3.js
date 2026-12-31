@@ -1,16 +1,16 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612301952';
-import {hauteur,REL,trailA,raidir} from './relief.js?v=2612301952';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612301952';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2612301952';
-import {profond,courantDoux,PASSE} from './gue.js?v=2612301952';
-import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612301952';
-import {reglages} from './autos.js?v=2612301952';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612302016';
+import {hauteur,REL,trailA,raidir} from './relief.js?v=2612302016';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612302016';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2612302016';
+import {profond,courantDoux,PASSE} from './gue.js?v=2612302016';
+import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612302016';
+import {reglages} from './autos.js?v=2612302016';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
- let rug=0,roches=[],passe=0,auto=null,I=null,cle='',dernier=null,tR=0,colle=0,colleDit=0,envers=0,T=0,vueR=null,larg=null,sens=0,tBr=0,elan=0,tir=null,sautMax=0,leve=0,tEff=0,vx=0,bain=false,noyT=0,noye=false,secT=0,creuxDit=-9,prof_=0,vole_=false;const E4=new THREE.Matrix4(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),O={};
+ let rug=0,roches=[],passe=0,auto=null,I=null,cle='',dernier=null,tR=0,colle=0,colleDit=0,envers=0,T=0,vueR=null,larg=null,sens=0,tBr=0,elan=0,tir=null,cale=false,sautMax=0,leve=0,tEff=0,vx=0,bain=false,noyT=0,noye=false,secT=0,creuxDit=-9,prof_=0,vole_=false;const E4=new THREE.Matrix4(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),O={};
  /* les p’tites bosses que le laser voit pas : racines, mottes, pierres */const bosses=(x,z)=>rug*(Math.sin(x*2.13+z*1.31)*Math.sin(z*2.71-x*.93)*.62+Math.sin(x*5.3+z*1.7)*Math.sin(z*4.6-x*2.2)*.38);
  function haut(x,z){let h=hauteur(x,z)+(rug?bosses(x,z):0);if(bain&&!(vole_&&!noye))h-=profond(x,z);for(const r of roches){const a=(x-r.x)/r.r,b=(z-r.z)/r.r,q=1-a*a-b*b;if(q>0){const y=r.y+r.h*Math.sqrt(q);if(y>h)h=y}}return h}
  /* des roches rondes au fond ; l’eau porte un peu la machine : ça mord moins, pis ça retient en masse */const dansLEau=(s,x,z,e)=>{const d=bain?profond(x,z):0;s.t='eau';s.mu=.54*(1-.38*doux(.40,.95,d)-.22*doux(.9,1.8,d));s.K=.14;s.mou=.02;s.cr=.04;s.eau=bain?bo(.12+d*1.7,0,1.55)+.35*doux(.9,1.7,d):bo(-e*.34,0,1);s.rug=.05;return s};
@@ -52,6 +52,7 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   /* le reste du jeu a freiné ou bougé le char (un enfant, une boîte à malle…) */if(Math.abs(e.v-dernier.v)>.03||Math.abs(e.lat-dernier.l)>.03||Math.hypot(x-dernier.x,z-dernier.z)>.002||Math.abs(c-dernier.c)>.002)M.heurter(x,z,Math.atan2(Math.sin(c-dernier.c),Math.cos(c-dernier.c)),e.v,e.lat,1);
   if((tR-=dt)<0){tR=.12;pres(x,z)}
   mouiller(x,z,c,dt,e);
+  /* le frein à bras : pendant qu’on choisit l’arbre du winch, le char bouge pas. Pis dans une côte, quand tu lâches tout, il recule pas tout seul */{const t=M.etat,cote=!tir&&!noye&&!e.gaz&&!e.recul&&t.pente>.10&&t.v<.05&&t.v>-1.8&&t.contacts>1;if(cale||cote){e.gaz=e.recul=0;e.frein=1;e.main=true;e.mu=(e.mu||1)*(cale?6:2.4)}}
   const D=e.D,st=sorteDe(cle),truck=st==='truck'||st==='cote',bas=petite.on&&truck,s0=M.roues[M.roues.length-1].sol,cp=capable(cle);
   /* brasser : gaz, recul, gaz, recul… la roue tasse sa pente pis remonte dessus */{const s=e.gaz>.2?1:e.recul>.2?-1:0;if(s&&s!==sens&&sens&&(colle>.3||elan>0)){elan=Math.min(8,elan+1);for(const o of M.roues){o.cr*=.40;o.e*=.70}tBr=1.9}if(s)sens=s;/* tant qu’il avance, il garde son élan */tBr=Math.max(0,tBr-(Math.abs(M.etat.v)>.55&&s?dt*.3:dt));if(!tBr)elan=0}
   /* la remorque : le moteur la traîne, les freins aussi */const rq=k.charge?.()||null,rk=rq?rq.k:1;const A=(D.veut||D.a0*1.3)*1.18*(e.sup||1)*(e.coupe?.45:1)*rk,P=D.P*(e.sup||1)*(e.coupe?.5:1)*rk;
@@ -77,6 +78,6 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
  /* le chauffeur : assis dessus, penché avec, son corps qui travaille */
  function asseoir(P,q){if(!auto||!I)return false;const t=M.etat,z_=vA.set((q[3]||0)+t.lean[0]*.9,q[0]-.84,q[1]+t.lean[1]*.8).applyQuaternion(I.quaternion),c=auto.rotation.y;P.position.set(auto.position.x+Math.cos(c)*z_.x+Math.sin(c)*z_.z,I.position.y+z_.y,auto.position.z-Math.sin(c)*z_.x+Math.cos(c)*z_.z);Q1.setFromAxisAngle(Y,c);Q2.setFromEuler(eA.set(t.lean[1]*.7,0,-t.lean[0]*1.25));P.rotation.order='YXZ';P.quaternion.copy(Q1).multiply(I.quaternion).multiply(Q2);raidir(P,true);return true}
  const vA=new THREE.Vector3(),eA=new THREE.Euler();
- return{veiller,poudre:(...q)=>k.poudre?.(...q),RX:k.RX,get tour(){return M.etat.tour},la,conduire,placer,asseoir,quitter,M,sol,haut,get actif(){return!!auto},get etat(){return auto?{...M.etat,colle,leve,m:k.mou(auto.position.x,auto.position.z),b:M.roues.reduce((a,o)=>Math.max(a,o.sol.t==='bouette'?o.sol.mou*3.6:0),0)}:null},get colle(){return colle>1.1},get leve(){return auto?leve:0},get noye(){return auto?noye:false},get prof(){return auto?prof_:0},/* la vraie pose (absolue), pour accrocher un câble */get pose(){return auto?{x:O.x,y:O.y,z:O.z,cap:O.cap,L:M.L}:null},
+ return{caler(v){cale=!!v},get cale(){return cale},veiller,poudre:(...q)=>k.poudre?.(...q),RX:k.RX,get tour(){return M.etat.tour},la,conduire,placer,asseoir,quitter,M,sol,haut,get actif(){return!!auto},get etat(){return auto?{...M.etat,colle,leve,m:k.mou(auto.position.x,auto.position.z),b:M.roues.reduce((a,o)=>Math.max(a,o.sol.t==='bouette'?o.sol.mou*3.6:0),0)}:null},get colle(){return colle>1.1},get leve(){return auto?leve:0},get noye(){return auto?noye:false},get prof(){return auto?prof_:0},/* la vraie pose (absolue), pour accrocher un câble */get pose(){return auto?{x:O.x,y:O.y,z:O.z,cap:O.cap,L:M.L}:null},
   /* le câble : tire vers ce point-là (carte), f = la force */tirer(ax,az,f,bout=1,h=.9){if(!auto||!f){tir=null;return}const o=O,b=M.L*.62*bout,dx=ax-o.x-Math.sin(o.cap)*b,dz=az-o.z-Math.cos(o.cap)*b,dy=hauteur(ax,az)+h-(o.y+.45),l=Math.hypot(dx,dz,dy)||1;tir=[dx/l*f,dy/l*f,dz/l*f,b]},
   lancer(f,tr){if(auto)M.lancer(f,tr)}}}
