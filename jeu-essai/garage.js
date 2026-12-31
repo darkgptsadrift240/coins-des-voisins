@@ -1,16 +1,17 @@
 /* « Mon garage » : on choisit son véhicule sur les photos, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612311258';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612311358';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612311258';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612311258';
-import {PNEUS} from './pneus.js?v=2612311258';
-import {aSnorkel} from './trail.js?v=2612311258';
-import {profil,fiche} from './dyna.js?v=2612311258';
-import {courbes} from './dyno.js?v=2612311258';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311258';
-import {artisteDe} from './banque.js?v=2612311258';
-import {noteDe} from './noteschars.js?v=2612311258';
-import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612311258';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612311358';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612311358';
+import {PNEUS} from './pneus.js?v=2612311358';
+import {aSnorkel} from './trail.js?v=2612311358';
+import {profil,fiche} from './dyna.js?v=2612311358';
+import {courbes} from './dyno.js?v=2612311358';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311358';
+import {artisteDe} from './banque.js?v=2612311358';
+import {noteDe} from './noteschars.js?v=2612311358';
+import {COULP} from './perfo.js?v=2612311358';
+import {aPiece,acheterPiece,estPatron,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612311358';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
@@ -85,7 +86,8 @@ body.garage #bas,body.garage #sel{display:none!important}
    b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];if(k_==='c')delete r.pc;partout();peindreOptions();sauver()};opts.append(b)}
   const nb=n=>n.toLocaleString('fr-CA'),t=document.createElement('div');t.id='gbourse';t.dataset.o='moteur';t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=estPatron()?'🏆 Performance · administrateur : tout est à toi':'🏆 Performance · tu as '+nb(solde())+' points';opts.append(t);
   for(const k_ in PIECES){if(PIECES[k_].gros&&!complet)continue;const P=PIECES[k_],n=niveau(cle,k_),p_=prix(cle,k_),b=document.createElement('button'),s=document.createElement('small');b.append(P.nom+(n?' '+'I'.repeat(n):''),s);b.dataset.piece=k_;b.dataset.o='moteur';b.className=n?'on':'';s.textContent=p_===null?'Au maximum':(P.turbo&&!niveau(cle,'t')?'Il faut un turbo avant · ':'')+P.effet+(p_?' · '+nb(p_)+' points':'');b.disabled=p_===null||!!P.turbo&&!niveau(cle,'t');if(p_!==null&&solde()<p_)b.style.opacity=.6;
-   b.onclick=()=>{if(acheter(cle,k_)){dire(P.nom+' posé sur ton '+defs[cle].nom.toLowerCase());peindreOptions()}else dire('Il te manque '+nb(p_-solde())+' points. Déneige, drifte ou rame pour en gagner.')};opts.append(b)}opts.scrollTop=haut}
+   b.onclick=()=>{if(acheter(cle,k_)){dire(P.nom+' posé sur ton '+defs[cle].nom.toLowerCase());peindreOptions()}else dire('Il te manque '+nb(p_-solde())+' points. Déneige, drifte ou rame pour en gagner.')};opts.append(b)}
+  /* les pièces qui paraissent : on choisit leur couleur */if(complet&&['f','u','s','w','z'].some(q=>niveau(cle,q))){const r=document.createElement('div'),l=document.createElement('span');r.id='gcoulp';r.dataset.o='moteur';r.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px';l.textContent='🎨 Couleur des étriers, des ressorts pis de l’arceau';l.style.cssText='flex:1 1 100%;font-weight:600';r.append(l);COULP.forEach(([n,h],i)=>{const b=document.createElement('button'),on=(c.ce||0)===i;b.style.cssText=`width:42px;height:42px;min-width:0;min-height:0;padding:0;border-radius:50%;background:${h};border:3px solid ${on?'#ffffff':'#ffffff3a'};box-shadow:${on?'0 0 0 3px #ffb43b':'none'}`;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(on));b.dataset.ce=i;b.onclick=()=>{const q=reglages[cle]||(reglages[cle]={});if(i)q.ce=i;else delete q.ce;partout();peindreOptions();sauver()};r.append(b)});opts.append(r)}opts.scrollTop=haut}
  quandCaChange(()=>{if(ouvert||filtre)peindreOptions()});
  function montrer(c){cle=c;choisi_=true;if(onglet==='conduite'&&!CHARS.some(x=>x[0]===c))onglet='look';vitrine();peindreListe();peindreOptions();opts0.scrollTop=0}
 

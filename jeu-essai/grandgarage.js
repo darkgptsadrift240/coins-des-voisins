@@ -1,32 +1,32 @@
 /* Le gros garage : une vraie bâtisse où on entre à pied (ou en char). En bas, l’atelier avec les autos pis le drift ; en haut, un étage par sorte de char, avec un monte-charge (etages.js).
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2612311258';
-import {editeur} from './livree.js?v=2612311258';
+import {tissu} from './housse.js?v=2612311358';
+import {editeur} from './livree.js?v=2612311358';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2612311258';
-import {tr as tr_} from './langue.js?v=2612311258';
+import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2612311358';
+import {tr as tr_} from './langue.js?v=2612311358';
 /* les pancartes parlent la langue du joueur */const ecrit=(x,t,...a)=>ecrit_(x,tr_(t),...a);
-import {objet} from './proches.js?v=2612311258';
-import {matieres} from './lueur.js?v=2612311258';
-import {vitre,placer} from './regard.js?v=2612311258';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612311258';
-import {pieces,mettrePieces} from './bourse.js?v=2612311258';
-import {atelier as formes} from './trail.js?v=2612311258';
-import {coque} from './motoneige.js?v=2612311258';
-import {brasier} from './brasier.js?v=2612311258';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612311258';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612311258';
-import {chemin,conducteur} from './valet.js?v=2612311258';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612311258';
-import {PALETTE} from './atelier.js?v=2612311258';
-import {OX} from './quartier.js?v=2612311258';
-import {moteurMort,reparerMoteur} from './boite.js?v=2612311258';
-import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2612311258';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311258';
-import {artisteDe,artistesDe} from './banque.js?v=2612311258';
-import {noteDe,boiteNotes} from './noteschars.js?v=2612311258';
-import {estPatron as patron_} from './bourse.js?v=2612311258';
+import {objet} from './proches.js?v=2612311358';
+import {matieres} from './lueur.js?v=2612311358';
+import {vitre,placer} from './regard.js?v=2612311358';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2612311358';
+import {pieces,mettrePieces} from './bourse.js?v=2612311358';
+import {atelier as formes} from './trail.js?v=2612311358';
+import {coque} from './motoneige.js?v=2612311358';
+import {brasier} from './brasier.js?v=2612311358';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2612311358';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2612311358';
+import {chemin,conducteur} from './valet.js?v=2612311358';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2612311358';
+import {PALETTE} from './atelier.js?v=2612311358';
+import {OX} from './quartier.js?v=2612311358';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612311358';
+import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2612311358';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612311358';
+import {artisteDe,artistesDe} from './banque.js?v=2612311358';
+import {noteDe,boiteNotes} from './noteschars.js?v=2612311358';
+import {estPatron as patron_} from './bourse.js?v=2612311358';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,WR=36,XM=-12.2/* le monte-charge, en bas */,PLEIN=22/* passé ça, une sorte s’en va sur son étage à elle */,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -234,7 +234,7 @@ export function grandGarage(k){
 
  /* ---------- charger juste les chars proches ---------- */
  const combien=()=>petit?4:[12,9,7,5][Math.min(3,niv())],loin=()=>petit?11:[21,17,14,11.5][Math.min(3,niv())];
- function sortirDuSol(p){/* le vrai char, à sa place */const g=new THREE.Group(),int=new THREE.Group();g.add(int);if(visite)int.userData.fixe=visite.veh[p.cle]||{};defs[p.cle].fab(int,[]);g.userData={cle:p.cle,int};g.visible=false;p.g=g;poseG(p);p.etat=1;p.t=0;return g}
+ function sortirDuSol(p){/* le vrai char, à sa place */const g=new THREE.Group(),int=new THREE.Group();g.add(int);if(visite){int.userData.fixe=visite.veh[p.cle]||{};int.userData.fixeP=visite.pi?.[p.cle]||{}}defs[p.cle].fab(int,[]);g.userData={cle:p.cle,int};g.visible=false;p.g=g;poseG(p);p.etat=1;p.t=0;return g}
  function mesurer(p){const int=p.g.userData.int,ca=[];int.traverse(o=>{if(o.name==='ombre'||o.name==='neon'||o.isSprite||o.isMesh&&o.material?.blending===THREE.AdditiveBlending)ca.push([o,o.parent])});for(const[o]of ca)o.removeFromParent();const r=p.g.rotation.y,pa=p.g.parent;p.g.rotation.y=0;p.g.removeFromParent();p.g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(int,true);for(const[o,q]of ca)q.add(o);p.g.rotation.y=r;pa?.add(p.g);if(!b.isEmpty()){const e=n=>Number.isFinite(n)?n:1;p.d=[Math.min(1.5,Math.max(.4,e((b.max.x-b.min.x)/2))),Math.min(3.2,Math.max(.7,e((b.max.z-b.min.z)/2))),Math.min(3,Math.max(.7,e(b.max.y)))]}}
  function scan(j,e_=ET){const x=j.x-X0,z=j.z,n=combien(),R=loin();for(const p of P){if(p.dyno||p.lift||p.poste||p.va||p.sortie){p.occ=true;p.dist=p.et===e_?0:999;continue}const o=visite?!visite.dehors.includes(p.cle):!dehorsDe(p.cle);if(o!==p.occ){p.occ=o;p.u=o&&p.etat===2?1:0;if(p.g)p.g.visible=o&&p.etat===2;drap(p,p.i)}p.dist=p.et===e_?Math.hypot(p.x-x,p.z-z):999}
   const L=P.filter(p=>p.occ&&p.dist<900).sort((a,b)=>a.dist-b.dist),veut=new Set(L.filter((p,i)=>i<n&&p.dist<R));if(modif)veut.add(modif);if(DY?.p)veut.add(DY.p);if(LI?.p)veut.add(LI.p);for(const p of P)if(p.poste||p.va)veut.add(p);

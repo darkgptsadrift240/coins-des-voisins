@@ -1,24 +1,24 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612311258';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612311258';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612311258';
-import {surToit} from './toit.js?v=2612311258';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612311258';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612311258';
+import {plierRue} from './morceaux.js?v=2612311358';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612311358';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612311358';
+import {surToit} from './toit.js?v=2612311358';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612311358';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612311358';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612311258';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612311358';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612311258';
-import {chaleur} from './chaleur.js?v=2612311258';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612311258';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612311258';
-import {BANQUE,estBanque} from './banque.js?v=2612311258';
-import {SAISON as SA_} from './terrain.js?v=2612311258';
-import {reel as reel_} from './specs.js?v=2612311258';
-import {machine3Peut} from './machine3.js?v=2612311258';
-import {aPiece} from './bourse.js?v=2612311258';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612311258';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612311358';
+import {chaleur} from './chaleur.js?v=2612311358';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612311358';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612311358';
+import {BANQUE,estBanque} from './banque.js?v=2612311358';
+import {SAISON as SA_} from './terrain.js?v=2612311358';
+import {reel as reel_} from './specs.js?v=2612311358';
+import {machine3Peut} from './machine3.js?v=2612311358';
+import {aPiece,pieces as piecesDe} from './bourse.js?v=2612311358';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612311358';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -57,7 +57,7 @@ export const reglages={};
 export function tordre(I,h,x,z,dt){const f=I.userData.articuler;if(!f)return;const p=-Math.tan(I.rotation.x)*z,r=Math.tan(I.rotation.z)*x,y=I.position.y;f([h[0]-y-p-r,h[1]-y-p+r,h[2]-y+p-r,h[3]-y+p+r],Math.min(1,dt*16))}
 export const FINIS=['Lustré','Métallique','Mat','Satiné','Perle','Chrome'],teinteDe=c=>c?.pc?'#'+(c.pc-1).toString(16).padStart(6,'0'):COULEURS[c?.c||0];
 export function finir(m,c){if(!m)return;const b=m.userData.fini0||(m.userData.fini0={r:m.roughness,k:m.metalness,e:m.envMapIntensity??1,c:m.clearcoat??0,s:m.sheen??0,rm:m.roughnessMap||null,mm:m.metalnessMap||null}),f=[null,[.30,.62,1.35,1],[.94,.02,.55,0],[.52,.22,.85,.2],[.22,.38,1.6,1],[.05,1,1.9,1]][c?.pf||0],a=!!m.roughnessMap;if(f){m.roughness=f[0];m.metalness=f[1];m.envMapIntensity=f[2];if('clearcoat'in m){m.clearcoat=f[3];m.clearcoatRoughness=.05}m.roughnessMap=m.metalnessMap=null;if('sheen'in m&&c.pf===4){m.sheen=1;m.sheenRoughness=.3;m.sheenColor?.set('#bfe0ff')}else if('sheen'in m)m.sheen=b.s}else{m.roughness=b.r;m.metalness=b.k;m.envMapIntensity=b.e;if('clearcoat'in m)m.clearcoat=b.c;if('sheen'in m)m.sheen=b.s;m.roughnessMap=b.rm;m.metalnessMap=b.mm}if(a!==!!m.roughnessMap)m.needsUpdate=true}
-export const MAXI={sn:1,rf:2,gm:PNEUS.length-1,ch:1,pc:16777216,pf:5,c:10,r:4,v:4,n:5,h:2,p:1,b:1,s:3,a:1,d:4,o:1,m:2,x:2,...Object.fromEntries([...KIT,...REGLES].map(([k,,v])=>[k,v?v.length-1:10]))};
+export const MAXI={pv:262143,ce:9,sn:1,rf:2,gm:PNEUS.length-1,ch:1,pc:16777216,pf:5,c:10,r:4,v:4,n:5,h:2,p:1,b:1,s:3,a:1,d:4,o:1,m:2,x:2,...Object.fromEntries([...KIT,...REGLES].map(([k,,v])=>[k,v?v.length-1:10]))};
 export function nettoyer(o){const r={};if(o&&typeof o==='object')for(const cle of Object.keys(o)){if(!VEHICULES.has(cle)||!o[cle])continue;const c={};for(const k in MAXI){const v=o[cle][k];if(Number.isInteger(v)&&v>0&&v<=MAXI[k])c[k]=v}r[cle]=c}return r}
 export function poserReglages(o){for(const k in reglages)delete reglages[k];Object.assign(reglages,nettoyer(o))}
 
@@ -142,7 +142,7 @@ export function declarer({A,defs,cats}){
  {const d=defs.quad;if(d){const f=d.fab;d.fab=(p,t)=>{f(p,t);p.userData.habiller=()=>neon(p,1.1,1.8,reglages.quad?.n||0);p.userData.habiller()}}}
  for(const cle in ENGINS){const{emo,nom}=ENGINS[cle],fab=p=>engin(p,cle,{reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,neon});if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🚚 Garage',cle,emo,nom,fab)}
  for(const ch of CHARS)A('dehors','🚚 Garage',ch[0],ch[1],ch[2],p=>fabriquer(p,ch,()=>p.userData.fixe||reglages[ch[0]],{COULEURS,VITRES,neon,finir}));
- for(const [cle,caisse,emo,nom,long] of LISTE){const fab=p=>NEUFS[cle]?carrosse(p,cle,{reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,mags:MAGS,vitres:VITRES,mesurer,accessoires,neon,ajouts}):construire(p,cle,caisse,long);
+ for(const [cle,caisse,emo,nom,long] of LISTE){const fab=p=>NEUFS[cle]?carrosse(p,cle,{pieces:()=>p.userData.fixe?p.userData.fixeP||{}:piecesDe(cle),reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,mags:MAGS,vitres:VITRES,mesurer,accessoires,neon,ajouts}):construire(p,cle,caisse,long);
   if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🚚 Garage',cle,emo,nom,fab)}}
 
 /* chaque char a son tempérament, en balade (les courses ont leurs propres réglages) : a = accélération, v = pointe, d = tenue dans les courbes, b = freins, r = roulis */

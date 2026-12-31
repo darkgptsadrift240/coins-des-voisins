@@ -1,6 +1,6 @@
 /* L'heure qu'il est dehors, l'hiver : jour, soir ou nuit. La nuit : étoiles, lune, aurore boréale, fenêtres allumées pis ronds de lumière sous les lampadaires. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612311258';
+import {SAISON} from './terrain.js?v=2612311358';
 const CLE='chezmoi_heure',NOMS={vraie:'🕐 La vraie heure',jour:'☀️ Jour',soir:'🌇 Soir',nuit:'🌙 Nuit'};
 const M={soir:{h:'#2b3a66',b:'#f2a06c',br:'#8f8fa8',sol:['#ffb98c',1.45],hemi:['#aebad8','#6a6a74',1.35],et:.25,au:0,lune:[-.8,.10,.55,'#ffb27a',1.2],n:.62},nuit:{h:'#040814',b:'#142240',br:'#0f1830',sol:['#a8c0ff',.95],hemi:['#6f86bd','#2b3040',1.05],et:1,au:1,lune:[.42,.50,.72,'#e6edff',1],n:1}};
 export function heureHiver({scene,dire,petit}){let choix='jour',dome=null,actif=null,J=null,T=0,la=false,tV=0;try{const c=localStorage.getItem(CLE);if(NOMS[c])choix=c}catch(e){}
@@ -19,7 +19,7 @@ float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9990,.9994,l)*1.5+pow(max(0.,l),
   const m=moment();actif=m;if(m==='jour'){if(dome)dome.visible=false;scene.background=J.bg;scene.environment=J.env;scene.fog.color.copy(J.fog);soleil.color.copy(J.sc);soleil.intensity=J.si;hemi.color.copy(J.hc);hemi.groundColor.copy(J.hg);hemi.intensity=J.hi}
   else{if(!dome)voute();const o=M[m],u=dome.material.uniforms;u.h.value.set(o.h);u.b.value.set(o.b);u.et.value=o.et;u.au.value=o.au;u.ld.value.set(o.lune[0],o.lune[1],o.lune[2]);u.lc.value.set(o.lune[3]).multiplyScalar(o.lune[4]);dome.visible=true;scene.background=null;scene.environment=null;scene.fog.color.set(o.br);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1]*(SAISON.value>.5&&m==='nuit'?2.3:1);hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);/* sans la neige pour renvoyer la lumière, la nuit est plus noire : on en remet un peu */hemi.intensity=o.hemi[2]*(SAISON.value>.5?m==='nuit'?2.8:1.7:1)}
   soleil.userData.i0=soleil.intensity;for(const f of abonnes)f(m==='jour'?0:M[m].n,m)}
- return{NOMS,nom:()=>NOMS[choix],moment,get choix(){return choix},abonner(f){abonnes.push(f);if(actif&&actif!=='jour')f(M[actif].n,actif)},
+ return{NOMS,nom:()=>NOMS[choix],moment,/* fait nuit pis le ciel est là */get voit(){return!!dome?.visible&&actif==='nuit'},/* les vraies étoiles prennent la place : celles-là s’effacent, la lune inventée aussi */vrai(v){if(!dome)return;if(v){dome.material.uniforms.et.value=.22;dome.material.uniforms.au.value=.55;dome.material.uniforms.lc.value.setScalar(0)}else if(la)appliquer()},get choix(){return choix},abonner(f){abonnes.push(f);if(actif&&actif!=='jour')f(M[actif].n,actif)},
   suivant(){const L=Object.keys(NOMS);this.choisir(L[(L.indexOf(choix)+1)%L.length]);return NOMS[choix]},
   /* prete : juste pour la visite, on garde rien */choisir(c,prete){if(!NOMS[c])return;choix=c;if(!prete)try{localStorage.setItem(CLE,c)}catch(e){}if(la)appliquer()},
   /* ici = on est dans une place d'hiver (la cour, la rue, le lac gelé, le village) */

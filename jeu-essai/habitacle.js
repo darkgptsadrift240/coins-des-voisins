@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {couper,parMorceaux} from './portes.js?v=2612311258';
-import {cockpit,VOLANT,fondGlace} from './cockpit.js?v=2612311258';
-import {cadrans,STYLE} from './cadrans.js?v=2612311258';
+import {couper,parMorceaux} from './portes.js?v=2612311358';
+import {cockpit,VOLANT,fondGlace} from './cockpit.js?v=2612311358';
+import {cadrans,STYLE} from './cadrans.js?v=2612311358';
 /* un seul jeu de cadrans : celui du char où on est assis */let KA=null;export const compteurs=()=>KA||(KA=cadrans());
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* v : la vitre du char d’origine ; r : centre du volant ; p : son angle ; c : où va le cadran [y, z, largeur] */
@@ -44,7 +44,7 @@ export function monter(parent,boite,sorte,{couleur=()=>0,montrer=()=>{},cacher=(
  const sansPanneaux=()=>{for(const q of panneaux||[]){q.removeFromParent();q.geometry.dispose()}panneaux=null};
  let panneaux=null,lignes=null,pivots=null;
  function teindre(){const c=TISSUS[couleur()||0];uT.tk.value=c?1:0;if(c)uT.tis.value.set(c)}
- const H={G,get niveau(){return niv},get vu(){return!!G.parent},dedans:false,teindre,
+ const H={G,forme,get niveau(){return niv},get vu(){return!!G.parent},dedans:false,teindre,
   voir(n){return mettre(n).catch(()=>{})},/* la vraie garniture part avec la porte, pis le trou est libre : L = lignes du char, piv = [porte de gauche, porte de droite], dans le repère de la caisse */portes(L,piv){lignes=L;if(piv)pivots=piv;if(niv===null||panneaux||!pivots?.length)return;const s=G.children[0];if(!s)return;panneaux=[];/* à jour jusqu’en haut : sinon l’intérieur se découpe à côté du char */G.updateWorldMatrix(true,true);const inv=G.matrixWorld.clone().invert(),zl=z=>(z-G.position.z)/G.scale.z,yl=y=>(y-G.position.y)/G.scale.y,/* le bas de la garniture arrête un peu plus haut que la porte ; en arrière, la boiserie du poteau reste au char */z0=Math.max(zl(L.z[0]+.02),-.53),z1=zl(L.z[1]-.01),y0=yl(L.y[0]+.045),y1=yl(L.y[1]+.05),bord=[0,0];
    /* XG : juste en dehors du banc ; un morceau qui touche pas à cette ligne-là pis qui se rend au bord, c’est la garniture (ou sa poignée, sa manivelle). Les bouches d’air du tableau de bord restent */const XG=sorte==='m'?.53:.50,X0=sorte==='m'?.595:.53,garni=b=>b[0]>X0&&b[1]>.615&&!(sorte==='m'&&b[4]>.26&&b[2]>.69&&b[5]-b[4]<.09)/* une garniture soudée au plancher (les cabines hautes) : on la tranche au ras du banc */,soude=b=>sorte!=='m'&&b[0]<=X0&&b[1]>.635&&b[4]<.30;
    const M=[];s.traverse(o=>{if(o.isMesh&&o.name!=='volant'&&o.parent?.name!=='volant'&&!/Seatbelt/.test(o.material.name))M.push(o)});for(const o of M){const m=inv.clone().multiply(o.matrixWorld);let g=o.geometry.clone();for(const n of['position','normal','uv']){const a=g.attributes[n];if(a&&(a.isInterleavedBufferAttribute||a.normalized||!(a.array instanceof Float32Array))){const k=a.itemSize,f=new Float32Array(a.count*k);for(let i=0;i<a.count;i++){f[i*k]=a.getX(i);f[i*k+1]=a.getY(i);if(k>2)f[i*k+2]=a.getZ(i)}g.setAttribute(n,new THREE.BufferAttribute(f,k))}}g.applyMatrix4(m);let touche=false;

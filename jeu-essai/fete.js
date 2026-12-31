@@ -1,10 +1,10 @@
 /* La fête au bord de l’eau : les noms au-dessus des têtes, jaser avec le monde, l’expo d’autos pis le gros show de DJ. */
-import {BANQUE} from './banque.js?v=2612311258';
+import {BANQUE} from './banque.js?v=2612311358';
 import * as THREE from 'three';
-import {STYLES as GENRES} from './styles.js?v=2612311258';
-import {show as leShow} from './show.js?v=2612311258';
-import {scenePsy,ECRAN} from './scene.js?v=2612311258';
-import {decors,DECORS} from './decors.js?v=2612311258';
+import {STYLES as GENRES} from './styles.js?v=2612311358';
+import {show as leShow} from './show.js?v=2612311358';
+import {scenePsy,ECRAN} from './scene.js?v=2612311358';
+import {decors,DECORS} from './decors.js?v=2612311358';
 const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* des surnoms inventés, dans l’ordre des places */
 const NOMS=['DJ Sirop','Miss Pétard','Ti-Loup','Cocotte','Gros Bras','Frisette','Ti-Coune','Zaza','Bobby Boucane','La Grande Lou','Monsieur Gazon','Mémé Disco','Le Cousin'];
