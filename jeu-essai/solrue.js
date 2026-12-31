@@ -1,8 +1,8 @@
 /* Le sol de ta rue : le tracé vient d’une seule grande image (14 cm du point) ; de proche, on y met du vrai asphalte pis de la vraie neige. */
 import * as THREE from 'three';
-import {bruit,SAISON} from './terrain.js?v=2612310517';
-import {uMeteo} from './meteo.js?v=2612310517';
-import {RONDS,REFLET} from './sol.js?v=2612310517';
+import {bruit,SAISON} from './terrain.js?v=2612310705';
+import {uMeteo} from './meteo.js?v=2612310705';
+import {RONDS,REFLET} from './sol.js?v=2612310705';
 const T=280;let tA=null,tN=null;
 const tex=u=>{const t=new THREE.TextureLoader().load(u);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
 export function preciser(m){tA=tA||tex('m/sol/asphalte.jpg');tN=tN||tex('m/sol/neige.jpg');m.name='sol-rue';m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uAs:{value:tA},uNe:{value:tN},uBr:{value:bruit()}});

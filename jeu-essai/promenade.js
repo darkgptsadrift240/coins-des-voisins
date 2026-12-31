@@ -1,7 +1,7 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Vrais sons enregistrés (vraissons.js) ; fabriqués ici tant qu’ils sont pas arrivés. */
-import {vrais} from './vraissons.js?v=2612310517';
-import {boiteDe,siegeDe} from './carrosses.js?v=2612310517';
-import {sonsDeChar} from './sons.js?v=2612310517';
+import {vrais} from './vraissons.js?v=2612310705';
+import {boiteDe,siegeDe} from './carrosses.js?v=2612310705';
+import {sonsDeChar} from './sons.js?v=2612310705';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;

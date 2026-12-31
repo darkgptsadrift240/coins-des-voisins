@@ -1,8 +1,8 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612310517';
-import {croise} from './croise.js?v=2612310517';
+import {OX} from './quartier.js?v=2612310705';
+import {croise} from './croise.js?v=2612310705';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -135,7 +135,8 @@ function cacher(){if(!joint||!gens.size)return;dernier='';diffuser({t:'p',x:0,z:
 /* ---------- ce qu'on voit dans le jeu ---------- */
 function etiquette(txt,{h=.34,fond='#0f1726e6',coul='#fff'}={}){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 40px system-ui,sans-serif';const w=Math.ceil(x.measureText(txt).width)+44;c.width=w;c.height=64;
   x.font='bold 40px system-ui,sans-serif';x.fillStyle=fond;x.beginPath();x.roundRect(0,0,w,64,28);x.fill();x.fillStyle=coul;x.textBaseline='middle';x.fillText(txt,22,34);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(h*w/64,h,1);return s}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(h*w/64,h,1);
+  /* le nom reste lisible de loin, pis y bouche pas l’écran de proche */if(h<.5)s.onBeforeRender=(r,sc,C)=>{if(!C.isPerspectiveCamera)return;const e=s.matrixWorld.elements,q=C.matrixWorld.elements,H=2*Math.hypot(e[12]-q[12],e[13]-q[13],e[14]-q[14])*Math.tan(C.fov*Math.PI/360),g=Math.max(.02,Math.min(Math.max(h,.015*Math.min(H,110)),.05*H,.4*H*C.aspect*64/w));s.scale.set(g*w/64,g,1)};return s}
 const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,226,150,1)');g.addColorStop(.35,'rgba(255,186,80,.75)');g.addColorStop(1,'rgba(255,160,40,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 const lumieres=new THREE.Group();scene.add(lumieres);
 /* les maisons des voisins en ligne s'allument, avec leur prénom */
@@ -164,9 +165,10 @@ function maj(dt,s){if(!moi)return;
     const dx=tx-g.au.x,dz=tz-g.au.z,d=Math.hypot(dx,dz),f=Math.min(1,dt*(g.pos.dir?9:W?4:6));g.au.x+=dx*f;g.au.z+=dz*f;
     let dc=g.pos.c+(W?W[2]*Math.min(ag,.7):0)-(g.cap??g.pos.c);dc=Math.atan2(Math.sin(dc),Math.cos(dc));g.cap=(g.cap??g.pos.c)+dc*f;
     const y=g.au.x<-400&&rue.pret()?rue.hauteur(g.au.x,g.au.z)-rue.sol():k.surLeBord?.(g.au.x)?k.hBord(g.au.x,g.au.z,!!g.kay)+(g.kay?Math.sin(s*1.6+g.au.x)*.018:0):g.pt?k.hPont?.(g.au.x,g.au.z)||0:(g.yn=(g.yn||0)+((k.hNeige?.(g.au.x,g.au.z,!!g.auto)||0)-(g.yn||0))*Math.min(1,dt*9)),sc=g.pos.d?k.sceneDedans:scene;
-    if(g.auto){if(g.auto.obj.parent!==sc)sc.add(g.auto.obj);g.auto.obj.position.set(g.au.x,y,g.au.z);g.auto.obj.rotation.y=g.cap}
+    if(g.auto){if(g.auto.obj.parent!==sc)sc.add(g.auto.obj);g.auto.obj.position.set(g.au.x,y,g.au.z);g.auto.obj.rotation.y=g.cap;/* ses roues marquent le sol, quand il est pas loin */k.traces?.(g.id,g.auto.obj,dt)}
     if(g.perso){const o=g.perso.obj;if(o.parent!==sc)sc.add(o);o.visible=!g.auto;o.position.set(g.au.x,y,g.au.z);o.rotation.y=g.cap;if(g.kay){if(g.kay.parent!==sc)sc.add(g.kay);const q=Math.sin(g.cap),w=Math.cos(g.cap);g.kay.position.set(g.au.x+q*.32,y+.335,g.au.z+w*.32);g.kay.rotation.y=g.cap;(g.perso.assis?g.perso.assis(s):g.perso.anime(s,false))}else if(o.visible){if(g.pos.da&&d<.12&&g.perso.danse){g.dansait=true;g.perso.danse(s,g.pos.da)}else{if(g.dansait){g.dansait=false;g.perso.debout?.()}g.perso.anime(s,d>.08)}}}
     {const n=g.pos.po?.n||'';if(n!==(g.poN||'')){g.poN=n;g.poS?.removeFromParent();g.poS=n?etiquette('♪ '+n,{h:.2,fond:'#7a1f5ae6'}):null}if(g.poS){if(g.poS.parent!==sc)sc.add(g.poS);g.poS.visible=!g.auto;g.poS.position.set(g.au.x,y+1.93,g.au.z)}}
+    if(g.auto||g.perso?.monte_)k.animeAuto?.(g,dt,s);
     if(g.nomS){if(g.nomS.parent!==sc)sc.add(g.nomS);g.nomS.visible=true;g.nomS.position.set(g.au.x,y+(g.auto?2.5:2.15),g.au.z)}}
   croise_.maj(dt);porte()}
 

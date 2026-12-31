@@ -1,7 +1,7 @@
 /* « Ma gang » : une place de conversation à six, directement dans le jeu. Téléphone ou ordi, avec ou sans micro.
    Y’a pas de boss : n’importe qui de la gang peut inviter. Ceux de la gang se branchent direct d’un appareil à l’autre (lien.js) : leur char bouge mieux, pis ça coûte rien.
    Bloquer quelqu’un, ça regarde juste toi : il peut rester dans la gang avec les autres, mais vous vous entendez pas. On lui dit pas. */
-import {liens} from './lien.js?v=2612310517';
+import {liens} from './lien.js?v=2612310705';
 const MAX=6,CLE='chezmoi_gang',SOUV='chezmoi_gang_la',T=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n),code_=c=>/^[a-z0-9]{6,10}$/.test(c||'');
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 export const appareil=()=>matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'📱':'💻';
@@ -39,7 +39,7 @@ export function gang(k){/* k : reseau(), voix(), dire, toc(), lieu(info), nomCha
   if(m.t==='g-bye'){if(G&&m.c===G.code)enlever(id,'a lâché la gang')}}
  /* ---------- ce qui arrive en direct ---------- */
  function direct(id,m){if(!G?.m.has(id))return;const x=G.m.get(id);if(m.q==='p'){net()?.recuDirect?.(id,m.m);return}if(m.q==='a'){if(m.o&&typeof m.o==='object')net()?.recuDirect?.(id,m.o);return}
-  if(m.q==='i'){x.ap=m.ap==='📱'?'📱':'💻';x.mic=m.mic?1:0;dessiner();return}if(m.q==='m'){if(bloque(id))return;ligne(nomDe(id),T(m.x,160))}}
+  if(m.q==='x'){/* une affaire du jeu : une ancre plantée, un câble accroché */if(!bloque(id)&&m.o&&typeof m.o==='object')k.jeu?.(id,m.o);return}if(m.q==='i'){x.ap=m.ap==='📱'?'📱':'💻';x.mic=m.mic?1:0;dessiner();return}if(m.q==='m'){if(bloque(id))return;ligne(nomDe(id),T(m.x,160))}}
  const dit=x=>{x=T(x,160);if(!x||!G)return;for(const i of autres())if(!bloque(i))L.envoyer(i,{q:'m',x});ligne('Toi',x)};
  function ligne(n,x){if(!x)return;log.push([n,x]);if(log.length>40)log.shift();if(pan.hidden)dire('💬 '+n+' : '+x,5000);dessiner()}
  /* mon micro, mon appareil : les autres le savent */let derI='',tI=0;const moiInfo=()=>{const mic=k.voix()?.micOuvert?1:0,s=mic+AP+(G?[...L.ids()].filter(i=>L.etat(i)?.etat==='direct').join():''),n=performance.now();if(!G||s===derI&&n-tI<15000)return;derI=s;tI=n;for(const i of autres())L.envoyer(i,{q:'i',ap:AP,mic})};
@@ -81,6 +81,6 @@ export function gang(k){/* k : reseau(), voix(), dire, toc(), lieu(info), nomCha
   el('small',b,{textContent:'Bloquer : vous vous entendez pus, pis il peut pus t’inviter ni cogner chez toi. Il le sait pas.',css:'margin-top:9px'});ca.hidden=false}
  const ouvrir=()=>{pan.hidden=false;dessiner()};
  return{ouvrir,fermer:()=>{pan.hidden=true},recu,fiche,inviter,demander,quitter,bloquer,bloque,muet:estMuet,rendreMuet,accepter,dit,MAX,get invitations(){return inv},get demandes(){return dem},
-  /* pour voisins.js */taille:()=>G&&G.m.size>1?G.m.size:0,la:()=>dessiner(),directs:()=>G?L.ids().filter(i=>L.etat(i)?.etat==='direct'):[],envoyer:(id,o,vite)=>L.envoyer(id,o,vite),direct:(id,o)=>{if(!G?.m.has(id)||L.etat(id)?.etat!=='direct')return false;L.envoyer(id,{q:'a',o});return true},
+  /* pour voisins.js */taille:()=>G&&G.m.size>1?G.m.size:0,la:()=>dessiner(),directs:()=>G?L.ids().filter(i=>L.etat(i)?.etat==='direct'):[],envoyer:(id,o,vite)=>L.envoyer(id,o,vite),/* à toute la gang */affaire:(o,seul=null)=>{if(!G)return;for(const i of autres())if((!seul||i===seul)&&!bloque(i))L.envoyer(i,{q:'x',o})},direct:(id,o)=>{if(!G?.m.has(id)||L.etat(id)?.etat!=='direct')return false;L.envoyer(id,{q:'a',o});return true},
   /* pour voix.js */ids:autres,infos:id=>{const m=G?.m.get(id);if(!m)return null;const i=net()?.monInfo?.(id);return{nom:nomDe(id),ap:m.ap||'🎧',mic:!!m.mic,la:la(id)||L.etat(id)?.etat==='direct',meme:!!i?.vu&&k.memeCoin(i)}},
   liens:L,etat:()=>({code:G?.code||null,m:G?[...G.m].map(([id,m])=>({id,nom:nomDe(id),ap:m.ap,mic:m.mic,lien:L.etat(id)?.etat||'',ping:L.etat(id)?.ping??null})):[],inv:inv.map(i=>i.de),dem:dem.map(i=>i.id),attend:attend?.id||null,log:log.slice(-5),bloques:Object.keys(P.bloques),retour:!!retour})}}

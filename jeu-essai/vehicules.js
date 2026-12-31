@@ -1,10 +1,10 @@
 /* Les vrais véhicules du village : autos, camions de compagnie, police, ambulance, autobus, vidanges, pompiers…
    Modèles libres (voir CREDITS.txt), une seule image par véhicule : six ou sept dessins, pas plus. Chargés seulement quand on en a besoin. */
-import {lustrer} from './lustre.js?v=2612310517';
+import {lustrer} from './lustre.js?v=2612310705';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {charger as chargerTrail} from './trail.js?v=2612310517';
-import {dansVehicule} from './bonshommes.js?v=2612310517';
+import {charger as chargerTrail} from './trail.js?v=2612310705';
+import {dansVehicule} from './bonshommes.js?v=2612310705';
 const pris=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const PEINTURES=['#e9ebee','#aeb4bb','#2a2d33','#8e1b1f','#1f3f73','#365b46','#6d7379','#7a5a3a','#b8b19d','#14161a','#51657c','#a8461f'];
 export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale','berline','leve','pickup'];
@@ -12,7 +12,9 @@ export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale'
 const R='#ff2418',B='#2f6bff',J='#ffae1c',W='#fff6e0';
 export const FEUX={pompier:[[R,.62,3.12,3.3,0],[W,.25,3.12,3.3,.5],[R,1.0,2.55,-4.45,.25],[R,.75,1.35,4.55,.5]],echelle:[[R,.75,3.02,5.3,0],[W,.3,3.02,5.35,.5],[R,.95,1.35,6.5,.5],[R,1.1,2.3,-6.4,.25]],ambulance:[[R,.62,2.58,1.35,0],[W,.2,2.58,1.4,.5],[R,.9,2.35,-2.75,.25]],police:[[R,.55,1.60,.28,0],[B,.2,1.60,.28,.5]],service:[[J,.42,2.22,.75,0]],remorque:[[J,.45,2.72,2.55,0]],voirie:[[J,-.62,3.42,1.35,0]],vidanges:[[J,.5,2.72,3.9,0]],autobus:[[R,1.05,3.05,3.35,0],[R,1.05,3.0,-5.0,0]]};
 let lueur=null;function rond(){if(lueur)return lueur;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,1,32,32,31);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.22,'rgba(255,255,255,.75)');g.addColorStop(.55,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return lueur=new THREE.CanvasTexture(c)}
-export const halo=(coul,t)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rond(),color:coul,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,fog:false}));s.scale.setScalar(t);return s};
+/* on aveugle personne : la lueur d’un phare prend jamais plus qu’un p’tit bout de l’écran, pis de proche elle baisse, comme quand on met les basses en croisant quelqu’un */
+const basses=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vBa;').replace('vec2 alignedPosition','float dB=max(.1,-mvPosition.z);scale*=min(1.,.115*dB/projectionMatrix[1][1]/max(scale.y,1e-4));vBa=mix(.42,1.,smoothstep(7.,42.,dB));\n\tvec2 alignedPosition');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vBa;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vBa;')};m.customProgramCacheKey=()=>'basses'};
+export const halo=(coul,t)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rond(),color:coul,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,fog:false}));basses(s.material);s.scale.setScalar(t);return s};
 function redresser(r){const P=[],v=V(),L=[];r.o.updateMatrixWorld(true);r.o.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,I=[];for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).sub(r.c);I.push(v.x,v.y,v.z);P.push([v.x,v.z])}L.push([o,I])});
  const large=a=>{const c=Math.cos(a),s=Math.sin(a);let m=1e9,M_=-1e9;for(const[x,z]of P){const q=x*c+z*s;if(q<m)m=q;if(q>M_)M_=q}return M_-m};let b=0,l=large(0);for(let a=-.8;a<=.8;a+=.02){const q=large(a);if(q<l-1e-4){l=q;b=a}}for(let p=.01;p>.0005;p/=2)for(const d of[p,-p]){const q=large(b+d);if(q<l){l=q;b+=d}}
  r.large=l;if(Math.abs(b)<.02)return;/* on cuit la rotation dans la forme */const R_=new THREE.Matrix4().makeRotationY(b),T=new THREE.Matrix4().makeTranslation(r.c.x,r.c.y,r.c.z).multiply(R_).multiply(new THREE.Matrix4().makeTranslation(-r.c.x,-r.c.y,-r.c.z));for(const[o]of L){const inv=o.matrixWorld.clone().invert();o.geometry=enFlot(o.geometry).applyMatrix4(inv.multiply(T).multiply(o.matrixWorld))}
