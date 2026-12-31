@@ -1,8 +1,8 @@
 /* Les arbres du village, à partir de vraies photos de branches pis d’écorces (ez-tree, licence MIT).
    De proche : du vrai 3D, feuille par feuille. De loin : une image par arbre, prise sous 12 angles, éclairée selon le soleil. */
 import * as THREE from 'three';
-import {deuxFaces,opaque_,efface} from './conifere.js?v=2612311447';
-import {relU} from './relief.js?v=2612311447';
+import {deuxFaces,opaque_,efface} from './conifere.js?v=2612311551';
+import {relU} from './relief.js?v=2612311551';
 const M='m/arbres/',TL=new THREE.TextureLoader();
 export const uArbre={uVers:{value:new THREE.Vector3(-.58,.58,.58)},uVent:{value:0}};
 const tex=async(f,srgb=true,rep=false)=>{const t=await TL.loadAsync(M+f);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};

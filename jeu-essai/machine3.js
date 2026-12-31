@@ -40,7 +40,12 @@ export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit
   const hh=m.H,l=m.L*2,b=m.l*2;I[0]=(hh*hh+l*l)/12*1.05;I[1]=(b*b+l*l)/12*1.10;I[2]=(b*b+hh*hh)/12*1.15;
   /* les coins de la carrosserie : le ventre, les pare-chocs, le guidon ou le toit */const by=st==='neige'?.16:Math.min(...W.map(o=>o.r))*.86,hy=m.H*.93,hl=S.pil[0]>.05?m.l*.62:m.l*.80;
   PTS=[[0,by,za*.72],[0,by,zr*.72],[b*.20,by,0],[-b*.20,by,0],[0,by*1.35,m.L*.96],[0,by*1.35,-m.L*.96],[hl,hy*.92,m.L*.18],[-hl,hy*.92,m.L*.18],[0,hy,-m.L*.15],[hl,hy*.62,-m.L*.70],[-hl,hy*.62,-m.L*.70],[hl*1.05,hy*.55,m.L*.70],[-hl*1.05,hy*.55,m.L*.70]].map(a=>({l:a,n:0}));
-  return this_}
+  B0={M,cg:[...cg],I:[...I],W:W.map(o=>({part:o.part,k:o.k,d1:o.d1,d2:o.d2,pr:o.pr}))};leger=1;return this_}
+ /* du stock attaché dessus : le truck est plus pesant, son centre monte pis recule. La suspension reste la même, ça fait qu’elle s’écrase pour vrai ; les pneus calent plus ; pis dans le croche, ça verse plus vite.
+    kg, y : la hauteur du stock, z : où il est sur la longueur. kg = 0 : déchargé */
+ let B0=null,leger=1,sec=0,secM=0;function lester(kg=0,y=1.6,z=0){if(!B0||S===SORTES.neige)return;const M1=B0.M+kg,f=B0.M/M1,c1=(B0.cg[1]*B0.M+y*kg)/M1,c2=(B0.cg[2]*B0.M+z*kg)/M1,dy=c1-cg[1],dz=c2-cg[2];matrice();for(let i=0;i<3;i++)p[i]+=R[i*3+1]*dy+R[i*3+2]*dz;cg[1]=c1;cg[2]=c2;M=M1;leger=f;
+  const av=W.filter(o=>o.av),ar=W.filter(o=>!o.av),zr=ar.reduce((s,o)=>s+o.z,0)/ar.length,fa=bo((c2-zr)/L,.22,.80),q=(a,b)=>a*a+b*b;W.forEach((o,i)=>{const b=B0.W[i];o.part=o.av?fa/av.length:(1-fa)/ar.length;o.N0=o.part*G0;o.k=b.k*f;o.d1=b.d1*f;o.d2=b.d2*f;o.pr=b.pr*(o.part/b.part)*(M1/B0.M)});
+  I[0]=f*(B0.I[0]+q(c1-B0.cg[1],c2-B0.cg[2]))+(1-f)*(q(y-c1,z-c2)+.10);I[1]=f*(B0.I[1]+q(c2-B0.cg[2],0))+(1-f)*(q(z-c2,0)+.14);I[2]=f*(B0.I[2]+q(c1-B0.cg[1],0))+(1-f)*(q(y-c1,0)+.10)}
  /* déposer la machine sur le sol, à l’arrêt ou lancée */
  function poser(x,z,cap,v0=0){const s=Math.sin(cap),c=Math.cos(cap),h=(a,b)=>k.haut(x+a*c+b*s,z-a*s+b*c),za=L*.5,xa=B*.5,av=(h(xa,za)+h(-xa,za))/2,ar=(h(xa,-za)+h(-xa,-za))/2,ga=(h(xa,za)+h(xa,-za))/2,dr=(h(-xa,za)+h(-xa,-za))/2,t=-Math.atan2(av-ar,L),r=Math.atan2(ga-dr,B);
   /* cap, puis tangage, puis roulis */const e=(ax,a)=>{const s=Math.sin(a/2);return[ax===0?s:0,ax===1?s:0,ax===2?s:0,Math.cos(a/2)]},m=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],Q=m(m(e(1,cap),e(0,t)),e(2,r));q[0]=Q[0];q[1]=Q[1];q[2]=Q[2];q[3]=Q[3];norme();matrice();
@@ -82,6 +87,7 @@ export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit
   /* ce qui tire de l’extérieur : le câble du winch, une remorque */for(const tr_ of[c.tire,c.tire2])if(tr_){const[tx,ty,tz,lz2]=tr_,kx=Fx0*(lz2-cg[2])-Ux*(cg[1]-.45),ky=Fy0*(lz2-cg[2])-Uy*(cg[1]-.45),kz=Fz0*(lz2-cg[2])-Uz*(cg[1]-.45);F[0]+=tx;F[1]+=ty;F[2]+=tz;T[0]+=ky*tz-kz*ty;T[1]+=kz*tx-kx*tz;T[2]+=kx*ty-ky*tx}
   if(c.T){T[0]+=c.T[0];T[1]+=c.T[1];T[2]+=c.T[2]}
   fx+=(sx_-fx)*Math.min(1,h*9);fy+=(sy_-fy)*Math.min(1,h*9);patine+=(pat-patine)*Math.min(1,h*12);creux+=(cre-creux)*Math.min(1,h*8);eau+=(ea-eau)*Math.min(1,h*8);
+  /* ce que la caisse vient de prendre (un quarantième de seconde de mémoire) : pareil à 30 ou à 120 images par seconde. C’est ça qui brise le stock */sec+=(H(F[0],F[1],F[2])-sec)*Math.min(1,h*42);if(sec>secM)secM=sec;
   /* on avance */for(let i=0;i<3;i++){v[i]+=F[i]*h}
   {/* la rotation, dans le repère du char */const a=Lx*T[0]+Ly*T[1]+Lz*T[2],b=Ux*T[0]+Uy*T[1]+Uz*T[2],c2=Fx0*T[0]+Fy0*T[1]+Fz0*T[2];let wa=Lx*w[0]+Ly*w[1]+Lz*w[2],wb=Ux*w[0]+Uy*w[1]+Uz*w[2],wc=Fx0*w[0]+Fy0*w[1]+Fz0*w[2];const g0=(I[2]-I[1])*wb*wc,g1=(I[0]-I[2])*wa*wc,g2=(I[1]-I[0])*wa*wb;wa+=h*(a-g0)/I[0];wb+=h*(b-g1)/I[1];wc+=h*(c2-g2)/I[2];/* l’air pis les frottements */const am=1-h*(n?.35:.55);wa=bo(wa*am,-9,9);wb=bo(wb*am,-9,9);wc=bo(wc*am,-9,9);w[0]=Lx*wa+Ux*wb+Fx0*wc;w[1]=Ly*wa+Uy*wb+Fy0*wc;w[2]=Lz*wa+Uz*wb+Fz0*wc}
   for(let i=0;i<3;i++)p[i]+=v[i]*h;
@@ -108,7 +114,7 @@ export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit
     /* pas plus de virage que demandé ; pis si le derrière passe en avant, le chauffeur le rattrape */if(a>0&&Vf>2){const droit=Math.abs(c.dir)<.05,lm=droit?.02+(1-a)*.10:Math.min(Math.abs(Vf/L*Math.tan(Math.abs(c.dir)*S.bra)),G0*muA/Math.max(2.5,av)*1.15)+.12+(1-a)*.45;let t=0;if(Math.abs(yaw)>lm)t=(Math.sign(yaw)*lm-yaw)*(droit?11:8)*a*(c.main?.25:1);
       const be=Math.atan2(Vl,Vf),bm=.20+.42*(1-a)+(c.main?.55:0);if(Math.abs(be)>bm)t+=(be-Math.sign(be)*bm)*26*(.35+a)-yaw*3.2*a;t*=I[1];TA[0]+=U[0]*t;TA[1]+=U[1]*t;TA[2]+=U[2]*t}}
    else if(contacts===0){/* dans les airs : le gaz lève le nez, le frein le baisse, comme pour vrai ; pis ça se remet à plat tranquillement */const vv=H(v[0],v[1],v[2])||1,vise=bo(v[1]/vv,-.5,.35),t=I[0]*((c.gaz?-1.5*c.gaz:0)+(c.frein?1.9:0)-wp*1.1+(Fw[1]-vise)*3.2*a*(c.gaz||c.frein?.35:1)),t2=I[2]*(-wr*1.4-Lf[1]*5*a);TA[0]+=Lf[0]*t+Fw[0]*t2;TA[1]+=Lf[1]*t+Fw[1]*t2;TA[2]+=Lf[2]*t+Fw[2]*t2}}
-  CC.mu=c.mu;CC.D=c.D;CC.mi=(c.mi||.055);CC.press=c.mou?.70:1;CC.gon=c.mou?1:0;CC.tas=c.tas||0;CC.tire=c.tire||null;CC.tire2=c.tire2||null;CC.T=TA;choc=0;chocMax=0;
+  CC.mu=c.mu;CC.D=c.D;CC.mi=(c.mi||.055);CC.press=c.mou?.70:1;CC.gon=c.mou?1:0;CC.tas=c.tas||0;CC.tire=c.tire||null;CC.tire2=c.tire2||null;CC.T=TA;choc=0;chocMax=0;secM=0;
   const y0=v[1];
   for(let i=0;i<n;i++){pas(h,CC);
    /* les différentiels. Essieu barré : les deux roues virent ensemble. Pas barré : chacune son tour, mais la moyenne suit la boîte de transfert */const bAr=S.ar||c.bar||W[nW-1].chenille,bAv=c.bar&&c.trac==='4'&&!S.ar;const g=(f,b)=>{const L_=W.filter(o=>f(o)&&!o.mo);if(L_.length<2)return;if(b){let m=0;for(const o of L_)m+=o.u;m/=L_.length;for(const o of L_)o.u=m}};
@@ -126,11 +132,11 @@ export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit
  /* virer sur place, autour de la verticale */function tourne(d_){const s=Math.sin(d_/2),c=Math.cos(d_/2),[a,b,d,e]=q;q[0]=c*a+s*d;q[1]=c*b+s*e;q[2]=c*d-s*a;q[3]=c*e-s*b;norme()}
  const ARR=o=>!o.av,AVA=o=>o.av;let sx0=0,sz0=0,scap=0;
  /* le cap : tiré du nez, ou du dessous quand le nez pointe au ciel */function cap(){return Math.abs(R[5])<.94?Math.atan2(R[2],R[8]):Math.atan2(-Math.sign(R[5])*R[1],-Math.sign(R[5])*R[7])}
- const this_={monter,poser,avancer,get cle(){return cle},get roues(){return W},get p(){return p},get v(){return v},get w(){return w},get q(){return q},get R(){return R},get L(){return L},
+ const this_={monter,lester,get leger(){return leger},poser,avancer,get cle(){return cle},get roues(){return W},get p(){return p},get v(){return v},get w(){return w},get q(){return q},get R(){return R},get L(){return L},
   /* où est le dessous du char (entre les quatre roues), pis comment il penche : lacet, tangage, roulis dans l’ordre du jeu */
   pose(o={}){matrice();const c=cap(),s=Math.sin(c),k_=Math.cos(c);o.x=p[0]-(R[0]*cg[0]+R[1]*cg[1]+R[2]*cg[2]);o.y=p[1]-(R[3]*cg[0]+R[4]*cg[1]+R[5]*cg[2]);o.z=p[2]-(R[6]*cg[0]+R[7]*cg[1]+R[8]*cg[2]);o.cap=c;
    /* la rotation qui reste une fois le cap enlevé */const a=(i,j)=>i===0?k_*R[j]-s*R[6+j]:i===2?s*R[j]+k_*R[6+j]:R[3+j];o.m=[a(0,0),a(0,1),a(0,2),a(1,0),a(1,1),a(1,2),a(2,0),a(2,1),a(2,2)];return o},
-  get etat(){return{v:v[0]*R[2]+v[1]*R[5]+v[2]*R[8],lat:v[0]*R[0]+v[1]*R[3]+v[2]*R[6],lacet:w[0]*R[1]+w[1]*R[4]+w[2]*R[7],tour,delta,contacts,enAir,tAir,atter,choc,chocMax,patine,creux,eau,pente,dev,vire,tVire,hold,sol:typeSol,debout:R[4],lean:[...lean],fx,fy}},
+  get etat(){return{v:v[0]*R[2]+v[1]*R[5]+v[2]*R[8],lat:v[0]*R[0]+v[1]*R[3]+v[2]*R[6],lacet:w[0]*R[1]+w[1]*R[4]+w[2]*R[7],tour,delta,contacts,enAir,tAir,atter,choc,chocMax,patine,creux,eau,pente,dev,vire,tVire,hold,secousse:secM,sol:typeSol,debout:R[4],lean:[...lean],fx,fy}},
   /* un coup de clutch, un nitro : les roues partent d’un coup */lancer(du,trac){for(const o of W)if(!o.ski&&(o.chenille||trac==='4'||trac==='ar'&&!o.av||trac==='av'&&o.av))o.u+=du},
   /* le monde a arrêté le char (un arbre, un mur) : nouvelle place, nouvelle vitesse */heurter(x,z,dcap,vf,vl,f=.3){ancre=null;const o=this.pose(),dx=x-o.x,dz=z-o.z;p[0]+=dx;p[2]+=dz;if(dcap){tourne(dcap);matrice()}const n=cap(),s=Math.sin(n),k_=Math.cos(n);v[0]=s*vf+k_*vl;v[2]=k_*vf-s*vl;for(let i=0;i<3;i++)w[i]*=f;for(const r of W)if(!r.ski)r.u=vf},
   pousser(ax,ay,az,wx=0,wy=0,wz=0){v[0]+=ax;v[1]+=ay;v[2]+=az;w[0]+=wx;w[1]+=wy;w[2]+=wz},

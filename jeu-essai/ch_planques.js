@@ -1,7 +1,7 @@
 /* Les places où te planquer si tout lâche, sur le territoire de survie. Elles sont choisies par calcul sur le terrain du jeu (inventé) : l’eau, le bois, la pente, les sentiers.
    Tes vraies places à toi restent dans la partie barrée du guide : rien ici les dit. */
 import * as THREE from 'three';
-import {arriver} from './guide_places.js?v=2612311447';
+import {arriver} from './guide_places.js?v=2612311551';
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 export const GENRE={relais:['🟢','Relais','proche, pour une nuit ou deux'],base:['🟠','Base','pour rester longtemps'],loin:['🟣','Dernier recours','le plus loin, le plus caché'],camp:['⛺','Place de camp','près de l’eau, la belle vie'],isole:['🌌','Coin isolé','la grosse paix, tu vois loin'],halte:['🏕️','Halte','pour souffler en montant']};
 const NOTE={tr:'Tranquillité',ea:'Eau',ab:'Abri du vent',te:'Terrain plat et sec',ac:'Facile à atteindre'};
@@ -46,7 +46,7 @@ export function dresser({K,M,D,petit}){const Q=planques(M),{atelier,finir,palmes
  for(const g of lots)g.userData.pl=1;
  return{Q,lots,loc}}
 /* le vrai plan : juste pour l’admin, ouvert avec sa clé, jamais écrit ici ni dessiné sur la carte du jeu */
-let vrai=null;export async function vraiPlan(){if(vrai)return vrai;const[{cleAdmin},{ouvrirCoffre}]=await Promise.all([import('./satellite.js?v=2612311447'),import('./guide.js?v=2612311447')]),A=await ouvrirCoffre('./',await cleAdmin());return vrai=A?.plan?.crise||null}
+let vrai=null;export async function vraiPlan(){if(vrai)return vrai;const[{cleAdmin},{ouvrirCoffre}]=await Promise.all([import('./satellite.js?v=2612311551'),import('./guide.js?v=2612311551')]),A=await ouvrirCoffre('./',await cleAdmin());return vrai=A?.plan?.crise||null}
 /* les panneaux */
 export function ecrans({A,el,bt,ti:ti_,panneau,fermer,message,heureTxt,OBJETS,PAN,carte}){const G=()=>A.G,Q=()=>A.planques||[],et=o=>G().planques[o.id],nb=n=>Number.isInteger(n)?n:String(Math.round(n*10)/10).replace('.',',');
  const dist=o=>Math.hypot(o.x-A.J.x,o.z-A.J.z),temps=o=>{const d=dist(o)*1.25/1000,u=Math.max(0,o.h-A.M.hauteur(A.J.x,A.J.z));return(d/3.2+u/420)*(A.saison===0?1.9:1)};

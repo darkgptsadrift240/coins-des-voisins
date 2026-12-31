@@ -1,7 +1,7 @@
 /* Les feux d’artifice au-dessus de la rivière (avec leur reflet dans l’eau), pis les applaudissements. Tout est calculé par la carte graphique, tous les sons sont fabriqués ici. */
 import * as THREE from 'three';
 const EAU=-.42,PI=Math.PI;
-export function feux({G,RX,petit,niveau,monde}){
+export function feux({G,RX,petit,niveau,monde,eau=true}){/* eau : le reflet dans la rivière (pas quand on les tire dans le bois) */
 /* combien de feux en même temps, d’étoiles par feu, pis de points dans chaque queue */const NF=petit?12:24,NP=petit?110:240,TR=petit?3:6,N=NF*NP*TR,rnd=Math.random;const teinte=new THREE.Color('#fff');let dep=-99,T=0,file=[],suiv=0,eclat=0,pts=null,mir=null,U=null,fin=null,ac=null;
 /* chaque feu : d’où, quand il part, sa couleur, sa sorte (0 pivoine à deux couleurs, 1 saule doré, 2 anneau, 3 cœur, 4 fleur de lys, 5 palmier, 6 crépitant,
    7 croisette qui se sépare en quatre, 8 cascade, 9 gerbe en éventail à partir de l’eau, 10 saule géant de la finale, 11 clignotant blanc) */
@@ -55,4 +55,4 @@ function spectacle(gros=true){if(file.length>6||gros&&fin)return;if(!gros){let d
 return{tirer,spectacle,applaudir,get actif(){return !!fin||file.length>0},get eclat(){return eclat},get teinte(){return teinte},/* depuis combien de temps le grand feu est parti */get depuis(){return T-dep},get T(){return T},
  maj(dt,H){T+=dt;for(let i=file.length;i--;){const q=file[i];if(q.t>T)continue;file.splice(i,1);if(!pts)batir();const f=F[suiv];suiv=(suiv+1)%NF;f.o.set(q.x,q.y,q.z,T);f.c.set(q.p[0]);f.d.set(q.p[1]);const mo=q.s===8||q.s===9?.02:1.35+rnd()*.3;f.s.set(q.s,q.r,mo,(rnd()-.5)*5);f.b=T+mo;f.k=q.s;f.fait=0;if(q.s===8)gresille(0,.9,7);else if(q.s!==9)siffle(0,.8)}
   if(!pts)return;let vit=0;eclat=Math.max(0,eclat-dt*2.6);for(const f of F){if(f.b===undefined)continue;if(T>f.b&&!f.fait){f.fait=1;eclat=Math.min(1,eclat+(f.k===8?.25:f.k===9?.35:.8));teinte.copy(f.c);if(f.k!==8)boum(.14,f.k===9?.5:f.k===10?1:.85);if(f.k===6||f.k===10)gresille(f.k===6?.9:2.6,.8,2.4)}if(T<f.b+(f.k===8?9.5:6.2))vit++}U.ecl.value+=((eclat>.05?1:.25)-U.ecl.value)*Math.min(1,dt*6);
-  const v=vit>0;if(pts.visible!==v)pts.visible=mir.visible=v;U.t.value=T;U.h.value=H*.5;if(fin&&T>fin){fin=null;applaudir({joie:true})}}}}
+  const v=vit>0;if(pts.visible!==v){pts.visible=v;mir.visible=v&&eau}U.t.value=T;U.h.value=H*.5;if(fin&&T>fin){fin=null;applaudir({joie:true})}}}}

@@ -1,5 +1,5 @@
 /* Tes notes sur tes chars : une pastille de couleur sur la photo, un mot dans le panneau. Juste pour l’administrateur, gardé dans son appareil : la liste se colle une fois, elle est pas dans le code. */
-import {estPatron} from './bourse.js?v=2612311447';
+import {estPatron} from './bourse.js?v=2612311551';
 const CLE='chezmoi_noteschars';let N=null;
 const lire=()=>{if(!N)try{N=JSON.parse(localStorage.getItem(CLE)||'null')}catch(e){}return N=N||{p:{},c:{}}};
 /* la pastille d’un char : {coul, t}, ou rien */

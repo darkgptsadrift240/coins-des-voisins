@@ -2,7 +2,7 @@
    Tout est dessiné ici, sans marque ni logo. Rien se bâtit tant que la pièce est pas achetée. Chaque morceau se mesure sur le vrai char : la place qu’y a dans la roue, le dessous du pare-chocs, le plat du coffre. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BANQUE} from './banque.js?v=2612311447';
+import {BANQUE} from './banque.js?v=2612311551';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a,b)=>v<a?a:v>b?b:v;
 export const COULP=[['Rouge','#c4161c'],['Jaune','#efb200'],['Bleu','#1d5fd6'],['Vert','#1f9d46'],['Orange','#ee6410'],['Noir','#1a1b1f'],['Or','#c69a45'],['Blanc','#eceff2'],['Mauve','#7b35c9'],['Argent','#aeb4bb']];
 /* pour les voisins : les pièces qui paraissent, tassées dans un seul nombre */const CODE='fuqzlwnsc';export const coder=P=>{let n=0;for(let i=0;i<CODE.length;i++)n+=bo(P?.[CODE[i]]||0,0,3)*4**i;return n},decoder=n=>{const P={};if(Number.isInteger(n)&&n>0)for(let i=0;i<CODE.length;i++){const v=Math.floor(n/4**i)%4;if(v)P[CODE[i]]=v}return P};

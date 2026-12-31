@@ -1,0 +1,17 @@
+/* Le GPS dans le bois : le chemin le plus court par les vraies trails, pis par les rues quand ça adonne.
+   On bâtit juste le bout de carte qui touche à toi pis à ta destination ; un point aux six mètres. */
+import {carteDonnees} from './donnees.js?v=2612311551';
+const H=Math.hypot;let D=null,G=null;
+export const pretBois=async()=>{D=D||await carteDonnees();return true};
+/* le bout de carte : les points, qui touche à qui, combien ça coûte (une trail de truck 1, un sentier 1,25, une rue 1,6 : dans le bois, on reste dans le bois) */
+function batir(x0,z0,x1,z1){const X=[],Z=[],O=[],nom=[],E=[],bouts=[];let n=0;const lie=(a,b,c)=>{(E[a]||(E[a]=[])).push(b,c);(E[b]||(E[b]=[])).push(a,c)},pt=(x,z,o,q)=>{X.push(x);Z.push(z);O.push(o);nom.push(q);return n++};
+ let o=0;for(const[L,rue]of[[D.sentiers,0],[D.rues,1]])for(const r of L){o++;const p=r.p;if(!p||p.length<2)continue;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,z]of p){if(x<a)a=x;if(x>b)b=x;if(z<c)c=z;if(z>d)d=z}if(b<x0||a>x1||d<z0||c>z1)continue;const w=rue?1.6:r.g==='track'?1:1.25,id=rue?-o:o;let av=-1,pr=-1;for(let i=0;i<p.length;i++){const[u,v]=p[i],s=i+1<p.length?p[i+1]:null,l=s?H(s[0]-u,s[1]-v):0,k=s?Math.max(1,Math.ceil(l/6)):1;for(let j=0;j<k;j++){const x=s?u+(s[0]-u)*j/k:u,z=s?v+(s[1]-v)*j/k:v,q=pt(x,z,id,r.n||'');if(pr<0)pr=q;if(av>=0)lie(av,q,H(x-X[av],z-Z[av])*w);av=q}}if(!rue)bouts.push(pr,av)}
+ const M=new Map(),cle=(x,z)=>Math.floor(x/8)*20011+Math.floor(z/8);for(let i=0;i<n;i++){const c=cle(X[i],Z[i]);(M.get(c)||M.set(c,[]).get(c)).push(i)}const autour=(i,r,f)=>{const k=Math.ceil(r/8);for(let a=-k;a<=k;a++)for(let b=-k;b<=k;b++){const L=M.get((Math.floor(X[i]/8)+a)*20011+Math.floor(Z[i]/8)+b);if(L)for(const j of L)if(O[j]!==O[i]){const l=H(X[j]-X[i],Z[j]-Z[i]);if(l<r)f(j,l)}}};
+ /* où deux chemins se croisent */for(let i=0;i<n;i++)autour(i,5.5,(j,l)=>{if(j>i)lie(i,j,l*1.5+.5)});
+ /* le bout d’une trail : la rue pis la trail d’à côté, même si le dessin s’arrête avant */for(const i of bouts){let a=null,b=null;autour(i,24,(j,l)=>{if(O[j]<0){if(!a||l<a[1])a=[j,l]}else if(!b||l<b[1])b=[j,l]});for(const q of[a,b])if(q)lie(i,q[0],q[1]*1.5+.5)}
+ return{x0,z0,x1,z1,X,Z,nom,E,n}}
+/* → [[x, z, 0, 0, {n}], …] ou null */
+export function trajetBois(x1,z1,x2,z2){if(!D)return null;const a=Math.min(x1,x2),b=Math.max(x1,x2),c=Math.min(z1,z2),d=Math.max(z1,z2);if(!G||a<G.x0+250||b>G.x1-250||c<G.z0+250||d>G.z1-250)G=batir(a-700,c-700,b+700,d+700);const{X,Z,nom,E,n}=G;if(!n)return null;const pres=(x,z)=>{let m=-1,q=1e9;for(let i=0;i<n;i++){const l=(X[i]-x)**2+(Z[i]-z)**2;if(l<q&&E[i]){q=l;m=i}}return m},s=pres(x1,z1),t=pres(x2,z2);if(s<0||t<0)return null;
+ const C=new Float32Array(n).fill(1e9),P=new Int32Array(n).fill(-1),T=[],K=[];/* le tas : le moins cher en premier */const met=(i,k)=>{let q=T.length;T.push(i);K.push(k);while(q){const p=q-1>>1;if(K[p]<=k)break;T[q]=T[p];K[q]=K[p];q=p}T[q]=i;K[q]=k},ote=()=>{const r=T[0],i=T.pop(),k=K.pop();if(T.length){let q=0;for(;;){let e=q*2+1;if(e>=T.length)break;if(e+1<T.length&&K[e+1]<K[e])e++;if(K[e]>=k)break;T[q]=T[e];K[q]=K[e];q=e}T[q]=i;K[q]=k}return r};
+ C[s]=0;met(s,0);while(T.length){const k=K[0],i=ote();if(i===t)break;if(k>C[i]+1e-3)continue;const e=E[i];for(let j=0;j<e.length;j+=2){const v=k+e[j+1];if(v<C[e[j]]){C[e[j]]=v;P[e[j]]=i;met(e[j],v)}}}
+ if(t!==s&&P[t]<0)return null;const L=[];for(let i=t;i>=0;i=P[i])L.push([X[i],Z[i],0,0,{n:nom[i]}]);L.reverse();L.push([x2,z2,0,0,{n:''}]);return L}
