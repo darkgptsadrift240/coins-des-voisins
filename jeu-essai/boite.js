@@ -44,7 +44,7 @@ export function boite(){
   /* trop vite pour le rapport : le moteur retient */
   retient(v,ref){const p=Math.abs(v)/(ref*RAPPORTS[r]);return p>1.01?Math.min(9,(p-1)*26):0},
   /* v : la vitesse ; ref : la pointe du char ; max : ce qu'il peut faire ici ; gaz, frein 0-1 ; sport : sur la piste ; gl : à quel point ça glisse ; sur place : les gaz pis le frein à bras */
-  maj(dt,{v,ref,max,gaz,frein,man,sport,gl,surPlace,attend,variateur,clutch}){
+  maj(dt,{v,ref,max,gaz,frein,man,sport,gl,surPlace,attend,variateur,clutch,bute}){
    manuelle=man;cvt=variateur;passe=Math.max(0,passe-dt);attente=Math.max(0,attente-dt);const a=Math.abs(v),vit=q=>a/(ref*RAPPORTS[q]),mort=moteurMort(cle);if(mort)gaz=0;
    /* pousse : est-ce qu'on accélère pour vrai ? à vitesse stable ça retombe, pis la boîte monte tranquillement */
    {const g=dt>0?(a-vAv)/dt:0;vAv=a;acc+=(borne(g,-6,6)-acc)*Math.min(1,dt/.8);tenu=gaz>.8?tenu+dt:0}let veut=gaz*Math.max(borne(acc/1.5),tenu>.7&&a<max*.9?1:0);if(gl>.15)veut=Math.max(veut,.9*gaz);if(sport)veut=Math.max(veut,gaz>.3?.72:0,frein>.3?.95:0);else veut=Math.max(veut,frein*.45);pousse+=(veut-pousse)*Math.min(1,dt/(veut>pousse?.22:1.1));
@@ -54,6 +54,7 @@ export function boite(){
    let but;if(mort)but=0;else if(cvt){but=attend?Math.max(RALENTI,gaz*.55):regimeVariateur(gaz,a/Math.max(1,max),/^moto/.test(cle));/* la chenille ou les roues qui patinent : ça crie un peu plus haut */if(gl>.15&&gaz>.2)but=Math.min(.93,but*1.05);/* la charge change tout le temps : l’aiguille se promène un brin */vagues+=dt;if(gaz>.05)but=Math.min(.916,but*(1+.009*Math.sin(vagues*1.9)+.006*Math.sin(vagues*4.7+1)))}
    else{const p=v<-.1?a/(ref*.22):vit(r);but=Math.max(RALENTI,p);/* on part : l'embrayage patine */if(r===1)but=Math.max(but,gaz*.46);if(attend)but=Math.max(but,gaz*.70);if(surPlace)but=Math.max(but,1.02);/* la clutch au fond : le moteur tourne libre, jusqu’au cut-off */if(clutch)but=Math.max(RALENTI,gaz*1.08);
     /* les roues qui patinent : ça monte plus haut */if(gl>.15&&gaz>.2)but*=1+.24*gaz*Math.min(1,gl*1.3);if(!man&&!surPlace)but=Math.min(but,.915)}
+   /* accoté après un arbre, gaz au fond : le convertisseur glisse, le moteur force à un régime ben égal. Y cale pas, y change pas de vitesse, y chauffe pas */if(bute&&!mort&&gaz>.05&&!clutch){r=1;passe=0;attente=.3;but=Math.max(RALENTI,cvt?gaz*.80:.20+gaz*.50)}
    const vise=Math.min(1.06,but);/* le rupteur : ça coupe pis ça reprend */coupe=false;
    if(!mort&&vise>=.99&&gaz>.25){/* jamais deux coupures pareilles : sinon c’est une perceuse */phase-=dt;if(phase<0){coupeR=!coupeR;phase=coupeR?.045+.045*Math.random()+(Math.random()<.16?.07:0):.050+.055*Math.random()}coupe=coupeR;tr+=((coupe?.925:.995)-tr)*Math.min(1,dt*(coupe?17:26))}
    else{coupeR=false;tr+=(Math.min(1.04,vise)-tr)*Math.min(1,dt*(passe>0?10:clutch?(vise>tr?7:4):cvt?(vise>tr?7.5:5):vise>tr?15:11))}

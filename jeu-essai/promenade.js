@@ -1,7 +1,7 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Vrais sons enregistrés (vraissons.js) ; fabriqués ici tant qu’ils sont pas arrivés. */
-import {vrais} from './vraissons.js?v=2612302016';
-import {boiteDe,siegeDe} from './carrosses.js?v=2612302016';
-import {sonsDeChar} from './sons.js?v=2612302016';
+import {vrais} from './vraissons.js?v=2612302100';
+import {boiteDe,siegeDe} from './carrosses.js?v=2612302100';
+import {sonsDeChar} from './sons.js?v=2612302100';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -30,7 +30,7 @@ const clac=()=>jouer(t=>{note(t,'sine',140,70,.12,.6);souffle(t,'lowpass',1400,1
 
 /* les chars : moteurs simulés, pneus, tôle… tout est dans sons.js */
 let S=null;const sonsChar=()=>{if(!S&&ac){sortie.petard=(f,g)=>k.petard?.(f,g);S=sonsDeChar(ac,sortie)}return S};
-function chars(dt){if(!ac)return;const e=muet?null:k.sonChar?.();sortie.gain.value=volume();if(muet){S?.arreter();S?.autres([]);S?.foule(0);return}if(e||S)sonsChar().joueur(dt,e&&!e.muet?e:null,!!e?.muet)}
+function chars(dt){if(!ac)return;const e=muet?null:k.sonChar?.();sortie.gain.value=volume();if(muet){S?.arreter();S?.autres([]);S?.voisins([]);S?.foule(0);return}if(e||S)sonsChar().joueur(dt,e&&!e.muet?e:null,!!e?.muet);const V=k.sonsVoisins?.(dt);if(V?.length||S)sonsChar().voisins(V||[])}
 
 /* ---------- boutons ---------- */
 const son=document.createElement('button');son.id='bson';son.textContent='🔊 Bruits';son.className='on';son.onclick=()=>{muet=!muet;son.textContent=muet?'🔇 Bruits':'🔊 Bruits';son.className=muet?'':'on'};$('haut').insertBefore(son,$('compte'));

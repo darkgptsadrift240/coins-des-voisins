@@ -1,11 +1,11 @@
 /* L’hélico de Fred : rien qu’à lui (l’admin). Les autres voisins le voient jamais, pis sa position part pas en ligne pendant qu’il vole.
    Un p’tit quatre places à deux pales, dessiné ici de A à Z (aucune marque). Il vole pour vrai : il penche pour avancer, il dérape, il a de l’élan, il se pose sur la pente. */
 import * as THREE from 'three';
-import {hauteur,REL} from './relief.js?v=2612302016';
-import {SAISON} from './terrain.js?v=2612302016';
-import {saisir,poing} from './prise.js?v=2612302016';
-import {jambe} from './foule.js?v=2612302016';
-import {parachute} from './parachute.js?v=2612302016';
+import {hauteur,REL} from './relief.js?v=2612302100';
+import {SAISON} from './terrain.js?v=2612302100';
+import {saisir,poing} from './prise.js?v=2612302100';
+import {jambe} from './foule.js?v=2612302100';
+import {parachute} from './parachute.js?v=2612302100';
 const borne=(v,a,b)=>v<a?a:v>b?b:v,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 /* ---------- la machine ---------- */
 /* la coque, tranche par tranche : [z, bas, haut, demi-largeur, rondeur] ; z vers l’avant, le mât à zéro */

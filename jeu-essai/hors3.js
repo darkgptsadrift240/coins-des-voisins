@@ -1,16 +1,16 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612302016';
-import {hauteur,REL,trailA,raidir} from './relief.js?v=2612302016';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612302016';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2612302016';
-import {profond,courantDoux,PASSE} from './gue.js?v=2612302016';
-import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612302016';
-import {reglages} from './autos.js?v=2612302016';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2612302100';
+import {hauteur,REL,trailA,raidir} from './relief.js?v=2612302100';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2612302100';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2612302100';
+import {profond,courantDoux,PASSE} from './gue.js?v=2612302100';
+import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2612302100';
+import {reglages} from './autos.js?v=2612302100';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
- let rug=0,roches=[],passe=0,auto=null,I=null,cle='',dernier=null,tR=0,colle=0,colleDit=0,envers=0,T=0,vueR=null,larg=null,sens=0,tBr=0,elan=0,tir=null,cale=false,sautMax=0,leve=0,tEff=0,vx=0,bain=false,noyT=0,noye=false,secT=0,creuxDit=-9,prof_=0,vole_=false;const E4=new THREE.Matrix4(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),O={};
+ let rug=0,roches=[],passe=0,auto=null,I=null,cle='',dernier=null,tR=0,colle=0,colleDit=0,envers=0,T=0,vueR=null,larg=null,sens=0,tBr=0,elan=0,tir=null,cale=false,gazV=0,sautMax=0,leve=0,tEff=0,vx=0,bain=false,noyT=0,noye=false,secT=0,creuxDit=-9,prof_=0,vole_=false;const E4=new THREE.Matrix4(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),O={};
  /* les p’tites bosses que le laser voit pas : racines, mottes, pierres */const bosses=(x,z)=>rug*(Math.sin(x*2.13+z*1.31)*Math.sin(z*2.71-x*.93)*.62+Math.sin(x*5.3+z*1.7)*Math.sin(z*4.6-x*2.2)*.38);
  function haut(x,z){let h=hauteur(x,z)+(rug?bosses(x,z):0);if(bain&&!(vole_&&!noye))h-=profond(x,z);for(const r of roches){const a=(x-r.x)/r.r,b=(z-r.z)/r.r,q=1-a*a-b*b;if(q>0){const y=r.y+r.h*Math.sqrt(q);if(y>h)h=y}}return h}
  /* des roches rondes au fond ; l’eau porte un peu la machine : ça mord moins, pis ça retient en masse */const dansLEau=(s,x,z,e)=>{const d=bain?profond(x,z):0;s.t='eau';s.mu=.54*(1-.38*doux(.40,.95,d)-.22*doux(.9,1.8,d));s.K=.14;s.mou=.02;s.cr=.04;s.eau=bain?bo(.12+d*1.7,0,1.55)+.35*doux(.9,1.7,d):bo(-e*.34,0,1);s.rug=.05;return s};
@@ -53,6 +53,7 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   if((tR-=dt)<0){tR=.12;pres(x,z)}
   mouiller(x,z,c,dt,e);
   /* le frein à bras : pendant qu’on choisit l’arbre du winch, le char bouge pas. Pis dans une côte, quand tu lâches tout, il recule pas tout seul */{const t=M.etat,cote=!tir&&!noye&&!e.gaz&&!e.recul&&t.pente>.10&&t.v<.05&&t.v>-1.8&&t.contacts>1;if(cale||cote){e.gaz=e.recul=0;e.frein=1;e.main=true;e.mu=(e.mu||1)*(cale?6:2.4)}}
+  gazV=e.gaz||-e.recul||0;
   const D=e.D,st=sorteDe(cle),truck=st==='truck'||st==='cote',bas=petite.on&&truck,s0=M.roues[M.roues.length-1].sol,cp=capable(cle);
   /* brasser : gaz, recul, gaz, recul… la roue tasse sa pente pis remonte dessus */{const s=e.gaz>.2?1:e.recul>.2?-1:0;if(s&&s!==sens&&sens&&(colle>.3||elan>0)){elan=Math.min(8,elan+1);for(const o of M.roues){o.cr*=.40;o.e*=.70}tBr=1.9}if(s)sens=s;/* tant qu’il avance, il garde son élan */tBr=Math.max(0,tBr-(Math.abs(M.etat.v)>.55&&s?dt*.3:dt));if(!tBr)elan=0}
   /* la remorque : le moteur la traîne, les freins aussi */const rq=k.charge?.()||null,rk=rq?rq.k:1;const A=(D.veut||D.a0*1.3)*1.18*(e.sup||1)*(e.coupe?.45:1)*rk,P=D.P*(e.sup||1)*(e.coupe?.5:1)*rk;
@@ -67,7 +68,7 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
   /* chaque roue à sa hauteur, à sa vitesse */const rs=I.userData.roues||[],W=M.roues,n=rs.length;I.userData.rouler?.(t.tour*dt,dir);if(n&&n===W.length){const h=[0,0,0,0];for(let i=0;i<n;i++){const r=rs[i],o=W[i];h[(r.av?0:2)+(r.pivot.position.x>0?0:1)]=o.c-o.aff;r.ang=o.ang;if(r.tourne)r.tourne.rotation.x=(r.s||1)*o.ang}I.userData.articuler?.(h,1)}
   const L_=I.userData.auSol_||(I.userData.auSol_=(()=>{const L=[];I.traverse(m=>{if(m.name==='ombre'||m.name==='neon')L.push({m,p:m.position.clone(),q:m.quaternion.clone()})});return L.filter(o=>o.m.parent===I)})());if(L_.length){Q1.copy(I.quaternion).invert();for(const o of L_){o.m.position.copy(o.p).sub(I.position).applyQuaternion(Q1);o.m.quaternion.copy(Q1).multiply(o.q);if(o.m.name==='ombre')o.m.visible=y<.5&&t.debout>.5}}}
  /* après que le jeu a dit si la place est libre : v, lat = ce qui reste de vitesse */
- function placer(g,X,z,cap,v,lat,touche,dt,dir){const t=M.etat;if(touche){const o=O,dc=Math.atan2(Math.sin(cap-o.cap),Math.cos(cap-o.cap)),f=Math.max(0,Math.hypot(t.v,t.lat)-Math.hypot(v,lat));M.heurter(X-k.RX,z,dc,v,lat,.45);/* le coup : la caisse pique du bon bord */if(f>1.5){const q=Math.min(1,f/9),b=touche[1]||0,a=touche[0]||0,R=M.R;M.pousser(0,.5*q,0,(R[0]*b*1.6-R[2]*-a*1.2)*q,-a*b*1.3*q,(R[6]*b*1.6-R[8]*-a*1.2)*q)}M.pose(O)}
+ function placer(g,X,z,cap,v,lat,touche,dt,dir){const t=M.etat;if(touche){const o=O,dc=Math.atan2(Math.sin(cap-o.cap),Math.cos(cap-o.cap)),f=Math.max(0,Math.hypot(t.v,t.lat)-Math.hypot(v,lat));M.heurter(X-k.RX,z,dc,v,lat,.45);/* accoté : le truck a du couple, les roues virent sur place au lieu de barrer */if(gazV&&Math.hypot(v,lat)<1.6)for(const o of M.roues)o.u=gazV>0?Math.max(o.u,1.9*gazV):Math.min(o.u,1.9*gazV);/* le coup : la caisse pique du bon bord */if(f>1.5){const q=Math.min(1,f/9),b=touche[1]||0,a=touche[0]||0,R=M.R;M.pousser(0,.5*q,0,(R[0]*b*1.6-R[2]*-a*1.2)*q,-a*b*1.3*q,(R[6]*b*1.6-R[8]*-a*1.2)*q)}M.pose(O)}
   dernier={x:X-k.RX,z,c:cap,v,l:lat};
   camper(X-k.RX,z,dt,dir);
   raidir(I,true);

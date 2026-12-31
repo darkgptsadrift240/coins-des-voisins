@@ -1,11 +1,11 @@
 /* Les p’tits coins de Sainte-Brigitte qui étaient vides sur la carte : le cimetière, le camping, les belvédères, l’observatoire, les tours pis les chutes de la rivière aux Pins.
    Emplacements © les contributeurs d’OpenStreetMap ; tout le reste est inventé et fait maison. Le cimetière : aucun nom sur les pierres. */
 import * as THREE from 'three';
-import {SAISON,uTerrain,eauA} from './terrain.js?v=2612302016';
-import {matiere,cadre} from './parcs.js?v=2612302016';
-import {neiger} from './ponts.js?v=2612302016';
-import {placerGranges} from './granges.js?v=2612302016';
-import {placerPiste} from './aerodrome.js?v=2612302016';
+import {SAISON,uTerrain,eauA} from './terrain.js?v=2612302100';
+import {matiere,cadre} from './parcs.js?v=2612302100';
+import {neiger} from './ponts.js?v=2612302100';
+import {placerGranges} from './granges.js?v=2612302100';
+import {placerPiste} from './aerodrome.js?v=2612302100';
 /* du solide : tout à la même hauteur que le centre */const droit=(k,x,z,f)=>A=>{const h=k.hauteur(x,z);A.decal=(a,b)=>h-k.hauteur(a,b);f(A);A.decal=null};
 const PI=Math.PI,S=()=>SAISON.value;
 const dedans=(P,x,z)=>{let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)o=!o}return o};
