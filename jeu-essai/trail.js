@@ -2,8 +2,8 @@
    châssis, essieux rigides qui se tordent pour vrai, ressorts, gros pneus à crampons. Sortent dans le même format que les autres chars : portes, capot, intérieur, peinture, tout marche pareil. */
 import * as THREE from 'three';
 import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MOTOS,batirMoto} from './motoneige.js?v=2612311551';
-import {TROIS,batirTrois} from './troisroues.js?v=2612311551';
+import {MOTOS,batirMoto} from './motoneige.js?v=2612311719';
+import {TROIS,batirTrois} from './troisroues.js?v=2612311719';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 /* ---------- la palette : une seule p’tite image pour toutes les pièces ---------- */
 const P_={plast:['#1b1c1f',.78,.05],cadre:['#17181a',.62,.45],acier:['#26282c',.42,.75],gris:['#6e747b',.48,.55],alu:['#c3c8ce',.30,.92],chrome:['#e8ebef',.10,1],pneu:['#1c1d1e',.92,0],creux:['#0b0c0d',.95,0],jnoir:['#1f2226',.34,.65],verre:['#dbe3ea',.07,.62],rouge:['#a80f12',.18,.1],ambre:['#e87c10',.20,.1],toile:['#24221f',.96,0],jerri:['#b3241c',.45,.15],cable:['#9aa0a6',.40,.8],jaune:['#e6b412',.38,.35],bois:['#6b4a2c',.85,0],bronze:['#8c6a34',.32,.85],clair:['#cfd3d6',.55,.05],orange:['#e2560f',.40,.2],bleu:['#1f5fb4',.40,.3],fond:['#3a3d41',.70,.2],rouille:['#6a3d22',.92,.25]},CLES=Object.keys(P_);
@@ -153,7 +153,7 @@ function batir(cle){const N=CAMIONS[cle],A=atelier(),{W,za,zr,bas,cl,hc,hn,zc,zt
  if(N.cage){/* la cage dehors : des vrais tuyaux */for(const s of[-1,1]){const xb=s*(w+.045),xt=s*(xv(toit)+.055),t=toit+.045;A.tube('acier',[[s*(wn+.05),hn+.04,avant-.10],[s*(wn+.05),hc+.05,zc+.05],[xt,t,zt-.03],[xt,t,ztr+.08],[xb,cl-.02,zar-.02],RAS?[xb,HT+.05,zar+.03]:[xb,bas+.12,zar-.03]],.024,8,.12);A.t('acier',V(xb,bas-.05,P0(N)),V(xt,t,P0(N)),.022);A.t('acier',V(xb,cl-.05,zar+.02),V(xt,t,P0(N)-.1),.018)}for(const z of[zt-.04,P0(N),ztr+.10])A.t('acier',V(-xv(toit)-.055,toit+.045,z),V(xv(toit)+.055,toit+.045,z),.022);A.t('acier',V(-wn-.05,hn+.04,avant-.10),V(wn+.05,hn+.04,avant-.10),.022);A.t('acier',V(-xv(toit)-.05,toit+.045,P0(N)),V(xv(toit)+.05,toit+.045,ztr+.10),.016)}
  const corps=new THREE.Group();A.mailles(corps);
  const tuba=snorkel({J,cage:!!N.cage,zc,zt,cl,hc,hn,toit,w,wn,xv},A.M);
- /* --- les roues pis les essieux --- */const roues=[],rg=roue(N);for(const[z,av]of[[za,1],[zr,0]])for(const s of[-1,1]){const o=new THREE.Group();rg.traverse(m=>{if(m.isMesh){const q=new THREE.Mesh(m.geometry,m.material);q.castShadow=true;o.add(q)}});o.name='roue';o.position.set(s*N.voie/2,R,z);roues.push({o,c:V(s*N.voie/2,R,z),r:R})}
+ /* --- les roues pis les essieux --- */const roues=[],rg=roue(N);for(const[z,av]of[[za,1],[zr,0]])for(const s of[-1,1]){const o=new THREE.Group();rg.traverse(m=>{if(m.isMesh){const q=new THREE.Mesh(m.geometry,m.material);q.castShadow=true;o.add(q)}});o.name='roue';o.position.set(s*N.voie/2,R,z);roues.push({o,c:V(s*N.voie/2,R,z),r:R,/* la vraie jante : son rayon, pis où commence sa face (les freins se posent là-dedans) */jante:N.jante||.215,face:N.lr*.17})}
  const hr=bas+.05-R-.05,ponts=[[za,1],[zr,0]].map(([z,av])=>({z,av:!!av,e:essieu(N,av),r:[-1,1].map(()=>ressort(N,hr)),x:N.voie*.28,h:hr,y:R,arbre:(()=>{const B=atelier(),dx=av?.24*(W/1.75):0,p0=V(dx,.02,av?-.26:.26),p1=V(.08,bas-.09-R,(av?.02:-.40)-z);B.t('gris',p0,p1,.030,10);B.c('acier',.042,.042,.07,p0.x,p0.y,p0.z,PI/2);return B.mailles(new THREE.Group())})()}));
  const b=new THREE.Box3().setFromObject(corps,true),t=b.getSize(V());return{nom:cle,corps,snorkel:tuba,roues,tourne:[],peint:null,L:t.z,l:t.x,h:t.y,ponts}}
 const P0=N=>N.portes[0][0]-.02,S_=(A,n)=>A.S[n];
@@ -185,7 +185,7 @@ function batirCote(cle){const N=COTES[cle],A=atelier(),{W,za,zr,R}=N,w=W/2,X=(s,
  {const g=new THREE.PlaneGeometry(.34,.053);void g}
  const corps=new THREE.Group();A.mailles(corps);
  /* les ressorts : du bras au châssis */const bras=[];for(const[z,av]of[[za,1],[zr,0]])for(const s of[-1,1]){const B=atelier(),lx=N.voie/2-.10-.22,d=av?.13:.15;for(const q of[-1,1]){B.t('gris',V(0,-.03,q*d),V(s*lx,-.05,q*.035),.016,7);B.t('gris',V(0,.13,q*d*.8),V(s*lx,.07,q*.03),.013,7)}B.r('acier',.07,.20,.09,s*(lx+.03),.01,0,.015);B.t('cadre',V(0,.04,0),V(s*(lx+.02),.01,0),.018,8);const g=B.mailles(new THREE.Group());g.position.set(s*.22,R+.03,z);bras.push({g,s,av:!!av,x:.22,l:lx+.10,ressort:ressort(N,.44),bas:[s*(.22+lx*.62),R+.02,z+(av?-.03:.03)],haut:[s*(av?.31:.36),av?.84:.88,z-(av?.10:-.08)]})}
- const roues=[],rg=roue(N);for(const[z,av]of[[za,1],[zr,0]])for(const s of[-1,1]){const o=new THREE.Group();rg.traverse(m=>{if(m.isMesh){const q=new THREE.Mesh(m.geometry,m.material);q.castShadow=true;o.add(q)}});o.name='roue';o.position.set(s*N.voie/2,R,z);roues.push({o,c:V(s*N.voie/2,R,z),r:R})}
+ const roues=[],rg=roue(N);for(const[z,av]of[[za,1],[zr,0]])for(const s of[-1,1]){const o=new THREE.Group();rg.traverse(m=>{if(m.isMesh){const q=new THREE.Mesh(m.geometry,m.material);q.castShadow=true;o.add(q)}});o.name='roue';o.position.set(s*N.voie/2,R,z);roues.push({o,c:V(s*N.voie/2,R,z),r:R,/* la vraie jante : son rayon, pis où commence sa face (les freins se posent là-dedans) */jante:N.jante||.215,face:N.lr*.17})}
  const b=new THREE.Box3().setFromObject(corps,true),t=b.getSize(V());return{nom:cle,corps,roues,tourne:[],peint:null,L:t.z,l:Math.max(t.x,W),h:t.y,bras}}
 export const ficheCote=cle=>{const N=COTES[cle];return{f:cle,emo:'🚙',nom:N.nom,e:.94,col:N.col,s:N.s,g:.30,x:.35,banc:1,ph:.80,fr:.90}};
 /* ---------- les chenilles : à la place des roues, l’hiver comme dans la bouette ---------- */

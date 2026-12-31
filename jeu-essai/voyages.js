@@ -2,10 +2,10 @@
    pis tu le ramènes sans le briser ni l’échapper. Ce que t’apportes reste là pour de bon : la place se monte avec tes voyages.
    Le poids est vrai (machine3.js, lester) : le derrière s’écrase, les pneus calent plus, pis en hauteur ça verse plus vite. Tout est bâti ici, morceau par morceau. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2612311551';
-import {hauteur,REL,raidir} from './relief.js?v=2612311551';
-import {REU} from './donnees.js?v=2612311551';
-import {tr as tr_} from './langue.js?v=2612311551';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2612311719';
+import {hauteur,REL,raidir} from './relief.js?v=2612311719';
+import {REU} from './donnees.js?v=2612311719';
+import {tr as tr_} from './langue.js?v=2612311719';
 const CLE='chezmoi_voyages',SEUIL=7.5,PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PRES=8.2,PRET=7.5;
 /* x, z : où c’est dans le bois. w, h, l : la grosseur sur le truck. fr : à quel point c’est fragile. slot : où ça va sur la place (à droite, au fond, viré de combien) */
 export const VOYAGES=[
@@ -81,7 +81,7 @@ export function voyages(k){
  function echapper(mot){const v=c.v,P=c.g.position,a=c.g.rotation.y,s=c.b||1,x=P.x-RX+Math.cos(a)*s*2.5,z=P.z-Math.sin(a)*s*2.5,e=Math.max(8,Math.round(c.e-18));detacher();S.p[v.id]=[+x.toFixed(1),+z.toFixed(1),e];garder();k.arretGps?.();k.boum?.(.4);dire('💥 '+v.n+' : '+mot+' Colle-toi à côté pis recharge',5200)}
  /* il est pas embarqué avec toi (tu t’es fait téléporter, le truck est rendu) : y retourne à sa place */
  function retourner(){const v=c.v;detacher();delete S.p[v.id];garder();k.arretGps?.();dire('📦 '+v.n+' : pas embarqué avec toi. C’est retourné à sa place dans le bois',4200)}
- function decharger(){const v=c.v,e=Math.round(c.e),n=e>=92?1.15:e>=60?1:.7,g=Math.round(v.prix*n*Math.max(.35,e/100)/5)*5;detacher();S.f[v.id]=e;garder();k.clac?.();setTimeout(()=>k.clac?.(),260);setTimeout(()=>k.ding?.(),620);k.gagner(g);k.arretGps?.();if(pub)poserUn(v);dessinerTableau();const r=reste().length;
+ function decharger(){const v=c.v,e=Math.round(c.e),n=e>=92?1.15:e>=60?1:.7,g=Math.round(v.prix*n*Math.max(.35,e/100)/5)*5;detacher();S.f[v.id]=e;garder();k.gang?.()?.envoyer({t:'voy',i:v.id,e});k.clac?.();setTimeout(()=>k.clac?.(),260);setTimeout(()=>k.ding?.(),620);k.gagner(g);k.arretGps?.();if(pub)poserUn(v);dessinerTableau();const r=reste().length;
   dire(v.i+' '+(e>=92?'Livré comme neuf !':e>=60?'Livré, un peu magané.':'Livré… tout croche, mais c’est là.')+' ('+e+' %) +'+g+' $',4200);setTimeout(()=>dire(v.m,3800),4300);setTimeout(()=>{if(r)dire(r===1?'📋 Y reste une affaire dans le bois, pis la place est montée':'📋 Y reste '+r+' affaires dans le bois',3600);else{dire('🎉 La place est montée ! À soir, on part le grand feu',6000);k.ding?.()}},8300)}
  /* ---------- sur la place ---------- */
  function poserUn(v,G=pub){if(!G)return;const o=batir(v,true),[u,w,a]=v.slot;o.position.set(u,0,w);o.rotation.y=a;if(S.f[v.id]<60)o.rotation.z=v.id==='tente'?0:.05;o.userData.livre=v.id;G.add(o)}
@@ -93,7 +93,7 @@ export function voyages(k){
  /* ---------- à l’écran ---------- */
  {const s=document.createElement('style');s.textContent=`#voyp[hidden],#voys[hidden]{display:none!important}
 #voyp{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:13px;background:#14100af0;border:2px solid #ff9a3a;color:#fff;font:700 15px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
-#voyp i{display:block;width:74px;height:9px;border-radius:5px;background:#ffffff2b;overflow:hidden}#voyp i b{display:block;height:100%;background:#5fd36a}body.voyb #trcpt{top:calc(108px + env(safe-area-inset-top,0px))!important}body.cine #voyp,body.photo #voyp,body.rex_ #voyp{display:none!important}
+#voyp i{display:block;width:74px;height:9px;border-radius:5px;background:#ffffff2b;overflow:hidden}#voyp i b{display:block;height:100%;background:#5fd36a}body.voyb #trcpt{top:max(calc(108px + env(safe-area-inset-top,0px)),calc(var(--hbas,0px) + 57px))!important}body.cine #voyp,body.photo #voyp,body.rex_ #voyp{display:none!important}
 #voyp.coup{animation:voyc .35s}@keyframes voyc{30%{margin-left:-8px}60%{margin-left:7px}}
 @media(max-height:520px) and (orientation:landscape){#voyp{top:calc(58px + env(safe-area-inset-top,0px));font-size:13px;padding:5px 11px}#voyp i{width:52px}}@media(max-width:560px) and (orientation:portrait){#voyp{left:8px;transform:none;top:calc(200px + env(safe-area-inset-top,0px));font-size:14px;padding:6px 11px;max-width:calc(100vw - 80px)}#voyp i{width:52px}body.voyb #trcpt{top:calc(64px + env(safe-area-inset-top,0px))!important}}
 #voys{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 18px));max-height:min(86vh,760px);overflow:auto;background:#17110af7;border:2px solid #ff9a3a;border-radius:16px;padding:14px;color:#fff;font:15px/1.35 system-ui,sans-serif;box-sizing:border-box}
@@ -111,6 +111,7 @@ export function voyages(k){
   /* la réunion vient d’être bâtie : on y met ce qui est déjà livré */batie(G){pub=G;tableau(G);for(const v of VOYAGES)if(S.f[v.id])poserUn(v,G)},defaite(){pub=null},
   /* les boîtes sur la p’tite carte */marques(){const L=[];if(c)L.push(['📥',REU.x,REU.z,4000]);else for(const v of reste()){const p=ou(v);L.push(['📦',p.x,p.z,420])}return L},
   /* le stock qu’un voisin a sur son truck à lui */code:()=>c&&c.t>=1?c.v.id:'',montrer(a,id){if(!a||a.voy===(id||''))return;const v=id&&parId(id);if(v&&(!a.int||a.obj.getObjectByName('reserve')))return;a.voy=id||'';const x=a.int?.getObjectByName('stock');if(x){x.traverse(o=>{if(o.isMesh)o.geometry.dispose()});x.removeFromParent()}if(!v)return;const m=place(a.int,a.cle,v);if(!m)return;const G=new THREE.Group(),o=batir(v);o.position.y=.052;G.add(o,sangler(v,m));G.name='stock';G.position.set(0,m.y,m.z);a.int.add(G)},
+  /* en gang : ce qu’un ami livre compte pour toi aussi, la moitié du prix. Si t’as la même affaire sur ton truck, la tienne compte pareil */recu(o,nom){const v=o&&parId(o.i),e=Math.round(+o?.e);if(!v||!(e>=1&&e<=100)||S.f[v.id]||c?.v===v)return false;S.f[v.id]=e;delete S.p[v.id];garder();oterTas(v.id);if(pub)poserUn(v);dessinerTableau();const g=Math.round(v.prix*.5/5)*5;k.gagner(g);k.ding?.();dire('🤝 '+nom+' a livré : '+v.n+'. +'+g+' $ pour toi aussi',5000);return true},
   /* pour les essais */remettre(){detacher();for(const id of[...TAS.keys()])oterTas(id);S={f:{},p:{}};garder()},
   actions(){const P=k.pos(),x=P.x-RX,z=P.z,a=auto(),L=[];if(c&&c.t>=1&&a?.o===c.g&&Math.abs(a.v)<.8){if(H(pD[0]-x,pD[1]-z)<PRET)L.push(['📦 Décharger : '+c.v.n,decharger,'lance'])}
    if(!c&&a&&Math.abs(a.v)<.8){const q=proche(x,z,PRES);if(q)L.push(['📦 Charger : '+q.v.n,()=>charger(q),'lance'])}

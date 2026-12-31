@@ -1,16 +1,16 @@
 /* Le rallye : quatre vrais chemins de campagne fermés à la circulation, un copilote qui te lit la route, le chrono, pis des temps à battre.
    Les virages sont calculés à partir du vrai tracé (© les contributeurs d’OpenStreetMap) ; le relief est le vrai. Aucun nom de vrai rallye, aucun vrai pilote. */
 import * as THREE from 'three';
-import {NEUF,travaux} from './degats.js?v=2612311551';
-import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2612311551';
-import {croquis} from './croquis.js?v=2612311551';
-import {foule} from './paddock.js?v=2612311551';
-import {toile} from './tas.js?v=2612311551';
-import {asseoir} from './bonshommes.js?v=2612311551';
-import {poudre,fumer} from './poudre.js?v=2612311551';
-import {hauteur} from './relief.js?v=2612311551';
-import {PNEUS} from './pneus.js?v=2612311551';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612311551';
+import {NEUF,travaux} from './degats.js?v=2612311719';
+import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2612311719';
+import {croquis} from './croquis.js?v=2612311719';
+import {foule} from './paddock.js?v=2612311719';
+import {toile} from './tas.js?v=2612311719';
+import {asseoir} from './bonshommes.js?v=2612311719';
+import {poudre,fumer} from './poudre.js?v=2612311719';
+import {hauteur} from './relief.js?v=2612311719';
+import {PNEUS} from './pneus.js?v=2612311719';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612311719';
 export const SPECIALES=[
  {id:'bois',n:'Le Grand Bois',s:'forêt serrée, ça monte sans arrêt',a:[-536,-5311],b:[249,-7800]},
  {id:'village',n:'La Spéciale du Village',s:'des coins à 90, des maisons proches : freine tôt',a:[-277,-2965],b:[-1030,-1120]},
@@ -42,9 +42,9 @@ export function rallye(k){const{scene,RX,dire}=k,petit=matchMedia('(max-width:82
 #rlb{position:fixed;left:14px;top:calc(76px + env(safe-area-inset-top,0px));width:7px;height:min(34vh,230px);background:#0b111c99;border-radius:9px;z-index:5;pointer-events:none}#rlb i{position:absolute;left:0;right:0;bottom:0;background:#2be06a;border-radius:9px}#rlb u{position:absolute;left:-3px;right:-3px;height:2px;background:#ffd36b}#rlg{position:fixed;left:0;right:0;top:30%;text-align:center;font:900 84px system-ui;color:#fff;text-shadow:0 4px 22px #000b;z-index:6;pointer-events:none}#rlg.p{font-size:25px;font-weight:800}#rlx{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;display:flex;gap:6px}#rlx button{font-size:14px;padding:9px 12px}
 #rlp{position:fixed;inset:0;margin:auto;width:min(620px,calc(100vw - 20px));height:fit-content;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:#0f1726f5;border:1px solid #ffffff2e;border-radius:18px;padding:16px;box-sizing:border-box;z-index:12;color:#eef3ff;font:500 14px system-ui}#rlp h2{margin:0 0 4px;font-size:21px}#rlp p{margin:4px 0 10px;color:#b9c6dc;line-height:1.35}#rlp .s{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:11px 13px;margin:6px 0;background:#18233a;border:1px solid #ffffff24;border-radius:12px;color:inherit;font:inherit;cursor:pointer}#rlp .s.on{border-color:#ffd36b;background:#243353}#rlp .s b{font-size:16px}#rlp .s em{font-style:normal;color:#9fb1cd;font-size:12.5px}#rlp .s span{text-align:right;font-variant-numeric:tabular-nums}#rlp .o{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}#rlp .o button.on{background:#c2541b;border-color:#f08a4b}#rlp .go{position:sticky;bottom:0;width:100%;box-shadow:0 -8px 16px #0f1726;font-size:18px;font-weight:800;padding:14px;background:#1f7a48;border-color:#6fd19a}#rlp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#rlp td{padding:5px 6px;border-bottom:1px solid #ffffff14}#rlp tr.m td{color:#ffd36b;font-weight:800}#rlp td:last-child,#rlp td:nth-last-child(2){text-align:right}@media(max-width:700px){#rly .t{font-size:23px}#rly .e{top:30px;font-size:13px}#rlg{font-size:60px}#rly .n{top:44px}#rly .n>div{min-width:64px;padding:4px 7px}#rlb{top:calc(92px + env(safe-area-inset-top,0px));height:22vh}}`;document.head.append(st);
  const el=(t,p,o={})=>{const e=document.createElement(t);Object.assign(e,o);p.append(e);return e},hud=el('div',document.body,{id:'rly',hidden:true}),hT=el('div',hud,{className:'t'}),hE=el('div',hud,{className:'e'}),hN=el('div',hud,{className:'n'}),n1=el('div',hN),n2=el('div',hN),bar=el('div',document.body,{id:'rlb',hidden:true}),bI=el('i',bar),gros=el('div',document.body,{id:'rlg'}),pan=el('div',document.body,{id:'rlp',hidden:true}),bx=el('div',document.body,{id:'rlx',hidden:true});
- const O=(()=>{let o={sp:'bois',inv:0,voix:1,niv:1};try{Object.assign(o,JSON.parse(localStorage.getItem(CLE))?.o||{})}catch(e){}return o})(),lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch(e){return{}}},garder=m=>{try{localStorage.setItem(CLE,JSON.stringify({...lire(),...m}))}catch(e){}};
+ const O=(()=>{/* cop : la voix de l’ordi qui lit les notes. Éteinte, à moins que tu la demandes : les notes pis les flèches sont à l’écran */let o={sp:'bois',inv:0,cop:0,niv:1};try{Object.assign(o,JSON.parse(localStorage.getItem(CLE))?.o||{})}catch(e){}return o})(),lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch(e){return{}}},garder=m=>{try{localStorage.setItem(CLE,JSON.stringify({...lire(),...m}))}catch(e){}};
  let pou=null,h0_=null,coPil=null,phase='',T=null,N=[],G=null,s=0,idx=0,t=0,dep=0,pen=0,prochaine=0,best=null,moi=null,ref=null,croq=null,temps=0,hors=0,sens=0,sMax=0,splits=[],trace=[],grosT=0,refO=null,marge=0;
- /* ---------- la voix ---------- */const S=typeof speechSynthesis!=='undefined'?speechSynthesis:null;let voix=null;const parle=(x,vite=1.32)=>{if(!O.voix||!S)return;try{voix=voix||(L=>L.find(v=>/fr[-_]CA/i.test(v.lang))||L.find(v=>/^fr/i.test(v.lang)))(S.getVoices());if(!voix)return;/* en retard : on saute ce qui est déjà passé */if(S.pending)S.cancel();const u=new SpeechSynthesisUtterance(x);u.voice=voix;u.lang=voix.lang;u.rate=vite;u.volume=1;S.speak(u)}catch(e){}};
+ /* ---------- la voix ---------- */const S=typeof speechSynthesis!=='undefined'?speechSynthesis:null;let voix=null;const parle=(x,vite=1.32)=>{if(!O.cop||!S)return;try{voix=voix||(L=>L.find(v=>/fr[-_]CA/i.test(v.lang))||L.find(v=>/^fr/i.test(v.lang)))(S.getVoices());if(!voix)return;/* en retard : on saute ce qui est déjà passé */if(S.pending)S.cancel();const u=new SpeechSynthesisUtterance(x);u.voice=voix;u.lang=voix.lang;u.rate=vite;u.volume=1;S.speak(u)}catch(e){}};
  const affiche=(x,p=false,d=2)=>{gros.textContent=x;gros.className=p?'p':'';grosT=temps+d};
  /* ---------- ce qu’on plante au bord du chemin ---------- */
  const larg=i=>k.large?.(T.P[i][0],T.P[i][1])||4.2,pt=(i,o)=>[RX+T.P[i][0]+T.D[i][1]*o,T.P[i][1]-T.D[i][0]*o];
@@ -63,7 +63,7 @@ export function rallye(k){const{scene,RX,dire}=k,petit=matchMedia('(max-width:82
  const medaille=x=>ref&&x?x<ref.t*1.10?'🥇':x<ref.t*1.22?'🥈':x<ref.t*1.42?'🥉':'':'';
  function panneau(){phase=phase==='roule'?phase:'';pan.hidden=false;pan.textContent='';el('h2',pan,{textContent:'🏔️ Rallye du Coin'});el('p',pan,{textContent:'Les chemins sont fermés, y a pas un char. Ton copilote te lit la route : « Gauche 3, 80 » veut dire un virage moyen à gauche, pis 80 mètres après. 1, c’est très serré ; 6, à fond.'});const M=lire();
   for(const q of SPECIALES){const c=q.id+(O.inv?'r':'')+'·'+(k.quel?.()||''),m=M['m_'+c],b=el('button',pan,{className:'s'+(O.sp===q.id?' on':''),onclick:()=>{O.sp=q.id;garder({o:O});panneau()}});el('b',b,{textContent:q.n});el('span',b,{textContent:m?mn(m.t):'pas encore fait'});el('em',b,{textContent:q.s});el('span',b,{textContent:m?.med||''})}
-  const o=el('div',pan,{className:'o'}),bt=(t,on,f)=>el('button',o,{textContent:t,className:on?'on':'',onclick:()=>{f();garder({o:O});panneau()}});bt('↔️ Sens inverse',O.inv,()=>O.inv=O.inv?0:1);bt('🎧 Voix du copilote',O.voix,()=>O.voix=O.voix?0:1);bt('🔨 Dommages',O.niv,()=>O.niv=O.niv?0:1);
+  const o=el('div',pan,{className:'o'}),bt=(t,on,f)=>el('button',o,{textContent:t,className:on?'on':'',onclick:()=>{f();garder({o:O});panneau()}});bt('↔️ Sens inverse',O.inv,()=>O.inv=O.inv?0:1);bt('🎧 Voix du copilote',O.cop,()=>O.cop=O.cop?0:1);bt('🔨 Dommages',O.niv,()=>O.niv=O.niv?0:1);
   if(!pneuBon())el('p',pan,{textContent:'⚠️ T’as des pneus '+(PNEUS[k.gomme()]?.n||'').toLowerCase()+' : sur la neige, ça tiendra pas. Les pneus d’hiver ou à clous se mettent au garage.'});
   el('button',pan,{className:'go',textContent:'🏁 Au départ',onclick:()=>partir()});el('button',pan,{textContent:'🏠 Revenir',style:'margin-top:8px',onclick:()=>quitter(true)})}
  /* ---------- la partie ---------- */

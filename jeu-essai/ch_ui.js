@@ -1,13 +1,13 @@
 /* L’habillage de « Chasse et survie » : le départ, ce que tu vois à l’écran, le sac, la carte, le feu, le camp, l’apprêt, les boutons du téléphone. */
-import {ARMES,FAMILLES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,genreDe} from './ch_armes.js?v=2612311551';
-import {ESPECES,SAISON_DE,jourDit} from './ch_especes.js?v=2612311551';
-import {LINGE,OBJETS} from './ch_corps.js?v=2612311551';
-import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612311551';
-import {APPRET,sorteAppret,RIEN,ARBRES} from './ch_savoir.js?v=2612311551';
-import {PETITS} from './ch_petits.js?v=2612311551';
-import {guideBois} from './ch_guide.js?v=2612311551';
-import {ecrans,GENRE} from './ch_planques.js?v=2612311551';
-import {CIEL,soleilDe,heureTxt} from './ch_jeu.js?v=2612311551';
+import {ARMES,FAMILLES,BALLES,POINTES,FLECHES,TRAITS,muns,calDe,genreDe} from './ch_armes.js?v=2612311719';
+import {ESPECES,SAISON_DE,jourDit} from './ch_especes.js?v=2612311719';
+import {LINGE,OBJETS} from './ch_corps.js?v=2612311719';
+import {APPATS,LEURRES,PIEGES} from './ch_captures.js?v=2612311719';
+import {APPRET,sorteAppret,RIEN,ARBRES} from './ch_savoir.js?v=2612311719';
+import {PETITS} from './ch_petits.js?v=2612311719';
+import {guideBois} from './ch_guide.js?v=2612311719';
+import {ecrans,GENRE} from './ch_planques.js?v=2612311719';
+import {CIEL,soleilDe,heureTxt} from './ch_jeu.js?v=2612311719';
 const el=(t,p,o={})=>{const e=document.createElement(t);for(const k in o)k==='css'?e.style.cssText=o[k]:k in e?e[k]=o[k]:e.setAttribute(k,o[k]);p?.append(e);return e},borne=(x,a,b)=>x<a?a:x>b?b:x;
 const CSS=`body.chasse>*:not(#chui):not(.chR):not(:has(.chR)):not(script):not(style):not(.hbois){visibility:hidden!important}body.chasse .hbois{z-index:2147480600!important}body.chasse.hparle #chui .hud>*,body.chasse.hparle #chui .tel>*{visibility:hidden}body.chhist #chui .tel [data-arme]{display:none}@media(max-width:560px){body.chhist #chui .haut small:nth-of-type(2){display:none}body.chhist #chui .sig{top:350px!important}body.chasse #hobj{top:calc(200px + env(safe-area-inset-top,0px))!important}body.chhist #chui .msg{top:calc(296px + env(safe-area-inset-top,0px))!important}}
 #chui{position:fixed;inset:0;z-index:2147480000;font:15px/1.4 system-ui,sans-serif;color:#f6eee0;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}#chui[hidden]{display:none}#chui .toile{position:absolute;inset:0;touch-action:none}#chui button{font:inherit;color:inherit}

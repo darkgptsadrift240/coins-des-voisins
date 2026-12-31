@@ -2,7 +2,7 @@
    Proche = fort, loin = pus rien. Le walkie-talkie, lui, se rend partout. Tout est fermé tant que la personne pèse pas sur « Embarquer ».
    Les messages pour se trouver passent par le salon des voisins, chiffrés pour que les autres voient rien passer.
    Ma gang (gang.js) : ceux-là s’entendent partout, peu importe la distance. On peut embarquer sans micro, juste pour écouter. Quelqu’un de bloqué, on s’entend pas, ni d’un bord ni de l’autre. */
-import {trousseau} from './secret.js?v=2612311551';
+import {trousseau} from './secret.js?v=2612311719';
 const CLE='chezmoi_voix',MAX=7,LOIN=42,GLACE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},att=ms=>new Promise(r=>setTimeout(r,ms));
 /* le volume selon la distance : pleine voix à 3 m, pus rien passé 42 m */export const volumeA=d=>d<=3?1:d>=LOIN?0:((LOIN-d)/(LOIN-3))**1.7;

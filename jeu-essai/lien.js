@@ -1,7 +1,7 @@
 /* Les liens directs entre joueurs (WebRTC) : d’un appareil à l’autre, sans passer par un serveur une fois branchés. Juste entre gens du même salon, qui ont dit oui.
    Le fil du Coin des Voisins sert à se présenter ; si un lien direct veut pas s’ouvrir (certains réseaux), les messages passent par le fil, moins souvent.
    Le fil, tout le monde en ligne l’entend : ce qu’on se dit pour se trouver (l’adresse Internet est dedans) est fermé à clé, une clé par paire. */
-import {trousseau} from './secret.js?v=2612311551';
+import {trousseau} from './secret.js?v=2612311719';
 export function liens(k){/* k : moi() mon id, signal(id, obj) par le fil, recu(id, obj, vite), change(id), dire */
  const P=new Map(),avance=new Map();let flux=null,muet=false,coupe=false,T=null;const RTC=window.RTCPeerConnection,cle=()=>T||(T=trousseau());
  /* fermer à clé : chacun son tour, pour que ça sorte dans l’ordre ; tant que j’ai pas sa clé, ça attend */

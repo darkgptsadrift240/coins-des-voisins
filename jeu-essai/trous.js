@@ -1,6 +1,6 @@
 /* Le défi des trous de bouette : chaque trou de la carte compte une seule fois. Gardé sur l’appareil, pis dans la sauvegarde. */
-import {trailA} from './relief.js?v=2612311551';
-import {SAISON} from './terrain.js?v=2612311551';
+import {trailA} from './relief.js?v=2612311719';
+import {SAISON} from './terrain.js?v=2612311719';
 const CLE='chezmoi_trous';
 const hasard=L=>L[Math.floor(Math.random()*L.length)];
 export function trous(k){let L=null,G=null,dem=false,N=0,bits=null,el=null,vu=0,T=0,acc=0,der=-99,accueil=false;
@@ -12,7 +12,7 @@ export function trous(k){let L=null,G=null,dem=false,N=0,bits=null,el=null,vu=0,
  function etape(){const R=L.length-N,h=SAISON.value<.5;if(N===L.length){k.gagner?.(5000);k.dire('🏆 TOUS LES TROUS ! '+nb(N)+' sur '+nb(N)+'. T’es officiellement la personne la plus beurrée de Sainte-Brigitte. +5 000 points',9000);return}
   const E={1:['Un de fait. Y’en reste juste '+nb(R)+' !','Ton premier trou ! La laveuse vient de partir à pleurer.'],10:['10 trous. Tu commences à avoir la bonne couleur.'],50:['50 trous. Le lave-auto t’envoie une carte de Noël.'],100:['100 trous ! Ta mère va être fière de ton linge.'],250:['250 trous. On voit pus la marque de ta machine.'],500:['500 trous. Les grenouilles t’appellent par ton p’tit nom.'],1000:['1 000 trous ! Lâche pas, y’en reste '+nb(R)+'.']}[N];
   if(E){const p={1:20,10:50,50:150,100:300,250:600,500:1200,1000:2500}[N];k.gagner?.(p);k.dire('🟤 '+hasard(E)+' +'+p+' points',5200)}else if(h&&N%25===0)k.dire('🧊 '+hasard(['Gelé dur ! Tes dents ont-tu suivi ?','Celui-là était plein de neige.']),2600)}
- return{etat:()=>L?{fait:N,total:L.length}:null,
+ return{etat:()=>L?{fait:N,total:L.length}:null,/* sorti du bois d’un coup (le derby, le garage…) : le compteur reste pas à l’écran */hors(){if(vu>0){vu=0;if(el)el.style.opacity='0'}},
   maj(dt,x,z,auto){if(vu>0&&(vu-=dt)<=0&&el){el.style.opacity='0'}T+=dt;if((acc+=dt)<.08)return;acc=0;const t=trailA(x,z);if(!t||t.d>1.6)return;if(!L){if(!dem)charger();return}
    if(!accueil){accueil=true;const R=L.length-N,h=SAISON.value<.5;k.dire(N===0?hasard([nb(L.length)+' trous de bouette dans les trails. T’en as fait zéro. Envoye !','Qui va être le premier à se beurrer dans les '+nb(L.length)+' trous de bouette ?']):h?'🧊 Les trous sont gelés, mais y comptent pareil. T’en as '+nb(N)+' sur '+nb(L.length)+'.':'🟤 T’es rendu à '+nb(N)+' trous. Y’en reste '+nb(R)+' !',5200);montrer('🟤 '+nb(N)+' / '+nb(L.length))}
    if(t.b<.35||!auto)return;const I=Math.floor(x/32),J=Math.floor(z/32);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of G.get((I+a)+','+(J+b))||[]){const p=L[i];if(bits[i>>3]&1<<(i&7)||Math.hypot(p[0]-x,p[1]-z)>3.4)continue;bits[i>>3]|=1<<(i&7);N++;garder();montrer((SAISON.value<.5?'🧊 ':'🟤 ')+nb(N)+' / '+nb(L.length));k.ploc?.();etape()}}}}
