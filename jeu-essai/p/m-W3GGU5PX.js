@@ -1,1 +1,0 @@
-import{PROD,SALLES,etalFruits}from"./m-JH3DTHD5.js";import"./m-QO4ERLV4.js";import"./m-BV3OFF47.js";import"./m-2JIXUIZE.js";import"./m-5GTFAOI3.js";import"./m-O5P7HCQW.js";import"./m-LYQQ263F.js";import"./m-BNGJC2HY.js";import"./m-6UTAS2DD.js";export{PROD,SALLES,etalFruits};

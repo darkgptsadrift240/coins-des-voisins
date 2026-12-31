@@ -1,12 +1,12 @@
 /* Les vraies places du village : commerces avec de vraies façades, stations-service avec leur marquise, la caserne.
    Bâties quand t’arrives proche, défaites quand t’es loin : la carte graphique respire. Noms, enseignes pis prix inventés. */
 import * as THREE from 'three';
-import {PAVE,SAISON} from './terrain.js?v=2612310705';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612310705';
-import {objet} from './proches.js?v=2612310705';
-import {neigeMat} from './sol.js?v=2612310705';
-import {mairie,fenetre,nuitCivique,planche,carreau,pierre,tole} from './civique.js?v=2612310705';
-import {pavillon,vertPratique,voiturette,nuitClub} from './clubgolf.js?v=2612310705';
+import {PAVE,SAISON} from './terrain.js?v=2612311000';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2612311000';
+import {objet} from './proches.js?v=2612311000';
+import {neigeMat} from './sol.js?v=2612311000';
+import {mairie,fenetre,nuitCivique,planche,carreau,pierre,tole} from './civique.js?v=2612311000';
+import {pavillon,vertPratique,voiturette,nuitClub} from './clubgolf.js?v=2612311000';
 const PI=Math.PI;
 let nM=null;/* sur les toits pis les auvents : juste l’hiver */const neige=()=>SAISON.value>.5?null:nM||(nM=neigeMat({force:.9,brise:false}));
 const SCR='"Brush Script MT","Segoe Script",cursive';
@@ -110,7 +110,7 @@ export function places(k){const L=[],V_=new THREE.Vector3();let P=null;const pet
    ajouter(l,async()=>{const T=commerce(l,S,k);if(st&&l.pompes){const g=T.finir({ombre:!petit}),M=marquise(l,S,k),q=await objet('pompe');for(const s of[1,-1])if(!l['cass'+s])M.modele(q,s*2.6,.18,l.d/2+(l.zPompe||6.6),0,.93);const h=M.finir({ombre:!petit});while(h.children.length)g.add(h.children[0]);return g}
     if(S.vue==='epicerie'){const c=await objet('chariot');for(let i=0;i<7;i++)T.modele(c,l.w/2-3.0,0,l.d/2+2.3+5.6+i*.42,0,1)}return T.finir({ombre:!petit})})}}
  /* ---------- la caserne ---------- */
- function caserne(l){const o=ajouter(l,async()=>{const T=tas(),q=await objet('caserne');T.modele(q,0,.03,0);let zf=-1e9;for(const{g}of q){const a=g.attributes.position;for(let i=0;i<a.count;i++)if(a.getY(i)>3.2&&a.getY(i)<4.6)zf=Math.max(zf,a.getZ(i))}o.zf=zf+.06;o.dz=l.d/2-zf;const e=enseigne('CASERNE 33','SERVICE INCENDIE · PREMIERS RÉPONDANTS','#8c1712','#ffffff');T.b(m('peint','#8c1712'),6.0,1.14,.12,-.9,5.62,o.zf+.02).p(e,5.8,1.09,-.9,5.62,o.zf+.09).p(m('stat'),6.4,29,15.2,.014,o.zf+2.2,0,-PI/2).p(m('stat'),9.8,6,-4.2,.013,o.zf+14.4,0,-PI/2);const g=T.finir({ombre:!petit});for(const c of g.children)c.position.z=o.dz;return g},190);l.caserne=o}
+ function caserne(l){const o=ajouter(l,async()=>{const T=tas(),q=await objet('caserne');T.modele(q,0,.03,0);let zf=-1e9;for(const{g}of q){const a=g.attributes.position;for(let i=0;i<a.count;i++)if(a.getY(i)>3.2&&a.getY(i)<4.6)zf=Math.max(zf,a.getZ(i))}o.zf=zf+.06;o.dz=l.d/2-zf;const e=enseigne('CASERNE 33','SERVICE INCENDIE · PREMIERS RÉPONDANTS','#8c1712','#ffffff');T.b(m('peint','#8c1712'),6.0,1.14,.12,-.9,5.62,o.zf+.02).p(e,5.8,1.09,-.9,5.62,o.zf+.09).p(m('stat'),6.4,29,15.2,.014,o.zf+2.2,0,-PI/2).p(m('stat'),9.8,6,-4.2,.013,o.zf+14.4,0,-PI/2);/* le soir : une lampe au-dessus des portes pis de la pancarte, la lumière coule sur la brique pis par terre */for(const x of[-6.2,-2.6,1.2,4.6])lampe(T,x,4.62,o.zf,.55,o.zf+.05);T.p(lavisSol(),17,11,-1.2,.155,o.zf+4.6,0,-PI/2);const g=T.finir({ombre:!petit});for(const c of g.children)c.position.z=o.dz;return g},190);l.caserne=o}
  return{liste:L,ajouter,enseigne,defaire,refaire(l){const o=L.find(q=>q.l===l);if(o){defaire(o)}},
   nuit(n){for(const v of VUES.values())v.emissiveIntensity=.34+.62*n;for(const v of PORTE.values())v.emissiveIntensity=.30+.6*n;for(const v of ENS.values())v.emissiveIntensity=.30+.62*n;LED().emissiveIntensity=1.2+1.6*n;nuitCivique(n);nuitClub(n);NU=n;nuitLavis(n)},
   maj(dt,la){if(!la){for(const o of L)if(o.g)o.g.visible=false;return}if(!P)preparer();if(!P)return;const p=k.position(),x=p.x-k.RX,z=p.z;let un=false;for(const o of L){const d=Math.hypot(o.l.x-x,o.l.z-z);if(d<o.r){if(o.g)o.g.visible=true;if(o.etat===0&&!un){un=true;batir(o)}}else if(o.etat===2){if(d>o.r+70)defaire(o);else o.g.visible=d<o.r+40}}},

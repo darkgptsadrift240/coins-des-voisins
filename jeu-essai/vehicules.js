@@ -1,10 +1,10 @@
 /* Les vrais véhicules du village : autos, camions de compagnie, police, ambulance, autobus, vidanges, pompiers…
    Modèles libres (voir CREDITS.txt), une seule image par véhicule : six ou sept dessins, pas plus. Chargés seulement quand on en a besoin. */
-import {lustrer} from './lustre.js?v=2612310705';
+import {lustrer} from './lustre.js?v=2612311000';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {charger as chargerTrail} from './trail.js?v=2612310705';
-import {dansVehicule} from './bonshommes.js?v=2612310705';
+import {charger as chargerTrail} from './trail.js?v=2612311000';
+import {dansVehicule} from './bonshommes.js?v=2612311000';
 const pris=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const PEINTURES=['#e9ebee','#aeb4bb','#2a2d33','#8e1b1f','#1f3f73','#365b46','#6d7379','#7a5a3a','#b8b19d','#14161a','#51657c','#a8461f'];
 export const AUTOS=['hayon','quatre','vus','rouge','blanche','verte','familiale','berline','leve','pickup'];
@@ -15,10 +15,10 @@ let lueur=null;function rond(){if(lueur)return lueur;const c=document.createElem
 /* on aveugle personne : la lueur d’un phare prend jamais plus qu’un p’tit bout de l’écran, pis de proche elle baisse, comme quand on met les basses en croisant quelqu’un */
 const basses=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vBa;').replace('vec2 alignedPosition','float dB=max(.1,-mvPosition.z);scale*=min(1.,.115*dB/projectionMatrix[1][1]/max(scale.y,1e-4));vBa=mix(.42,1.,smoothstep(7.,42.,dB));\n\tvec2 alignedPosition');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vBa;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vBa;')};m.customProgramCacheKey=()=>'basses'};
 export const halo=(coul,t)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rond(),color:coul,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,fog:false}));basses(s.material);s.scale.setScalar(t);return s};
-function redresser(r){const P=[],v=V(),L=[];r.o.updateMatrixWorld(true);r.o.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,I=[];for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).sub(r.c);I.push(v.x,v.y,v.z);P.push([v.x,v.z])}L.push([o,I])});
+function redresser(r){const P=[],T_=[],v=V(),L=[];r.o.updateMatrixWorld(true);r.o.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).sub(r.c);T_.push([v.x,v.z]);/* le haut pis le bas du pneu, rien d’autre : une barre de direction qui dépasse au milieu fausse la mesure */if(Math.abs(v.y)>r.r*.6)P.push([v.x,v.z])}L.push([o])});if(P.length<8)P.push(...T_);
  const large=a=>{const c=Math.cos(a),s=Math.sin(a);let m=1e9,M_=-1e9;for(const[x,z]of P){const q=x*c+z*s;if(q<m)m=q;if(q>M_)M_=q}return M_-m};let b=0,l=large(0);for(let a=-.8;a<=.8;a+=.02){const q=large(a);if(q<l-1e-4){l=q;b=a}}for(let p=.01;p>.0005;p/=2)for(const d of[p,-p]){const q=large(b+d);if(q<l){l=q;b+=d}}
- r.large=l;if(Math.abs(b)<.02)return;/* on cuit la rotation dans la forme */const R_=new THREE.Matrix4().makeRotationY(b),T=new THREE.Matrix4().makeTranslation(r.c.x,r.c.y,r.c.z).multiply(R_).multiply(new THREE.Matrix4().makeTranslation(-r.c.x,-r.c.y,-r.c.z));for(const[o]of L){const inv=o.matrixWorld.clone().invert();o.geometry=enFlot(o.geometry).applyMatrix4(inv.multiply(T).multiply(o.matrixWorld))}
- const B=new THREE.Box3().setFromObject(r.o,true);B.getCenter(r.c)}
+ r.large=l;/* le vrai centre : celui du pneu */const centre=()=>{const q=V(),X=[1e9,-1e9],Z=[1e9,-1e9];r.o.updateMatrixWorld(true);r.o.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){q.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);if(Math.abs(q.y-r.c.y)>r.r*.6){X[0]=Math.min(X[0],q.x);X[1]=Math.max(X[1],q.x);Z[0]=Math.min(Z[0],q.z);Z[1]=Math.max(Z[1],q.z)}}});if(X[1]>X[0]){r.c.x=(X[0]+X[1])/2;r.c.z=(Z[0]+Z[1])/2}};if(Math.abs(b)<.02)return centre();/* on cuit la rotation dans la forme */const R_=new THREE.Matrix4().makeRotationY(b),T=new THREE.Matrix4().makeTranslation(r.c.x,r.c.y,r.c.z).multiply(R_).multiply(new THREE.Matrix4().makeTranslation(-r.c.x,-r.c.y,-r.c.z));for(const[o]of L){const inv=o.matrixWorld.clone().invert();o.geometry=enFlot(o.geometry).applyMatrix4(inv.multiply(T).multiply(o.matrixWorld))}
+ centre()}
 /* les attributs tassés (entiers, entrelacés) en vrais nombres, pour pouvoir les bouger */
 export function enFlot(g){const q=new THREE.BufferGeometry(),G=['getX','getY','getZ','getW'];for(const n in g.attributes){const a=g.attributes[n],k=a.itemSize,f=new Float32Array(a.count*k);for(let i=0;i<a.count;i++)for(let c=0;c<k;c++)f[i*k+c]=a[G[c]](i);q.setAttribute(n,new THREE.BufferAttribute(f,k))}if(g.index)q.setIndex(new THREE.BufferAttribute(Uint32Array.from(g.index.array),1));return q}
 export function charger(n){if(/^(trail|cote)_|^moto|^vtt3[st]/.test(n))return chargerTrail(n);if(pris.has(n))return pris.get(n);const p=new GLTFLoader().loadAsync('m/v/'+n+'.glb').then(G=>{const s=G.scene;s.updateMatrixWorld(true);const M={nom:n,corps:new THREE.Group(),roues:[],tourne:[],peint:null},bt=new THREE.Box3();

@@ -1,6 +1,6 @@
 /* L'heure qu'il est dehors, l'hiver : jour, soir ou nuit. La nuit : étoiles, lune, aurore boréale, fenêtres allumées pis ronds de lumière sous les lampadaires. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2612310705';
+import {SAISON} from './terrain.js?v=2612311000';
 const CLE='chezmoi_heure',NOMS={vraie:'🕐 La vraie heure',jour:'☀️ Jour',soir:'🌇 Soir',nuit:'🌙 Nuit'};
 const M={soir:{h:'#2b3a66',b:'#f2a06c',br:'#8f8fa8',sol:['#ffb98c',1.45],hemi:['#aebad8','#6a6a74',1.35],et:.25,au:0,lune:[-.8,.10,.55,'#ffb27a',1.2],n:.62},nuit:{h:'#040814',b:'#142240',br:'#0f1830',sol:['#a8c0ff',.95],hemi:['#6f86bd','#2b3040',1.05],et:1,au:1,lune:[.42,.50,.72,'#e6edff',1],n:1}};
 export function heureHiver({scene,dire,petit}){let choix='jour',dome=null,actif=null,J=null,T=0,la=false,tV=0;try{const c=localStorage.getItem(CLE);if(NOMS[c])choix=c}catch(e){}
@@ -14,7 +14,7 @@ void main(){vec3 n=normalize(d);float y=max(0.,n.y);vec3 c=mix(b,h,pow(y,.42));
 float l=dot(n,normalize(ld));c+=lc*(smoothstep(.9990,.9994,l)*1.5+pow(max(0.,l),420.)*.45+pow(max(0.,l),7.)*.10);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`}));/* après le décor : la carte graphique calcule juste le ciel qu’on voit */dome.renderOrder=10;dome.frustumCulled=false;dome.visible=false;scene.add(dome)}
+}`}));/* après le décor : la carte graphique calcule juste le ciel qu’on voit */dome.renderOrder=10;dome.frustumCulled=false;dome.visible=false;/* il te suit partout : le dortoir le touche pas (le ciel de la cour restait noir quand on arrivait de la rue) */dome.userData.toujours=true;scene.add(dome)}
  function appliquer(){soleil=soleil||scene.userData.soleil;if(!hemi)scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});if(!J)J={bg:scene.background,env:scene.environment,fog:scene.fog.color.clone(),sc:soleil.color.clone(),si:soleil.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity};/* le ciel du jour peut finir de charger plus tard */if(scene.background?.isTexture)J.bg=scene.background;if(scene.environment)J.env=scene.environment;
   const m=moment();actif=m;if(m==='jour'){if(dome)dome.visible=false;scene.background=J.bg;scene.environment=J.env;scene.fog.color.copy(J.fog);soleil.color.copy(J.sc);soleil.intensity=J.si;hemi.color.copy(J.hc);hemi.groundColor.copy(J.hg);hemi.intensity=J.hi}
   else{if(!dome)voute();const o=M[m],u=dome.material.uniforms;u.h.value.set(o.h);u.b.value.set(o.b);u.et.value=o.et;u.au.value=o.au;u.ld.value.set(o.lune[0],o.lune[1],o.lune[2]);u.lc.value.set(o.lune[3]).multiplyScalar(o.lune[4]);dome.visible=true;scene.background=null;scene.environment=null;scene.fog.color.set(o.br);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1]*(SAISON.value>.5&&m==='nuit'?2.3:1);hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);/* sans la neige pour renvoyer la lumière, la nuit est plus noire : on en remet un peu */hemi.intensity=o.hemi[2]*(SAISON.value>.5?m==='nuit'?2.8:1.7:1)}
