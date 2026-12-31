@@ -2,17 +2,17 @@
    Tu peux y stationner ton truck : deux personnes viennent le voir pis te donnent une note. Bâtie juste quand t’arrives ; le décor est soudé, pour rester léger. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {tas,matiere,ecrit} from './tas.js?v=2612311358';
-import {tex} from './sol.js?v=2612311358';
-import {REL,aplanir} from './relief.js?v=2612311358';
-import {SAISON} from './terrain.js?v=2612311358';
-import {foyer,troncs} from './feu.js?v=2612311358';
-import {feuVivant} from './feuvivant.js?v=2612311358';
-import {objet} from './objets.js?v=2612311358';
-import {objet as stock} from './roches_vraies.js?v=2612311358';
-import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2612311358';
-import {poing} from './prise.js?v=2612311358';
-import {deuxCotes} from './souder.js?v=2612311358';
+import {tas,matiere,ecrit} from './tas.js?v=2612311447';
+import {tex} from './sol.js?v=2612311447';
+import {REL,aplanir} from './relief.js?v=2612311447';
+import {SAISON} from './terrain.js?v=2612311447';
+import {foyer,troncs} from './feu.js?v=2612311447';
+import {feuVivant} from './feuvivant.js?v=2612311447';
+import {objet} from './objets.js?v=2612311447';
+import {objet as stock} from './roches_vraies.js?v=2612311447';
+import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2612311447';
+import {poing} from './prise.js?v=2612311447';
+import {deuxCotes} from './souder.js?v=2612311447';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),COTE=35,RT=13.2;
 /* les trucks : modèle, couleur, angle autour du feu (0 = au fond, où y’a la vue sur la rivière) */
 const TRUCKS=[['trail_grosjean','#1f7a3a',-88],['trail_tetu','#c23a1c',-64],['camion','#1f4f8f',-40],['trail_sauterelle','#d9a21a',40],['trail_grandduc','#5b1630',64],['trail_maringouin','#e8e9e6',88]],
@@ -69,7 +69,7 @@ varying vec3 uF;uniform float tF;float hF(vec2 p){return fract(sin(dot(p,vec2(12
   /* la lueur du feu par terre, pis les étincelles */{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,63);g.addColorStop(0,'rgba(255,176,92,.95)');g.addColorStop(.3,'rgba(255,146,62,.45)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const tx=new THREE.CanvasTexture(c);lueur=new THREE.Mesh(new THREE.PlaneGeometry(22,22,10,10).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,toneMapped:false}));lueur.position.y=.05;lueur.renderOrder=2;G.add(lueur);
    const n=k.petit?16:34,p=new Float32Array(n*3),e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(p,3));etin=new THREE.Points(e,new THREE.PointsMaterial({map:tx,color:'#ffb050',size:.055,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));etin.userData.q=Float32Array.from({length:n},()=>Math.random());etin.frustumCulled=false;G.add(etin)}
   /* les trucks, un à la fois, pour pas figer le jeu */const tr=(async()=>{for(let i=0;i<TRUCKS.length;i++){if(O!==G)return;/* téléphone : trois trucks ; ordi léger : quatre */if(k.petit?i%3===0||i===5:k.niveau()>=4&&(i===0||i===5))continue;await garer(TRUCKS[i],i).catch(e=>console.warn('expo',e))}})();
-  /* le monde */const gens=(async()=>{try{await plusDeGestes()}catch(e){}const vetir=(I,m,q)=>{if(hiver&&m)manteau(I,m,q)},L=k.petit||k.niveau()>=4?MONDE.filter((_,i)=>![1,6,7].includes(i)):MONDE;for(const[n,x,z,c,g,d,assis,m,q]of L){if(O!==G)return;try{const I=await personne(n);if(O!==G){I.enlever();return}I.racine.position.set(x,assis?-.05:0,z);I.racine.rotation.y=c;vetir(I,m,q);G.add(I.racine);I.jouer(g,{depuis:Math.random()*4});I.dits=d;I.di=0;I.base=[x,z,c,g];I.assis=!!assis;I_.push(I)}catch(e){console.warn('réunion',e)}}
+  /* le monde */const gens=(async()=>{try{await plusDeGestes()}catch(e){}const vetir=(I,m,q)=>{if(hiver&&m)manteau(I,m,q,undefined,true)},L=k.petit||k.niveau()>=4?MONDE.filter((_,i)=>![1,6,7].includes(i)):MONDE;for(const[n,x,z,c,g,d,assis,m,q]of L){if(O!==G)return;try{const I=await personne(n);if(O!==G){I.enlever();return}I.racine.position.set(x,assis?-.05:0,z);I.racine.rotation.y=c;vetir(I,m,q);G.add(I.racine);I.jouer(g,{depuis:Math.random()*4});I.dits=d;I.di=0;I.base=[x,z,c,g];I.assis=!!assis;I_.push(I)}catch(e){console.warn('réunion',e)}}
    /* la fille au cerceau */try{const I=await personne('f2');if(O!==G){I.enlever();return}I.racine.position.set(-4.7,0,4.3);I.racine.rotation.y=2.3;vetir(I,'#c2417a','#f1efe8');G.add(I.racine);I.jouer('f_dancing_cool');I.dits=['« Le truc, c’est les hanches. Pis pas avoir de clés dans ses poches. »','« J’peux faire ça une heure de temps. Après, j’peux pus marcher. »'];I.di=0;I_.push(I);const m=new THREE.Mesh(new THREE.TorusGeometry(.47,.016,8,54).rotateX(PI/2),new THREE.MeshStandardMaterial({color:'#ff4fa0',emissive:'#ff2f8c',emissiveIntensity:.5,roughness:.4}));m.castShadow=true;G.add(m);cer={I,m}}catch(e){console.warn('cerceau',e)}
    /* la jongleuse de feu : deux boules au bout d’une chaîne */if(!k.petit)try{const I=await personne('fflam');if(O!==G){I.enlever();return}I.racine.position.set(4.9,0,4.9);I.racine.rotation.y=-2.36;vetir(I,'#2a2f36','#d9782a');G.add(I.racine);I.jouer('f_dancing_cool',{vitesse:.72});I.dits=['« Essaye pas ça chez vous. Sérieusement. »','« J’ai encore tous mes sourcils. Presque. »'];I.di=0;I_.push(I);const tx=lueur.material.map,B=[];for(let i=0;i<2;i++){const L=[];for(let j=0;j<12;j++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:j?'#ff8a2a':'#ffe0a0',transparent:true,opacity:j?.6*(1-j/12):1,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false}));s.scale.setScalar(j?.34*(1-j/14):.44);s.raycast=()=>{};s.renderOrder=4;G.add(s);L.push(s)}const c=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.62,5),fer);G.add(c);B.push({L,c})}bol={I,B}}catch(e){console.warn('feu',e)}})();
   await Promise.all([tr,gens]);if(O===G)fini=true}

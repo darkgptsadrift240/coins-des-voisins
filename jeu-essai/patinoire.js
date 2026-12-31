@@ -1,12 +1,12 @@
 /* La patinoire du village : une vraie game de hockey. Deux équipes en chandail, gardiens, arbitre, mises au jeu, trois périodes, pénalités, prolongation,
    du monde aux bandes. L’hiver sur la glace ; le reste de l’année, la même place sert au hockey-balle, en bottines. Équipes, joueurs pis commanditaires inventés. */
-import {SAISON} from './terrain.js?v=2612311358';
+import {SAISON} from './terrain.js?v=2612311447';
 import * as THREE from 'three';
-import {bras,jambe} from './foule.js?v=2612311358';
-import {pencher} from './styles.js?v=2612311358';
-import {poing,saisir} from './prise.js?v=2612311358';
-import {tenueHockey} from './tenue.js?v=2612311358';
-import {bulle} from './village.js?v=2612311358';
+import {bras,jambe} from './foule.js?v=2612311447';
+import {pencher} from './styles.js?v=2612311447';
+import {poing,saisir} from './prise.js?v=2612311447';
+import {tenueHockey} from './tenue.js?v=2612311447';
+import {bulle} from './village.js?v=2612311447';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),H=(a,b)=>a+Math.random()*(b-a),A=L=>L[Math.random()*L.length|0];
 export const HL=13,HW=7;const GL=10.9,BUT=.95,RC=3.4;/* demi-longueur, demi-largeur, ligne des buts, demi-but, coin rond */
 const PORTE=8.6;/* la p'tite porte, côté rue */
@@ -63,7 +63,7 @@ export function patinoire(k){
    {const L_=lk(0,0,1,5,1),p=await k.creerPerso(0,L_);if(p&&la){scene.add(p.obj);Z={id:'z',r:'z',p,u:0,v:-5,vu:0,vv:0,cap:0,t:0,ph:0,sw:0,actif:true,bras:0};p.poser(0,false,I=>{Z.I=I});Z.tenue=tenueHockey(Z.I,{type:'arbitre',bas:peu,ete:!GLACE})}else p?.ote()}
    if(la&&!peu)public_()}catch(e){console.warn('patinoire',e)}finally{charge=false;if(!la)vider()}}
  /* du monde qui regarde, accoté aux bandes */
- async function public_(){try{const{personne,manteau,plusDeGestes}=await import('./foule.js'+(new URL(import.meta.url).search||''));await plusDeGestes().catch(()=>{});const L_=[['m1',-6.2,1],['f3',-5.3,1],['m12',2.2,1],['f8',4.1,1],['bucheron',5.0,1],['f13',-1.4,1]];for(const[n,u]of L_){if(!la)return;const I=await personne(n);if(!la){I.enlever();return}const[x,z]=w(u,HW+.62);I.racine.position.set(RX+x,0,z);I.racine.rotation.y=cap(0,-1);if(GLACE)manteau(I,A(['#7a2230','#24476b','#3b5a3a','#5a4030','#2b2d33','#8a5a1e']),A(['#c4242a','#1b3f94','#e6b62a','#f2f2ee']));I.x=n[0]==='f'?'f':'m';I.calme=()=>I.jouer(I.x+'_idle_neutral_0'+(1+Math.random()*2|0),{fondu:.6,depuis:Math.random()*4});I.calme();I.att=0;scene.add(I.racine);PUB.push(I)}}catch(e){console.warn('public',e)}}
+ async function public_(){try{const{personne,manteau,plusDeGestes}=await import('./foule.js'+(new URL(import.meta.url).search||''));await plusDeGestes().catch(()=>{});const L_=[['m1',-6.2,1],['f3',-5.3,1],['m12',2.2,1],['f8',4.1,1],['bucheron',5.0,1],['f13',-1.4,1]];for(const[n,u]of L_){if(!la)return;const I=await personne(n);if(!la){I.enlever();return}const[x,z]=w(u,HW+.62);I.racine.position.set(RX+x,0,z);I.racine.rotation.y=cap(0,-1);if(GLACE)manteau(I,A(['#7a2230','#24476b','#3b5a3a','#5a4030','#2b2d33','#8a5a1e']),A(['#c4242a','#1b3f94','#e6b62a','#f2f2ee']),undefined,true);I.x=n[0]==='f'?'f':'m';I.calme=()=>I.jouer(I.x+'_idle_neutral_0'+(1+Math.random()*2|0),{fondu:.6,depuis:Math.random()*4});I.calme();I.att=0;scene.add(I.racine);PUB.push(I)}}catch(e){console.warn('public',e)}}
  const foule_=(n=1)=>{for(const I of PUB)if(Math.random()<n){I.jouer(I.x+'_cheer_01',{fondu:.25});I.att=2.6+Math.random()*1.4}};
  function vider(){for(const j of [...J,...(Z?[Z]:[])]){j.bu?.removeFromParent();j.tenue?.oter();j.p?.ote();j.b?.removeFromParent()}J.length=0;Z=null;for(const I of PUB)I.enlever();PUB.length=0;if(moi)quitter(false)}
  /* qui est su’a glace pour vrai : Jérémie te laisse sa place quand tu joues */

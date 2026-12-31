@@ -1,10 +1,11 @@
 /* La fête au bord de l’eau : les noms au-dessus des têtes, jaser avec le monde, l’expo d’autos pis le gros show de DJ. */
-import {BANQUE} from './banque.js?v=2612311358';
+import {BANQUE} from './banque.js?v=2612311447';
 import * as THREE from 'three';
-import {STYLES as GENRES} from './styles.js?v=2612311358';
-import {show as leShow} from './show.js?v=2612311358';
-import {scenePsy,ECRAN} from './scene.js?v=2612311358';
-import {decors,DECORS} from './decors.js?v=2612311358';
+import {tr as tr_} from './langue.js?v=2612311447';
+import {STYLES as GENRES} from './styles.js?v=2612311447';
+import {show as leShow} from './show.js?v=2612311447';
+import {scenePsy,ECRAN} from './scene.js?v=2612311447';
+import {decors,DECORS} from './decors.js?v=2612311447';
 const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* des surnoms inventés, dans l’ordre des places */
 const NOMS=['DJ Sirop','Miss Pétard','Ti-Loup','Cocotte','Gros Bras','Frisette','Ti-Coune','Zaza','Bobby Boucane','La Grande Lou','Monsieur Gazon','Mémé Disco','Le Cousin'];
@@ -19,7 +20,7 @@ const memo=(()=>{try{return JSON.parse(localStorage.getItem('chezmoi_fete'))||{}
 let nomsVus=memo.n!==0?1:0;
 
 /* ---------- les noms ---------- */
-function plaque(txt,{gros=40,fond='rgba(10,15,26,.72)',coul='#fff',large=0}={}){const cv=document.createElement('canvas'),x=cv.getContext('2d'),po=`700 ${gros}px system-ui,sans-serif`;x.font=po;const mots=txt.split(' '),L=[];let l='';for(const m of mots){if(large&&l&&x.measureText(l+' '+m).width>large){L.push(l);l=m}else l=l?l+' '+m:m}L.push(l);const w=Math.ceil(Math.max(...L.map(a=>x.measureText(a).width)))+40,h=L.length*gros*1.22+22;cv.width=w;cv.height=h;x.font=po;x.fillStyle=fond;x.beginPath();x.roundRect(0,0,w,h,Math.min(26,h/2));x.fill();x.fillStyle=coul;x.textBaseline='middle';x.textAlign='center';L.forEach((a,i)=>x.fillText(a,w/2,11+gros*1.22*(i+.5)));const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.userData.r=[w/64,h/64];s.renderOrder=6;return s}
+function plaque(txt,{gros=40,fond='rgba(10,15,26,.72)',coul='#fff',large=0}={}){txt=tr_(txt);const cv=document.createElement('canvas'),x=cv.getContext('2d'),po=`700 ${gros}px system-ui,sans-serif`;x.font=po;const mots=txt.split(' '),L=[];let l='';for(const m of mots){if(large&&l&&x.measureText(l+' '+m).width>large){L.push(l);l=m}else l=l?l+' '+m:m}L.push(l);const w=Math.ceil(Math.max(...L.map(a=>x.measureText(a).width)))+40,h=L.length*gros*1.22+22;cv.width=w;cv.height=h;x.font=po;x.fillStyle=fond;x.beginPath();x.roundRect(0,0,w,h,Math.min(26,h/2));x.fill();x.fillStyle=coul;x.textBaseline='middle';x.textAlign='center';L.forEach((a,i)=>x.fillText(a,w/2,11+gros*1.22*(i+.5)));const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.userData.r=[w/64,h/64];s.renderOrder=6;return s}
 const tete=I=>{const o=I.os.Head||I.os.Neck||I.os.racine;o.getWorldPosition(P1);return P1},P1=new THREE.Vector3();
 function nommer(gens){gens.forEach((I,i)=>{I.surnom=I.surnom||NOMS[(I.place??i)%NOMS.length];I.etiq=plaque(I.surnom);I.etiq.visible=false;G.add(I.etiq)})}
 

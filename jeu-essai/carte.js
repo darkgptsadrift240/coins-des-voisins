@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612311358';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612311358';
-import {estPatron} from './bourse.js?v=2612311358';
+import {carteDonnees} from './donnees.js?v=2612311447';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612311447';
+import {estPatron} from './bourse.js?v=2612311447';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -104,12 +104,12 @@ export function carte(k){
  /* quelques repères (en mètres, sur notre carte) */
  const FIXES=[['🏠 Chez toi',-74.2,-45.1]];const reperes=()=>{const L=k.guide?.places()||[];return[...L.map(p=>[zoom>.24?p.i+' '+p.n:p.i,p.x,p.z]),...FIXES]};
 
- const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estPatron();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'))};
+ const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estPatron();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'));k.arreter?.(true)};
  function ici(){const m=reel(position(),cap()),a=regard(),v=reel(position(),a);return[m,v]}
  function placer(){const h=$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px';const z=$('zoom');if(z)z.style.top=Math.max(Math.round(innerHeight*.45),Math.round(h+8+150))+'px'}
 
  mini.onclick=()=>ouvrir();
- const fermer=()=>{grande=false;plan.hidden=true;derniere='';k.guide?.fermerCarte()};$('pfermer').onclick=fermer;
+ const fermer=()=>{grande=false;plan.hidden=true;derniere='';k.guide?.fermerCarte();k.arreter?.(false)};$('pfermer').onclick=fermer;
  $('pmoi').onclick=()=>{centre=null;zoom=Math.max(zoom,.55);derniere=''};
  const zoomer=f=>{zoom=Math.max(.028,Math.min(2.5,zoom*f));derniere=''};
  $('pciel').onclick=()=>{const c=centre||ici()[0],h=cg.clientHeight/zoom/2/.4663;fermer();k.satellite?.({x:c.x,z:c.z,h:Math.max(160,Math.min(21000,h))})};$('ptout').onclick=()=>{centre={x:0,z:-3650};zoom=Math.max(.028,Math.min(cg.clientHeight/18900,cg.clientWidth/8600));derniere=''};$('psecret').onclick=()=>{$('psecret').style.background=basculerSecret()?'#8a2f6c':'';derniere='';setTimeout(()=>{derniere=''},900)};$('pplus').onclick=()=>zoomer(1.4);$('pmoins').onclick=()=>zoomer(1/1.4);
@@ -125,7 +125,7 @@ export function carte(k){
  return{ouvrir,fermer,centrer(x,z){centre={x,z};zoom=Math.max(zoom,.34);derniere=''},ou:()=>D&&E?ici()[0]:null,
   /* à chaque image : on ne redessine que si quelque chose a bougé */
   maj(){const p=position(),visible=mode()==='dehors'&&(p.x<40||p.x>3000)&&!garOuvert();
-   mini.hidden=!visible||!D||!E;if(mini.hidden&&!grande)return;
+   mini.hidden=!visible||!D||!E;/* le nez dans la carte, on conduit pas : le gaz lâche, le char freine tranquillement */if(grande)k.arreter?.(true);if(mini.hidden&&!grande)return;
    const t_=performance.now();if(t_-dernierT<90&&!grande)return;dernierT=t_;const [m,v]=ici(),cle=[m.x.toFixed(0),m.z.toFixed(0),m.dx.toFixed(2),m.dz.toFixed(2),v.dx.toFixed(2),v.dz.toFixed(2),grande,innerWidth,innerHeight,k.guide?.version()].join();
    if(cle===derniere)return;derniere=cle;placer();
    nom.textContent=k.nomRue?.(p)||(p.x<-400?(p.z>185?'Av. Sainte-Brigitte':'Rue du Détour'):'Chez toi');

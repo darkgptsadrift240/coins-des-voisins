@@ -1,8 +1,8 @@
 /* Le son des chars, en direct : les boucles de moteurs.js se fondent l’une dans l’autre selon le régime pis la pédale.
    Pneus, vent, gazon, vibreurs, turbo, pétarades, tôle froissée, clé à chocs, pis les autres chars avec la distance et l’effet Doppler. */
-import {BANQUE} from './banque.js?v=2612311358';
-import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612311358';
-import {acoustique} from './acoustique.js?v=2612311358';
+import {BANQUE} from './banque.js?v=2612311447';
+import {REGIMES,MOTEURS,accord} from './moteurs.js?v=2612311447';
+import {acoustique} from './acoustique.js?v=2612311447';
 export const MOTEUR_DE={glisse:'quatreT',panda:'quatre',rotor:'rotatif',roadster:'quatre',turbo:'sixplat',auto:'v8',coupe:'v8',fastback:'v8',berline:'quatre',compacte:'quatre',hayon:'quatre',familiale:'v6',vus:'v6',toutterrain:'v6',fourgonnette:'v6',camion:'v8',gratte:'v8',remorqueuse:'v8',quad:'un',vtt:'un',vttsport:'unJ',vttcourse:'unJ',motoneige:'deuxtemps',motosport:'deuxtemps',mototravail:'deuxtemps',motoancienne:'deuxtempsV',trail_eclaireur:'v6',trail_quatrevents:'v8',trail_sauterelle:'v6',trail_tetu:'v8',trail_grandduc:'v6',trail_maringouin:'quatre',trail_tarentule:'v8',trail_grosjean:'v8',vtt3sport:'unJ',vtt3travail:'un',cote_carcajou:'bi',cote_castor:'un'};for(const c in BANQUE)MOTEUR_DE[c]=BANQUE[c].m;
 const borne=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* le caractère : à quel point ça gargouille pis ça pète quand on lâche le gaz */const CARAC={v8:.85,sixplat:.95,quatreT:.95,rotatif:1,v6:.45,quatre:.30,un:.25,unJ:.45,unS:.55,bi:.40,deuxtemps:0,deuxtemps1:0,deuxtempsV:0};
@@ -74,7 +74,7 @@ export function sonsDeChar(ac,sortie,{sansFil=false}={}){
  const W=new Map(),busV=ac.createGain(),petitV=!sansFil&&globalThis.matchMedia?.('(max-width:820px)').matches;busV.connect(bus);let volM=0,dedansV=false,nivV=null;
  function voisins(L){L=L.slice().sort((a,b)=>a.d*(W.has(a.id)?.8:1)-b.d*(W.has(b.id)?.8:1)).slice(0,petitV?2:3);for(const[id,x]of W)if(!L.some(a=>a.id===id)){x.m?.finir(true);W.delete(id)}if(!L.length){nivV=null;return}preparer();
   let S2=0,cm=0;const P=[];for(const a of L){let x=W.get(a.id);if(!x||x.char!==a.char){x?.m?.finir();x={char:a.char,pan:ac.createStereoPanner?ac.createStereoPanner():ac.createGain()};x.pan.connect(busV);W.set(a.id,x)}const B=banque(a.char,0);if(B.pret&&!x.m)x.m=new Moteur(B,x.pan,[0,2,4]);const col=borne(1-(a.d-3)/9),v=(.26+.50*a.part)*(.62+.38*a.gaz)*(.42/(1+Math.pow(a.d/12,1.25))+.42*col*col)*(dedansV?.6:1);cm=Math.max(cm,col);S2+=v*v;P.push([a,x,v])}
-  const E=Math.sqrt(S2),plaf=Math.max((M?volM:.30)*(.55+.30*cm),.10+.28*cm)*(dedansV?.7:1),c=Math.min(1,plaf/Math.max(.001,E));doux(busV.gain,c,.12);nivV={mien:M?volM:0,autres:E*c,plafond:plaf,chacun:P.map(([a,,v])=>[a.id,+a.d.toFixed(1),+(v*c).toFixed(4)])};
+  const E=Math.sqrt(S2),plaf=Math.max((M?volM:.30)*(.30+.55*Math.pow(cm,1.6)),.10+.28*cm)*(dedansV?.7:1),c=Math.min(1,plaf/Math.max(.001,E));doux(busV.gain,c,.12);nivV={mien:M?volM:0,autres:E*c,plafond:plaf,chacun:P.map(([a,,v])=>[a.id,+a.d.toFixed(1),+(v*c).toFixed(4)])};
   for(const[a,x,v]of P){if(x.pan.pan)doux(x.pan.pan,borne(a.cote*.8,-.85,.85),.08);if(!x.m)continue;x.m.regler(borne(a.part),borne(a.gaz),v,343/(343+borne(a.vr,-60,60)),.06);doux(x.m.f.frequency,dedansV?1500:borne(16000/(1+a.d/14),600,15000),.12)}}
  /* ---------- la foule : un murmure, pis des cris quand ça passe ---------- */
  let F=null;function foule(n){if(!communPret)return;if(!F){if(n<.02)return;const g=ac.createGain();g.gain.value=0;g.connect(bus);const L=[[420,1.1,.5],[780,.9,.37],[1350,.8,.62]].map(([f,q,r])=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=commun.souffle;s.loop=true;s.playbackRate.value=r;b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b).connect(g);s.start(0,Math.random()*1.5);return s});F={g,L}}doux(F.g.gain,.5*n,.3)}

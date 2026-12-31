@@ -1,9 +1,10 @@
 /* Le village habité : galeries, abris Tempo, chars dans les cours, lumières de Noël, fils électriques, pancartes, montagnes autour.
    Tout est inventé. Chaque morceau de 200 m est cuit en un seul objet quand on s'en approche, pis jeté quand on est loin : ça reste léger. */
 import * as THREE from 'three';
-import {hauteur} from './relief.js?v=2612311358';
-import {SAISON} from './terrain.js?v=2612311358';
-import {noel} from './saison.js?v=2612311358';
+import {tr as tr_} from './langue.js?v=2612311447';
+import {hauteur} from './relief.js?v=2612311447';
+import {SAISON} from './terrain.js?v=2612311447';
+import {noel} from './saison.js?v=2612311447';
 const HIVER_=SAISON.value<.5,NOEL=noel()&&HIVER_,NOELS=new Set(['guirc','guirb','guirf','sapinlum','renne','couronne']);
 /* ce qui revole quand un char rentre dedans : [rayon, sorte] */
 const CASSE={bonhomme:[.42,'neige'],boite:[.24,'objet'],bac:[.36,'objet'],renne:[.42,'objet'],banc:[.62,'objet']};
@@ -99,7 +100,7 @@ function atlas(){if(ATLAS)return ATLAS;const c=document.createElement('canvas');
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;ATLAS={t,T,W:c.width,H:c.height};return ATLAS}
 
 /* une p'tite bulle au-dessus d'une tête */
-export function bulle(t){const c=document.createElement('canvas'),x=c.getContext('2d'),f='700 34px system-ui,sans-serif';x.font=f;const l=[];let q='';for(const w of t.split(' ')){if(q&&x.measureText(q+' '+w).width>420){l.push(q);q=w}else q=q?q+' '+w:w}l.push(q);const w=Math.ceil(Math.max(...l.map(a=>x.measureText(a).width)))+40,h=l.length*42+22;c.width=w;c.height=h;x.font=f;x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.roundRect(0,0,w,h,20);x.fill();x.fillStyle='#17202e';x.textAlign='center';x.textBaseline='middle';l.forEach((a,i)=>x.fillText(a,w/2,32+i*42));const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false,transparent:true,fog:false}));s.scale.set(w/190,h/190,1);s.renderOrder=20;return s}
+export function bulle(t){t=tr_(t);const c=document.createElement('canvas'),x=c.getContext('2d'),f='700 34px system-ui,sans-serif';x.font=f;const l=[];let q='';for(const w of t.split(' ')){if(q&&x.measureText(q+' '+w).width>420){l.push(q);q=w}else q=q?q+' '+w:w}l.push(q);const w=Math.ceil(Math.max(...l.map(a=>x.measureText(a).width)))+40,h=l.length*42+22;c.width=w;c.height=h;x.font=f;x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.roundRect(0,0,w,h,20);x.fill();x.fillStyle='#17202e';x.textAlign='center';x.textBaseline='middle';l.forEach((a,i)=>x.fillText(a,w/2,32+i*42));const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false,transparent:true,fog:false}));s.scale.set(w/190,h/190,1);s.renderOrder=20;return s}
 export const formes=G;
 /* un modèle de plus, fait ailleurs (le relais du sentier…) */
 /* les chars stationnés : les vrais modèles, allégés, cuits dans le décor (le même que celui qui prend la place de proche) */

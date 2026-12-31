@@ -1,16 +1,16 @@
 /* Le rallye : quatre vrais chemins de campagne fermés à la circulation, un copilote qui te lit la route, le chrono, pis des temps à battre.
    Les virages sont calculés à partir du vrai tracé (© les contributeurs d’OpenStreetMap) ; le relief est le vrai. Aucun nom de vrai rallye, aucun vrai pilote. */
 import * as THREE from 'three';
-import {NEUF,travaux} from './degats.js?v=2612311358';
-import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2612311358';
-import {croquis} from './croquis.js?v=2612311358';
-import {foule} from './paddock.js?v=2612311358';
-import {toile} from './tas.js?v=2612311358';
-import {asseoir} from './bonshommes.js?v=2612311358';
-import {poudre,fumer} from './poudre.js?v=2612311358';
-import {hauteur} from './relief.js?v=2612311358';
-import {PNEUS} from './pneus.js?v=2612311358';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612311358';
+import {NEUF,travaux} from './degats.js?v=2612311447';
+import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2612311447';
+import {croquis} from './croquis.js?v=2612311447';
+import {foule} from './paddock.js?v=2612311447';
+import {toile} from './tas.js?v=2612311447';
+import {asseoir} from './bonshommes.js?v=2612311447';
+import {poudre,fumer} from './poudre.js?v=2612311447';
+import {hauteur} from './relief.js?v=2612311447';
+import {PNEUS} from './pneus.js?v=2612311447';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2612311447';
 export const SPECIALES=[
  {id:'bois',n:'Le Grand Bois',s:'forêt serrée, ça monte sans arrêt',a:[-536,-5311],b:[249,-7800]},
  {id:'village',n:'La Spéciale du Village',s:'des coins à 90, des maisons proches : freine tôt',a:[-277,-2965],b:[-1030,-1120]},
