@@ -1,7 +1,7 @@
 /* « Ma gang » : une place de conversation à six, directement dans le jeu. Téléphone ou ordi, avec ou sans micro.
    Y’a pas de boss : n’importe qui de la gang peut inviter. Ceux de la gang se branchent direct d’un appareil à l’autre (lien.js) : leur char bouge mieux, pis ça coûte rien.
    Bloquer quelqu’un, ça regarde juste toi : il peut rester dans la gang avec les autres, mais vous vous entendez pas. On lui dit pas. */
-import {liens} from './lien.js?v=2612312202';
+import {liens} from './lien.js?v=2612312248';
 const MAX=6,CLE='chezmoi_gang',SOUV='chezmoi_gang_la',T=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n),code_=c=>/^[a-z0-9]{6,10}$/.test(c||'');
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 export const appareil=()=>matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'📱':'💻';
@@ -73,7 +73,7 @@ export function gang(k){/* k : reseau(), voix(), dire, toc(), lieu(info), nomCha
   for(const id of A){const n=net().monInfo?.(id)?.ga||0,d=el('div',pan,{className:'j'});el('i',d,{css:'background:#2bd66a'});const q=el('div',d);el('b',q,{textContent:nomDe(id)});el('small',q,{textContent:(n>1?'🎧 Dans une gang : '+n+' sur '+MAX+' · ':'')+ou(id)});const r=el('div',d,{className:'r'}),at=attend?.id===id,iv=G?.inv?.has(id);
    if(n>1&&n>=MAX)bt(r,'Pleine',null).disabled=true;else if(n>1&&!(G?.m.size>1))bt(r,at?'✋ Ça demande…':'✋ Embarquer',()=>demander(id),'o').disabled=at;const b=bt(r,iv?'✉️ Invité':'➕ Inviter',()=>inviter(id),n>1?'':'o');b.disabled=!!iv||G?.m.size>=MAX;b.dataset.inv=id}
   const bl=Object.entries(P.bloques);if(bl.length){el('h3',pan,{textContent:'Bloqués (y’a juste toi qui le sais)'});for(const[id,n]of bl){const d=el('div',pan,{className:'j'});el('i',d,{css:'background:#e05252'});el('b',d,{textContent:nomDe(id)==='Voisin'?T(n,24):nomDe(id)});bt(d,'Débloquer',()=>bloquer(id,false)).dataset.deb=id}}
-  const r=el('div',pan,{className:'r'});bt(r,'⚙️ Mon micro pis mon casque',()=>{pan.hidden=true;V?.ouvrir()}).id='gareg';if(G&&G.m.size>1)bt(r,'👋 Lâcher la gang',()=>quitter(),'x').id='gaquit';pan.scrollTop=y;if(foc){const i=document.getElementById('gamot');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
+  const r=el('div',pan,{className:'r'});bt(r,'⚙️ Mon micro, le son',()=>{pan.hidden=true;V?.ouvrir()}).id='gareg';if(G&&G.m.size>1)bt(r,'👋 Lâcher la gang',()=>quitter(),'x').id='gaquit';pan.scrollTop=y;if(foc){const i=document.getElementById('gamot');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
  /* la carte d’une personne : on pèse sur son nom au-dessus du char, ou sur ⋯ */
  function fiche(id){if(!net()?.nomDe?.(id))return;carteDe=id;ca.textContent='';const b=el('div',ca),i=net().monInfo?.(id),n=i?.ga||0,dG=!!G?.m.has(id);el('b',b,{textContent:nomDe(id),css:'font-size:20px'});el('small',b,{textContent:(G?.m.get(id)?.ap||'')+' '+ou(id)+(dG?' · dans ta gang':n>1?' · dans une gang : '+n+' sur '+MAX:'')});const r=el('div',b,{className:'r'}),f=g=>()=>{ca.hidden=true;g()};
   if(!dG&&!bloque(id)){if(n>=MAX)bt(r,'Sa gang est pleine',null).disabled=true;else if(n>1&&!(G?.m.size>1))bt(r,'✋ Embarquer dans sa gang',f(()=>demander(id)),'o');bt(r,'➕ Inviter dans ma gang',f(()=>inviter(id)),n>1?'':'o').disabled=G?.m.size>=MAX}

@@ -1,9 +1,9 @@
 /* Le bar de Jess, sur le bord de l’eau, à côté de Manon. Un petit menu, des vrais verres, pis la tête qui tourne un peu si t’en prends trop.
    Jess : personnage Rocketbox (MIT) rhabillé maison. Les noms du menu sont inventés. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2612312202';
-import {personne,bras} from './foule.js?v=2612312202';
-import {habillerJess} from './habits.js?v=2612312202';
+import {soudeur} from './souder.js?v=2612312248';
+import {personne,bras} from './foule.js?v=2612312248';
+import {habillerJess} from './habits.js?v=2612312248';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const BAR=[-17.2,-4.9],JESS=[-17.2,-5.75];
 /* clé, bouton, ce qu’elle en dit, force (0 = sans alcool, négatif = ça dégrise), sorte de verre, couleur */
@@ -65,10 +65,11 @@ function verre(q){const[, , , ,s,col]=MENU.find(m=>m[0]===q)||MENU[0],g=new THRE
  if(s==='cocktail'){const p=add(new THREE.CylinderGeometry(.0028,.0028,H*1.55,8),M({limonade:'#ff3b6b',eau:'#38b6ff',epinette:'#2f7a3f'}[q]||'#ff5a9d'),.012,b+H*.78,.004);p.rotation.z=-.16;const t=add(new THREE.CylinderGeometry(.021,.021,.004,18),M({bleuet:'#5a3a9a',epinette:'#7fc23a',eau:'#dff0a8'}[q]||'#ffa62b'),-r1*.95,h-.004,0);t.rotation.set(PI/2,0,.3);if(q==='soleil'||q==='bleuet'){const o=add(new THREE.ConeGeometry(.034,.018,10,1,true),M(q==='soleil'?'#ff3f8f':'#38e0ff',{side:THREE.DoubleSide}),-.020,h+.036,.012);o.rotation.z=.35;const ma=add(new THREE.CylinderGeometry(.0012,.0012,.07,5),M('#c9a26a'),-.012,h+.008,.012);ma.rotation.z=.35}}
  g.traverse(o=>{o.castShadow=false});g.userData.reste=r=>{const u=Math.max(.02,r);li.scale.y=u;li.visible=r>.03;if(mo){mo.position.y=b+.006+ch*u;mo.visible=r>.10}};return g}
 /* ---------- la tête qui tourne ---------- */
-/* trois verres en une minute et quart : ça cogne d’un coup, pis quand tu te lèves, tu marches croche */let coups=[],rond=-1e9;function compter(f){if(!(f>0))return;coups=coups.filter(t=>T-t<75);coups.push(T);if(coups.length>=3&&T-rond>60){rond=T;cible=Math.max(cible,3.5);taux=Math.max(taux,2.3);dire('🥴 Trois en ligne… Lève-toi tranquillement, le plancher bouge',4200)}}
+/* trois verres en une minute et quart : ça cogne d’un coup, pis quand tu te lèves, tu marches croche */let coups=[],rond=-1e9,passe_=false;function compter(f){if(!(f>0))return;coups=coups.filter(t=>T-t<75);coups.push(T);if(coups.length>=3&&T-rond>60){rond=T;cible=Math.max(cible,3.5);taux=Math.max(taux,2.3);dire('🥴 Trois en ligne… Lève-toi tranquillement, le plancher bouge',4200)}}
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;let voile=null;
-function griser(f){cible=Math.max(0,cible+f)}
-function effet(dt,cam){/* ça monte tranquillement, ça redescend tranquillement : à peu près un verre par minute et quart */cible=Math.max(0,cible-dt/78);taux+=(cible-taux)*Math.min(1,dt*(cible>taux?.10:.22));if(taux<.02&&cible<=0)taux=0;const e=Math.max(0,Math.min(1,(taux-.8)/3.4)),v=.5+.5*Math.sin(T*.55)+.35*Math.sin(T*.23+1);flou+=(e*Math.max(.12,v)-flou)*Math.min(1,dt*1.2);const el=k.toile?.();if(el){const q=Math.round(flou*(petit?1.2:1.7)*10)/10,s=q>.15?`blur(${q}px) saturate(${(1+e*.35).toFixed(2)})`:'';if(el.style.filter!==s)el.style.filter=s}
+/* le plus chaud qu’on peut être : 4,2. Ça tient trois quarts de minute après le dernier verre, pis ça redescend d’un verre par demi-minute : même ben rond, t’es correct en moins de trois minutes */
+let tient=0;function griser(f){cible=Math.max(0,Math.min(4.2,cible+f));if(f>0)tient=45;else if(f<0)tient=Math.max(0,tient+f*25)}
+function effet(dt,cam){/* ça monte tranquillement, ça tient un peu, pis ça redescend */if(tient>0)tient-=dt;else cible=Math.max(0,cible-dt/30);if(cible>0&&cible<4.2)passe_=true;else if(!cible&&taux<.5&&passe_){passe_=false;dire('😌 C’est passé : t’es correct',3200)}taux+=(cible-taux)*Math.min(1,dt*(cible>taux?.10:.22));if(taux<.02&&cible<=0)taux=0;const e=Math.max(0,Math.min(1,(taux-.45)/3.1)),v=.5+.5*Math.sin(T*.55)+.35*Math.sin(T*.23+1);flou+=(e*Math.max(.12,v)-flou)*Math.min(1,dt*1.2);const el=k.toile?.();if(el){const q=Math.round(flou*(petit?1.2:1.7)*10)/10,s=q>.15?`blur(${q}px) saturate(${(1+e*.35).toFixed(2)})`:'';if(el.style.filter!==s)el.style.filter=s}
  if(!voile&&e>0){voile=document.createElement('div');voile.id='ivresse';voile.style.cssText='position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 46%,rgba(20,8,24,.62) 100%)';document.body.append(voile)}if(voile){const o=(e*.75).toFixed(2);if(voile.style.opacity!==o)voile.style.opacity=o}
  if(cam&&e>.02&&!calme){const a=e*e*.042+e*.010;cam.rotation.z+=Math.sin(T*.82)*a;cam.rotation.x+=Math.sin(T*.61+1)*a*.35;cam.position.y+=Math.sin(T*.9)*a*.35;cam.rotation.y+=Math.sin(T*.47)*a*.5}}
 /* un p’tit hoquet de temps en temps, pis une phrase de gars chaud */

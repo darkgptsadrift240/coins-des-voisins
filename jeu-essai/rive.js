@@ -1,28 +1,28 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2612312202';
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612312202';
+import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2612312248';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2612312248';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2612312202';
-import {feuVivant} from './feuvivant.js?v=2612312202';
-import {objet as vraiObjet} from './objets.js?v=2612312202';
-import {roche as uneRoche,matRoche} from './nature.js?v=2612312202';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612312202';
-import {ecouter as entendre,graphe} from './basse.js?v=2612312202';
-import {bar} from './bar.js?v=2612312202';
-import {chute} from './chute.js?v=2612312202';
-import {feux} from './feux.js?v=2612312202';
-import {epluchette} from './epluchette.js?v=2612312202';
-import {kermesse} from './kermesse.js?v=2612312202';
+import {foyer as batirFeu,troncs} from './feu.js?v=2612312248';
+import {feuVivant} from './feuvivant.js?v=2612312248';
+import {objet as vraiObjet} from './objets.js?v=2612312248';
+import {roche as uneRoche,matRoche} from './nature.js?v=2612312248';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2612312248';
+import {ecouter as entendre,graphe} from './basse.js?v=2612312248';
+import {bar} from './bar.js?v=2612312248';
+import {chute} from './chute.js?v=2612312248';
+import {feux} from './feux.js?v=2612312248';
+import {epluchette} from './epluchette.js?v=2612312248';
+import {kermesse} from './kermesse.js?v=2612312248';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2612312202';
-import {dansLaMain} from './prise.js?v=2612312202';
-import {fete} from './fete.js?v=2612312202';
-import {vie,porter,epi,serrer} from './vie.js?v=2612312202';
-import {tatou,LIEU} from './tatou.js?v=2612312202';
-import {festival} from './festival.js?v=2612312202';
-import {manon,QX,FIN,ILE} from './manon.js?v=2612312202';
-import {pagayer} from './pagayer.js?v=2612312202';
-import {tableEchecs} from './tableechecs.js?v=2612312202';
+import {plusDeGestes,personne} from './foule.js?v=2612312248';
+import {dansLaMain} from './prise.js?v=2612312248';
+import {fete} from './fete.js?v=2612312248';
+import {vie,porter,epi,serrer} from './vie.js?v=2612312248';
+import {tatou,LIEU} from './tatou.js?v=2612312248';
+import {festival} from './festival.js?v=2612312248';
+import {manon,QX,FIN,ILE} from './manon.js?v=2612312248';
+import {pagayer} from './pagayer.js?v=2612312248';
+import {tableEchecs} from './tableechecs.js?v=2612312248';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -34,7 +34,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2612312202';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2612312248';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -117,11 +117,11 @@ let soleil=null,hemi=null;
 /* ---------- le ciel de l’espace : on l’allume avec le bouton ou en touchant le ciel ---------- */
 let CP=null,cpEn=null,cpAvant=null,cpVeut=false;
 async function espace(v,garde){if(v===cpVeut&&(!v||CP?.on))return;cpVeut=v;try{localStorage.setItem('chezmoi_cielparty',v?'1':'')}catch(e){}if(!v){CP?.eteindre();bCiel.textContent='🌌 Ciel de l’espace';bCiel.setAttribute('aria-pressed','false');if(!garde&&cpAvant){const m=cpAvant;cpAvant=null;choisirMoment(m)}else if(dedans)eclairer();return}
- bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2612312202').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
+ bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2612312248').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
  if(!cpVeut||!dedans)return;if(moment!=='nuit'){cpAvant=moment;choisirMoment('nuit')}CP.allumer();eclairer();bCiel.textContent='🌙 Ciel normal';bCiel.setAttribute('aria-pressed','true');if(!espace.dit){espace.dit=1;dire('🌌 Les planètes sont dans le bon ordre. Touche-en une pour savoir c’est quoi !',6500)}}
 /* un doigt sur le ciel : pas à travers la scène ni les kiosques */
 const libre_=ray=>{const b=new THREE.Box3(),o=new THREE.Vector3(),dy=G.position.y;return![...MURS_,ECRAN_].some(q=>{b.min.set(RX+q[0],dy,q[2]);b.max.set(RX+q[1],dy+q[4],q[3]);const h=ray.ray.intersectBox(b,o);return h&&h.distanceTo(ray.ray.origin)<60})};
-function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2612312202').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
+function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2612312248').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
 function choisirMoment(m){if(CP?.on&&m!=='nuit')espace(false,true);moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
 function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;

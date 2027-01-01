@@ -1,7 +1,7 @@
 /* La gratte : de la vraie neige qui se pousse. Chaque entrée est un tapis de petits carrés ; la lame ramasse ce qu’il y a devant, ça s’empile, ça déborde de chaque bord,
    pis quand tu lèves la lame (ou que tu recules), le tas reste là. Écrit ici au complet. */
 import * as THREE from 'three';
-import {neigeMat} from './sol.js?v=2612312202';
+import {neigeMat} from './sol.js?v=2612312248';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,C=.30,RESTE=.012;
 export function gratte(k){/* k : scene, RX, objet(), longueur(g), vitesse(), rue(x,z), poudre(X,z,cap,f), dire, clac, kilos() */
  let F=[],lame=null,sur=null,basse=true,Q=0,pile=null,tas=null,nT=0,ch={k:1,f:[0,0,0,0]},actif=false,force=0,amende=0,ditR=0,T=0,recule=0;const TA=[],MX=60,M=new THREE.Matrix4(),q_=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3();let mat=null;

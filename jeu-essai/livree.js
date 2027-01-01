@@ -2,8 +2,8 @@
    Le dessin est projeté sur la tôle d’après la place de chaque point sur le char : ça marche sur n’importe quel véhicule, pis ça suit les portes, le capot pis les bosses.
    Tous les dessins pis les commanditaires sont inventés. */
 import * as THREE from 'three';
-import {PEINT} from './enduit.js?v=2612312202';
-import {CHAPITRES} from './livret.js?v=2612312202';
+import {PEINT} from './enduit.js?v=2612312248';
+import {CHAPITRES} from './livret.js?v=2612312248';
 const ECU=f=>/^ec:/.test(f||'')?CHAPITRES.find(c=>c.id===f.slice(3)):null;
 const CLE='chezmoi_livrees',FACES=[['cote','Les deux côtés'],['gauche','Côté gauche'],['droit','Côté droit'],['dessus','Dessus'],['avant','Nez'],['arriere','Derrière']],MAXE=28;
 const POLICES=[['Impact, "Arial Black", sans-serif','Impact'],['"Arial Black", Arial, sans-serif','Gras'],['Georgia, "Times New Roman", serif','Classique'],['"Brush Script MT", "Segoe Script", "Comic Sans MS", cursive','Pinceau'],['"Courier New", monospace','Machine'],['"Trebuchet MS", Verdana, sans-serif','Ronde']];

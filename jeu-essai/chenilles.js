@@ -2,7 +2,7 @@
    Tout est bâti ici, morceau par morceau : aucun modèle téléchargé, aucune marque. En mètres : x = vers dehors, y = en haut, z = en avant ; le centre est le moyeu de la roue. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {atelier,matieres,coins,lisse} from './trail.js?v=2612312202';
+import {atelier,matieres,coins,lisse} from './trail.js?v=2612312248';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,cercle=(r,n=36,x=0,y=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*2*PI)*r,y+Math.sin(i/n*2*PI)*r]),rond=(x,y,r)=>Object.assign([],{rond:[x,y,r]});
 /* le caoutchouc : mat, avec de la neige pognée dedans l’hiver */
 let mR=null,mP=new Map();export const uNeige={value:0};
