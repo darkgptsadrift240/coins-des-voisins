@@ -332,4 +332,6 @@ Les noms ci-dessous sont les titres donnés par les artistes : la licence demand
 
 Le pick-up « ORIGNAL » : bâti sur « Conquer '89 Pickup » de Daniel Zhabotinsky (CC BY 4.0, plus haut) ; le devant, la barre de poussée, le winch, les lumières, les pneus et le derrière sont faits par nous.
 
+Le VUS levé « COUREUR » : dessiné pis bâti par nous, morceau par morceau. Les proportions de la carrosserie viennent d’un plan à quatre vues d’Outlines (plan no 3974, https://getoutlines.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr), modifié par nous.
+
 Le filtre du micro (m/voix/) : « web-noise-suppressor » de sapphi-red (MIT), qui fait tourner « GTCRN » de Rong Xiaobin (MIT) et « pffft » de Julien Pommier, Hayati Ayguen et Dario Mambro (licence du type BSD, au complet en haut de m/voix/gtcrn.js). https://github.com/sapphi-red/web-noise-suppressor · https://github.com/Xiaobin-Rong/gtcrn

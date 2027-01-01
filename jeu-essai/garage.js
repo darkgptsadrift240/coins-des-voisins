@@ -1,17 +1,17 @@
 /* « Mon garage » : on choisit son véhicule sur les photos, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2701010807';
+import {moteurMort,reparerMoteur} from './boite.js?v=2701010908';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2701010807';
-import {KIT,CHARS,REGLES,estUse,aReglages} from './glisse.js?v=2701010807';
-import {PNEUS} from './pneus.js?v=2701010807';
-import {aSnorkel,aBarre} from './trail.js?v=2701010807';
-import {profil,fiche} from './dyna.js?v=2701010807';
-import {courbes} from './dyno.js?v=2701010807';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701010807';
-import {artisteDe} from './banque.js?v=2701010807';
-import {noteDe} from './noteschars.js?v=2701010807';
-import {COULP} from './perfo.js?v=2701010807';
-import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2701010807';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2701010908';
+import {KIT,CHARS,REGLES,estUse,aReglages} from './glisse.js?v=2701010908';
+import {PNEUS} from './pneus.js?v=2701010908';
+import {aSnorkel,aBarre,reserve} from './trail.js?v=2701010908';
+import {profil,fiche} from './dyna.js?v=2701010908';
+import {courbes} from './dyno.js?v=2701010908';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701010908';
+import {artisteDe} from './banque.js?v=2701010908';
+import {noteDe} from './noteschars.js?v=2701010908';
+import {COULP} from './perfo.js?v=2701010908';
+import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2701010908';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
@@ -50,7 +50,7 @@ body.garage #bas,body.garage #sel{display:none!important}
 @media (min-aspect-ratio:11/10){#garage{left:auto;top:96px;width:350px;max-height:none}#garage .opts{flex:1;align-content:start}}/* un téléphone couché : tout se tasse, les choix gardent la place */@media (max-height:470px) and (min-aspect-ratio:11/10){#garage{top:6px;width:336px;gap:5px;padding:7px}#garage .ong span,#garage .nom small{display:none}#garage .ong button{padding:3px 2px}#garage .nom button{padding:4px 12px}#garage .tete button{padding:5px 10px}#gsortir{padding:7px;font-size:15px}#garage #gfiche{position:static}}@media (max-width:700px),(max-height:470px){body.garage #haut,body.garage #btel{display:none!important}}body.garage #mini,body.garage #brue,body.garage #tel,body.garage #vol,body.garage #compte{display:none!important}`;document.head.append(st);
  const p=document.createElement('div');p.id='garage';p.hidden=true;p.innerHTML='<div class="tete"><button data-tous>📸 Tous les chars</button><span id="gcompte"></span><button id="gfermer">✕ Fermer</button></div><div class="nom"><button data-pas="-1" aria-label="Le char d’avant">◀</button><div><b id="gnom"></b><small id="gsous"></small></div><button data-pas="1" aria-label="Le prochain char">▶</button></div><div class="ong"></div><div class="opts"></div><button id="gsortir"></button>';document.body.append(p);
  const opts0=p.querySelector('.opts'),ong=p.querySelector('.ong');let opts=opts0,filtre=null,onglet='look';
- const liste=()=>[...VEHICULES].filter(c=>defs[c]);
+ const liste=()=>[...VEHICULES].filter(c=>defs[c]&&(!reserve(c)||estPatron()));
  const dehors=()=>items.dehors.filter(g=>VEHICULES.has(g.userData.cle));
  let ouvert=false,cle='camion',modele=null,avant=null;
 

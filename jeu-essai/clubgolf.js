@@ -1,10 +1,10 @@
 /* Le pavillon du club de golf : une grande salle en bois rond équarri avec sa façade toute en vitre, le foyer en pierre des champs,
    la boutique du pro d’un bord, le resto pis sa terrasse couverte de l’autre, les voiturettes, le vert de pratique. Dessiné par nous, nom inventé. */
 import * as THREE from 'three';
-import {tas,matiere as m,toile} from './tas.js?v=2701010807';
-import {tex,neigeMat} from './sol.js?v=2701010807';
-import {SAISON} from './terrain.js?v=2701010807';
-import {fenetre} from './civique.js?v=2701010807';
+import {tas,matiere as m,toile} from './tas.js?v=2701010908';
+import {tex,neigeMat} from './sol.js?v=2701010908';
+import {SAISON} from './terrain.js?v=2701010908';
+import {fenetre} from './civique.js?v=2701010908';
 const PI=Math.PI,MA=new Map();let NG=0;
 const photo=(n,e,coul,o={})=>{const c=n+coul;if(MA.has(c))return MA.get(c);const q=new THREE.MeshStandardMaterial({color:coul,map:tex('../mur/'+n+'.webp'),normalMap:tex('../mur/'+n+'_n.webp',false),roughness:.86,...o});q.name='mur-'+n;q.userData.e=e;MA.set(c,q);return q};
 /* la planche debout avec son couvre-joint */let PL=null;const planches=()=>{if(PL)return PL;const t=toile(256,256,(x,w,h)=>{x.fillStyle='#d8d8d8';x.fillRect(0,0,w,h);let g=33;const r=()=>(g=(g*48271)%2147483647)/2147483647;for(let i=0;i<4;i++){const X=i*64;x.fillStyle=`rgba(${r()<.5?'0,0,0':'255,255,255'},${.03+.08*r()})`;x.fillRect(X,0,64,h);for(let k=0;k<26;k++){x.fillStyle=`rgba(30,18,8,${.03+.08*r()})`;x.fillRect(X+r()*62,0,.6+r()*1.4,h)}const G=x.createLinearGradient(X-7,0,X+9,0);G.addColorStop(0,'rgba(0,0,0,.55)');G.addColorStop(.18,'rgba(255,255,255,.55)');G.addColorStop(.7,'rgba(210,210,210,.35)');G.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=G;x.fillRect(X-7,0,16,h);x.fillRect(X-7+(i?0:256),0,16,h)}},true);PL=new THREE.MeshStandardMaterial({color:'#a8794c',map:t,roughness:.82});PL.name='planches';PL.userData.e=1.3;return PL};

@@ -1,6 +1,6 @@
 /* Démarrer à la clé, comme en vrai : le contact, le démarreur qui force quand y fait frette, pis le choke des vieux chars à carburateur.
    C’est au choix : « automatique » reste comme avant. En course, au rallye pis au derby, le moteur tourne déjà. */
-import {BANQUE} from './banque.js?v=2701010807';
+import {BANQUE} from './banque.js?v=2701010908';
 const CLE='chezmoi_cle';
 /* les vieux chars à carburateur : y ont un choke. [seconde de démarreur de plus] */
 const CARBU=new Set(['glisse','panda','coupe','fastback','auto','trail_sauterelle','trail_maringouin','trail_quatrevents','motoancienne','motoneige','vtt3travail','vtt3sport','quad',...Object.keys(BANQUE).filter(c=>BANQUE[c].carbu)]),SANS=new Set(['kart','velo']);

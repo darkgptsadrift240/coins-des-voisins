@@ -1,32 +1,32 @@
 /* Le gros garage : une vraie bâtisse où on entre à pied (ou en char). En bas, l’atelier avec les autos pis le drift ; en haut, un étage par sorte de char, avec un monte-charge (etages.js).
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2701010807';
-import {editeur} from './livree.js?v=2701010807';
+import {tissu} from './housse.js?v=2701010908';
+import {editeur} from './livree.js?v=2701010908';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2701010807';
-import {tr as tr_} from './langue.js?v=2701010807';
+import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2701010908';
+import {tr as tr_} from './langue.js?v=2701010908';
 /* les pancartes parlent la langue du joueur */const ecrit=(x,t,...a)=>ecrit_(x,tr_(t),...a);
-import {objet} from './proches.js?v=2701010807';
-import {matieres} from './lueur.js?v=2701010807';
-import {vitre,placer} from './regard.js?v=2701010807';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2701010807';
-import {pieces,mettrePieces} from './bourse.js?v=2701010807';
-import {atelier as formes} from './trail.js?v=2701010807';
-import {coque} from './motoneige.js?v=2701010807';
-import {brasier} from './brasier.js?v=2701010807';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2701010807';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2701010807';
-import {chemin,conducteur} from './valet.js?v=2701010807';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2701010807';
-import {PALETTE} from './atelier.js?v=2701010807';
-import {OX} from './quartier.js?v=2701010807';
-import {moteurMort,reparerMoteur} from './boite.js?v=2701010807';
-import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2701010807';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701010807';
-import {artisteDe,artistesDe} from './banque.js?v=2701010807';
-import {noteDe,boiteNotes} from './noteschars.js?v=2701010807';
-import {estChef as chef_} from './bourse.js?v=2701010807';
+import {objet} from './proches.js?v=2701010908';
+import {matieres} from './lueur.js?v=2701010908';
+import {vitre,placer} from './regard.js?v=2701010908';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2701010908';
+import {pieces,mettrePieces,estPatron} from './bourse.js?v=2701010908';
+import {atelier as formes,reserve} from './trail.js?v=2701010908';
+import {coque} from './motoneige.js?v=2701010908';
+import {brasier} from './brasier.js?v=2701010908';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2701010908';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2701010908';
+import {chemin,conducteur} from './valet.js?v=2701010908';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2701010908';
+import {PALETTE} from './atelier.js?v=2701010908';
+import {OX} from './quartier.js?v=2701010908';
+import {moteurMort,reparerMoteur} from './boite.js?v=2701010908';
+import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2701010908';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701010908';
+import {artisteDe,artistesDe} from './banque.js?v=2701010908';
+import {noteDe,boiteNotes} from './noteschars.js?v=2701010908';
+import {estChef as chef_} from './bourse.js?v=2701010908';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,WR=36,XM=-12.2/* le monte-charge, en bas */,PLEIN=22/* passé ça, une sorte s’en va sur son étage à elle */,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -55,7 +55,7 @@ export function grandGarage(k){
   k.rue.groupe.add(g);porteR={g,pa,u:0};return porteR}
 
  /* ---------- les places ---------- */
- /* en bas : les autos à droite, le drift à gauche, tant que ça rentre. Chaque autre sorte a son étage, qui s’allonge tout seul */function ranger(){const L=[...VEHICULES].filter(c=>defs[c]),R=RANGEES.map(()=>[]);for(const c of L)R[sorteDe(c)].push(c);P=[];VIDES=[];F=[];const B=[],BAS=[0,1].filter(i=>R[i].length<=PLEIN),nS=Math.max(6,Math.max(0,...BAS.map(i=>R[i].length))+1-NF);D=(FOND+1.5+6.4+nS*PAS)/2;AL={Z:[-D+FOND+4.4,D-5.7-3.7],X:[-(WR-5.8-3.7),0,WR-5.8-3.7],x1:WR-9.2,zl:.8,R:4.3};ZI=(AL.Z[0]+AL.Z[1])/2;SE.placer(D);ZD=-D+PLAN.Z.dyno;ZL=-D+PLAN.Z.lift;
+ /* en bas : les autos à droite, le drift à gauche, tant que ça rentre. Chaque autre sorte a son étage, qui s’allonge tout seul */function ranger(){const L=[...VEHICULES].filter(c=>defs[c]&&(!reserve(c)||estPatron())),R=RANGEES.map(()=>[]);for(const c of L)R[sorteDe(c)].push(c);P=[];VIDES=[];F=[];const B=[],BAS=[0,1].filter(i=>R[i].length<=PLEIN),nS=Math.max(6,Math.max(0,...BAS.map(i=>R[i].length))+1-NF);D=(FOND+1.5+6.4+nS*PAS)/2;AL={Z:[-D+FOND+4.4,D-5.7-3.7],X:[-(WR-5.8-3.7),0,WR-5.8-3.7],x1:WR-9.2,zl:.8,R:4.3};ZI=(AL.Z[0]+AL.Z[1])/2;SE.placer(D);ZD=-D+PLAN.Z.dyno;ZL=-D+PLAN.Z.lift;
   const met=(q,cle,e,co)=>{const p={cle,s:q.s,x:q.x,z:q.z,cap:q.cap,f:q.f,ile:q.ile,et:e,y:0,d:GABARIT(cle),u:0,occ:true,g:null,etat:0,coul:co};p.ho=[p.x,p.z,p.cap,e];F[e].places.push(p);P.push(p);return p};
   F.push({e:0,id:'atelier',nom:'L’ATELIER'+BAS.map(i=>', '+['LES AUTOS','LE DRIFT'][i]).join(''),coul:'#c2541b',emo:'🔧',W:WR,D,AL,places:[],vides:VIDES,g:null,pret:true});
   const mur=(s,n)=>({s,...n<NF?{x:s*(LP/2+2.6+PAS*(n+.5)),z:D-3.05,cap:s*(PI-PENCHE)*-1,f:[s*(LP/2+2.6+PAS*(n+.5)),2.5,D-.035,PI]}:{x:s*(WR-3.05),z:D-6.4-PAS*(n-NF+.5),cap:-s*(PI/2+PENCHE),f:[s*(WR-.035),2.5,D-6.4-PAS*(n-NF+.5),-s*PI/2]}});

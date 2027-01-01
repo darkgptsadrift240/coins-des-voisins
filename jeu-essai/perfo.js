@@ -2,7 +2,8 @@
    Tout est dessiné ici, sans marque ni logo. Rien se bâtit tant que la pièce est pas achetée. Chaque morceau se mesure sur le vrai char : la place qu’y a dans la roue, le dessous du pare-chocs, le plat du coffre. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BANQUE} from './banque.js?v=2701010807';
+import {BANQUE} from './banque.js?v=2701010908';
+import {coupeAiles} from './portes.js?v=2701010908';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a,b)=>v<a?a:v>b?b:v;
 export const COULP=[['Rouge','#c4161c'],['Jaune','#efb200'],['Bleu','#1d5fd6'],['Vert','#1f9d46'],['Orange','#ee6410'],['Noir','#1a1b1f'],['Or','#c69a45'],['Blanc','#eceff2'],['Mauve','#7b35c9'],['Argent','#aeb4bb']];
 /* pour les voisins : les pièces qui paraissent, tassées dans un seul nombre */const CODE='fuqzlwnsc';export const coder=P=>{let n=0;for(let i=0;i<CODE.length;i++)n+=bo(P?.[CODE[i]]||0,0,3)*4**i;return n},decoder=n=>{const P={};if(Number.isInteger(n)&&n>0)for(let i=0;i<CODE.length;i++){const v=Math.floor(n/4**i)%4;if(v)P[CODE[i]]=v}return P};
@@ -101,7 +102,7 @@ export function perfo(p,o){let sig='',sigM='';const R_=o.roues.map(r=>({...r,F:n
    /* les ressorts d’un 4x4 de trail prennent la couleur */if(o.ponts)for(const q of o.ponts)for(const e of q.r)e.traverse(m=>{if(!m.isMesh)return;m.userData.m0=m.userData.m0||m.material;m.material=P.u||P.s?peint(co):m.userData.m0});
    if(o.sorte!=='drift'&&(P.z||P.l)&&!DIF.test(o.cle)){try{B=B||viseurDe(o);if(P.z&&!LOURD.test(o.cle)&&RA(o.cle)!=='rod')lame(G,B,o.L,o.larg,P.z,co);if(P.z>1&&!GROS.test(o.cle)&&!LOURD.test(o.cle)&&RA(o.cle)!=='rod'&&!o.pick&&!/^p.*pick|^pickderby/.test(o.cle))aileron(G,B,o.L,o.larg,o.toit,co);if(P.l&&!/^trail_/.test(o.cle))sorties(G,B,o.L,o.larg,P.l,RA(o.cle)==='rod'||!!o.pick)}catch(e){console.warn('perfo',o.cle,e)}}
    if(o.sorte!=='drift'&&c.rf){try{B=B||viseurDe(o);{reperes();const z=R_.map(r=>[r.c.z,Math.abs(r.k)*(r.ray||.34)]);const ar=z.filter(q=>q[0]<0),av=z.filter(q=>q[0]>0);o.essieux=ar.length&&av.length?[Math.max(...ar.map(q=>q[0]+q[1])),Math.min(...av.map(q=>q[0]-q[1]))]:null}o.soude=0;renforts(G,B,o,c.rf);/* les portes sont soudées : on rentre par la fenêtre, comme au derby */if(o.soude){p.userData.pentures?.portes(0);p.userData.soude=1}}catch(e){console.warn('renforts',o.cle,e)}}
-   {const H=p.userData.habitacle,w=Math.max(P.w||0,c.rf?c.rf+1:0);if(w)arceau(I,H,o.fond,w,co);if(P.n)bouteilles(I,H,o.fond,P.n)}
+   {const H=p.userData.habitacle,w=Math.max(P.w||0,c.rf?c.rf+1:0);if(w)arceau(I,H,o.fond,w,co);/* ses pattes d’en avant descendent pas dans l’aile */if(w&&o.ail){I.updateWorldMatrix(true,true);o.ou.updateWorldMatrix(true,false);const iv=o.ou.matrixWorld.clone().invert(),m=new THREE.Matrix4();I.traverse(q=>{if(!q.isMesh)return;const g=coupeAiles(q.geometry,m.multiplyMatrices(iv,q.matrixWorld),o.ail);if(g===q.geometry)return;q.geometry.dispose();if(g)q.geometry=g;else q.visible=false})}if(P.n)bouteilles(I,H,o.fond,P.n)}
    /* le char est déjà poqué : les pièces neuves mangent les mêmes coups */p.userData.tolier?.reprendre?.()}
   const D=p.userData.moteur,sm=D?[D.g.uuid,P.u,P.a,P.t,P.e,P.i,P.n,c.ce].join():'';if(D&&sm!==sigM&&!D.ar){sigM=sm;if(!D.P){D.P=new THREE.Group();D.P.name='perfo';D.g.add(D.P)}vide(D.P);try{moteur(D.P,D,P,co)}catch(e){console.warn('baie',o.cle,e)}}};
 const moi={maj,p,cle:o.cle,/* de combien le char est baissé par la suspension sport */bas:()=>{const P=o.pieces()||{},c=o.reglage()||{};return P.u&&!c.h&&!c.p&&!o.ponts?.019*P.u:0},get mesures(){return me}};p.userData.perfo=moi;VIVANTS.add(new WeakRef(moi));return moi}

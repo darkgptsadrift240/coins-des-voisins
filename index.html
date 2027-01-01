@@ -13284,6 +13284,12 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
 #jour-view .j-btn:hover,#jour-view .j-item:hover{border-color:rgba(125,211,252,.7)}
 #jour-view a{color:#7dd3fc;text-decoration:underline}
 #jour-view .j-etat{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(148,163,184,.25);color:#e2e8f0;white-space:nowrap}
+#jour-view .j-kay{margin:4px 0 10px;border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:0 10px}
+#jour-view .j-kay[open]{padding-bottom:10px}
+#jour-view .j-kay summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px}
+#jour-view .j-kay .j-ligne{margin-top:8px}
+#jour-view .j-cl{font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(56,189,248,.22);color:#bae6fd}
+#jour-view .j-kn{margin:10px 0 4px;line-height:1.45}
 #jour-view .j-etat.ok{background:rgba(16,185,129,.25);color:#a7f3d0}
 #jour-view .j-etat.att{background:rgba(245,158,11,.3);color:#fde68a}
 #jour-view .j-etat.dg{background:rgba(244,63,94,.35);color:#fecdd3}
@@ -13304,6 +13310,11 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
  const URL_METEO="https://api.open-meteo.com/v1/forecast?latitude=47.0&longitude=-71.2&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=America%2FToronto";
  const URL_EAU="https://geoegl.msp.gouv.qc.ca/apis/mapserver-vigilance/ws/vigilance.fcgi?service=wfs&version=1.1.0&request=getfeature&typename=stations_igo2_public&outputformat=geojson&srsName=epsg%3A4326";
  const STATIONS=[["051005","En amont (forêt Montmorency)"],["051001","En aval (Marches-Naturelles)"]];
+ /* le kayak : bout de rivière, classe, pis les débits (m³/s) minimum, bon, trop haut. Chiffres de Cartes Plein-air (cartespleinair.org/debits), cités avec leur lien ; c’est eux autres qui disent quelle station va avec quel bout */
+ const KAYAK={"051005":[["Mare-du-Sault (km 87 à 72)","R1",25,40,100],["Forêt Montmorency","R4",18,22,30],["Du km 58 au km 50,5","R5",15,20,30]],"051001":[["Barrière du Séminaire à France-Drouin","R4",20,40,80],["France-Drouin à l’île Enchanteresse","R3",18,60,100],["Cinq km en bas de l’île","R1",10,60,200],["Les Trois Saults","R5",20,30,40],["En bas du camping","R1",10,60,200]]};
+ function kayak(n,q){const L=KAYAK[n];if(!L||q==null||q===""||isNaN(Number(q)))return"";q=Number(q);
+  return '<details class="j-kay"><summary>🛶 Pis en kayak, à ce débit-là ?</summary>'+L.map(([nom,c,mi,bo,ha])=>{const e=q<mi?["pas assez d’eau",""]:q<bo?["minimum","att"]:q<ha?["bon","ok"]:["trop haut","dg"];return '<div class="j-ligne"><span>'+esc(nom)+' <b class="j-cl" title="Classe du bout, de R1 (facile) à R5 (experts)">'+c+'</b></span><span class="j-etat '+e[1]+'">'+e[0]+'</span></div><div class="j-petit">Minimum '+mi+' · bon '+bo+' · trop haut '+ha+' m³/s</div>'}).join("")
+   +'<div class="j-petit j-kn">C’est pas une invitation. L’eau monte vite, y’a de la glace l’hiver, pis des bouts demandent la permission. R4 pis R5 : experts seulement. Veste, casque, jamais tout seul.</div><div class="j-petit">Source : <a href="https://www.cartespleinair.org/debits" target="_blank" rel="noopener noreferrer">Cartes Plein-air, débits des rivières</a> (plusieurs chiffres sont à peu près)</div></details>'}
  const cache={meteo:null,eau:null};
  async function lire(nom,url,trier){
   const c=cache[nom];if(c&&Date.now()-c.t<18e5)return c.v;
@@ -13361,7 +13372,7 @@ html.mode-amis [data-nav-mode="jour"],html.mode-amis #jour-view{display:none!imp
     const q=p.dern_valeur_deb;
     return '<div class="j-ligne"><span>'+esc(nom)+'</span><span class="j-etat '+c+'">'+esc(e)+'</span></div>'
      +'<div class="j-ligne"><span class="j-petit">Débit : <b>'+(q==null||q===""?"—":esc(nombre(q))+" m³/s")+'</b>'+(isNaN(t)?"":" · mesuré "+esc(t.toLocaleString("fr-CA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})))+'</span>'
-     +(/^https:\/\//.test(p.url_vigilance||"")?'<a class="j-petit" href="'+esc(p.url_vigilance)+'" target="_blank" rel="noopener noreferrer">graphique</a>':'')+'</div>';
+     +(/^https:\/\//.test(p.url_vigilance||"")?'<a class="j-petit" href="'+esc(p.url_vigilance)+'" target="_blank" rel="noopener noreferrer">graphique</a>':'')+'</div>'+kayak(n,q);
    }).join("")+'<div class="j-petit">Stations les plus proches : aucune n’est à notre hauteur. En cas d’urgence, faites le 911.</div>'+lien;
   }catch(e){el.innerHTML='<h2>🌊 Rivière Montmorency</h2><div class="j-petit">Les données de la rivière sont indisponibles pour le moment.</div>'+lien}
  }
