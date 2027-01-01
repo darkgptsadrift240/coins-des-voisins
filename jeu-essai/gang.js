@@ -1,7 +1,7 @@
 /* « Ma gang » : une place de conversation à six, directement dans le jeu. Téléphone ou ordi, avec ou sans micro.
    Y’a pas de boss : n’importe qui de la gang peut inviter. Ceux de la gang se branchent direct d’un appareil à l’autre (lien.js) : leur char bouge mieux, pis ça coûte rien.
    Bloquer quelqu’un, ça regarde juste toi : il peut rester dans la gang avec les autres, mais vous vous entendez pas. On lui dit pas. */
-import {liens} from './lien.js?v=2701010004';
+import {liens} from './lien.js?v=2701010121';
 const MAX=6,CLE='chezmoi_gang',SOUV='chezmoi_gang_la',T=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n),code_=c=>/^[a-z0-9]{6,10}$/.test(c||'');
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 export const appareil=()=>matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'📱':'💻';
@@ -30,7 +30,7 @@ export function gang(k){/* k : reseau(), voix(), dire, toc(), lieu(info), nomCha
  function recu(m,g){const id=g.id;if(m.t==='g-l'){if(G?.m.has(id)||attend?.id===id||retour?.m.includes(id)){if(m.s&&typeof m.s==='object')L.signal(id,m.s)}return}
   if(m.t==='g-inv'){if(bloque(id)||!code_(m.c)||G?.code===m.c)return;inv=inv.filter(x=>x.de!==id);inv.push({de:id,nom:g.nom,c:m.c,n:Math.max(1,Math.min(MAX,m.n|0)),q:(Array.isArray(m.q)?m.q:[]).slice(0,5).map(i=>net()?.nomDe?.(i)).filter(Boolean),t:Date.now()});k.toc?.();carte();dessiner();return}
   if(m.t==='g-dem'){if(bloque(id)||!G)return;if(G.m.has(id)){fil(id,{t:'g-etat',e:etat()});return}if(G.m.size>=MAX){fil(id,{t:'g-non',r:1});return}if(!dem.some(x=>x.id===id))dem.push({id,nom:g.nom,t:Date.now()});k.toc?.();carte();dessiner();return}
-  if(m.t==='g-oui'){if(!G||m.c!==G.code||!G.inv?.has(id))return fil(id,{t:'g-non',r:2});if(G.m.size>=MAX)return fil(id,{t:'g-non',r:1});G.inv.delete(id);ajouter(id);annoncer();dire('👥 '+g.nom+' embarque dans la gang',3000);k.voix()?.embarquer({micro:false,qui:'gang'});k.toc?.();dessiner();return}
+  if(m.t==='g-oui'){if(!G||m.c!==G.code||!G.inv?.has(id))return fil(id,{t:'g-non',r:2});if(G.m.size>=MAX)return fil(id,{t:'g-non',r:1});G.inv.delete(id);ajouter(id);annoncer();dire('👥 '+g.nom+' embarque dans la gang',3000);/* mon micro reste comme y’est : si j’étais déjà en train de jaser, l’arrivée d’un autre me le ferme pas */k.voix()?.on?k.voix().trier?.():k.voix()?.embarquer({micro:false,qui:'gang'});k.toc?.();dessiner();return}
   if(m.t==='g-non'){if(attend?.id===id){attend=null;dire('👥 '+(m.r===1?'La gang de '+g.nom+' est pleine':m.r===2?'L’invitation de '+g.nom+' est plus bonne':g.nom+' a passé son tour'),4000);if(!G)k.voix()?.debarquer()}else if(G?.inv?.delete(id))dire('👥 '+g.nom+' passe son tour',3500);dessiner();return}
   if(m.t==='g-etat'){const e=m.e;if(!e||!code_(e.c))return;if(G?.code===e.c&&G.m.has(id)){fusion(e,id);return}
    if(attend?.id===id&&(!attend.c||attend.c===e.c)){attend=null;if(G)quitter(true);creer(e.c,Date.now());ajouter(id,1);fusion(e,id);if(G){dire('👥 Te v’là dans la gang de '+g.nom+' : '+G.m.size+' sur '+MAX,4000);if(!k.voix()?.on)k.voix()?.embarquer({micro:false,qui:'gang'});k.voix()?.trier?.()}return}

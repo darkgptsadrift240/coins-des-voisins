@@ -1,15 +1,15 @@
 /* Les chars de drift, montés pièce par pièce. Carrosseries allégées, sans écussons ni plaques, toutes en CC BY 4.0 :
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « Mazda RX-7 FC » et « Mazda Miata MX-5 NA » de Lexyc16.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
-import {lustrer} from './lustre.js?v=2701010004';
-import {perfo} from './perfo.js?v=2701010004';
-import {pieces as piecesDe} from './bourse.js?v=2701010004';
+import {lustrer} from './lustre.js?v=2701010121';
+import {perfo} from './perfo.js?v=2701010121';
+import {pieces as piecesDe} from './bourse.js?v=2701010121';
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2701010004';
-import {pentures,pareBrise,bouger} from './portes.js?v=2701010004';
-import {gabarit} from './ouvrants.js?v=2701010004';
-import {redresser,deplier} from './cabosse.js?v=2701010004';
-import {phares,peauFiltre,feuxTunes,clignTunes} from './leve.js?v=2701010004';
+import {monter} from './habitacle.js?v=2701010121';
+import {pentures,pareBrise,bouger} from './portes.js?v=2701010121';
+import {gabarit} from './ouvrants.js?v=2701010121';
+import {redresser,deplier} from './cabosse.js?v=2701010121';
+import {phares,peauFiltre,feuxTunes,clignTunes} from './leve.js?v=2701010121';
 
 /* ceux qui ont des phares qui lèvent */const QUI_LEVE=['panda','rotor','roadster'],C_FILTRE=[null,'#c4141c','#1457c8','#f2bd00','#1f8a3c','#26282c','#6b2fa0','#e8620c','#e9eaec'],C_BORD=[null,'#17181b',null,'#b3141c','#1457c8','#eeeeec','#f2bd00','#aeb4bb','#c9a24a'];
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
@@ -71,7 +71,7 @@ const deg=[];function degrade(rond){if(deg[rond])return deg[rond];const c=docume
 /* jusqu’où la tôle sort sur le côté, pour chaque hauteur pis chaque longueur : une petite carte faite une fois */
 function flancDe(R){if(R.flanc_)return R.flanc_;const P=.02,NY=60,NZ=260,Z0=-2.6,g=new Float32Array(NY*NZ);for(const k of['paint','paint2','capot','porte']){const o=R[k];if(!o)continue;const q=o.attributes.position,I=o.index;for(let t=0;t<I.count;t+=3){const v=[0,1,2].map(j=>I.getX(t+j)),X=v.map(i=>q.getX(i)),Y=v.map(i=>q.getY(i)/P),Z=v.map(i=>(q.getZ(i)-Z0)/P);if(Math.min(...X)<.3)continue;const d=(Y[1]-Y[2])*(Z[0]-Z[2])+(Z[2]-Z[1])*(Y[0]-Y[2]);if(Math.abs(d)<1e-6)continue;for(let a=Math.max(0,Math.floor(Math.min(...Y)));a<=Math.min(NY-1,Math.ceil(Math.max(...Y)));a++)for(let b=Math.max(0,Math.floor(Math.min(...Z)));b<=Math.min(NZ-1,Math.ceil(Math.max(...Z)));b++){const u=((Y[1]-Y[2])*(b-Z[2])+(Z[2]-Z[1])*(a-Y[2]))/d,w=((Y[2]-Y[0])*(b-Z[2])+(Z[0]-Z[2])*(a-Y[2]))/d,s=1-u-w;if(u<-.02||w<-.02||s<-.02)continue;const x=u*X[0]+w*X[1]+s*X[2],i=a*NZ+b;if(x>g[i])g[i]=x}}}
  /* les trous prennent la valeur la plus proche (vers le haut, pis de côté) */return R.flanc_=(y,z,def)=>{const a0=Math.round(y/P),b0=Math.round((z-Z0)/P);for(let r=0;r<9;r++){let m=0;for(const[da,db]of[[r,0],[0,r],[0,-r],[-r,0],[r,r],[r,-r]]){const a=a0+da,b=b0+db;if(a<0||b<0||a>=NY||b>=NZ)continue;m=Math.max(m,g[a*NZ+b])}if(m>.4)return m}return def-.03}}
-export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){const [cle,,,fichier,longueur,col1,col2]=char;
+export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){/* le char d’un ami porte son usure à lui, pas la mienne */const U_=()=>p.userData.fixe?p.userData.fixeU||(p.userData.fixeU={s:0,g:0,d:[]}):usureDe(cle),gardeU_=()=>{if(!p.userData.fixe)garderU()};const [cle,,,fichier,longueur,col1,col2]=char;
  const reserve=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.1,4),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.55;reserve.name='reserve';p.add(reserve);let pret=null;
  const habiller=()=>{if(!pret)return;const c=reglage()||{},{u,paint,capotM,verre,caisse,pieces,roues,tuyau}=pret;
   const hexa=(c.pc?'#'+(c.pc-1).toString(16).padStart(6,'0'):COULEURS[c.c||0])||col1;paint.color.set(hexa);finir?.(paint,c);u.col2.value.set(COULEURS[c.c2||0]||col2);u.liv.value=c.li||0;if(pret.bas2)pret.bas2.color.set(COULEURS[c.c2||0]||col2);
@@ -109,21 +109,21 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){const [cl
  /* le filtre en cône, un vrai (voir CREDITS.txt), dans le trou du phare */
  const poserFiltre=on=>{const L=pret.L,c=reglage()||{},h=paintHSL();/* par défaut : un char rouge ou orange a un filtre bleu, les autres un filtre rouge ; le contour suit le char */
   const fil=()=>{if(L.filtre)L.filtre.userData.couleur.set(C_FILTRE[c.cf||0]||(h.s>.35&&h.l>.03&&(h.h<.11||h.h>.90)?'#1457c8':'#c4141c'))},b=c.cl||0;L.lv.contour(b===2||!b&&on?'#'+pret.paint.color.getHexString():b>2?C_BORD[b]:null,b!==1);
-  if(!on||L.filtre){L.lv.poser(on);fil();allume();return}if(L.cherche)return;L.cherche=true;import('./objets.js?v=2701010004').then(o=>o.forme('pflow','v8')).then(f=>{L.cherche=false;if(!f)return;L.filtre=peauFiltre(f.t);L.lv.poser(!!(reglage()||{}).fi,L.filtre,f.G);poserFiltre(!!(reglage()||{}).fi)}).catch(e=>{L.cherche=false;console.warn('filtre',e)})},paintHSL=()=>pret.paint.color.getHSL({});
+  if(!on||L.filtre){L.lv.poser(on);fil();allume();return}if(L.cherche)return;L.cherche=true;import('./objets.js?v=2701010121').then(o=>o.forme('pflow','v8')).then(f=>{L.cherche=false;if(!f)return;L.filtre=peauFiltre(f.t);L.lv.poser(!!(reglage()||{}).fi,L.filtre,f.G);poserFiltre(!!(reglage()||{}).fi)}).catch(e=>{L.cherche=false;console.warn('filtre',e)})},paintHSL=()=>pret.paint.color.getHSL({});
  const allume=()=>{const L=pret?.L;if(!L?.lv)return;const n=L.n||0,on=n&&L.lv.leve>.72;L.phare.emissive.set(on?'#fff3d6':'#8a8f94');L.phare.emissiveIntensity=on?[0,2.2,5][n]:.35;if(on)L.tout.add(L.g);else L.g.removeFromParent();L.sol.opacity=n===2?.75:.42;L.halo.opacity=n===2?1:.6;const bo=L.lv.borgne;L.lv.brume.emissive.set(on?'#ffe7a6':'#6d654c');L.lv.brume.emissiveIntensity=on?[0,2.6,4.5][n]:.5;L.halos.forEach((h,i)=>{const p=i&&bo;h.scale.setScalar((n===2?1.25:.7)*(p?.62:1));if(i){h.userData.p=h.userData.p||h.position.clone();if(p)h.position.set(...L.lv.bout);else h.position.copy(h.userData.p)}})};
  /* ---------- l’usure ---------- */
  let bosses=-1;
- function user(){if(!pret)return;const U=usureDe(cle);pret.u.sale.value=U.s;pret.u.graf.value=U.g;if(bosses===U.d.length)return;bosses=U.d.length;
+ function user(){if(!pret)return;const U=U_();pret.u.sale.value=U.s;pret.u.graf.value=U.g;if(bosses===U.d.length)return;bosses=U.d.length;
   for(const [o,neuf] of pret.toles){if(!U.d.length){o.geometry=neuf;continue}const g=neuf.clone();g.userData={base:neuf};const q=g.attributes.position,n0=neuf.attributes.normal,bouge=new Uint8Array(q.count);g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(q.count*3),3));
    for(let i=0;i<q.count;i++){let x=q.getX(i),y=q.getY(i),z=q.getZ(i);for(const [dx,dy,dz,f] of U.d){const e=Math.hypot(x-dx,(y-dy)*1.15,z-dz),r=.34+.22*f;if(e<r){bouge[i]=1;const k=(1-e/r)**1.6*(.05+.10*f)*(.75+.5*Math.sin(x*41+z*33+y*27)),L=Math.hypot(dx,dz*.45)||1;x-=dx/L*k;z-=dz*.45/L*k;y-=k*.12}}q.setXYZ(i,x,y,z)}g.computeVertexNormals();/* loin des bosses, on garde la lumière d’origine */const n1=g.attributes.normal;for(let i=0;i<q.count;i++)if(!bouge[i])n1.setXYZ(i,n0.getX(i),n0.getY(i),n0.getZ(i));o.geometry=g}/* la caisse était déjà pliée : elle le reste */p.userData.tolier?.reprendre()}
  p.userData.usure={/* a, b : où ça cogne, de -1 à 1 sur la largeur pis la longueur ; f : force de 0 à 1 */
-  cogner(a,b,f){if(!pret||f<.12)return;const Me=pret.Me,U=usureDe(cle),nz=b>0?Me.nez[0][1]:-Me.arriere;const x=a*Me.flanc[b>0?0:1],y=.42+Math.random()*.22,z=b*nz*(Math.abs(b)>.9?.97:1);const pres=U.d.find(q=>Math.hypot(q[0]-x,q[2]-z)<.3);if(pres)pres[3]=Math.min(1,pres[3]+f*.4);else{U.d.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+f.toFixed(2)]);if(U.d.length>12)U.d.shift()}bosses=-1;U.g=Math.min(1,U.g+f*.12);user();garderU()},
-  frotter(f){const U=usureDe(cle);U.g=Math.min(1,U.g+f*.03);U.s=Math.min(1,U.s+f*.02);if(pret){pret.u.graf.value=U.g;pret.u.sale.value=U.s}garderU()},
-  salir(d){const U=usureDe(cle);if(U.s>=1)return;U.s=Math.min(1,U.s+d);if(pret)pret.u.sale.value=U.s;garderU()},
-  /* juste la saleté */rincer(){const U=usureDe(cle);U.s=0;if(pret)pret.u.sale.value=0;garderU()},
+  cogner(a,b,f){if(!pret||f<.12)return;const Me=pret.Me,U=U_(),nz=b>0?Me.nez[0][1]:-Me.arriere;const x=a*Me.flanc[b>0?0:1],y=.42+Math.random()*.22,z=b*nz*(Math.abs(b)>.9?.97:1);const pres=U.d.find(q=>Math.hypot(q[0]-x,q[2]-z)<.3);if(pres)pres[3]=Math.min(1,pres[3]+f*.4);else{U.d.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+f.toFixed(2)]);if(U.d.length>12)U.d.shift()}bosses=-1;U.g=Math.min(1,U.g+f*.12);user();gardeU_()},
+  frotter(f){const U=U_();U.g=Math.min(1,U.g+f*.03);U.s=Math.min(1,U.s+f*.02);if(pret){pret.u.graf.value=U.g;pret.u.sale.value=U.s}gardeU_()},
+  salir(d){const U=U_();if(U.s>=1)return;U.s=Math.min(1,U.s+d);if(pret)pret.u.sale.value=U.s;gardeU_()},
+  /* juste la saleté */rincer(){const U=U_();U.s=0;if(pret)pret.u.sale.value=0;gardeU_()},
   /* refaire les bosses gardées sur la tôle de base */bosseler(){bosses=-1;user()},
-  /* juste la tôle : la saleté reste */debosser(){const U=usureDe(cle);U.d=[];U.g=0;redresser(p);bosses=-1;user();garderU()},
-  laver(){USURE[cle]={s:0,g:0,d:[]};redresser(p);bosses=-1;user();garderU()},etat:()=>({...usureDe(cle)})};
+  /* juste la tôle : la saleté reste */debosser(){const U=U_();U.d=[];U.g=0;redresser(p);bosses=-1;user();gardeU_()},
+  laver(){Object.assign(U_(),{s:0,g:0,d:[]});redresser(p);bosses=-1;user();gardeU_()},/* le char d’un ami : son usure à lui */poser(e){if(!p.userData.fixe)return;Object.assign(U_(),e);redresser(p);bosses=-1;user()},etat:()=>({...U_()})};
  /* les roues tournent pour vrai : avance en mètres, volant de -1 à 1 */
  p.userData.patiner=(d,av)=>{if(!pret)return;for(const r of pret.roues)if(!!r.avant===av){r.angle=(r.angle+d/(pret.Me.rayon*longueur/pret.Me.long))%(Math.PI*2);r.tourne.rotation.x=r.s*r.angle}};
  p.userData.rouler=(d,volant)=>{if(!pret)return;for(const r of pret.roues){r.angle=(r.angle+d/(pret.Me.rayon*longueur/pret.Me.long))%(Math.PI*2);r.tourne.rotation.x=r.s*r.angle;if(r.avant)r.pivot.rotation.y+=(volant*.52-r.pivot.rotation.y)*.3}};

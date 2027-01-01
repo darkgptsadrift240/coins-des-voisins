@@ -2,9 +2,9 @@
    Les places viennent d’astro.js ; étoiles, lignes pis constellations : d3-celestial d’Olaf Frohn (BSD) ; limites des constellations : Astronomy Engine (MIT).
    Rien charge avant qu’on lève la tête. Jamais de cible quand le soleil est levé. */
 import * as THREE from 'three';
-import {altaz,precession,soleil,lune,planete,lever,dirNom,chargerCiel} from './astro.js?v=2701010004';
-import {ouvrirFiche,FICHES,photo} from './fiches_ciel.js?v=2701010004';
-import {tr as tr_} from './langue.js?v=2701010004';
+import {altaz,precession,soleil,lune,planete,lever,dirNom,chargerCiel} from './astro.js?v=2701010121';
+import {ouvrirFiche,FICHES,photo} from './fiches_ciel.js?v=2701010121';
+import {tr as tr_} from './langue.js?v=2701010121';
 const R=Math.PI/180,PI=Math.PI,bo=(v,a,b)=>v<a?a:v>b?b:v,dir=(a,o=new THREE.Vector3())=>o.set(Math.sin(a.az*R)*Math.cos(a.alt*R),Math.sin(a.alt*R),-Math.cos(a.az*R)*Math.cos(a.alt*R));
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;for(const k in r)k in e?e[k]=r[k]:e.setAttribute(k,r[k]);if(css)e.style.cssText=css;p?.append(e);return e};
 const PLAN={mer:['⚪','Mercure'],ven:['✨','Vénus'],mar:['🔴','Mars'],jup:['🟠','Jupiter'],sat:['🪐','Saturne']},TEINTE={mer:'#e8dccb',ven:'#fff6dd',mar:'#ff9a63',jup:'#ffe6bd',sat:'#ffe0a0'};

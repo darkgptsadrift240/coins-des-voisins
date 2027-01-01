@@ -1,8 +1,8 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2701010004';
-import {croise} from './croise.js?v=2701010004';
+import {OX} from './quartier.js?v=2701010121';
+import {croise} from './croise.js?v=2701010121';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -59,7 +59,7 @@ const poser=(o)=>{if(!moi)return;prefs[moi.id]={...monPref(),...o};garder()};
 /* ---------- le fil avec Supabase (protocole Realtime 1.0.0) ---------- */
 const SALON='realtime:chezmoi-voisins';
 const envoyer=(event,payload,topic=SALON)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++num),join_ref:topic===SALON?'1':null}))};
-const diffuser=o=>{/* du monde de ma gang : direct d’un appareil à l’autre */if(o.a&&!/^g-/.test(o.t)&&k.direct?.(o.a,o))return;if(joint)envoyer('broadcast',{type:'broadcast',event:'m',payload:{...o,de:moi.id}})};
+const diffuser=o=>{/* du monde de ma gang : direct d’un appareil à l’autre */if(o.a&&!/^g-/.test(o.t)&&/* un gros morceau (se présenter pour l’image d’un appel, par exemple) passe par le salon : le lien direct échappe ce qui est trop long */!(typeof o.c==='string'&&o.c.length>3500)&&k.direct?.(o.a,o))return;if(joint)envoyer('broadcast',{type:'broadcast',event:'m',payload:{...o,de:moi.id}})};
 const fiche=()=>({g:k.genre(),lk:k.look(),maison:maMaison()||'',libre:monPref().libre!==false,chez:hote||moi.id,ga:k.gang?.taille?.()||0});
 const annoncer=()=>{if(joint)envoyer('presence',{type:'presence',event:'track',payload:fiche()})};
 function relier(){if(!actif||!moi||ws&&ws.readyState<2)return;clearTimeout(reessai);
@@ -85,7 +85,7 @@ async function rafraichir(){if(!moi||Date.now()-tMembres<60000)return;tMembres=D
     for(const [id,n] of frais)moi.membres.set(id,n);for(const [id,m] of attendus)if(frais.has(id))entre(id,m);attendus.clear()}catch(e){tMembres=0}}
 function membre(id){if(!moi.membres.has(id)){const n=identite();if(n&&n.id===moi.id){moi=n;if(frais)for(const [i,v] of frais)moi.membres.set(i,v)}}return moi.membres.get(id)}
 function entre(id,metas,tout){if(id===moi.id||!metas?.length)return;const nom=membre(id);if(!nom){attendus.set(id,metas);tMembres=Math.min(tMembres,Date.now()-50000);setTimeout(rafraichir,11000);return}const f=metas[metas.length-1];
-  let g=gens.get(id);const neuf=!g;if(neuf){g={id,nom,refs:new Set(),pos:null,au:new THREE.Vector3(),perso:null,auto:null};gens.set(id,g)}
+  let g=gens.get(id);const neuf=!g;if(neuf){g={id,nom,refs:new Set(),pos:null,au:new THREE.Vector3(),perso:null,auto:null};gens.set(id,g);tEc=-1e9;derEc=''/* un nouveau : y va vouloir voir mon char comme y’est */}
   for(const x of metas)g.refs.add(x.phx_ref);
   const lk={};for(const c in f.lk||{})if(Number.isInteger(f.lk[c])&&f.lk[c]>=0)lk[c]=f.lk[c];
   const avant=JSON.stringify(g.f?.lk)+g.f?.g;g.f={g:f.g===1?1:0,lk,maison:MAISONS.some(m=>m[0]===f.maison)?f.maison:'',libre:f.libre!==false,chez:typeof f.chez==='string'?f.chez:id,ga:Number.isInteger(f.ga)?borne(f.ga,0,6):0};k.gang?.la?.(id);
@@ -101,13 +101,14 @@ function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   if(m.t==='course'){if(!k.rame()?.actif())dire('🛶 '+g.nom+' part une course de kayak : ☰ Plus pour embarquer',7000);return}
   if(m.t==='p'){if(![m.x,m.z,m.c].every(Number.isFinite))return;const neuf=!g.pos;g.pos={x:m.x,z:m.z,c:m.c,d:m.d===1,v:typeof m.v==='string'?m.v:null,dir:m.dir_===1,vo:typeof m.vo==='string'&&/^[a-z]{2,10}$/.test(m.vo)?m.vo:'',vc:m.vk===1?g.pos?.v===m.v?g.pos.vc:null:m.vc,chez:typeof m.chez==='string'?m.chez:g.id,am:m.am===1,dn:Array.isArray(m.dn)&&typeof m.dn[0]==='string'&&m.dn[0].length<64&&Number.isInteger(m.dn[1])?[m.dn[0],borne(m.dn[1],1,3)]:null,li:typeof m.li==='string'?texte(m.li,40):'',iv:Number.isInteger(m.iv)?borne(m.iv,0,5):0,an:typeof m.an==='string'&&/^[a-z0-9_]{2,24}$/.test(m.an)?m.an:null,al:Array.isArray(m.al)&&m.al.length===5&&m.al.every(Number.isFinite)?m.al.map(v=>borne(v,-4,4)):null,ky:typeof m.ky==='string'&&/^#[0-9a-f]{6}$/i.test(m.ky)?m.ky:null,da:typeof m.da==='string'&&/^[a-z0-9]{2,14}$/.test(m.da)?m.da:null,po:m.po&&typeof m.po.n==='string'?{n:texte(m.po.n,46),s:typeof m.po.s==='string'&&/^[a-z0-9& ]{2,16}$/.test(m.po.s)?m.po.s:''}:null,t:performance.now()};{/* où il s’en va : entre deux messages, on devine */const w=g.pos.v&&Array.isArray(m.w)&&m.w.length===3&&m.w.every(Number.isFinite)?[borne(m.w[0],-60,60),borne(m.w[1],-60,60),borne(m.w[2],-3,3)]:null;g.w=w;g.rg=Number.isInteger(m.rg)?borne(m.rg,0,5):undefined;g.pt=m.pt===1}g.ex=Array.isArray(m.ex)&&Number.isInteger(m.ex[0])&&m.ex[0]>=0&&m.ex[0]<6&&typeof m.ex[1]==='string'&&m.ex[1].length<20?[m.ex[0],m.ex[1],m.ex[2]]:null;changer_(g,monde_(m.mo));if(neuf||Math.hypot(g.au.x-m.x,g.au.z-m.z)>15){g.au.set(m.x,0,m.z);g.cap=m.c}return}
   if(/^mix/.test(m.t||'')&&(m.t==='mix'||pourMoi)){k.mix?.(g,m);return}
+  if(m.t==='ec'){g.ec=k.propreEtat?.(m)||null;return}/* comment va son char */
   if(!pourMoi)return;
-  if(m.t==='vx'){k.voix?.(m,g);return}
+  if(m.t==='vx'){k.voix?.(m,g);return}if(m.t==='co'){k.courrier?.(m,g);return}/* un mot en privé */if(m.t==='ap'){k.appel?.(m,g);return}/* le téléphone */
   if(/^e-/.test(m.t||'')){k.ensemble?.(m,g);return}/* un jeu à plusieurs */
   if(/^pa-/.test(m.t||'')){k.passager?.(m,g);return}/* embarquer avec un ami */
   if(m.t==='bosse'){croise_.recu(g,m);return}
   if(/^[cs]-/.test(m.t||'')){k.salon?.(m,g);return}
-  if(m.t==='cogne'){if(monPref().libre===false||jase||cogne)return diffuser({t:'non',a:g.id,r:monPref().libre===false?'ne veut pas être dérangé':'est déjà occupé'});ouvrirCogne(g)}
+  if(m.t==='cogne'){if(monPref().libre===false)return diffuser({t:'non',a:g.id,r:'ne veut pas être dérangé'});/* une vieille jasette mal fermée (il a rechargé, il est reparti…) rend plus personne « occupé » : si la même personne recogne, on repart à neuf ; si je jase avec un autre, ça cogne pareil, pis c’est moi qui décide */if(jase?.id===g.id)finJase();if(cogne&&cogne.id!==g.id)return diffuser({t:'non',a:g.id,r:'a déjà quelqu’un à la porte. Recogne dans une minute'});fermerCogne();ouvrirCogne(g)}
   else if(['d-lift','r-lift','lift-in','lift-out','lift-fin'].includes(m.t))k.lift?.(m.t,g,m);
   else if(m.t==='d-pret')demandePret(g);
   else if(m.t==='r-pret'){if(pretA===g.id){pretA=null;if(m.ok===1)k.recevoirPret(g.id,g.nom,g.ex);else dire(g.nom+' garde son char pour à soir',4500)}}
@@ -118,7 +119,7 @@ function recu(m){const g=gens.get(m.de);if(!g)return;const pourMoi=m.a===moi.id;
   else if(jase?.id!==g.id)return;
   else if(m.t==='mot')ligne(g.nom,texte(m.m,200));
   else if(m.t==='fin')finJase('a fermé la porte');
-  else if(m.t==='invite'){const d=m.maison||{};jase.invite={dehors:propre(d.dehors),dedans:propre(d.dedans),veh:d.veh,plan:d.plan};ligne('',g.nom+' t’invite à entrer.');majJase()}
+  else if(m.t==='invite'){const d=m.maison||{};jase.invite={dehors:propre(d.dehors),dedans:propre(d.dedans),veh:d.veh,plan:d.plan};if(m.go===1&&!enVisite){/* la porte est ouverte : on rentre, sans rien peser de plus */ligne('',g.nom+' te fait entrer.');carteJase.classList.add('mini');visiter(jase.invite,g.id,g.nom,true)}else ligne('',g.nom+' t’invite à entrer.');majJase()}
   else if(m.t==='garage'){jase.garage=m.g&&typeof m.g==='object'?m.g:{};ligne('',g.nom+' t’invite à voir son garage.');majJase()}
   else if(m.t&&m.t.startsWith('v-'))voix(m)}
 
@@ -133,7 +134,9 @@ function allerVoir(g){pan.hidden=true;if(!g.pos||!autreSaison(g)){if(g.mo)k.meme
 /* après le rechargement : dès qu’il est là, on va le trouver */
 const suivreInv=setInterval(()=>{if(!inv||inv.fait||!moi){if(!inv||inv.fait)clearInterval(suivreInv);return}if(!k.pretMonde?.())return;tInv+=.5;const g=gens.get(inv.id);if(g?.pos&&g.mo){inv.fait=1;k.inviteFaite?.();k.memeCiel?.(g.mo);aCote(g).then(oui=>{if(oui)dire(SA[monMonde()?.[0]??0]+' Te v’là avec '+g.nom,4500)})}else if(tInv>45){inv.fait=1;k.inviteFaite?.();dire(inv.nom+' est pus là. T’es resté dans sa saison : « Revenir dans ma saison » est dans 👥 Voisins.',7000)}},500);
 /* ---------- ma position, envoyée juste quand elle change ---------- */
-let tLi=-1e9,monLi='';function position(){if(!gens.size||k.invisible?.())return;/* en train d’aménager : on dit où on est pareil, sinon les amis nous cherchent */const am=!k.marche();const D=k.gang?.directs?.()||[];if(!joint&&!D.length)return;const n=gens.size+1-D.length,/* tout le monde est branché direct : le salon a juste besoin de savoir qu’on est encore là */attente=n<2?8000:Math.max(.25,n*n/50)*1000,maintenant=performance.now(),salon_=maintenant-tPos>=attente,dir_=D.length&&maintenant-tDir>=80;if(!salon_&&!dir_)return;/* passager : c’est le char de l’autre qui dit où on est, pas besoin d’en parler souvent */const dn=k.dansChar?.()||null;if(dn&&maintenant-tPos<2000)return;
+/* l’état de mon char (bosses, portes, saleté, phares…) : dit juste quand ça change, pis une fois aux trente secondes */
+let tEc=-1e9,derEc='';function etatChar_(){const t=performance.now();if(!joint||!gens.size||t-tEc<900||k.invisible?.())return;const v=k.auto();if(!v){derEc='';return}const e=k.etatChar?.();if(!e)return;const s=v+JSON.stringify(e);if(s===derEc&&t-tEc<30000)return;derEc=s;tEc=t;diffuser({t:'ec',v,...e})}
+let tLi=-1e9,monLi='';function position(){etatChar_();if(!gens.size||k.invisible?.())return;/* en train d’aménager : on dit où on est pareil, sinon les amis nous cherchent */const am=!k.marche();const D=k.gang?.directs?.()||[];if(!joint&&!D.length)return;const n=gens.size+1-D.length,/* tout le monde est branché direct : le salon a juste besoin de savoir qu’on est encore là */attente=n<2?8000:Math.max(.25,n*n/50)*1000,maintenant=performance.now(),salon_=maintenant-tPos>=attente,dir_=D.length&&maintenant-tDir>=80;if(!salon_&&!dir_)return;/* passager : c’est le char de l’autre qui dit où on est, pas besoin d’en parler souvent */const dn=k.dansChar?.()||null;if(dn&&maintenant-tPos<2000)return;
   const p=k.pos(),v=k.auto(),o={t:'p',x:+p.x.toFixed(2),z:+p.z.toFixed(2),c:+k.cap().toFixed(2),d:k.mode()==='dedans'?1:0,v,vc:v?k.reglage(v):null,chez:hote||moi.id,...(am?{am:1}:{}),...(dn?{dn}:{})},ex=k.expo?.(),ky=k.enKayak?.(),da=k.danse?.();if(ex)o.ex=ex;const mo=monMonde();if(mo)o.mo=mo;{/* la place où je suis, dite par moi : chez l’autre, le village est peut-être pas chargé */if(p.x>3000&&maintenant-tLi>900){tLi=maintenant;monLi=String(k.lieu?.({x:p.x,z:p.z})||'').slice(0,40)}if(p.x>3000&&monLi)o.li=monLi}{/* si j’ai pris un coup : les autres me voient marcher croche */const iv=Math.round((k.croche?.()||0)*5);if(iv)o.iv=iv}{/* mon animal, pour que les autres le voient */const q=k.animal?.();if(q)Object.assign(o,q)}if(v){const q=k.elan?.();if(q&&(Math.abs(q[0])>.15||Math.abs(q[1])>.15))o.w=q.map(x=>+x.toFixed(1));const r=k.regime?.();if(r)o.rg=r;const c_=k.stock?.();if(c_)o.vo=c_}if(k.surPont?.())o.pt=1;/* sur le pont de la trail */if(ky)o.ky=ky;if(da)o.da=da;/* le poste que t’écoutes : seulement si t’as dit oui */if(monPref().station===true){const q=k.poste?.();if(q)o.po={n:String(q.n).slice(0,46),s:String(q.s||'').slice(0,16)}}const s=JSON.stringify(o);
   if(dir_&&(s!==derDir||maintenant-tDir>1000)){tDir=maintenant;derDir=s;/* la fiche du char (couleur, mags…) change pas à chaque fois : on la redit aux trois secondes, le reste du temps ça ménage les données du téléphone */const V=JSON.stringify(o.vc),leger=V===derVc&&maintenant-tVc<3000,o2=leger?{...o,vc:undefined,vk:1}:o;if(!leger){derVc=V;tVc=maintenant}for(const id of D)k.gang.envoyer(id,{q:'p',m:o2},true)}if(!salon_||s===dernier&&maintenant-tPos<8000)return;tPos=maintenant;dernier=s;diffuser(o)}
 const timer=setInterval(position,40);setInterval(()=>{if(!pan.hidden)for(const g of gens.values())g.dire_?.()},1500);
@@ -166,7 +169,7 @@ function maj(dt,s){if(!moi)return;
   for(const o of lumieres.children)o.position.y=rue.pret()?rue.hauteur(o.userData.x,o.userData.z)-rue.sol()+o.userData.dy:o.userData.dy;
   for(const g of gens.values()){const vu=!g.fixe?.cache&&visible(g);g.vu_=vu;
     if(vu&&!g.perso&&!g.charge){g.charge=true;k.creerPerso(g.f.g,g.f.lk).then(p=>{g.charge=false;if(!p)return;if(!gens.has(g.id))return p.ote();g.perso=p;if(!g.nomS){g.nomS=etiquette((autreSaison(g)?SA[g.mo[0]]+' ':'')+g.nom)}}).catch(e=>{g.charge=false;console.warn(e)})}
-    const v=vu?g.pos.v:null;if(g.auto&&g.auto.cle!==v){g.auto.ote();g.auto=null}if(v&&!g.auto)g.auto=k.creerVehicule(v,g.pos.vc);if(g.auto)k.montrerStock?.(g.auto,g.pos.vo);
+    const v=vu?g.pos.v:null;if(g.auto&&g.auto.cle!==v){g.auto.ote();g.auto=null}if(v&&!g.auto){g.auto=k.creerVehicule(v,g.pos.vc);if(g.auto)g.auto.vc0=JSON.stringify(g.pos.vc||null)}if(g.auto){/* y change de toit, de couleur ou de mags : son char suit */if(g.auto.vcR!==g.pos.vc){g.auto.vcR=g.pos.vc;const s=JSON.stringify(g.pos.vc||null);if(s!==g.auto.vc0){g.auto.vc0=s;k.changerVehicule?.(g.auto,g.pos.vc)}}if(g.ec&&g.ec.v===v)k.poserEtat?.(g.auto,g.ec)}if(g.auto)k.montrerStock?.(g.auto,g.pos.vo);
     if(g.kay&&(!vu||!g.pos.ky)){g.kay.removeFromParent();g.kay=null;g.perso?.debout?.()}if(vu&&g.pos.ky&&!g.kay)g.kay=k.faireKayak?.(g.pos.ky)||null;
     if(!vu){if(g.perso)g.perso.obj.visible=false;if(g.nomS)g.nomS.visible=false;if(g.poS)g.poS.visible=false;continue}
     /* un char qui roule : on le fait avancer nous autres mêmes, pis on corrige doucement quand son message arrive */const n_=gens.size+1,W=g.w,ag=W?Math.min((performance.now()-g.pos.t)/1000,g.pos.dir?.6:Math.max(.25,n_*n_/50)*1.25+.2):0,tx=g.pos.x+(W?W[0]*ag:0),tz=g.pos.z+(W?W[1]*ag:0);if(W&&ag>0){g.au.x+=W[0]*dt;g.au.z+=W[1]*dt}
@@ -233,7 +236,7 @@ function rendre(force){bv.textContent='👥 Voisins'+(gens.size?' ('+gens.size+'
   if(k.saisonPretee?.())bouton('🔙 Revenir dans ma saison',()=>k.maSaison(),r).id='vsaison';
   if(k.gang)bouton('👥 Ma gang : se parler, jouer ensemble',()=>{pan.hidden=true;k.gang.ouvrir()},col).id='vgang';el('h4','🟢 En ligne',ICI);if(!gens.size)el('p','Personne d’autre pour l’instant.',ICI);
   for(const g of gens.values()){const d=el('div','',ICI);d.className='vg';const b=el('b',(g.mo?SA[g.mo[0]]+' ':'')+g.nom,d),sm=el('small','',b);(g.dire_=()=>{const t='📍 '+ou(g)+(g.mo?' · '+EN[g.mo[0]]:'')+(g.f.libre?'':' · pas dérangé')+(g.f.ga>1?' · 👥 '+g.f.ga+' sur 6':'');if(sm.textContent!==t)sm.textContent=t})();{const b_=bouton('📍 Rejoindre',()=>allerVoir(g),d);b_.className='vrej';b_.style.cssText='background:#1f7a46;border-color:#7ef0a6;font-weight:800'}if(k.gang){const avec=!!k.gang.ids?.().includes(g.id);bouton(avec?'🎤 On se parle':'🎤 Se parler',()=>{if(avec){pan.hidden=true;k.gang.ouvrir()}else{k.gang.inviter(g.id);dire('📨 '+g.nom+' reçoit ton invitation. Dès que c’est oui, vous vous entendez partout.',6000)}},d);const p_=bouton('⋯',()=>k.gang.fiche(g.id),d);p_.setAttribute('aria-label','Plus de choix : bloquer, gang')}
-    bouton(attend===g.id?'Ça cogne…':'👋 Cogner',()=>cogner(g),d).disabled=!g.f.libre||attend===g.id||!!jase;
+    bouton(attend===g.id?'Ça cogne…':'👋 Cogner',()=>cogner(g),d).disabled=!g.f.libre||attend===g.id;
     bouton('👀 Voir sa cour',()=>voirCour(g.id,g.nom),d).disabled=!rangees.get(g.id)}
   const rec=[...rangees].filter(([id,r])=>id!==moi.id&&r.neige.record&&moi.membres.has(id)).map(([id,r])=>[moi.membres.get(id),r.neige.record]);const a_=k.neige?.();if(a_?.record)rec.push([moi.nom+' (toi)',a_.record]);
   if(rec.length){el('h4','🏆 Déneigement',col);const ol=el('ol','',col);for(const [n,p] of rec.sort((a,b)=>b[1]-a[1]).slice(0,10))el('li',n+' : '+p+' pts',ol)}
@@ -241,10 +244,10 @@ function rendre(force){bv.textContent='👥 Voisins'+(gens.size?' ('+gens.size+'
   if(kr.length){el('h4','🛶 Kayak (meilleurs temps)',col);const ol=el('ol','',col);for(const [n,t] of kr.sort((a,b)=>a[1]-b[1]).slice(0,10))el('li',n+' : '+t.toFixed(1)+' s',ol)}
   const absents=[...rangees.keys()].filter(id=>!gens.has(id)&&id!==moi.id&&rangees.get(id)&&moi.membres.has(id));
   if(absents.length){el('h4','Pas là, mais leur cour se visite',col);for(const id of absents){const d=el('div','',col);d.className='vg';el('b',moi.membres.get(id),d);bouton('👀 Voir sa cour',()=>voirCour(id,moi.membres.get(id)),d)}}}
-function cogner(g){if(jase||attend)return;attend=g.id;diffuser({t:'cogne',a:g.id});k.toc();dire('Toc toc chez '+g.nom+'…',4000);rendre(true);setTimeout(()=>{if(attend===g.id){attend=null;dire(g.nom+' n’a pas répondu',4000);rendre()}},30000)}
+function cogner(g){if(attend===g.id)return;if(jase){/* recogner, c’est recommencer : la vieille jasette se ferme */const a=jase.id;if(a!==g.id)diffuser({t:'fin',a});finJase()}attend=g.id;diffuser({t:'cogne',a:g.id});k.toc();dire('Toc toc chez '+g.nom+'…',4000);rendre(true);setTimeout(()=>{if(attend===g.id){attend=null;dire(g.nom+' n’a pas répondu',4000);rendre()}},30000)}
 const carteCogne=boite('cogne','');
 function ouvrirCogne(g){cogne={id:g.id};carteCogne.innerHTML='';el('b','🚪 '+g.nom+' cogne chez toi',carteCogne);const r=el('div','',carteCogne);r.className='r';
-  bouton('Ouvrir',()=>{fermerCogne();diffuser({t:'oui',a:g.id});ouvrirJase(g,true)},r).id='couvrir';bouton('Pas maintenant',()=>{fermerCogne();diffuser({t:'non',a:g.id,r:'ne peut pas maintenant'})},r).id='cnon';
+  const ouvre=()=>{fermerCogne();if(jase){const a=jase.id;if(a!==g.id)diffuser({t:'fin',a});finJase()}diffuser({t:'oui',a:g.id});ouvrirJase(g,true)};{const b=bouton('🚪 Faire entrer',()=>{ouvre();diffuser({t:'invite',a:g.id,go:1,maison:k.maMaison(true)});ligne('',g.nom+' entre chez toi.');carteJase.classList.add('mini');dire('🚪 '+g.nom+' entre chez toi',3500)},r);b.id='centrer';b.style.cssText='background:#1f7a46;border-color:#7ef0a6;font-weight:800'}bouton('💬 Ouvrir, juste jaser',ouvre,r).id='couvrir';bouton('Pas maintenant',()=>{fermerCogne();diffuser({t:'non',a:g.id,r:'ne peut pas maintenant'})},r).id='cnon';
   carteCogne.hidden=false;k.toc();cogne.t=setTimeout(()=>{fermerCogne()},28000)}
 function fermerCogne(){clearTimeout(cogne?.t);cogne=null;carteCogne.hidden=true}
 const carteJase=boite('jase','');let log=null;
@@ -264,7 +267,7 @@ function majJase(){const r=$('jboutons');if(!r||!jase)return;r.innerHTML='';cons
   if(jase.chezMoi)bouton('🏠 Inviter chez moi',()=>{diffuser({t:'invite',a:jase.id,maison:k.maMaison(true)});ligne('','Invitation envoyée.')},r).id='jinviter';
   if(k.garage?.peut())bouton('🚗 L’inviter dans mon garage',()=>{diffuser({t:'garage',a:jase.id,g:k.garage.donner()});ligne('','Invité à voir ton garage. Il peut regarder, pas toucher.')},r).id='jgarage';
   if(jase.garage)bouton('🚗 Voir le garage de '+jase.nom,()=>{k.garage?.visiter(jase.garage,jase.nom);$('jmini').click()},r).id='jvoirgarage';
-  if(jase.invite&&!hote)bouton('🚪 Entrer chez '+jase.nom,()=>{visiter(jase.invite,jase.id,jase.nom);$('jmini').click()},r).id='jentrer'}
+  if(jase.invite&&!hote)bouton('🚪 Entrer chez '+jase.nom,()=>{visiter(jase.invite,jase.id,jase.nom,true);$('jmini').click()},r).id='jentrer'}
 function finJase(pourquoi){if(!jase)return;const n=jase.nom;finVoix(false);if(hote===jase.id)quitterVisite();jase=null;log=null;carteJase.hidden=true;carteJase.classList.remove('mini');if(pourquoi)dire(n+' '+pourquoi,4000);rendre()}
 
 /* ---------- la voix : directement d'un appareil à l'autre (WebRTC), seulement si les deux disent oui ---------- */
@@ -291,8 +294,8 @@ function demanderPret(id){const g=gens.get(id);if(!g||pretA)return;pretA=id;diff
 /* ---------- aller chez quelqu'un ---------- */
 const bretour=boite('bretour','');bretour.remove();const br=document.createElement('button');br.id='bretour';br.textContent='🏠 Retourner chez moi';br.hidden=true;br.onclick=()=>quitterVisite();document.body.append(br);
 let enVisite=false;
-async function visiter(d,id,nom){if(enVisite)return;enVisite=true;hote=id;pan.hidden=true;document.body.classList.add('visite');br.hidden=false;
-  try{await k.visiter(d)}catch(e){console.warn(e)}annoncer();majJase();dernier='';dire('Te v’là chez '+nom,4000)}
+async function visiter(d,id,nom,dedans=false){if(enVisite)return;enVisite=true;hote=id;pan.hidden=true;document.body.classList.add('visite');br.hidden=false;
+  try{await k.visiter(d);if(dedans&&d.dedans)k.entrerDedans?.()}catch(e){console.warn(e)}annoncer();majJase();dernier='';dire('Te v’là chez '+nom,4000)}
 async function quitterVisite(){if(!enVisite)return;enVisite=false;hote=null;br.hidden=true;document.body.classList.remove('visite');await k.revenir();annoncer();majJase();dernier=''}
 function voirCour(id,nom){const d=rangees.get(id);if(!d)return dire('Sa cour n’est pas partagée',3000);if(enVisite)return;visiter({dehors:d.dehors,dedans:null,veh:d.veh},id,nom)}
 

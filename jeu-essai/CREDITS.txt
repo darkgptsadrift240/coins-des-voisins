@@ -331,3 +331,5 @@ Les noms ci-dessous sont les titres donnés par les artistes : la licence demand
 - notre « Prototype 72 » : « Melkus Group 7 - Low poly model », de Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/melkus-group-7-low-poly-model-b14a9954f81342e8b7dee0b0ba8c168d
 
 Le pick-up « ORIGNAL » : bâti sur « Conquer '89 Pickup » de Daniel Zhabotinsky (CC BY 4.0, plus haut) ; le devant, la barre de poussée, le winch, les lumières, les pneus et le derrière sont faits par nous.
+
+Le filtre du micro (m/voix/) : « web-noise-suppressor » de sapphi-red (MIT), qui fait tourner « GTCRN » de Rong Xiaobin (MIT) et « pffft » de Julien Pommier, Hayati Ayguen et Dario Mambro (licence du type BSD, au complet en haut de m/voix/gtcrn.js). https://github.com/sapphi-red/web-noise-suppressor · https://github.com/Xiaobin-Rong/gtcrn
