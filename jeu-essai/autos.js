@@ -1,24 +1,24 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2612311816';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612311816';
-import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612311816';
-import {surToit} from './toit.js?v=2612311816';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2612311816';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612311816';
+import {plierRue} from './morceaux.js?v=2612312139';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2612312139';
+import {profil,pousse as tirer_,virer,extra,collant,arret} from './dyna.js?v=2612312139';
+import {surToit} from './toit.js?v=2612312139';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2612312139';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2612312139';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612311816';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2612312139';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612311816';
-import {chaleur} from './chaleur.js?v=2612311816';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612311816';
-import {PNEUS,prise,gommeDe} from './pneus.js?v=2612311816';
-import {BANQUE,estBanque} from './banque.js?v=2612311816';
-import {SAISON as SA_} from './terrain.js?v=2612311816';
-import {reel as reel_} from './specs.js?v=2612311816';
-import {machine3Peut} from './machine3.js?v=2612311816';
-import {aPiece,pieces as piecesDe} from './bourse.js?v=2612311816';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612311816';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2612312139';
+import {chaleur} from './chaleur.js?v=2612312139';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2612312139';
+import {PNEUS,prise,gommeDe} from './pneus.js?v=2612312139';
+import {BANQUE,estBanque} from './banque.js?v=2612312139';
+import {SAISON as SA_} from './terrain.js?v=2612312139';
+import {reel as reel_} from './specs.js?v=2612312139';
+import {machine3Peut} from './machine3.js?v=2612312139';
+import {aPiece,pieces as piecesDe} from './bourse.js?v=2612312139';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2612312139';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -90,7 +90,7 @@ function accessoires(a,c,I){const {L,H_,larg,toitY,toitZ,profil,nez,sur,cote}=I,
  /* les bandes : juste sur la peinture, jamais sur les vitres, les phares ou le bagage */if(c.d){const m=mat_(BANDES[c.d],{roughness:.3,metalness:.35,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
   for(const {x,pts} of profil){const pos=[],idx=[];let prec=null;pts.forEach(pt=>{if(!pt||!pt[2]){prec=null;return}const n=pos.length/3;pos.push(x-.07,pt[1]+.012,pt[0],x+.07,pt[1]+.012,pt[0]);if(prec!==null&&Math.abs(prec.y-pt[1])<.2)idx.push(prec.n,n,prec.n+1,prec.n+1,n,n+1);prec={n,y:pt[1]}});
    if(!idx.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();mettre(a,g,m,0,0,0)}}
- /* la barre de lumières : au bord d’en avant du toit, sur deux pattes */if(c.b){let z=toitZ;for(let q=toitZ;q<L/2;q+=.03){const y=sur(0,q);if(y===null||y<toitY-.045)break;z=q}z-=.07;const xp=larg*.24,s=[-xp,xp].map(x=>sur(x,z)??toitY),y=Math.max(...s,sur(0,z)??0)+.055;bloc(a,larg*.62,.05,.10,noir,0,y,z);[-xp,xp].forEach((x,i)=>bloc(a,.045,y-s[i]+.02,.075,noir,x,(y+s[i])/2-.01,z));const feu=mat_('#ffffff',{emissive:'#fff6d8',emissiveIntensity:2});for(let i=0;i<5;i++)bloc(a,larg*.10,.052,.04,feu,(i-2)*larg*.12,y+.006,z+.05)}
+ /* la barre de lumières : au bord d’en avant du toit, sur deux pattes */if(c.b&&!I.del){let z=toitZ;for(let q=toitZ;q<L/2;q+=.03){const y=sur(0,q);if(y===null||y<toitY-.045)break;z=q}z-=.07;const xp=larg*.24,s=[-xp,xp].map(x=>sur(x,z)??toitY),y=Math.max(...s,sur(0,z)??0)+.055;bloc(a,larg*.62,.05,.10,noir,0,y,z);[-xp,xp].forEach((x,i)=>bloc(a,.045,y-s[i]+.02,.075,noir,x,(y+s[i])/2-.01,z));/* les lentilles : claires le jour, elles allument avec les phares (voir allumerDel) */const feu=mat_('#e9eef0',{emissive:'#fff4d6',emissiveIntensity:0,roughness:.18});for(let i=0;i<5;i++)bloc(a,larg*.10,.052,.04,feu,(i-2)*larg*.12,y+.006,z+.05).name='del';a.userData.del=V3(0,y+.006,z+.085)}else a.userData.del=null;
  let porte=null;if(c.s)a.add(porte=surToit(c.s,{larg,y:toitY,z:toitZ-.05,sur}));
  /* le sapin, attaché pour vrai : des jupes de branches, le tronc coupé en avant, deux cordes qui descendent au bord du toit */if(c.a){const zc=(porte?porte.position.z+.05:toitZ)-.08,LG=Math.min(1.7,L*.42),R=.27,haut=c.s===3?1.20:c.s?.27:0;let ys=0;/* un aileron de toit, une prise d’air : l’arbre passe par-dessus, il monte pas en l’air pour ça */for(const q of[-.4,-.15,.1,.35])ys=Math.max(ys,Math.min(sur(0,zc+q*LG)??0,toitY+.02));const y0=(porte?Math.max(porte.position.y+haut,ys):ys||toitY)-.035,ax=u=>y0+R*(1.02-.86*u)*.80,N=12,col=['#2b4a30','#345a3a','#243f2a'];
   for(let i=0;i<N;i++){const u=i/(N-1),r=R*(1.02-.86*u),h=LG*.24*(1-.45*u),g=new THREE.ConeGeometry(r,h,17,1,true),P=g.attributes.position;for(let k=0;k<P.count;k++)if(P.getY(k)<0){const s=1+.20*Math.sin(k*2.399+i*1.7);P.setX(k,P.getX(k)*s);P.setZ(k,P.getZ(k)*s);P.setY(k,P.getY(k)+h*.16*Math.sin(k*3.1+i))}g.computeVertexNormals();const o=mettre(a,g,mat_(col[i%3],{roughness:.95,metalness:0,side:THREE.DoubleSide}),0,ax(u),zc+LG*(.42-.92*u));o.rotation.x=-Math.PI/2;o.scale.z=.80}
@@ -140,7 +140,7 @@ function construire(p,cle,caisse,long){const reserve=new THREE.Mesh(new THREE.Bo
 
 export function declarer({A,defs,cats}){
  /* le 4 roues pis la motoneige : juste les néons pour l’apparence */
- {const d=defs.quad;if(d){const f=d.fab;d.fab=(p,t)=>{f(p,t);p.userData.habiller=()=>neon(p,1.1,1.8,reglages.quad?.n||0);p.userData.habiller()}}}
+ {const d=defs.quad;if(d){const f=d.fab;d.fab=(p,t)=>{f(p,t);p.userData.habiller=()=>neon(p,1.1,1.8,(p.userData.fixe||reglages.quad)?.n||0);p.userData.habiller()}}}
  for(const cle in ENGINS){const{emo,nom}=ENGINS[cle],fab=p=>engin(p,cle,{reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,neon});if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🚚 Garage',cle,emo,nom,fab)}
  for(const ch of CHARS)A('dehors','🚚 Garage',ch[0],ch[1],ch[2],p=>fabriquer(p,ch,()=>p.userData.fixe||reglages[ch[0]],{COULEURS,VITRES,neon,finir}));
  for(const [cle,caisse,emo,nom,long] of LISTE){const fab=p=>NEUFS[cle]?carrosse(p,cle,{pieces:()=>p.userData.fixe?p.userData.fixeP||{}:piecesDe(cle),reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,mags:MAGS,vitres:VITRES,mesurer,accessoires,neon,ajouts}):construire(p,cle,caisse,long);

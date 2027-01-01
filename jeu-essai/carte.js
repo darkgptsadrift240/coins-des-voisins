@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612311816';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612311816';
-import {estPatron} from './bourse.js?v=2612311816';
+import {carteDonnees} from './donnees.js?v=2612312139';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612312139';
+import {estChef} from './bourse.js?v=2612312139';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -16,7 +16,7 @@ export function carte(k){
 #plan[hidden],#mini[hidden]{display:none}@media(max-height:660px){#mini{right:60px}}
 #plan canvas{width:100%;height:100%;display:block}
 #plan .barre{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;justify-content:flex-end}
-#plan .barre button{min-width:42px;height:40px}
+#plan .barre button{min-width:42px;height:40px;white-space:nowrap;padding-top:0;padding-bottom:0}@media (max-width:520px){#plan .barre{gap:5px}#plan .barre button{min-width:40px;padding-left:9px;padding-right:9px;font-size:13px}#plan .places{max-height:118px;overflow-y:auto;touch-action:pan-y}}
 #plan .places{position:absolute;left:8px;right:8px;top:56px;display:flex;gap:6px;flex-wrap:wrap}#plan .places button{font-size:13px;padding:8px 10px;background:#0f1726e6}#plan .note{position:absolute;left:8px;bottom:8px;right:8px;font-size:11px;color:#223;background:rgba(255,255,255,.85);padding:5px 8px;border-radius:8px}`;
  document.head.append(css);
  const mini=document.createElement('button');mini.id='mini';mini.hidden=true;mini.setAttribute('aria-label','Ouvrir la carte');mini.innerHTML='<canvas width="236" height="236"></canvas><span></span>';
@@ -104,7 +104,7 @@ export function carte(k){
  /* quelques repères (en mètres, sur notre carte) */
  const FIXES=[['🏠 Chez toi',-74.2,-45.1]];const reperes=()=>{const L=k.guide?.places()||[];return[...L.map(p=>[zoom>.24?p.i+' '+p.n:p.i,p.x,p.z]),...FIXES]};
 
- const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estPatron();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'));k.arreter?.(true)};
+ const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estChef();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'));k.arreter?.(true)};
  function ici(){const m=reel(position(),cap()),a=regard(),v=reel(position(),a);return[m,v]}
  function placer(){const h=$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px';const z=$('zoom');if(z)z.style.top=Math.max(Math.round(innerHeight*.45),Math.round(h+8+150))+'px'}
 

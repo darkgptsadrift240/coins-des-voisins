@@ -1,12 +1,12 @@
 /* Se déplacer comme dans un vrai jeu : manette ronde sous le pouce (par rapport à la caméra), départs en douceur,
    pis « touche où tu veux aller » avec un chemin qui contourne les murs. */
 import * as THREE from 'three';
-import {cadence} from './marche.js?v=2612311816';
+import {cadence} from './marche.js?v=2612312139';
 
 export function deplacement(k){
 const {persos,mode,marche,libre,scenes,court}=k;
 const analog={x:0,y:0}; /* la manette de jeu écrit ici */
-const tactile={x:0,y:0,id:null};
+const tactile={x:0,y:0,id:null},clavier={x:0,y:0};
 /* ---------- la manette ronde ---------- */
 const css=document.createElement('style');css.textContent=`#joy{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:#0b122099;border:2px solid #ffffff44;z-index:3;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 body.marche.stick:not(.touche) #joy{bottom:100px;cursor:grab}body.marche.stick:not(.touche) #pg,body.marche.stick:not(.touche) #pd{display:flex}
@@ -62,7 +62,8 @@ function aller(x,z,puis){const m=mode(),p=persos[m].g.position,c=chercher([p.x,p
   if(!c.length){stopper();puis?.();return true}
   const b=c[c.length-1];trajet={pts:c,puis,m,loin:Math.hypot(b[0]-x,b[1]-z)};coince=0;
   marque.position.set(b[0],(k.sol?.(b[0],b[1])||0)+.04,b[1]);scenes[m].add(marque);return true}
-const pousse=()=>{const s=Math.hypot(tactile.x,tactile.y)>.14?tactile:Math.hypot(analog.x,analog.y)>.2?analog:null;return s};
+/* la bulle va toujours du bord où tu la pousses À L’ÉCRAN, peu importe la vue : de face, la caméra te regarde, donc le haut de l’écran, c’est derrière ton bonhomme ; de côté, c’est un quart de tour */
+const pousse=()=>{const s=Math.hypot(tactile.x,tactile.y)>.14?tactile:Math.hypot(analog.x,analog.y)>.2?analog:clavier.x||clavier.y?clavier:null,o=s&&k.biaisVue?.()||0;if(!o)return s;const c=Math.cos(o),q=Math.sin(o);return{x:s.x*c+s.y*q,y:s.y*c-s.x*q}};
 /* appelé à chaque image quand on marche à pied ; essai(x,z) déplace si c’est permis */
 function avancer(dt,essai,regard){
   const m=mode(),P=persos[m],p=P.g.position,s=pousse();
@@ -88,6 +89,6 @@ function avancer(dt,essai,regard){
   avant=[p.x,p.z];
   if(va){phase+=dt*cadence(Math.max(.4,vit))}
   return va}
-return{chercher,avancer,aller,stopper,analog,tactile,pousse,enChemin:()=>!!trajet,allure:()=>vit,phase:()=>phase,arret(){vit=0;stopper()},
+return{chercher,avancer,aller,stopper,analog,tactile,pousse,clavier(x,y){const l=Math.hypot(x,y)||1;clavier.x=x/l;clavier.y=y/l},enChemin:()=>!!trajet,allure:()=>vit,phase:()=>phase,arret(){vit=0;stopper()},
   maj(){marque.material.opacity=.55+.4*Math.abs(Math.sin(performance.now()/220));if(trajet&&trajet.m!==mode())stopper()}};
 }

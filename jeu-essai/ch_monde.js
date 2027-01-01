@@ -1,10 +1,10 @@
 /* Le territoire de chasse : 1,2 km sur 1,2 km de vraie forêt laurentienne. Montagne au nord-ouest, lac, étang de castor, ruisseau, champ abandonné, coupe forestière, camp.
    Une scène à part : quand t’es dedans, rien du village roule, pis quand t’es au village, rien d’ici roule. */
 import * as THREE from 'three';
-import {chargerArbres,uArbre} from './arbres.js?v=2612311816';
-import {coniferes,opaque_} from './conifere.js?v=2612311816';
-import {voute,fondu,regler,matEau,roche,matRoche} from './nature.js?v=2612311816';
-import {meteo} from './meteo.js?v=2612311816';
+import {chargerArbres,uArbre} from './arbres.js?v=2612312139';
+import {coniferes,opaque_} from './conifere.js?v=2612312139';
+import {voute,fondu,regler,matEau,roche,matRoche} from './nature.js?v=2612312139';
+import {meteo} from './meteo.js?v=2612312139';
 export const L=1200,D2=L/2,PAS=2,NG=L/PAS+1,BORD=560;
 const PI=Math.PI,borne=(x,a,b)=>x<a?a:x>b?b:x,S=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 export const h2=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};

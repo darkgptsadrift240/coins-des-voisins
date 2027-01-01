@@ -1,18 +1,18 @@
 /* La vue satellite : le vrai jeu, vu du ciel, de 80 m jusqu’à toute la municipalité d’un coup. On glisse, on zoome, on pique une place pis on s’y fait déposer.
    Rues et noms © les contributeurs d’OpenStreetMap. La couche des vrais noms et des chemins privés vit dans la base du site : seul le compte administrateur peut la lire. */
 import * as THREE from 'three';
-import {carteDonnees} from './donnees.js?v=2612311816';
-import {uTerrain} from './terrain.js?v=2612311816';
-import {estPatron} from './bourse.js?v=2612311816';
-import {identite,sessionFraiche} from './voisins.js?v=2612311816';
+import {carteDonnees} from './donnees.js?v=2612312139';
+import {uTerrain} from './terrain.js?v=2612312139';
+import {estChef} from './bourse.js?v=2612312139';
+import {identite,sessionFraiche} from './voisins.js?v=2612312139';
 const BAS=80,HAUT=24000,OUV=50,TAN=Math.tan(OUV/2*Math.PI/180);
 /* ---------- la couche de l’administrateur ---------- */
 let secret=null,demande=null,voirS=false;
 /* la clé de la réserve : gardée sur l’appareil de l’administrateur pour marcher sans réseau, effacée si c’est plus son compte */
-const CLEG='guide_cle';export async function cleAdmin(){if(!estPatron()){try{localStorage.removeItem(CLEG)}catch(e){}return null}try{const c=localStorage.getItem(CLEG);if(c)return c}catch(e){}secrets();try{await demande}catch(e){}try{return localStorage.getItem(CLEG)}catch(e){return null}}
-export function secrets(){if(!estPatron())return null;if(secret||demande)return secret;const m=identite();if(!m)return null;/* une session qui dort depuis deux heures se renouvelle d’abord */const jeton=()=>{try{return JSON.parse(localStorage.getItem('rm_session_v1'))?.a}catch(e){return null}};
+const CLEG='guide_cle';export async function cleAdmin(){if(!estChef()){try{localStorage.removeItem(CLEG)}catch(e){}return null}try{const c=localStorage.getItem(CLEG);if(c)return c}catch(e){}secrets();try{await demande}catch(e){}try{return localStorage.getItem(CLEG)}catch(e){return null}}
+export function secrets(){if(!estChef())return null;if(secret||demande)return secret;const m=identite();if(!m)return null;/* une session qui dort depuis deux heures se renouvelle d’abord */const jeton=()=>{try{return JSON.parse(localStorage.getItem('rm_session_v1'))?.a}catch(e){return null}};
  demande=sessionFraiche(m).then(()=>fetch(m.url+'/rest/v1/voisins_state?id=eq.bogue_carte_admin&select=payload',{headers:{apikey:m.cle,Authorization:'Bearer '+(jeton()||m.cle)}})).then(r=>r.ok?r.json():Promise.reject(Error(r.status))).then(l=>{const c=l[0]?.payload?.carte;try{if(l[0]?.payload?.cle)localStorage.setItem(CLEG,l[0].payload.cle)}catch(e){}if(c?.noms)return carteDonnees().then(D=>{/* les tracés sont dans la carte ; la base dit juste lesquels sont privés */const P=[];for(const[L,k]of[[D.sentiers,'s'],[D.rues,'r']])for(const a of[0,1])for(const i of c[k]?.[a]||[])if(L[i])P.push({n:L[i].n,g:L[i].g,p:L[i].p,a:a?'customers':'private'});for(const[n,a,p]of c.reste||[])P.push({n,p,a:a?'private':'customers'});secret={noms:c.noms,prives:P}})}).catch(e=>{console.warn('couche',e);setTimeout(()=>{demande=null},20000)});return null}
-export const secretVu=()=>voirS&&estPatron()?secrets():null;
+export const secretVu=()=>voirS&&estChef()?secrets():null;
 export const basculerSecret=()=>{voirS=!voirS;secrets();return voirS};
 export const secretOn=()=>voirS;
 export const SIGNE={l:'💧',r:'🏞️',s:'⛰️',i:'🏝️',v:'🔭',g:'🦇',b:'🚧',c:'🛖',p:'🎣',h:'🌿',z:'🌲'};
@@ -24,14 +24,14 @@ export function satellite(k){const {cam,scene,RX,dy}=k;let on=false,x=0,z=0,h=30
  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),ti=el.querySelector('.t span'),fi=el.querySelector('.f'),bt=c=>el.querySelector('[data-c='+c+']');
  carteDonnees().then(d=>{D=d});
  const dist=m=>m>=950?(m/1000).toFixed(m<9500?1:0).replace('.',',')+' km':Math.round(m/10)*10+' m';
- function ouvrir(o={}){if(on||!D)return false;const m=k.ou();if(!m)return false;on=true;retour=o.retour||null;x=xv=m.x;z=zv=m.z;h=o.de||28;hv=o.h||420;if(o.x!==undefined){xv=o.x;zv=o.z}av={near:cam.near,far:cam.far,fov:cam.fov};el.hidden=false;document.body.classList.add('ciel');bt('noms').hidden=!estPatron();if(estPatron())secrets();fiche(null);cle='';k.dire?.('');return true}
+ function ouvrir(o={}){if(on||!D)return false;const m=k.ou();if(!m)return false;on=true;retour=o.retour||null;x=xv=m.x;z=zv=m.z;h=o.de||28;hv=o.h||420;if(o.x!==undefined){xv=o.x;zv=o.z}av={near:cam.near,far:cam.far,fov:cam.fov};el.hidden=false;document.body.classList.add('ciel');bt('noms').hidden=!estChef();if(estChef())secrets();fiche(null);cle='';k.dire?.('');return true}
  function quitter(){if(!on)return;on=false;el.hidden=true;document.body.classList.remove('ciel');uTerrain.uHt.value=0;uTerrain.uEc.value=1;uTerrain.uCi.value=0;Object.assign(cam,av);cam.updateProjectionMatrix();k.fini?.();const r=retour;retour=null;r?.()}
  const parPx=()=>2*h*TAN/innerHeight;
  function camera(c,dt){if(!on)return false;const a=1-Math.exp(-dt*5);h=Math.exp(Math.log(h)+(Math.log(hv)-Math.log(h))*a);x+=(xv-x)*(1-Math.exp(-dt*12));z+=(zv-z)*(1-Math.exp(-dt*12));const y=dy(RX+x,z),inc=Math.max(.002,.34*Math.max(0,1-h/1400));if(c.view?.enabled)c.clearViewOffset();c.position.set(RX+x,y+h,z+h*inc);c.lookAt(RX+x,y,z);const n=h>1300?(h-1000)*.6:Math.max(1,h*.12),f=h*2.6+3500;if(Math.abs(c.near-n)>n*.02||c.fov!==OUV){c.near=n;c.far=f;c.fov=OUV;c.updateProjectionMatrix()}c.updateMatrixWorld();const u=Math.max(0,Math.min(1,(h-420)/380));uTerrain.uHt.value=u*u*(3-2*u);uTerrain.uCi.value=1;uTerrain.uEc.value=h<1500?1:h<3200?2:h<6500?4:h<12500?8:16;dessiner(c);return true}
  const brume=F=>{if(!on)return;F.near=h*1.6+2600;F.far=h*6+22000};
  /* ---------- les noms par-dessus ---------- */
  const P=(X,Z)=>{V.set(RX+X,dy(RX+X,Z),Z).project(cam);return[(V.x*.5+.5)*innerWidth,(.5-V.y*.5)*innerHeight]};
- function dessiner(){const s=voirS&&estPatron()?secrets():null,m=k.ou(),q=[x.toFixed(1),z.toFixed(1),h.toFixed(1),innerWidth,innerHeight,!!s,m&&m.x.toFixed(0)+m.z.toFixed(0),choix&&choix.x,k.guide?.version()].join();if(q===cle)return;cle=q;ti.textContent=dist(h)+' de haut';const r=Math.min(2,devicePixelRatio||1),w=innerWidth,H=innerHeight;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,H);g.lineJoin=g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
+ function dessiner(){const s=voirS&&estChef()?secrets():null,m=k.ou(),q=[x.toFixed(1),z.toFixed(1),h.toFixed(1),innerWidth,innerHeight,!!s,m&&m.x.toFixed(0)+m.z.toFixed(0),choix&&choix.x,k.guide?.version()].join();if(q===cle)return;cle=q;ti.textContent=dist(h)+' de haut';const r=Math.min(2,devicePixelRatio||1),w=innerWidth,H=innerHeight;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,H);g.lineJoin=g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
   const la=h*TAN*w/H*1.15+40,lo=h*TAN*1.3+40,dans=(X,Z)=>Math.abs(X-x)<la&&Math.abs(Z-z)<lo,B=[];const libre=(X,Y,l,e=8)=>{if(X<-20||Y<-10||X>w+20||Y>H+10)return false;for(const b of B)if(Math.abs(b[0]-X)<b[2]+l&&Math.abs(b[1]-Y)<b[3]+e)return false;B.push([X,Y,l,e]);return true};
   const ecrire=(t,X,Y,px,co='#fff',gras='600')=>{g.font=gras+' '+px+'px system-ui,sans-serif';const l=g.measureText(t).width/2+5;if(!libre(X,Y,l,px*.62))return false;g.lineWidth=px*.28;g.strokeStyle='rgba(8,14,20,.82)';g.strokeText(t,X,Y);g.fillStyle=co;g.fillText(t,X,Y);return true};
   const trait=(p,co,la_,ti_)=>{let dd=false;for(const a of p)if(dans(a[0],a[1])){dd=true;break}if(!dd)return false;g.beginPath();p.forEach((a,i)=>{const[X,Y]=P(a[0],a[1]);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.setLineDash(ti_||[]);g.strokeStyle='rgba(8,14,20,.6)';g.lineWidth=la_+2;g.stroke();g.strokeStyle=co;g.lineWidth=la_;g.stroke();g.setLineDash([]);return true};

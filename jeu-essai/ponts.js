@@ -2,8 +2,8 @@
    Photos de matières : Poly Haven (CC0). */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON} from './terrain.js?v=2612311816';
-import {hauteur} from './relief.js?v=2612311816';
+import {SAISON} from './terrain.js?v=2612312139';
+import {hauteur} from './relief.js?v=2612312139';
 const TX=new THREE.TextureLoader(),MA={};
 /* la neige se couche sur ce qui est à plat */
 export function neiger(m,cle,k=1){m.onBeforeCompile=s=>{s.uniforms.uSa=SAISON;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNo;varying vec3 vPo;').replace('#include <begin_vertex>',`#include <begin_vertex>

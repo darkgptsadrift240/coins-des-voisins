@@ -1,5 +1,5 @@
 /* La qualité qui s’ajuste toute seule : si l’ordi ou le cellulaire force, on allège ce qui se voit le moins (netteté, ombres recalculées moins souvent). S’il a de la marge, on remonte. */
-import {HAUT} from './haut.js?v=2612311816';
+import {HAUT} from './haut.js?v=2612312139';
 const CLE='chezmoi_qualite';
 export const NIVEAUX=[{n:'✨ Belle',px:1.75,om:1},{n:'👍 Bonne',px:1.25,om:2},{n:'🪶 Légère',px:1,om:2},{n:'🐢 Très légère',px:1,om:2},{n:'🥔 Patate',px:.88,om:3}];
 /* la netteté de l’image, quand la carte graphique arrive pas : on enlève des pixels avant d’enlever du décor */
@@ -14,8 +14,9 @@ export function qualite({R,taille,dire,soleil,change}){let durU=0,aise=0,mode='a
  const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify({m:mode,n:Math.min(3,niv)}))}catch(e){}};
  function appliquer(){HAUT.on=mode==='ultra';if(mode==='ultra'){niv=0;R.setPixelRatio(Math.min(2,Math.max(1,devicePixelRatio||1)));taille?.();change?.(0);garder();return}const px=Math.min(devicePixelRatio||1,1.75)*Math.min(1,NIVEAUX[niv].px/Math.min(devicePixelRatio||1,1.75));const v=Math.min(devicePixelRatio||1,NIVEAUX[niv].px)*(mode==='auto'&&niv>=3?ECH[ie]:1);R.setPixelRatio(Math.max(.5,v||px));taille?.();change?.(niv);garder()}
  R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+ let recN=null;/* le dernier réglage que la mesure avait trouvé */
  return{get mode(){return mode},get ultra(){return mode==='ultra'},get niveau(){return niv},NIVEAUX,appliquer,
-  choisir(m){mode=m;durU=0;if(m==='ultra')niv=0;else if(m!=='auto')niv=m;else{mal=bien=0;pause=2}appliquer()},echelle:()=>ECH[ie],suivant(){const L=matchMedia('(max-width:820px)').matches?['auto',0,1,2,3]:['auto','ultra',0,1,2,3];const i=L.indexOf(mode);this.choisir(L[(i+1)%L.length]);return this.nom()},nom:()=>mode==='ultra'?'💎 Qualité : Ultra (gros ordi)':mode==='auto'?'🎛️ Qualité : automatique ('+NIVEAUX[niv].n.replace(/^\S+ /,'').toLowerCase()+')':'🎛️ Qualité : '+NIVEAUX[niv].n,
+  choisir(m){mode=m;durU=0;if(m==='ultra')niv=0;else if(m!=='auto')niv=m;else{mal=bien=0;pause=2}appliquer()},echelle:()=>ECH[ie],suivant(){const L=matchMedia('(max-width:820px)').matches?['auto',0,1,2,3]:['auto','ultra',0,1,2,3];const i=L.indexOf(mode);const r_=mode==='auto'?niv:recN;this.choisir(L[(i+1)%L.length]);recN=r_;this.averti=mode!=='auto'&&recN!=null&&(mode==='ultra'||niv<recN);if(this.averti)dire?.('⚠️ C’est plus beau que la qualité recommandée pour ta machine : ça peut ramer ou faire des bogues. « Automatique » remet la bonne',6500);return this.nom()},nom:()=>mode==='ultra'?'💎 Qualité : Ultra (gros ordi)':mode==='auto'?'🎛️ Qualité : automatique ('+NIVEAUX[niv].n.replace(/^\S+ /,'').toLowerCase()+')':'🎛️ Qualité : '+NIVEAUX[niv].n,
   /* une image vient d’être faite ; ms = le temps depuis la dernière */
   /* ce que la machine fait pour vrai ; ecran : l’attente imposée par l’écran ou le navigateur, 0 si y en a pas */get travail(){return{gpu,cpu,ecran}},
   image(ms){img++;if(ms>0&&!document.hidden)mesurer();/* les ombres : pas à chaque image quand ça force *//* un char qui roule : son ombre suit à chaque image, sinon sa tôle clignote */if(img>=prochain||NIVEAUX[niv].om===1||this.vif?.()){R.shadowMap.needsUpdate=true;prochain=img+NIVEAUX[niv].om}

@@ -1,6 +1,6 @@
 /* L’arrêt aux puits, tout seul. Tu rentres dans la voie (ou tu demandes le pit n’importe où sur la piste) : le char va se stationner à la bonne place,
    l’équipe fait ce que t’as cliqué, pis il ressort. Toi, t’as juste à cliquer. */
-import {GOMMES} from './course.js?v=2612311816';
+import {GOMMES} from './course.js?v=2612312139';
 const bo=(v,a,b)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{const t=bo((x-a)/((b-a)||1),0,1);return t*t*(3-2*t)},rond=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const JB=-13,VP=9.4;/* JB : ta place, comptée en pas de piste depuis la ligne ; VP : 58 km/h dans la voie */
 /* o : tout ce que la course sait (T, X, jeu, autos, E, O, plan, service, dedans, duree(plan), demolition(), remorque(), partir(), montrer) */

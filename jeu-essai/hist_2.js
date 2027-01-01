@@ -1,6 +1,6 @@
 /* Chapitre 2 : la carcasse (le printemps). La grange, la cabane à sucre, pis la Grise sous sa bâche. Tout est inventé. */
 import * as THREE from 'three';
-import {tissu} from './housse.js?v=2612311816';
+import {tissu} from './housse.js?v=2612312139';
 const AN=()=>new Date().getFullYear()-1989,SAI=['en hiver','au printemps','en été','en automne'],bo=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const devant=(S,id)=>{const q=S.k.place(id),s=Math.sin(q.c),c=Math.cos(q.c);return{...q,sur:(u,v)=>({x:q.x-c*u+s*v,z:q.z+s*u+c*v})}};
 /* ---------- la grange à Réal : la porte barrée, la bâche, la Grise ---------- */

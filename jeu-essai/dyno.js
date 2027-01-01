@@ -1,11 +1,11 @@
 /* Le dyno : les courbes de puissance et de couple, pis les réglages conseillés. Rien d’inventé : tout sort de la même mécanique que la conduite (dyna.js).
    Pour chaque situation, on essaie les réglages un par un pis on garde ce qui fait vraiment gagner. */
-import {PNEUS} from './pneus.js?v=2612311816';
-import {profil,fiche,pousse,arret} from './dyna.js?v=2612311816';
-import {temper,traction,chenillable} from './autos.js?v=2612311816';
-import {CHARS} from './glisse.js?v=2612311816';
-import {MOTEUR_DE} from './sons.js?v=2612311816';
-import {PIECES} from './bourse.js?v=2612311816';
+import {PNEUS} from './pneus.js?v=2612312139';
+import {profil,fiche,pousse,arret} from './dyna.js?v=2612312139';
+import {temper,traction,chenillable} from './autos.js?v=2612312139';
+import {CHARS} from './glisse.js?v=2612312139';
+import {MOTEUR_DE} from './sons.js?v=2612312139';
+import {PIECES} from './bourse.js?v=2612312139';
 const M_S=6.2/3.6;/* une unité de vitesse du jeu, en mètres par seconde au cadran */
 export const kitDe=c=>CHARS.some(x=>x[0]===c),profilDe=(c,R,p)=>profil(c,temper(c),R||{},p||{},kitDe(c),traction(c)),ficheDe=(c,R,p)=>fiche(profilDe(c,R,p));
 const MOT={v8:['V8',.46,.90],v6:['V6',.55,.95],quatre:['4 cylindres',.60,.97],quatreT:['4 cylindres turbo',.52,1.0],rotatif:['Rotatif',.72,1.05],sixplat:['6 cylindres à plat turbo',.58,1.0],un:['Monocylindre 4 temps',.62,1.0],unJ:['Monocylindre 4 temps',.70,1.05],deuxtemps:['Bicylindre 2 temps',.80,1.15],deuxtempsV:['2 temps refroidi à l’air',.74,1.1],deuxtemps1:['Monocylindre 2 temps',.80,1.15],unS:['Monocylindre 4 temps de course',.70,1.05],bi:['Bicylindre 4 temps turbo',.62,1.0]};

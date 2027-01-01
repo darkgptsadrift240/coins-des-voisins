@@ -2,8 +2,8 @@
    châssis, essieux rigides qui se tordent pour vrai, ressorts, gros pneus à crampons. Sortent dans le même format que les autres chars : portes, capot, intérieur, peinture, tout marche pareil. */
 import * as THREE from 'three';
 import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MOTOS,batirMoto} from './motoneige.js?v=2612311816';
-import {TROIS,batirTrois} from './troisroues.js?v=2612311816';
+import {MOTOS,batirMoto} from './motoneige.js?v=2612312139';
+import {TROIS,batirTrois} from './troisroues.js?v=2612312139';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 /* ---------- la palette : une seule p’tite image pour toutes les pièces ---------- */
 const P_={plast:['#1b1c1f',.78,.05],cadre:['#17181a',.62,.45],acier:['#26282c',.42,.75],gris:['#6e747b',.48,.55],alu:['#c3c8ce',.30,.92],chrome:['#e8ebef',.10,1],pneu:['#1c1d1e',.92,0],creux:['#0b0c0d',.95,0],jnoir:['#1f2226',.34,.65],verre:['#dbe3ea',.07,.62],rouge:['#a80f12',.18,.1],ambre:['#e87c10',.20,.1],toile:['#24221f',.96,0],jerri:['#b3241c',.45,.15],cable:['#9aa0a6',.40,.8],jaune:['#e6b412',.38,.35],bois:['#6b4a2c',.85,0],bronze:['#8c6a34',.32,.85],clair:['#cfd3d6',.55,.05],orange:['#e2560f',.40,.2],bleu:['#1f5fb4',.40,.3],fond:['#3a3d41',.70,.2],rouille:['#6a3d22',.92,.25]},CLES=Object.keys(P_);
@@ -158,7 +158,7 @@ function batir(cle){const N=CAMIONS[cle],A=atelier(),{W,za,zr,bas,cl,hc,hn,zc,zt
  const b=new THREE.Box3().setFromObject(corps,true),t=b.getSize(V());return{nom:cle,corps,snorkel:tuba,roues,tourne:[],peint:null,L:t.z,l:t.x,h:t.y,ponts}}
 const P0=N=>N.portes[0][0]-.02,S_=(A,n)=>A.S[n];
 /* les lignes de portes, du capot, de l’intérieur : pour que ça ouvre comme les autres */
-export const fiche=cle=>{const N=CAMIONS[cle],w=N.W/2,J=N.jeep;return{f:cle,e:.92,col:N.col,ph:N.hn-.16,fr:N.cl-.17,trail:1,S:{z:N.portes[0],y:[N.bas+.055,N.cl],x:w-.13,pb:[N.zc,N.zt],k:{x:(J?.44:w-.17)-.02,y:N.hn-.085,z:[N.zc+.10,N.avant-(J?.12:.06)]},f:'glisse',baie:N.bas+.03,/* les courts : l’intérieur s’arrête au hayon, il passe pus au travers */...(N.zar>-1.75?{fond:N.zar+.07}:{}),...(N.ras?{arriere:[N.zr+N.R+.12,N.R*2+N.debat-.06]}:{})}}};
+export const fiche=cle=>{const N=CAMIONS[cle],w=N.W/2,J=N.jeep;return{f:cle,e:.92,col:N.col,ph:N.hn-.16,fr:N.cl-.17,trail:1,/* sa barre à DEL d’origine, sur le bord du toit : elle allume avec les phares */...(N.lumbar?{del:{y:N.toit+(N.cage?.13:.05)+.035,z:N.zt+(N.rack?0:-.02)+.0595,pas:.103,n:10,w:.092,h:.050}}:{}),S:{z:N.portes[0],y:[N.bas+.055,N.cl],x:w-.13,pb:[N.zc,N.zt],k:{x:(J?.44:w-.17)-.02,y:N.hn-.085,z:[N.zc+.10,N.avant-(J?.12:.06)]},f:'glisse',baie:N.bas+.03,/* les courts : l’intérieur s’arrête au hayon, il passe pus au travers */...(N.zar>-1.75?{fond:N.zar+.07}:{}),...(N.ras?{arriere:[N.zr+N.R+.12,N.R*2+N.debat-.06]}:{})}}};
 /* ---------- les côte à côte : ouverts, une cage, deux bancs, des bras de suspension qui débattent ---------- */
 export const COTES={
  cote_carcajou:{nom:'Carcajou (côte à côte sport)',col:'#1f5fb4',W:1.62,za:1.12,zr:-1.12,R:.37,lr:.28,jante:.19,mag:'bras',nb:6,cj:'jnoir',cercle:'orange',crampons:18,am:'orange',res:'orange',sport:1,s:[.60,-.13],kg:690,t:{a:1.30,v:.76,d:1.04,b:1.02,r:1.25}},
@@ -196,7 +196,7 @@ export function chenille(){const m=matieres().caisse,G=new THREE.Group(),A=ateli
  const nb=26,cr=new THREE.BoxGeometry(lg+.012,.034,.026).toNonIndexed(),[u,v]=uvDe('pneu'),U=cr.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,u,v);const I=new THREE.InstancedMesh(cr,m,nb);I.castShadow=true;I.frustumCulled=false;G.add(I);const d=new THREE.Object3D();let ph=0;const poser=()=>{for(let i=0;i<nb;i++){let s=((i/nb*tot+ph)%tot+tot)%tot,k=0;while(k<nn-1&&D[k+1]<s)k++;const f=(s-D[k])/(D[k+1]-D[k]||1),a=P[k],b=P[(k+1)%nn];let t=b[2]-a[2];t=Math.atan2(Math.sin(t),Math.cos(t));t=a[2]+t*f;d.position.set(0,a[1]+(b[1]-a[1])*f+Math.sin(t)*(e+.014),a[0]+(b[0]-a[0])*f+Math.cos(t)*(e+.014));d.rotation.set(-t+PI/2,0,0);d.updateMatrix();I.setMatrixAt(i,d.matrix)}I.instanceMatrix.needsUpdate=true};poser();
  return{g:G,r:.377,rouler(x){ph=(ph+x)%tot;bar.rotation.x+=x/.14;poser()}}}
 Object.assign(APTITUDE,{cote_carcajou:{m:1.18,t:COTES.cote_carcajou.t,kg:COTES.cote_carcajou.kg,mot:'Côte à côte sport : vite, léger, ça débat en masse',roche:3,route:2,bois:5,g:.37,r:.35},cote_castor:{m:1.14,t:COTES.cote_castor.t,kg:COTES.cote_castor.kg,mot:'Côte à côte de travail : la boîte pleine, jamais pressé',roche:3,route:1,bois:4,g:.36,r:.32}});
-export const aSnorkel=c=>!!CAMIONS[c];/* la hauteur de sa prise d’air, pis celle du moteur quand y’en a pas (unités du jeu) */export const hautSnorkel=c=>CAMIONS[c]?(CAMIONS[c].toit+.08)*.92:0,hautPrise=c=>CAMIONS[c]?CAMIONS[c].hn*.92-.30:0;
+/* ceux qui ont déjà leur barre à DEL sur le toit : pas besoin d’en mettre une deuxième */export const aBarre=c=>!!CAMIONS[c]?.lumbar;export const aSnorkel=c=>!!CAMIONS[c];/* la hauteur de sa prise d’air, pis celle du moteur quand y’en a pas (unités du jeu) */export const hautSnorkel=c=>CAMIONS[c]?(CAMIONS[c].toit+.08)*.92:0,hautPrise=c=>CAMIONS[c]?CAMIONS[c].hn*.92-.30:0;
 const faits=new Map();export function charger(cle){if(!faits.has(cle))faits.set(cle,Promise.resolve().then(()=>MOTOS[cle]?batirMoto(cle):TROIS[cle]?batirTrois(cle):COTES[cle]?batirCote(cle):batir(cle)));return faits.get(cle)}
 
 /* ---------- choisir son camion : une carte par camion, avec sa photo ---------- */

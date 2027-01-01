@@ -1,13 +1,13 @@
 /* Rendu réaliste de « Chez moi » : lumière, matières, meubles et cour.
    Les modèles et textures du dossier m/ sont crédités dans CREDITS.txt */
-import {cielCharge} from './lumieres.js?v=2612311816';
+import {cielCharge} from './lumieres.js?v=2612312139';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612311816';
-import {SAISON} from './terrain.js?v=2612311816';
+import {silhouette} from './silhouette.js?v=2612312139';
+import {SAISON} from './terrain.js?v=2612312139';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -252,7 +252,7 @@ function sapins(S,liste,ombre=true,leger=false,noter_=true){if(noter_&&liste.len
   const faire=(g,m,L,ombre_)=>{if(g===branche[0]&&!leger&&L.length>400)for(let i=L.length-1,h=7;i>0;i--){h=(h*16807)%2147483647;const j=h%(i+1),t=L[i];L[i]=L[j];L[j]=t}const im=new THREE.InstancedMesh(g,m,L.length);L.forEach((x,i)=>im.setMatrixAt(i,x));im.castShadow=ombre_;im.receiveShadow=true;im.computeBoundingSphere();S.add(im);if(g===branche[0]&&!leger&&L.length>400){/* branches brassées une fois : en enlever le tiers se voit pas */ALLEGE.push(nv=>{im.count=nv>2?Math.round(L.length*.68):L.length})}};
   faire(gCone,coeur,co,false);faire(gTronc,tronc,tr,ombre);faire(branche[0],branche[1],br_,ombre)}}
 function decorDehors(S){const deja=new Set(S.children);
- const g=new THREE.PlaneGeometry(150,150,220,220),q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),route=x>48||Math.abs(-y-12)<2.5||(Math.abs(x)<9.5&&-y>8&&-y<12),loin=route?0:Math.max(0,Math.max(Math.abs(x)-9.5,Math.abs(y)-8.5));
+ const g=new THREE.PlaneGeometry(150,150,220,220),q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),route=Math.abs(-y-12)<2.5||(Math.abs(x)<9.5&&-y>8&&-y<12),loin=route?0:Math.max(0,Math.max(Math.abs(x)-9.5,Math.abs(y)-8.5));
   q.setZ(i,(ETE?.28:1)*Math.min(1,loin/2)*(br(x*.45+9,y*.45+4)*.7+br(x*1.3,y*1.3)*.16)+br(x*2.6,y*2.6)*.018);uv.setXY(i,x/5,y/5)}g.computeVertexNormals();
  const sol=mesh(g,neige,S,0,-.02,0);sol.rotation.x=-Math.PI/2;sol.castShadow=false;
  /* la même bosse de neige avec quatre fois moins de triangles, pour les p’tites cartes : un point sur deux, les mêmes places */{const N=221,I=[];for(let y=0;y<N-1;y+=2)for(let x=0;x<N-1;x+=2){const a=y*N+x,b=a+2*N,c=b+2,d=a+2;I.push(a,b,d,b,c,d)}const fin=g.index,gros=new THREE.BufferAttribute(new Uint16Array(I),1);ALLEGE.push(nv=>{const i=nv>1?gros:fin;if(g.index!==i)g.setIndex(i)})}

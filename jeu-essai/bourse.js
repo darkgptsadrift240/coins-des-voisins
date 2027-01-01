@@ -7,9 +7,10 @@ const borne=(v,M)=>Number.isFinite(+v)?Math.max(0,Math.min(M,Math.floor(+v))):0;
 function lire(){try{const d=JSON.parse(localStorage.getItem(CLE))||{},p={};for(const c in d.p||{}){const q={};for(const k in PIECES){const n=borne(d.p[c]?.[k],PIECES[k].prix.length);if(n)q[k]=n}if(Object.keys(q).length)p[c]=q}const k={};for(const c in d.k||{})if(d.k[c]===1&&/^[a-z]+\.[a-z0-9]+\.\d+$/.test(c))k[c]=1;return{a:borne(d.a,1e9),p,k}}catch(e){return{a:0,p:{},k:{}}}}
 const garder=d=>{try{localStorage.setItem(CLE,JSON.stringify(d));return true}catch(e){return false}};
 const crier=cle=>{try{dispatchEvent(new CustomEvent('chezmoi-pieces',{detail:cle}))}catch(e){}};
-let etat=lire(),suivre=()=>{},patron=()=>false;
-/* l’administrateur du site a droit à tout, gratis */
-export const quiEstPatron=f=>{patron=f};export const estPatron=()=>{try{return!!patron()}catch(e){return false}};
+let etat=lire(),suivre=()=>{},patron=()=>false,chef=()=>false;
+/* le patron : l’administrateur du site, pis les VIP qu’il choisit. Tout le jeu, gratis.
+   le chef : l’administrateur, lui tout seul. Sa couche secrète, ses notes, la copie du quartier : jamais un VIP. */
+export const quiEstPatron=(f,c)=>{patron=f;chef=c||f};export const estPatron=()=>{try{return!!patron()}catch(e){return false}};export const estChef=()=>{try{return!!chef()}catch(e){return false}};
 export const quandCaChange=f=>{suivre=f};
 export const solde=()=>etat.a;
 export const niveau=(cle,k)=>etat.p[cle]?.[k]||0;

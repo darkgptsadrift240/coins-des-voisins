@@ -1,8 +1,8 @@
 /* Les voisins en direct. Qui tu es vient du site (même adresse web) ; le direct passe par le Realtime du Supabase du site.
    Rien n'est envoyé tant que la personne n'a pas choisi « Me montrer ». On n'écrit jamais dans la fiche du site. */
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2612311816';
-import {croise} from './croise.js?v=2612311816';
+import {OX} from './quartier.js?v=2612312139';
+import {croise} from './croise.js?v=2612312139';
 
 const CLE_SITE='rm_coin_voisins_state_v1',CLE_JEU='chezmoi_voisins';
 /* les maisons de la rue qu'on peut dire « c'est chez nous » : [clé, description, x, z, x de la façade] (coordonnées de la rue)
@@ -27,10 +27,16 @@ export async function sessionFraiche(moi_){const s=sesSite();if(!s||!moi_||s.exp
     if(r.ok){const j=await r.json();localStorage.setItem('rm_session_v1',JSON.stringify({...s,a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000}))}}catch(e){}})().finally(()=>{renouv=null});
   return renouv}
 export const jetonSite=async m=>{await sessionFraiche(m);const s=sesSite();return s&&s.exp>Date.now()?s.a:null};
-export function identite(){try{const e=JSON.parse(localStorage.getItem(CLE_SITE)),moi=e.users.find(u=>u.id===e.currentUserId),url=String(e.config?.supabaseUrl||'').trim().replace(/\/+$/,''),cle=String(e.config?.supabaseKey||'').trim();
+/* la même copie du site relue cent fois par seconde, ça coûtait cher sur un vieux téléphone : on la défait juste quand elle change */
+let brutI=null,vipI=null,idI=null;const CLE_VIP='chezmoi_vip';
+/* VIP : la marque que l’administrateur met dans la rangée des droits de cette personne. La plus récente des deux copies compte : celle du site, ou celle que le jeu a relue lui-même */
+const vipDe=(e,id)=>{const r=(e.rs||{})[id];let c=null;try{c=JSON.parse(vipI||'null')}catch(x){}if(c?.id!==id)c=null;return c&&!(r&&+r.t>+c.t)?c.v===1:+r?.vip===1};
+export async function relireVip(){const m=identite();if(!m||m.id==='u-fred')return false;try{const a=await jetonSite(m);if(!a)return m.vip;const r=await fetch(m.url+'/rest/v1/coin_fiches?sorte=eq.restr&id=eq.'+encodeURIComponent(m.id)+'&efface=is.false&select=v:data->>vip',{headers:{apikey:m.cle,Authorization:'Bearer '+a}});if(!r.ok)return m.vip;const l=await r.json();if(Array.isArray(l))localStorage.setItem(CLE_VIP,JSON.stringify({id:m.id,v:+l[0]?.v===1?1:0,t:Date.now()}))}catch(x){}return!!identite()?.vip}
+export function identite(){try{const b_=localStorage.getItem(CLE_SITE),v_=localStorage.getItem(CLE_VIP);if(b_===brutI&&v_===vipI)return idI;brutI=b_;vipI=v_;return idI=lireIdentite(b_)}catch(x){return null}}
+function lireIdentite(brut){try{const e=JSON.parse(brut),moi=e.users.find(u=>u.id===e.currentUserId),url=String(e.config?.supabaseUrl||'').trim().replace(/\/+$/,''),cle=String(e.config?.supabaseKey||'').trim();
   if(!moi||moi.status!=='approved'||moi.realm==='amis'||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!cle)return null;
   const membres=new Map(e.users.filter(u=>u&&u.status==='approved'&&u.realm!=='amis').map(u=>[u.id,texte(u.name,24)||'Voisin']));
-  return{id:String(moi.id),nom:membres.get(moi.id),url,cle,membres}}catch(x){return null}}
+  return{id:String(moi.id),nom:membres.get(moi.id),url,cle,membres,vip:vipDe(e,String(moi.id))}}catch(x){return null}}
 
 export function voisins(k){
 const {$,dire,scene,rue}=k;
@@ -40,7 +46,7 @@ const prefs=(()=>{try{return JSON.parse(localStorage.getItem(CLE_JEU))||{}}catch
 const garder=()=>{try{localStorage.setItem(CLE_JEU,JSON.stringify(prefs))}catch(e){}};
 const monPref=()=>moi&&prefs[moi.id]||{};
 /* la maison de chacun ; celle de Fred est déjà connue */
-const maMaison=()=>monPref().maison??(moi?.id==='u-fred'?'beige':'');
+const maMaison=()=>monPref().maison??(moi?.id==='u-fred'||moi?.vip?'beige':'');
 /* où on sort et où on rentre : devant SA maison. La porte exacte est connue pour la maison aux garages de toile ;
    pour les autres, c’est le devant de la façade, côté rue. Sans le site (aperçu privé), c’est chez Fred. */
 function chez(){if(enVisite)return null;const cle=moi?maMaison():'beige',m=MAISONS.find(x=>x[0]===cle);if(!m)return null;
@@ -183,7 +189,7 @@ const style=document.createElement('style');style.textContent=`#voisins[hidden],
 #jase.mini>:not(:first-child){display:none!important}#jlog{height:110px;overflow:auto;margin:6px 0;font-size:14px}#jase input{flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #ffffff40;background:#152238;color:#fff}
 #jase .r,#cogne .r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #bcogner,#bretour{position:fixed;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}#bcogner{bottom:252px}#bretour{bottom:200px}
-body.visite #bmarche,body.visite #bsauve,body.visite #bmongarage,body.visite #bville,body.visite #bmaison,body.visite #bmarue,body.visite #broute,body.visite #bremettre,body.visite #bdodo,body.visite #brue,body.visite #bas,body.visite #sel{display:none!important}`;document.head.append(style);
+body.visite #bmarche,body.visite #bsauve,body.visite #bmongarage,body.visite #bmaison,body.visite #bmarue,body.visite #broute,body.visite #bremettre,body.visite #bdodo,body.visite #brue,body.visite #bas,body.visite #sel{display:none!important}`;document.head.append(style);
 
 const pan=boite('voisins','');
 const bouton=(txt,f,parent)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=f;parent?.append(b);return b};
@@ -194,8 +200,8 @@ const ou=g=>{if(!g.pos||performance.now()-g.pos.t>30000)return'en ligne';const x
 function rendre(force){bv.textContent='👥 Voisins'+(gens.size?' ('+gens.size+')':'');if(pan.hidden||!force&&pan.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
   pan.innerHTML='';const col=el('div','',pan);col.className='col';const tete=el('div','',col);tete.style.cssText='display:flex;justify-content:space-between;align-items:center';el('h3','👥 Les voisins',tete);bouton('Fermer',()=>pan.hidden=true,tete).id='vxfermer';
   if(!moi){el('p','Pour voir les voisins, connecte-toi sur le site du Coin des Voisins avec ce même navigateur, puis reviens ici.',col);const a=el('a','🏘️ Ouvrir le site',col);a.href='../';a.style.color='#9fd0ff';return}
-  if(!monPref().montrer){el('p','Si tu te montres, les voisins en ligne voient ton prénom, ton bonhomme, où tu es dans le jeu, pis ta cour. Ton dedans, seulement ceux que tu invites. Tes photos restent sur ton appareil.',col);
-    bouton('✅ Me montrer aux voisins',()=>{poser({montrer:true});commencer();partager(true);rendre(true)},col).id='vmontrer';el('p','Sinon tu joues tranquille : rien n’est envoyé.',col);return}
+  if(!monPref().montrer){el('p','🙈 T’es caché : personne te voit, pis tu vois personne.',col).style.cssText='font-weight:800;font-size:16px;color:#ffcf8a';el('p','Si tu te montres, les voisins en ligne voient ton prénom, ton bonhomme, où tu es dans le jeu, pis ta cour. Ton dedans, seulement ceux que tu invites. Tes photos restent sur ton appareil.',col);
+    {const b_=bouton('👋 Me montrer aux voisins',()=>{poser({montrer:true});commencer();partager(true);rendre(true)},col);b_.id='vmontrer';b_.style.cssText='background:#1f7a46;border-color:#7ef0a6;font-size:17px;font-weight:800;padding:12px 18px;width:100%'}el('p','Sinon tu joues tranquille : rien n’est envoyé.',col);return}
   el('p',joint?'🟢 Tu es en direct, '+moi.nom+'.':'🟡 Connexion en cours…',col);
   el('p','Ta maison sur la rue (elle s’allume quand tu es là) :',col);const sel=el('select','',col);sel.id='vmaison';sel.add(new Option('— Aucune —',''));
   const prises=new Set([...gens.values()].map(g=>g.f.maison));for(const [c,n] of MAISONS)sel.add(new Option(n+(prises.has(c)?' (prise)':''),c));sel.value=maMaison()||'';
