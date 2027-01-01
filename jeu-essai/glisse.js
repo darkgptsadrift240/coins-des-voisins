@@ -1,15 +1,15 @@
 /* Les chars de drift, montés pièce par pièce. Carrosseries allégées, sans écussons ni plaques, toutes en CC BY 4.0 :
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « Mazda RX-7 FC » et « Mazda Miata MX-5 NA » de Lexyc16.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
-import {lustrer} from './lustre.js?v=2701010227';
-import {perfo} from './perfo.js?v=2701010227';
-import {pieces as piecesDe} from './bourse.js?v=2701010227';
+import {lustrer} from './lustre.js?v=2701010522';
+import {perfo} from './perfo.js?v=2701010522';
+import {pieces as piecesDe} from './bourse.js?v=2701010522';
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2701010227';
-import {pentures,pareBrise,bouger} from './portes.js?v=2701010227';
-import {gabarit} from './ouvrants.js?v=2701010227';
-import {redresser,deplier} from './cabosse.js?v=2701010227';
-import {phares,peauFiltre,feuxTunes,clignTunes} from './leve.js?v=2701010227';
+import {monter} from './habitacle.js?v=2701010522';
+import {pentures,pareBrise,bouger} from './portes.js?v=2701010522';
+import {gabarit} from './ouvrants.js?v=2701010522';
+import {redresser,deplier} from './cabosse.js?v=2701010522';
+import {phares,peauFiltre,feuxTunes,clignTunes} from './leve.js?v=2701010522';
 
 /* ceux qui ont des phares qui lèvent */const QUI_LEVE=['panda','rotor','roadster'],C_FILTRE=[null,'#c4141c','#1457c8','#f2bd00','#1f8a3c','#26282c','#6b2fa0','#e8620c','#e9eaec'],C_BORD=[null,'#17181b',null,'#b3141c','#1457c8','#eeeeec','#f2bd00','#aeb4bb','#c9a24a'];
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
@@ -17,6 +17,8 @@ export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucun
  ['ca','🔲 Capot',['D’origine','Carbone','Prise d’air'],400],['ju','🔻 Jupes et lame',['Non','Oui'],400],['mg','🛞 Mags',['D’origine','Creux chromés','Blancs 6 branches','Or 10 branches','Noirs 5 branches','Bronze 6 branches','Pleins polis','Noirs lèvre chrome','Rouges 8 branches','Bronze en étoile','Chrome fumé 6 doubles','Grillage or','Laque noire 6 branches','Blancs 8 branches','Bananes bronze','Turbine polie'],300],['in','🪑 Intérieur',['Noir','Beige','Rouge','Bleu','Blanc','Cognac'],300],['cb','📐 Roues penchées',['Droites','Penchées','Très penchées'],200],['ec','💨 Échappement',['D’origine','Gros canon','Double'],200]];
 /* À PEAUFINER, pas offert pour l’instant (demande de Fred) : le P-flow à la place du phare. Pour le ravoir, remettre ces lignes dans KIT.
    ['fi','🌪️ Filtre à air',['D’origine','P-flow à la place du phare'],350,QUI_LEVE],['cf','🌪️ Couleur du P-flow',['Qui matche pas avec le char','Rouge','Bleu','Jaune','Vert','Noir','Mauve','Orange','Blanc'],0,QUI_LEVE],['cl','💡 Contour du phare',['Automatique','Noir','Couleur du char','Rouge','Bleu','Blanc','Jaune','Argent','Or'],0,QUI_LEVE] */
+/* qui a les réglages de conduite : tous les chars pis les camions, les neufs comme les vieux. Pas les motos, les 3 pis 4 roues, les côte à côte, les motoneiges */
+export const aReglages=c=>!!c&&!/^(moto|quad|vtt|cote|skidoo)/.test(c);
 /* les réglages : gratuits, ils changent la conduite */
 export const REGLES=[['bt','🕹️ Boîte',['Automatique','Manuelle']],['pu','🔥 Puissance',['D’origine','+7 %','+14 %','+21 %']],['po','⚖️ Poids',['D’origine','Allégé','Poids plume']],['rp','⚙️ Rapports',['Normaux','Courts','Longs']],['pn','🛞 Pression des pneus',['Normale','Molle : colle','Dure : glisse']],['df','🔩 Différentiel',['Ouvert','Autobloquant','Soudé']],['br','↩️ Braquage',['D’origine','Grand angle']],['ap','🛬 Appui',['Aucun','Léger','Moyen','Gros']],['fr','🛑 Freins',['D’origine','Sport','Course']]];
 /* l’usure de chaque char, gardée sur l’appareil : bosses, saleté, grafignes */
@@ -109,13 +111,15 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){/* le cha
  /* le filtre en cône, un vrai (voir CREDITS.txt), dans le trou du phare */
  const poserFiltre=on=>{const L=pret.L,c=reglage()||{},h=paintHSL();/* par défaut : un char rouge ou orange a un filtre bleu, les autres un filtre rouge ; le contour suit le char */
   const fil=()=>{if(L.filtre)L.filtre.userData.couleur.set(C_FILTRE[c.cf||0]||(h.s>.35&&h.l>.03&&(h.h<.11||h.h>.90)?'#1457c8':'#c4141c'))},b=c.cl||0;L.lv.contour(b===2||!b&&on?'#'+pret.paint.color.getHexString():b>2?C_BORD[b]:null,b!==1);
-  if(!on||L.filtre){L.lv.poser(on);fil();allume();return}if(L.cherche)return;L.cherche=true;import('./objets.js?v=2701010227').then(o=>o.forme('pflow','v8')).then(f=>{L.cherche=false;if(!f)return;L.filtre=peauFiltre(f.t);L.lv.poser(!!(reglage()||{}).fi,L.filtre,f.G);poserFiltre(!!(reglage()||{}).fi)}).catch(e=>{L.cherche=false;console.warn('filtre',e)})},paintHSL=()=>pret.paint.color.getHSL({});
+  if(!on||L.filtre){L.lv.poser(on);fil();allume();return}if(L.cherche)return;L.cherche=true;import('./objets.js?v=2701010522').then(o=>o.forme('pflow','v8')).then(f=>{L.cherche=false;if(!f)return;L.filtre=peauFiltre(f.t);L.lv.poser(!!(reglage()||{}).fi,L.filtre,f.G);poserFiltre(!!(reglage()||{}).fi)}).catch(e=>{L.cherche=false;console.warn('filtre',e)})},paintHSL=()=>pret.paint.color.getHSL({});
  const allume=()=>{const L=pret?.L;if(!L?.lv)return;const n=L.n||0,on=n&&L.lv.leve>.72;L.phare.emissive.set(on?'#fff3d6':'#8a8f94');L.phare.emissiveIntensity=on?[0,2.2,5][n]:.35;if(on)L.tout.add(L.g);else L.g.removeFromParent();L.sol.opacity=n===2?.75:.42;L.halo.opacity=n===2?1:.6;const bo=L.lv.borgne;L.lv.brume.emissive.set(on?'#ffe7a6':'#6d654c');L.lv.brume.emissiveIntensity=on?[0,2.6,4.5][n]:.5;L.halos.forEach((h,i)=>{const p=i&&bo;h.scale.setScalar((n===2?1.25:.7)*(p?.62:1));if(i){h.userData.p=h.userData.p||h.position.clone();if(p)h.position.set(...L.lv.bout);else h.position.copy(h.userData.p)}})};
  /* ---------- l’usure ---------- */
- let bosses=-1;
+ let bosses=-1;const SEPT=[[1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[.5,0,.5],[0,.5,.5],[.34,.33,.33]];
+ function doublure(g,D){const P=g.attributes.position,I=g.index,n=P.count,N=I?I.count:n,p=new Float32Array(n),X=new Float32Array(n),Z=new Float32Array(n),a=[0,0,0],v=[[0,0,0],[0,0,0],[0,0,0]];for(let t=0;t<N;t+=3){for(let k=0;k<3;k++){const i=a[k]=I?I.getX(t+k):t+k;v[k][0]=P.getX(i);v[k][1]=P.getY(i);v[k][2]=P.getZ(i)}for(const[dx,dy,dz,f]of D){const r=.36+.22*f,L=Math.hypot(dx,dz*.45)||1,ux=dx/L,uz=dz*.45/L,bord=dx*ux+dz*uz;let pres=false,dehors=false;/* sept points du morceau : les coins, le milieu des côtés, le centre */for(const[s0,s1,s2]of SEPT){const x=v[0][0]*s0+v[1][0]*s1+v[2][0]*s2,y=v[0][1]*s0+v[1][1]*s1+v[2][1]*s2,z=v[0][2]*s0+v[1][2]*s1+v[2][2]*s2;if(Math.hypot(x-dx,(y-dy)*1.15,z-dz)<r)pres=true;if(x*ux+z*uz>bord-.012)dehors=true}if(!pres||dehors)continue;const m=(.05+.10*f)*1.45+.02;for(const i of a)if(m>p[i]){p[i]=m;X[i]=-ux;Z[i]=-uz}}}return{p,x:X,z:Z}}
  function user(){if(!pret)return;const U=U_();pret.u.sale.value=U.s;pret.u.graf.value=U.g;if(bosses===U.d.length)return;bosses=U.d.length;
   for(const [o,neuf] of pret.toles){if(!U.d.length){o.geometry=neuf;continue}const g=neuf.clone();g.userData={base:neuf};const q=g.attributes.position,n0=neuf.attributes.normal,bouge=new Uint8Array(q.count);g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(q.count*3),3));
-   for(let i=0;i<q.count;i++){let x=q.getX(i),y=q.getY(i),z=q.getZ(i);for(const [dx,dy,dz,f] of U.d){const e=Math.hypot(x-dx,(y-dy)*1.15,z-dz),r=.34+.22*f;if(e<r){bouge[i]=1;const k=(1-e/r)**1.6*(.05+.10*f)*(.75+.5*Math.sin(x*41+z*33+y*27)),L=Math.hypot(dx,dz*.45)||1;x-=dx/L*k;z-=dz*.45/L*k;y-=k*.12}}q.setXYZ(i,x,y,z)}g.computeVertexNormals();/* loin des bosses, on garde la lumière d’origine */const n1=g.attributes.normal;for(let i=0;i<q.count;i++)if(!bouge[i])n1.setXYZ(i,n0.getX(i),n0.getY(i),n0.getZ(i));o.geometry=g}/* la caisse était déjà pliée : elle le reste */p.userData.tolier?.reprendre()}
+   /* la doublure noire d’en dedans est faite de grands morceaux : ils suivaient pas la bosse, pis ils ressortaient à travers la tôle (la tache noire). Chaque morceau caché vis-à-vis d’un coup recule au complet, plus creux que la tôle */const cache_=o===pret.noirO?doublure(neuf,U.d):null;
+   for(let i=0;i<q.count;i++){let x=q.getX(i),y=q.getY(i),z=q.getZ(i);if(cache_?.p[i]){bouge[i]=1;q.setXYZ(i,x+cache_.x[i]*cache_.p[i],y,z+cache_.z[i]*cache_.p[i]);continue}for(const [dx,dy,dz,f] of U.d){const e=Math.hypot(x-dx,(y-dy)*1.15,z-dz),r=.34+.22*f;if(e<r){bouge[i]=1;const k=(1-e/r)**1.6*(.05+.10*f)*(.75+.5*Math.sin(x*41+z*33+y*27)),L=Math.hypot(dx,dz*.45)||1;x-=dx/L*k;z-=dz*.45/L*k;y-=k*.12}}q.setXYZ(i,x,y,z)}g.computeVertexNormals();/* loin des bosses, on garde la lumière d’origine */const n1=g.attributes.normal;for(let i=0;i<q.count;i++)if(!bouge[i])n1.setXYZ(i,n0.getX(i),n0.getY(i),n0.getZ(i));o.geometry=g}/* la caisse était déjà pliée : elle le reste */p.userData.tolier?.reprendre()}
  p.userData.usure={/* a, b : où ça cogne, de -1 à 1 sur la largeur pis la longueur ; f : force de 0 à 1 */
   cogner(a,b,f){if(!pret||f<.12)return;const Me=pret.Me,U=U_(),nz=b>0?Me.nez[0][1]:-Me.arriere;const x=a*Me.flanc[b>0?0:1],y=.42+Math.random()*.22,z=b*nz*(Math.abs(b)>.9?.97:1);const pres=U.d.find(q=>Math.hypot(q[0]-x,q[2]-z)<.3);if(pres)pres[3]=Math.min(1,pres[3]+f*.4);else{U.d.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+f.toFixed(2)]);if(U.d.length>12)U.d.shift()}bosses=-1;U.g=Math.min(1,U.g+f*.12);user();gardeU_()},
   frotter(f){const U=U_();U.g=Math.min(1,U.g+f*.03);U.s=Math.min(1,U.s+f*.02);if(pret){pret.u.graf.value=U.g;pret.u.sale.value=U.s}gardeU_()},

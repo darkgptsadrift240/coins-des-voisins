@@ -1,32 +1,32 @@
 /* Le gros garage : une vraie bâtisse où on entre à pied (ou en char). En bas, l’atelier avec les autos pis le drift ; en haut, un étage par sorte de char, avec un monte-charge (etages.js).
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2701010227';
-import {editeur} from './livree.js?v=2701010227';
+import {tissu} from './housse.js?v=2701010522';
+import {editeur} from './livree.js?v=2701010522';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2701010227';
-import {tr as tr_} from './langue.js?v=2701010227';
+import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2701010522';
+import {tr as tr_} from './langue.js?v=2701010522';
 /* les pancartes parlent la langue du joueur */const ecrit=(x,t,...a)=>ecrit_(x,tr_(t),...a);
-import {objet} from './proches.js?v=2701010227';
-import {matieres} from './lueur.js?v=2701010227';
-import {vitre,placer} from './regard.js?v=2701010227';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2701010227';
-import {pieces,mettrePieces} from './bourse.js?v=2701010227';
-import {atelier as formes} from './trail.js?v=2701010227';
-import {coque} from './motoneige.js?v=2701010227';
-import {brasier} from './brasier.js?v=2701010227';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2701010227';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2701010227';
-import {chemin,conducteur} from './valet.js?v=2701010227';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2701010227';
-import {PALETTE} from './atelier.js?v=2701010227';
-import {OX} from './quartier.js?v=2701010227';
-import {moteurMort,reparerMoteur} from './boite.js?v=2701010227';
-import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2701010227';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701010227';
-import {artisteDe,artistesDe} from './banque.js?v=2701010227';
-import {noteDe,boiteNotes} from './noteschars.js?v=2701010227';
-import {estChef as chef_} from './bourse.js?v=2701010227';
+import {objet} from './proches.js?v=2701010522';
+import {matieres} from './lueur.js?v=2701010522';
+import {vitre,placer} from './regard.js?v=2701010522';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2701010522';
+import {pieces,mettrePieces} from './bourse.js?v=2701010522';
+import {atelier as formes} from './trail.js?v=2701010522';
+import {coque} from './motoneige.js?v=2701010522';
+import {brasier} from './brasier.js?v=2701010522';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2701010522';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2701010522';
+import {chemin,conducteur} from './valet.js?v=2701010522';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2701010522';
+import {PALETTE} from './atelier.js?v=2701010522';
+import {OX} from './quartier.js?v=2701010522';
+import {moteurMort,reparerMoteur} from './boite.js?v=2701010522';
+import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2701010522';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701010522';
+import {artisteDe,artistesDe} from './banque.js?v=2701010522';
+import {noteDe,boiteNotes} from './noteschars.js?v=2701010522';
+import {estChef as chef_} from './bourse.js?v=2701010522';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,WR=36,XM=-12.2/* le monte-charge, en bas */,PLEIN=22/* passé ça, une sorte s’en va sur son étage à elle */,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -217,7 +217,9 @@ export function grandGarage(k){
  const trie=o=>JSON.stringify(Object.keys(o||{}).filter(q=>o[q]).sort().map(q=>[q,o[q]])),ici=c=>trie(regl(c))+trie(visite?visite.pi[c]:pieces(c)),liste=c=>Array.isArray(V_[c])?V_[c]:[];
  const stock=c=>ici(c)==='[][]',nomVersion=c=>{const q=ici(c);if(visite)return visite.noms[c]||(q==='[][]'?'d’origine':'à lui');if(q==='[][]')return'd’origine';const v=liste(c).find(v=>trie(v.r)+trie(v.p)===q);return v?v.n:'modifiée, pas gardée'};
  const copie=o=>JSON.parse(JSON.stringify(o||{}));
- function mettreVersion(c,v){if(visite)return;const R=copie(v?.r);if(Object.keys(R).length)reglages[c]=R;else delete reglages[c];mettrePieces(c,v?.p||{});habiller(c);k.sauver();fiches(c);SE.change(c);k.son('cle')}
+ /* ce que t’avais monté sans le garder (une teinte, des mags) : une autre version l’efface pus, ça se garde tout seul */const MODIFS='Mes dernières modifs';
+ const sauverModifs=c=>{const q=ici(c),L=liste(c);if(q==='[][]'||L.some(v=>v.n!==MODIFS&&trie(v.r)+trie(v.p)===q))return;const w={n:MODIFS,r:copie(reglages[c]),p:copie(pieces(c))},i=L.findIndex(v=>v.n===MODIFS);if(i>=0){if(trie(L[i].r)+trie(L[i].p)===q)return;L[i]=w}else L.push(w);V_[c]=L;garderJ('chezmoi_versions',V_);dire('💾 Ce que t’avais monté est gardé dans ses versions : « '+MODIFS+' »',4200)};
+ function mettreVersion(c,v){if(visite)return;const R=copie(v?.r);sauverModifs(c);if(Object.keys(R).length)reglages[c]=R;else delete reglages[c];mettrePieces(c,v?.p||{});habiller(c);k.sauver();fiches(c);SE.change(c);k.son('cle')}
  function garderVersion(c,n){n=(n||'').trim().slice(0,22)||'Version '+(liste(c).length+1);const L=liste(c),v={n,r:copie(reglages[c]),p:copie(pieces(c))},i=L.findIndex(q=>q.n.toLowerCase()===n.toLowerCase());if(i>=0)L[i]=v;else{if(L.length>=12){dire('Douze versions par char, c’est le maximum. Enlèves-en une.');return}L.push(v)}V_[c]=L;garderJ('chezmoi_versions',V_);k.sauver();fiches(c);dire('💾 « '+n+' » est gardée')}
  /* ---------- le garage à ton goût ---------- */
  function peindreDeco(){const d=visite?visite.deco:deco;if(MD){for(const[z]of ZONES)MD[z].color.set(d[z]);MD.neon.emissive.set(d.neon);MD.led?.emissive.set(d.led)}if(ens){const x=ens.image.getContext('2d'),w=1024,h=300;x.setTransform(1,0,0,1,0,0);x.shadowBlur=0;x.clearRect(0,0,w,h);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#141a26');g.addColorStop(1,'#26344e');x.fillStyle=g;x.beginPath();x.roundRect(6,6,w-12,h-12,26);x.fill();x.fillStyle='#0c1220';x.beginPath();x.moveTo(6,h*.80);for(const[a,b]of[[.12,.52],[.2,.62],[.33,.34],[.42,.5],[.5,.42],[.64,.60],[.78,.30],[.9,.55],[.993,.46]])x.lineTo(w*a,h*b);x.lineTo(w-6,h-30);x.lineTo(6,h-30);x.fill();x.strokeStyle=d.ligne==='#101114'?'#ff9d3c':d.ligne===DECO0.ligne?'#ff9d3c':d.ligne;x.lineWidth=8;x.beginPath();x.roundRect(20,20,w-40,h-40,20);x.stroke();x.shadowColor='#ff7a1a';x.shadowBlur=34;ecrit(x,d.nom,w/2,h*.42,128,'#ffe3b0',w-120,'900');x.shadowBlur=16;ecrit(x,d.sous,w/2,h*.75,42,'#9fd0ff',w-160,'700');x.shadowBlur=0;ens.needsUpdate=true}}

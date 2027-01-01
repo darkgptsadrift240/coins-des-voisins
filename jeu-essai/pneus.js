@@ -16,4 +16,6 @@ const defaut=hiver=>PNEUS[hiver?6:1].S;
 export const auSec=gm=>gm?PNEUS[gm]?.S.s??1:1;
 /* ce que ce pneu-là fait de plus ou de moins que le pneu normal, sur cette surface-là */
 export function prise(gm,surface,hiver){if(!gm||!PNEUS[gm])return 1;const D=defaut(hiver),S=PNEUS[gm].S,k={sec:'s',mouille:'m',neige:'n',glace:'g',terre:'t',boue:'b'}[surface]||'s',r=(S[k]/S.s)/(D[k]/D.s);return Math.max(.36,Math.min(1.75,Math.pow(r,.85)))}
+/* dans la rue, l’hiver ou à la pluie : un pneu de course part même pas. Comme le vrai monde, t’as deux jeux de pneus : les tiens pour le circuit, ceux de saison pour la rue. Rend le pneu qui touche vraiment à terre (0 = celui de la saison) */
+export function pourLaRue(gm,surface,hiver){const k={mouille:'m',neige:'n'}[surface];return gm&&k&&PNEUS[gm]&&PNEUS[gm].S[k]<defaut(hiver)[k]?0:gm||0}
 export const gommeDe=(gm,hiver)=>PNEUS[gm||(hiver?6:1)].f;

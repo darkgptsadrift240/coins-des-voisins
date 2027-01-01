@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {couper,parMorceaux} from './portes.js?v=2701010227';
-import {cockpit,VOLANT,fondGlace} from './cockpit.js?v=2701010227';
-import {cadrans,STYLE} from './cadrans.js?v=2701010227';
+import {couper,parMorceaux} from './portes.js?v=2701010522';
+import {cockpit,VOLANT,fondGlace} from './cockpit.js?v=2701010522';
+import {cadrans,STYLE} from './cadrans.js?v=2701010522';
 /* un seul jeu de cadrans : celui du char où on est assis */let KA=null;export const compteurs=()=>KA||(KA=cadrans());
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* v : la vitre du char d’origine ; r : centre du volant ; p : son angle ; c : où va le cadran [y, z, largeur] */

@@ -1,7 +1,7 @@
 /* Les motoneiges, bâties morceau par morceau (aucun modèle téléchargé, noms inventés) : capot moulé, chenille qui tourne pour vrai, skis qui braquent, ressorts, guidon.
    Même format que les 4 roues : peinture, néons, moteur, tout marche pareil. */
 import * as THREE from 'three';
-import {atelier,lisse,ressort,coins,uvDe,matieres} from './trail.js?v=2701010227';
+import {atelier,lisse,ressort,coins,uvDe,matieres} from './trail.js?v=2701010522';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 /* cap : le nez en tranches [z, bas, haut, demi-largeur, carrure] · ch : la chenille [largeur, bout arrière, hauteur des palettes] · pb : pare-brise [hauteur, recul] · siege : [début, fin, hauteur, demi-largeur] */
 export const MOTOS={

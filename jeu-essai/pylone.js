@@ -1,7 +1,7 @@
 /* La ligne à haute tension d’Hydro : le vrai tracé, avec les fils qui pendent d’un pylône à l’autre.
    La carte donne juste les coins de la ligne, des fois à deux kilomètres un de l’autre : on plante les pylônes du milieu, sinon les fils descendent jusqu’à terre. */
 import * as THREE from 'three';
-import {REL,raidir} from './relief.js?v=2701010227';
+import {REL,raidir} from './relief.js?v=2701010522';
 /* les fils passent jamais plus bas que ça au-dessus du sol (1 = 1,72 m) */const GARDE=8.5,PORTEE=185;
 /* planter : entre deux coins, un pylône à peu près aux 320 mètres, sur le haut des buttes, jamais dans une rue, dans la trail ou dans l’eau */
 export function planter(L,hauteur,gene){return L.map(l=>{const r=[l[0]];for(let i=1;i<l.length;i++){const[x0,z0]=l[i-1],[x1,z1]=l[i],D=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(D/PORTEE));for(let j=1;j<n;j++){let m=null;for(let e=-95;e<=95;e+=5){const t=(j*D/n+e)/D,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,q=Math.abs(e)*(Math.abs(e)>60?.12:.05)-hauteur(x,z)*.35+(gene?.(x,z)?90:0);if(!m||q<m.q)m={q,x,z}}r.push([m.x,m.z])}r.push(l[i])}return r})}

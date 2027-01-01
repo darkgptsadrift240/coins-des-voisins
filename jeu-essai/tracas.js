@@ -1,6 +1,6 @@
 /* Les p’tits tracas de la route, juste pour ton char à toi quand ses pièces sont usées : la batterie qui lâche au froid, le pneu fini qui crève.
    Un char entretenu en a jamais. On s’en sort toujours tout seul, sur le bord de la rue. */
-import {usure,crevaison} from './mecano.js?v=2701010227';
+import {usure,crevaison} from './mecano.js?v=2701010522';
 export function tracas(k){const {dire}=k;let c='',mort=false,J=null,T=0,avis=0,son=0,sec=0,vu={};
  const borne=(v,a,b)=>Math.max(a,Math.min(b,v));
  /* la batterie : bonne jusqu’à 60 % d’usure ; après, le froid l’achève */

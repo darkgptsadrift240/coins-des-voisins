@@ -1,13 +1,14 @@
 /* Le dyno : les courbes de puissance et de couple, pis les réglages conseillés. Rien d’inventé : tout sort de la même mécanique que la conduite (dyna.js).
    Pour chaque situation, on essaie les réglages un par un pis on garde ce qui fait vraiment gagner. */
-import {PNEUS} from './pneus.js?v=2701010227';
-import {profil,fiche,pousse,arret} from './dyna.js?v=2701010227';
-import {temper,traction,chenillable} from './autos.js?v=2701010227';
-import {CHARS} from './glisse.js?v=2701010227';
-import {MOTEUR_DE} from './sons.js?v=2701010227';
-import {PIECES} from './bourse.js?v=2701010227';
+import {PNEUS} from './pneus.js?v=2701010522';
+import {profil,fiche,pousse,arret,diffGlisse} from './dyna.js?v=2701010522';
+import {temper,traction,chenillable} from './autos.js?v=2701010522';
+import {aReglages} from './glisse.js?v=2701010522';
+import {MOTEUR_DE} from './sons.js?v=2701010522';
+import {PIECES} from './bourse.js?v=2701010522';
+import {BANQUE} from './banque.js?v=2701010522';
 const M_S=6.2/3.6;/* une unité de vitesse du jeu, en mètres par seconde au cadran */
-export const kitDe=c=>CHARS.some(x=>x[0]===c),profilDe=(c,R,p)=>profil(c,temper(c),R||{},p||{},kitDe(c),traction(c)),ficheDe=(c,R,p)=>fiche(profilDe(c,R,p));
+export const kitDe=aReglages,profilDe=(c,R,p)=>profil(c,temper(c),R||{},p||{},kitDe(c),traction(c)),ficheDe=(c,R,p)=>fiche(profilDe(c,R,p));
 const MOT={v8:['V8',.46,.90],v6:['V6',.55,.95],quatre:['4 cylindres',.60,.97],quatreT:['4 cylindres turbo',.52,1.0],rotatif:['Rotatif',.72,1.05],sixplat:['6 cylindres à plat turbo',.58,1.0],un:['Monocylindre 4 temps',.62,1.0],unJ:['Monocylindre 4 temps',.70,1.05],deuxtemps:['Bicylindre 2 temps',.80,1.15],deuxtempsV:['2 temps refroidi à l’air',.74,1.1],deuxtemps1:['Monocylindre 2 temps',.80,1.15],unS:['Monocylindre 4 temps de course',.70,1.05],bi:['Bicylindre 4 temps turbo',.62,1.0]};
 export const moteurDe=c=>(MOT[MOTEUR_DE[c]]||MOT.quatre)[0];
 /* le couple selon le régime (0 à 1 du rouge) : une bosse, déplacée par l’arbre à cames, plus tard pis plus haute avec un turbo */
@@ -20,7 +21,7 @@ export function courbes(c,R,p,n=72){const f=ficheDe(c,R,p),g=forme(c,p||{});let 
 const PISTE=[[150,18,1.6],[70,11,2.0],[110,26,.9],[45,14,1.5],[190,34,.8],[60,12,2.4],[95,20,1.2],[40,16,1.0],[130,28,.7],[85,13,1.9]];
 export function tour(F){const vc=PISTE.map(([,r])=>{let v=Math.sqrt(F.G*r);for(let i=0;i<4;i++)v=Math.sqrt(Math.min(F.G*1.5,F.G*(1+F.appui*v*v))*r*.92);return Math.min(F.V,v)});let t=0;PISTE.forEach(([L,r,a],i)=>{const v0=vc[(i+PISTE.length-1)%PISTE.length],v1=vc[i];/* on accélère, pis on freine juste à temps */let v=v0,x=0,n=0;while(x<L&&n++<4000){const fr=arret(F,v)*.92,d=v>v1?(v*v-v1*v1)/(2*fr):0;if(x+d>=L)v=Math.max(v1,v-fr*.02);else v=Math.min(F.V,v+pousse(F,v)*.02);x+=Math.max(.05,v*.02);t+=.02}t+=r*a/Math.max(2,v1)});return t}
 /* la glisse : combien de temps l’arrière tient dehors (les mêmes chiffres que la conduite), l’angle, pis assez de moteur pour la nourrir */
-export function glisse(c,R,p,F){if(F.trac==='av')return{note:0,tient:9,angle:0};const kit=kitDe(c),leger=1+.08*(R.po||0),tient=(1+.16*(p.c||0))*(kit?[1,1.18,.82][R.pn||0]*[1.12,1,.86][R.df||0]/Math.sqrt(leger):1)*(F.trac==='4'?1.35:1),angle=(kit&&R.br?1.12:1)*(1+.05*(p.s||0)),force=F.veut/(F.G*.58),/* trop peu : ça décroche pas ; trop : ça part en toupie */nourri=1-Math.pow(Math.min(1.4,Math.abs(Math.log(Math.max(.05,force)/1.45))),2)*.55;return{note:100*angle*Math.max(.05,nourri)/Math.pow(tient,.8),tient,angle,force}}
+export function glisse(c,R,p,F){if(F.trac==='av')return{note:0,tient:9,angle:0};const kit=kitDe(c),leger=1+.08*(R.po||0),tient=(1+.16*(p.c||0))*(kit?[1,1.18,.82][R.pn||0]*diffGlisse(c,R.df)/Math.sqrt(leger):1)*(F.trac==='4'?1.35:1),angle=(kit&&R.br?1.12:1)*(1+.05*(p.s||0)),force=F.veut/(F.G*.58),/* trop peu : ça décroche pas ; trop : ça part en toupie */nourri=1-Math.pow(Math.min(1.4,Math.abs(Math.log(Math.max(.05,force)/1.45))),2)*.55;return{note:100*angle*Math.max(.05,nourri)/Math.pow(tient,.8),tient,angle,force}}
 export const STYLES={
  drag:{n:'🏁 Drag (402 m)',but:'Partir le plus fort possible, tout drette.',u:' s',bas:1},
  drift:{n:'🌀 Drift',but:'Un arrière qui part facile, qui tient dehors, pis assez de moteur pour continuer.',u:' points',bas:0},
@@ -38,9 +39,9 @@ export function conseiller(style,c,R0={}){const kit=kitDe(c),moto=/^moto/.test(c
  const LR=[...(kit?[['pu',3],['po',2],['rp',2],['pn',2],['df',2],['br',1],['ap',3],['fr',2]]:[]),['m',2]],exclu={drag:'cszuf',drift:'cqwz',piste:'csn',route:'csnkqzwt',neige:'nkqzs',bois:'nkqzsu'}[style],LP=Object.keys(PIECES).filter(k=>!exclu.includes(k)&&!(PIECES[k].gros&&petit));
  let best=mesurer(style,c,R,p);const seuil=1e-3;for(let tour_=0;tour_<4;tour_++){let b=false;for(const[k,M]of LR){const v0=R[k]||0;let m=v0;for(let v=0;v<=M;v++){R[k]=v;const s=mesurer(style,c,R,p);if(s<best-seuil){best=s;m=v;b=true}}R[k]=m}for(const k of LP){if(PIECES[k].turbo&&!p.t)continue;const M=PIECES[k].prix.length,v0=p[k]||0;let m=v0;for(let v=0;v<=M;v++){p[k]=v;const s=mesurer(style,c,R,p);if(s<best-seuil){best=s;m=v;b=true}}p[k]=m}if(!b)break}
  /* ce que le chiffre voit pas, mais que n’importe quel mécano ferait */
- if(style==='bois'||style==='neige'){if(chenillable(c))R.ch=1;else if(!moto&&!kit&&!petit){R.p=1;R.h=1}if(!petit&&!kit)R.b=1;p.c=style==='neige'?2:0}
+ const cinq=/^(glisse|panda|rotor|turbo|roadster)$/.test(c),gros=!!BANQUE[c]?.tt||/^(camion|vus|toutterrain|fourgonnette|gratte|remorqueuse|trail)/.test(c);if(style==='bois'||style==='neige'){if(chenillable(c))R.ch=1;else if(!moto&&!cinq&&!petit){R.p=1;R.h=1}if(!petit&&!cinq)R.b=1;p.c=style==='neige'?2:0}
  if(!moto){const g={drag:4,drift:9,piste:4,neige:7,bois:8}[style];if(g)R.gm=g}
- if(style==='drift'){p.s=2;if(kit){R.br=1}}if(kit&&(style==='piste'||style==='drift'||style==='drag'))R.h=2;
+ if(style==='drift'){p.s=2;if(kit){R.br=1}}if(kit&&!gros&&(style==='piste'||style==='drift'||style==='drag'))R.h=2;
  for(const o of[R,p])for(const k in o)if(!o[k])delete o[k];
  const txt=(k,v,pi)=>pi?[PIECES[k].nom+(PIECES[k].prix.length>1?' '+'I'.repeat(v):''),'',POURQUOI[k]||PIECES[k].effet]:[NOMS[k],VAL[k][v],typeof POURQUOI[k]==='object'?POURQUOI[k][v]:POURQUOI[k]];
  return{R:{...look,...R},p,quoi:[...Object.keys(R).filter(k=>NOMS[k]).map(k=>txt(k,R[k],0)),...Object.keys(p).map(k=>txt(k,p[k],1))]}}

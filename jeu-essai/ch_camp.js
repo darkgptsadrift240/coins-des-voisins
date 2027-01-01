@@ -1,9 +1,9 @@
 /* Ce qu’on bâtit dans le bois : le camp en bois rond, le feu, l’appentis, la cache, le mirador, les pièges ; pis la hutte du castor. */
 import * as THREE from 'three';
-import {atelier as atelier_} from './parcs.js?v=2701010227';
-import {brasier} from './brasier.js?v=2701010227';
-import {dedans} from './ch_dedans.js?v=2701010227';
-import {hauteur,CAMP,ETANG,LAC,niveauEau,h2} from './ch_monde.js?v=2701010227';
+import {atelier as atelier_} from './parcs.js?v=2701010522';
+import {brasier} from './brasier.js?v=2701010522';
+import {dedans} from './ch_dedans.js?v=2701010522';
+import {hauteur,CAMP,ETANG,LAC,niveauEau,h2} from './ch_monde.js?v=2701010522';
 const PI=Math.PI,E=(...a)=>new THREE.Euler(...a),bois=['#8a6b4a','#7b5e40','#94744f'];
 const branche=(A,x,y,z,ry,l=.9,rx=PI/2,c='#2f4a2c')=>{const q=new THREE.ConeGeometry(.17*l,.95*l,5).scale(1,1,.34).rotateX(rx).rotateY(ry).translate(x,y,z);A.met('plast',q,c)};
 export function camp({scene,saison,petit}){/* l’hiver, la neige tient dessus ; les autres saisons, non, même si c’est l’hiver au village */const atelier=()=>{const A=atelier_();if(saison!==0){const m=A.met;A.met=(k,g,c)=>m(/^(plast|bois|beton)$/.test(k)?'sec':k,g,c||(k==='beton'?'#8b8a84':'#8a6b4a'))}return A};const B=brasier(scene,petit),feux=[];const neige=saison===0;

@@ -1,8 +1,8 @@
 /* Le pont suspendu de la trail : des câbles d’acier, deux tours grises, un tablier en vieilles planches. Les skidoos, les 4 roues, les trucks pis le monde à pied passent dessus ; les kayaks passent en dessous.
    Bâti par nous d’après un vrai pont de club de motoneige (longueur, câbles, planches dans le sens du pont). Dans le jeu il est plus large : deux trucks s’y croisent. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2701010227';
-import {PONT,REL,hauteur,raidir} from './relief.js?v=2701010227';
+import {SAISON} from './terrain.js?v=2701010522';
+import {PONT,REL,hauteur,raidir} from './relief.js?v=2701010522';
 export const W0=[514.5,5468.9],DU=[.7402,-.6724],DN=[-.6724,-.7402],U0=4,U1=86,HW=3;/* où il part, son sens, son côté gauche ; début pis fin du tablier ; demi-largeur entre les garde-fous */
 const TOUR=[7,83],bo=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 export const uv=(x,z)=>{const a=x-W0[0],b=z-W0[1];return[a*DU[0]+b*DU[1],a*DN[0]+b*DN[1]]};
