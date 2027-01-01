@@ -1,7 +1,7 @@
 /* Volant pis pédales (Fanatec, Logitech, Thrustmaster…) : le navigateur les voit comme des manettes, chacune à sa façon.
    On apprend donc les axes en regardant ce qui bouge. Le retour de force passe par ffb.js (WebHID). */
-import {ffb,force} from './ffb.js?v=2612312139';
-import {boutonBoite} from './boite.js?v=2612312139';
+import {ffb,force} from './ffb.js?v=2612312202';
+import {boutonBoite} from './boite.js?v=2612312202';
 const CLE='chezmoi_volant';
 const ETAPES=[['centre','Volant droit, lâche les pédales, pis touche « Prêt »'],['gauche','Tourne à GAUCHE jusqu’où tu veux que ce soit le bout, pis tiens'],['droite','Tourne à DROITE pareil, pis tiens'],['gaz','Pèse le GAZ au fond, pis tiens'],['frein','Pèse le FREIN au fond, pis tiens'],['main','FREIN À MAIN : tire le levier ou pèse sur un bouton du volant'],['plus','Vitesse + : la palette de droite'],['moins','Vitesse − : la palette de gauche']];
 const FACULTATIF=['main','plus','moins'];

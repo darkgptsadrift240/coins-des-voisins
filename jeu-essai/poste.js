@@ -1,5 +1,5 @@
 /* Une p’tite radio à piles posée quelque part : nos postes à nous (nosradios.js), plus forte quand t’es à côté, qui s’éteint d’un doigt. Ton choix est gardé. Le fichier est téléchargé juste quand ça joue. */
-import {NOS,adresse,nomDe,toune} from './nosradios.js?v=2612312139';
+import {NOS,adresse,nomDe,toune} from './nosradios.js?v=2612312202';
 export function poste({cle,ctx=()=>null,niveau=()=>.8,autre=()=>false,portee=26,force=.5}){let on=true,n=0,s=null,g=null,f=null,A=null,vol=0,joue=false,T=0,mis='';try{on=localStorage.getItem(cle)!=='0';n=Math.max(0,NOS.findIndex(p=>p.id===localStorage.getItem(cle+'_p')))}catch(e){}
  function charger(avance){const t=toune(NOS[n],avance);mis=NOS[n].id;s.src=adresse(t[0])}
  function ouvrir(){if(s)return true;const c=ctx();if(!c)return false;A=c.ac;s=new Audio();s.preload='none';s.addEventListener('ended',()=>{if(!joue)return;charger(true);s.play().catch(()=>{joue=false})});try{const q=A.createMediaElementSource(s);g=A.createGain();g.gain.value=0;/* un p’tit haut-parleur : pas de basses, pas de brillant quand t’es loin */const h=A.createBiquadFilter();h.type='highpass';h.frequency.value=170;f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=5600;q.connect(h).connect(f).connect(g).connect(A.destination)}catch(e){g=null}return true}

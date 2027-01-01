@@ -1,6 +1,6 @@
 /* Le GPS dans le bois : le chemin le plus court par les vraies trails, pis par les rues quand ça adonne.
    On bâtit juste le bout de carte qui touche à toi pis à ta destination ; un point aux six mètres. */
-import {carteDonnees} from './donnees.js?v=2612312139';
+import {carteDonnees} from './donnees.js?v=2612312202';
 const H=Math.hypot;let D=null,G=null;
 export const pretBois=async()=>{D=D||await carteDonnees();return true};
 /* le bout de carte : les points, qui touche à qui, combien ça coûte (une trail de truck 1, un sentier 1,25, une rue 1,6 : dans le bois, on reste dans le bois) */

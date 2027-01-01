@@ -2,9 +2,9 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {PHARE,PHARE_GL} from './phare.js?v=2612312139';
-import {inscrire} from './leger.js?v=2612312139';
-import {uClarte} from './clarte.js?v=2612312139';
+import {PHARE,PHARE_GL} from './phare.js?v=2612312202';
+import {inscrire} from './leger.js?v=2612312202';
+import {uClarte} from './clarte.js?v=2612312202';
 export const REL={/* les roches plus basses que ça passent sous les roues (la vraie physique les monte) */passe:0,on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;

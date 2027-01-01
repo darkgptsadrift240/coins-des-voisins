@@ -1,17 +1,17 @@
 /* « Mon garage » : on choisit son véhicule sur les photos, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2612312139';
+import {moteurMort,reparerMoteur} from './boite.js?v=2612312202';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612312139';
-import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612312139';
-import {PNEUS} from './pneus.js?v=2612312139';
-import {aSnorkel,aBarre} from './trail.js?v=2612312139';
-import {profil,fiche} from './dyna.js?v=2612312139';
-import {courbes} from './dyno.js?v=2612312139';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612312139';
-import {artisteDe} from './banque.js?v=2612312139';
-import {noteDe} from './noteschars.js?v=2612312139';
-import {COULP} from './perfo.js?v=2612312139';
-import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612312139';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2612312202';
+import {KIT,CHARS,REGLES,estUse} from './glisse.js?v=2612312202';
+import {PNEUS} from './pneus.js?v=2612312202';
+import {aSnorkel,aBarre} from './trail.js?v=2612312202';
+import {profil,fiche} from './dyna.js?v=2612312202';
+import {courbes} from './dyno.js?v=2612312202';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2612312202';
+import {artisteDe} from './banque.js?v=2612312202';
+import {noteDe} from './noteschars.js?v=2612312202';
+import {COULP} from './perfo.js?v=2612312202';
+import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2612312202';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
