@@ -1,5 +1,5 @@
 /* La rue devant la cour. Le petit village inventé du tout début est parti (31 décembre 2026) : au bout de la rue, des deux bords, on continue dans le vrai village. */
-import {SAISON} from './terrain.js?v=2612312248';
+import {SAISON} from './terrain.js?v=2701010004';
 
 /* du bois des deux bords de la rue, pis au fond : la rue s’en va entre les épinettes au lieu de finir dans le vide */
 export function bordures(scene,{epinettes}){let g=41;const R=()=>(g=(g*16807)%2147483647)/2147483647,H=(a,b)=>a+R()*(b-a),L=[];

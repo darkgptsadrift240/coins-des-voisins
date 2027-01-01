@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2612312248';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2612312248';
-import {estChef} from './bourse.js?v=2612312248';
+import {carteDonnees} from './donnees.js?v=2701010004';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701010004';
+import {estChef} from './bourse.js?v=2701010004';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -116,7 +116,7 @@ export function carte(k){
 
  const ouvrir=(c,z)=>{grande=true;centre=c||null;zoom=z||Math.min(.55,innerWidth/900);plan.hidden=false;$('psecret').hidden=!estChef();$('psecret').style.background=secretOn()?'#8a2f6c':'';derniere='';k.guide?.panneau(plan.querySelector('.places'));amC='';peindreAmis();k.arreter?.(true)};
  function ici(){const m=reel(position(),cap()),a=regard(),v=reel(position(),a);return[m,v]}
- function placer(){const h=$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px';const z=$('zoom');if(z)z.style.top=Math.max(Math.round(innerHeight*.45),Math.round(h+8+150))+'px'}
+ function placer(){/* sur un téléphone, le menu est rendu sur le bord : la carte monte dans le coin */const h=document.body.classList.contains('bords')?-2:$('haut').getBoundingClientRect().bottom;mini.style.top=Math.round(h+8)+'px'}
 
  mini.onclick=()=>ouvrir();
  const fermer=()=>{grande=false;plan.hidden=true;derniere='';k.guide?.fermerCarte();k.arreter?.(false)};$('pfermer').onclick=fermer;

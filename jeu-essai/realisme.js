@@ -1,13 +1,14 @@
 /* Rendu réaliste de « Chez moi » : lumière, matières, meubles et cour.
    Les modèles et textures du dossier m/ sont crédités dans CREDITS.txt */
-import {cielCharge} from './lumieres.js?v=2612312248';
+import {cielCharge} from './lumieres.js?v=2701010004';
+import {salleDeBain} from './salledebain.js?v=2701010004';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2612312248';
-import {SAISON} from './terrain.js?v=2612312248';
+import {silhouette} from './silhouette.js?v=2701010004';
+import {SAISON} from './terrain.js?v=2701010004';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){
@@ -116,7 +117,7 @@ remplace('table',p=>{const w=bois('#9a6434');boite(p,1.5,.055,.92,w,0,.755,0,.01
  for(const i of[-1,1]){tour(p,[[0,0],[.12,0],[.165,.022],[.155,.026],[.115,.008],[0,.008]],ceram,i*.45,.783,0);boite(p,.02,.006,.19,chrome,i*.45+i*.2,.787,0,.002)}poser(p,'vase',{h:.3,y:.783,reserve:[.2,.25,.15]})});
 remplace('chaise',p=>{const w=bois('#8a5628');boite(p,.46,.05,.45,w,0,.46,0,.016);boite(p,.4,.035,.39,tissu('#c9bda4'),0,.497,.01,.016);
  for(const i of[-1,1]){cyl(p,.024,.018,.45,w,i*.19,.225,.18,10);const b=cyl(p,.022,.026,.98,w,i*.19,.49,-.2,10);b.rotation.x=-.05}for(const y of[.72,.86])boite(p,.4,.07,.025,w,0,y,-.212-(y-.6)*.05,.01);boite(p,.4,.02,.02,w,0,.18,.18,.006)});
-remplace('frigo',p=>{boite(p,.84,1.82,.68,inox,0,.93,0,.03);boite(p,.82,1.16,.05,inox,0,1.19,.35,.022);boite(p,.82,.55,.05,inox,0,.31,.35,.022);for(const [y,h] of[[1.2,.7],[.45,.02]]){if(h>.1)cyl(p,.014,.014,h,chrome,-.33,y,.41,12);else cyl(p,.014,.014,.5,chrome,0,y+.08,.41,12).rotation.z=Math.PI/2}boite(p,.17,.24,.01,verreNoir,.14,1.34,.378,.004);boite(p,.8,.04,.6,noirMat,0,.02,0,.005)},'Frigo inox');
+
 remplace('poele',(p,t)=>{boite(p,.84,.88,.66,inox,0,.45,0,.015);boite(p,.86,.035,.68,verreNoir,0,.91,0,.008);for(const [x,z,r] of[[-.2,-.15,.13],[.2,-.15,.095],[-.2,.16,.095],[.2,.16,.13]]){const o=mesh(new THREE.TorusGeometry(r,.005,6,40),x>0&&z>0?std('#ff5a2a',{emissive:'#ff3b10',emissiveIntensity:1.6}):std('#70747a',{roughness:.3}),p,x,.931,z);o.rotation.x=Math.PI/2}
  boite(p,.68,.4,.02,verreNoir,0,.44,.338,.01);cyl(p,.014,.014,.62,chrome,0,.68,.375,12).rotation.z=Math.PI/2;boite(p,.86,.14,.05,inox,0,1,-.31,.012);for(let i=0;i<5;i++)cyl(p,.022,.024,.03,chrome,-.26+i*.13,.8,.345,16).rotation.x=Math.PI/2;
  cyl(p,.1,.09,.12,chrome,.2,.99,.16);cyl(p,.102,.102,.012,chrome,.2,1.055,.16);boule(p,.018,noirMat,.2,1.07,.16);fumee(p,.2,1.12,.16,t)});
@@ -315,6 +316,7 @@ remplace('speaker',(p,t)=>{boite(p,.42,1.1,.36,std('#141519',{roughness:.35,meta
  const an=mesh(new THREE.TorusGeometry(.17,.006,8,48),std('#3fd4ff',{emissive:'#3fd4ff',emissiveIntensity:1.6}),p,0,.4,.183);t.push(s=>{an.visible=k.radioOn();L[0].position.z=.15+(an.visible?Math.abs(Math.sin(s*9))*.012:0)})});
 /* tout le reste du catalogue : le bois a du grain, les surfaces ont un peu de relief */
 const faits=new Set(['divan','divanv','fauteuil','chaiser','chaised','pouf','basse','tele','tapis','lampe','lampet','vase','radiop','foyer','table','chaise','frigo','poele','ilot','armoire','lit','commode','bureau','biblio','plante','applique','sapin','arbre','bbq','bonhomme','corde','feu','pique','adirondack','radio','speaker','aquarium','auto','camion','quad','poule','poule2','chien','chieni','mur2','mur4','porte','fenetrem','demi']);
+salleDeBain({A,remplace,mesh,boite,cyl,boule,std,tissu,bois,toileT,laiton,ceram,verre,noirMat,verreNoir,blanc,faits});
 const hsl={},couleurs={};
 function etoffer(o){const m=o.material;if(!m?.isMeshStandardMaterial||m.map||m.normalMap||m.transparent||m.emissive.getHex()||m.metalness>.3)return;const cle=m.color.getHexString();
  if(!couleurs[cle]){m.color.getHSL(hsl,THREE.SRGBColorSpace);const brun=hsl.h>.04&&hsl.h<.12&&hsl.s>.25&&hsl.l>.15&&hsl.l<.56;if(brun)couleurs[cle]=bois('#'+cle,{roughness:.65});else{const n=m.clone();n.normalMap=bruitN;n.normalScale.set(.12,.12);couleurs[cle]=n}}o.material=couleurs[cle]}

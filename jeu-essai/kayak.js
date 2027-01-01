@@ -1,10 +1,10 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2612312248';
-import {personne,viser,bras} from './foule.js?v=2612312248';
-import {saisir} from './prise.js?v=2612312248';
-import {souffle,corne} from './elan.js?v=2612312248';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2701010004';
+import {personne,viser,bras} from './foule.js?v=2701010004';
+import {saisir} from './prise.js?v=2701010004';
+import {souffle,corne} from './elan.js?v=2701010004';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 /* la veste de flottaison, attachée au dos */
@@ -102,15 +102,15 @@ const chrono=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 function accueil(n){fin.innerHTML='';ligne('🛶 Sur la rivière',true);ligne('▲ ramer · ▼ freiner · ◀ ▶ tourner. Tiens ⚡ (ou Maj) pour donner un élan : garde-toi du souffle pour la fin !');const r=memoire();if(r)ligne('Ton record : '+chrono(r));
   const ch=(t,l,v,f)=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0';const s=document.createElement('span');s.textContent=t;d.append(s);for(const [c,x] of l){const b=document.createElement('button');b.textContent=x;b.dataset.v=c;if(c===v)b.style.outline='2px solid #ffb43b';b.onclick=()=>{f(c);accueil()};d.append(b)}fin.append(d)};
   if(n)places=n;ch('Kayak :',[[1,'🧍 Tout seul'],[2,'🧑‍🤝‍🧑 À deux']],places,c=>places=c);ch('Moment :',[['jour','☀️'],['soir','🌇'],['nuit','🌙']],moment,choisirMoment);
-  if(k.suite)ligne('Trois rameurs t’attendent sur la ligne. Tu descends les rapides, pis tu finis devant le party.');bouton('🏁 Course','kpartir',()=>depart('course'));bouton('🌲 Balade','kbalade',()=>depart('balade'));bouton('Fermer','knon',()=>fin.hidden=true);fin.hidden=false}
+  if(k.suite)ligne('Trois rameurs t’attendent sur la ligne. Tu descends les rapides, pis tu finis devant le party.');bouton('🏁 Course','kpartir',()=>depart('course'));bouton('🌲 Balade','kbalade',()=>depart('balade'));{const E=k.ensemble?.();if(E?.possible?.()){bouton('👥 Course avec un ami','kcourseamis',()=>{fin.hidden=true;E.choisir('kayak',()=>depart('course'))});bouton('👥 Balade avec un ami','kbaladeamis',()=>{fin.hidden=true;E.choisir('balade',()=>depart('balade'))})}}bouton('Fermer','knon',()=>fin.hidden=true);fin.hidden=false}
 /* le party est au bout de la rivière : on le prépare avant de partir, pour pas arrêter en chemin */
 async function depart(m){const q=k.charger?.(places);if(q){fin.innerHTML='';ligne('🛶 Je prépare la rivière pis le party…',true);try{await q}catch(e){}if(fin.hidden)return}partir(m)}
 const equipage=()=>{const f=k.femme?.();return places===2?(f?['m20','f1']:['f8','m16']):[f?'f1':'m16']};let numero=0;
 function partir(m='course'){clearTimeout(auto);mode=m==='balade'?'balade':'course';fin.hidden=true;if(!scene)batir();k.entrer();document.body.classList.add('kayak');hud.hidden=false;
   const p=mode==='course'?cote(4,-1.5):axe[2],d=dirs[4];souffle().remplir();etat={x:p.x,z:p.z,cap:Math.atan2(d.x,d.z),v:0,attente:mode==='course'?5:.01,bip:9,t:0,portes:0,manquees:0,choc:0,vx:0,vz:0,rap:0,libre:mode==='balade'};temps=0;suivi.set(p.x,0,p.z);for(const b of bouees){b.vu=b.ok=false;b.paire.forEach(o=>{o.scale.setScalar(1);o.visible=mode==='course'})}scene.traverse(o=>{if(o.name==='arche')o.visible=mode==='course'});
-  touches.a=touches.r=touches.g=touches.d=0;ranger();if(mode==='course'){k.annoncer();aligner()}
+  touches.a=touches.r=touches.g=touches.d=0;ranger();if(mode==='course'&&!E_){k.annoncer();aligner()}
   const moiN=++numero;equiper(k.couleur()||'#d9481c',equipage()).then(o=>{if(moiN!==numero||!etat)return;moi.removeFromParent();moi=o;scene.add(o)}).catch(e=>console.warn('kayak',e))}
-function sortir(){clearTimeout(auto);etat=null;ranger();gros('');souffle().cacher();fin.hidden=true;hud.hidden=true;document.body.classList.remove('kayak');for(const f of fantomes.values())f.o.removeFromParent();fantomes.clear();touches.a=touches.r=touches.g=touches.d=0;k.sortir()}
+function sortir(){clearTimeout(auto);if(E_){const D=E_.D;E_=null;D.finir()}etat=null;ranger();gros('');souffle().cacher();fin.hidden=true;hud.hidden=true;document.body.classList.remove('kayak');for(const f of fantomes.values())f.o.removeFromParent();fantomes.clear();touches.a=touches.r=touches.g=touches.d=0;k.sortir()}
 bq.onclick=sortir;
 let auto=0;const quai=t=>{clearTimeout(auto);sortir();k.arriver?.(t)},versQuai=t=>{if(!k.arriver)return;bouton('🪵 Accoster au party','kquai',()=>quai(t));ligne('Le courant t’amène au quai…');clearTimeout(auto);auto=setTimeout(()=>{if(etat?.fini&&!fin.hidden)quai(t)},7000)};
 const brume=document.createElement('div');brume.id='kbrume';brume.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;background:#dfe9ee;opacity:0;transition:opacity .42s';document.body.append(brume);
@@ -140,7 +140,7 @@ function maj(dt,largeur,hauteur){if(!etat)return false;const e=etat;temps+=dt;
     for(const r of rivaux)if(r.o){const dx=x-r.o.position.x,dz=z-r.o.position.z,q=Math.hypot(dx,dz);if(q<1.5&&q>.01){x+=dx/q*(1.5-q)*.6;z+=dz/q*(1.5-q)*.6;r.pousse=(r.pousse||0)-Math.sign(dz*dirs[r.i|0].x-dx*dirs[r.i|0].z)*(1.5-q)*.5;e.v*=1-dt*.8}}
     e.choc-=dt;e.x=x;e.z=z;d=distance(x,z);
     if(!e.libre)for(const b of bouees)if(!b.vu&&d.i>=b.i){b.vu=true;b.ok=Math.abs(d.l-b.l)<1.9;if(b.ok)e.portes++;else e.manquees++;b.paire.forEach(o=>o.scale.setScalar(b.ok?1.35:.6))}
-    if(!e.fini){txt.textContent=e.libre?`🌲 Balade · ${chrono(e.t)}`+(e.rap>.4?' · 🌊 rapides':''):`🛶 ${rang(d.i)}${chrono(e.t)} · portes ${e.portes}/${bouees.length}`+(e.manquees?` · +${e.manquees*3} s`:'');if(d.i>=Math.round(.97*N))k.suite?passer():terminer()}
+    if(!e.fini){txt.textContent=e.libre?`🌲 Balade · ${chrono(e.t)}`+(e.rap>.4?' · 🌊 rapides':''):`🛶 ${rang(d.i)}${chrono(e.t)} · portes ${e.portes}/${bouees.length}`+(e.manquees?` · +${e.manquees*3} s`:'');if(d.i>=Math.round(.97*N))E_?arriveeEns():k.suite?passer():terminer()}
     else if(d.i>=N-2)e.v=0}
   ramerRivaux(dt,e);
   /* ça flotte : l’avant, l’arrière pis les bords suivent la vague */
@@ -154,7 +154,7 @@ function maj(dt,largeur,hauteur){if(!etat)return false;const e=etat;temps+=dt;
   const recul=(largeur<hauteur?6.2:4.7)+(places===2?.9:0),vise=camV.set(e.x-s*recul,2.15+(places===2?.25:0),e.z-co*recul);suivi.lerp(vise,e.t<.1&&e.attente>2.9?1:Math.min(1,dt*3.4));if(suivi.distanceTo(vise)>9)suivi.copy(vise);cam.position.copy(suivi);cam.position.y=2.15+Math.sin(temps*1.3)*.03+e.rap*Math.sin(temps*5)*.04;{const l=distance(cam.position.x,cam.position.z),sol=hautSol(l.l,l.i,cam.position.x,cam.position.z)+.8;if(cam.position.y<sol)cam.position.y=sol}cam.lookAt(e.x+s*3.2,.55,e.z+co*3.2);ciel.position.set(cam.position.x,0,cam.position.z);
   const D=regler_[moment];soleil.position.set(e.x+D[0]*1.4,D[1]*1.4,e.z+D[2]*1.4);soleil.target.position.set(e.x,0,e.z);
   for(const [id,f] of fantomes){if(performance.now()-f.quand>6000){f.o.removeFromParent();fantomes.delete(id);continue}const a=Math.min(1,dt*6);f.o.position.x+=(f.x-f.o.position.x)*a;f.o.position.z+=(f.z-f.o.position.z)*a;f.o.position.y=vague(f.o.position.x,f.o.position.z,temps,0);let dc=f.c-f.o.rotation.y;f.o.rotation.y+=Math.atan2(Math.sin(dc),Math.cos(dc))*a;animer(f.o,dt,.8)}
-  if(!e.fini&&performance.now()-dernierEnvoi>330){dernierEnvoi=performance.now();k.envoyer({x:+e.x.toFixed(2),z:+e.z.toFixed(2),c:+e.cap.toFixed(2)})}
+  if(E_)majEns(dt,e);else if(!e.fini&&performance.now()-dernierEnvoi>330){dernierEnvoi=performance.now();k.envoyer({x:+e.x.toFixed(2),z:+e.z.toFixed(2),c:+e.cap.toFixed(2)})}
   return true}
 const regler_={jour:[-14,20,10],soir:[-16,9,9],nuit:[10,16,6]};
 /* ---------- les trois autres rameurs : ils passent par les portes, ils ont leur force pis leur souffle à eux ---------- */
@@ -167,11 +167,26 @@ function ramerRivaux(dt,e){for(const r of rivaux){if(!r.o)continue;const u=r.i/N
    if(e.attente<=0&&!e.arrete){/* l’élan : au départ, pis dans le dernier droit ; le reste du temps, chacun son rythme */const veut=(e.t<4.5||u>.80)&&r.en>0;r.en=veut?Math.max(0,r.en-dt/6):Math.min(1,r.en+dt/15);const pointe=6.4*r.p*(veut?1.26:1)*(1-.05*Math.sin(temps*.23+r.ph)-.05*rp);r.v+=(3.2*r.p*(veut?1.5:1)-.45*r.v)*dt;if(r.v>pointe)r.v+=(pointe-r.v)*Math.min(1,dt*2);const lv=b?b.l+(r.l0*.16):r.l0*.4,av=b?Math.max(4,(b.i-r.i)*PAS_):20;r.dl=(r.dl||0)+(Math.max(-1.3,Math.min(1.3,(lv-r.l)/av*r.v*1.7))+(r.pousse||0)*2-(r.dl||0))*Math.min(1,dt*2.4);r.pousse=(r.pousse||0)*(1-Math.min(1,dt*3));
     /* pas les uns sur les autres */for(const o of rivaux)if(o!==r&&Math.abs(o.i-r.i)*PAS_<3.2&&Math.abs(o.l-r.l)<1.5)r.dl+=Math.sign(r.l-o.l||r.ph-o.ph)*dt*2.2;r.l=Math.max(-LARGE+.9,Math.min(LARGE-.9,r.l+r.dl*dt));for(const k_ of rochers){const p=r.o.position,dx=p.x-k_.x,dz=p.z-k_.z;if(Math.hypot(dx,dz)<k_.r+1.0)r.l+=Math.sign(dz*dirs[j].x-dx*dirs[j].z||1)*dt*2.4}r.i=Math.min(N,r.i+(r.v+.55+rp*2.1)*dt/PAS_)}
    const A=axe[j],D=dirs[j],f=r.i-j,x=A.x+D.x*f*PAS_-D.z*r.l,z=A.z+D.z*f*PAS_+D.x*r.l,o=r.o;let c=Math.atan2(D.x,D.z)-Math.atan2(r.dl||0,Math.max(2,r.v))*.9,dc=c-o.rotation.y;o.rotation.order='YXZ';o.rotation.y+=Math.atan2(Math.sin(dc),Math.cos(dc))*(e.t>0?Math.min(1,dt*4):1);const s=Math.sin(o.rotation.y),q=Math.cos(o.rotation.y),av=vague(x+s*1.3,z+q*1.3,temps,rp),ar=vague(x-s*1.3,z-q*1.3,temps,rp);o.position.set(x,(av+ar)/2+Math.sin(temps*2+r.ph)*.012,z);o.rotation.x=Math.atan2(ar-av,2.6);o.rotation.z=Math.sin(temps*1.4+r.ph)*.03+rp*Math.sin(temps*4+r.ph)*.05;if(o.userData.R)animer(o,dt*(r.en<1&&r.v>5?1.2:1),e.attente<=0?.85:.05,-(r.dl||0)*.4);if(o.userData.R&&e.attente<=0&&Math.random()<dt*5)gicler(x+s*.6+q*(Math.random()<.5?-.8:.8),.03,z+q*.6,5,.6)}}
-const rang=i=>{if(!rivaux.length)return'';const n=1+rivaux.filter(r=>r.i>i).length;return(n===1?'1er':n+'e')+'/'+(rivaux.length+1)+' · '};
+const rang=i=>{if(E_&&mode==='course'){const o=[...E_.pos.values()],n=1+o.filter(j=>j>i).length;return o.length?(n===1?'1er':n+'e')+'/'+(o.length+1)+' · ':''}if(!rivaux.length)return'';const n=1+rivaux.filter(r=>r.i>i).length;return(n===1?'1er':n+'e')+'/'+(rivaux.length+1)+' · '};
+
+/* ---------- descendre la rivière avec des amis, pour vrai ---------- le départ est le même pour tout le monde, chacun rame sur son appareil, pis y’a un gagnant. La balade : pareil, sans chrono */
+let E_=null;
+function ensemble(D){if(etat)sortir();E_={D,la:new Set([D.moi]),res:new Map(),pos:new Map(),part:new Set(),go:false,t:0,env:0,t1:0};const b=D.j==='balade',n=D.L.length,l=-1.5+(D.moi-(n-1)/2)*2.7;partir(b?'balade':'course');const p=cote(4,l);etat.x=p.x;etat.z=p.z;etat.attente=999;suivi.set(p.x,0,p.z);D.envoyer({q:'la'});dire('🛶 On attend que tout le monde soit sur l’eau…',4000);if(D.L.length<2)go_()}
+function go_(){if(!E_||E_.go||!etat)return;E_.go=true;etat.attente=E_.D.j==='balade'?1.2:5;etat.bip=9}
+const finis_=()=>E_.D.L.every((q,i)=>E_.res.has(i)||E_.part.has(i)||q.part);
+function majEns(dt,e){const D=E_.D;E_.t+=dt;if(!E_.go){if(D.moi===premier_()&&(D.L.every((q,i)=>E_.la.has(i)||q.part)||E_.t>14)){D.envoyer({q:'go'});go_()}else if(E_.t>20)go_()}
+ if(!e.fini&&(E_.env+=dt)>.14){E_.env=0;D.envoyer({q:'p',x:+e.x.toFixed(2),z:+e.z.toFixed(2),c:+e.cap.toFixed(2),i:Math.round(distance(e.x,e.z).i)})}
+ if(E_.t1&&!E_.clos&&(finis_()||(E_.t1+=dt)>75)){E_.clos=true;tableau_()}}
+const premier_=()=>E_.D.L.findIndex((q,i)=>!q.part&&!E_.part.has(i));
+function arriveeEns(){const e=etat;if(e.fini)return;e.fini=true;const t=+(e.t+e.manquees*3).toFixed(1);E_.res.set(E_.D.moi,{t,p:e.portes,m:e.manquees});E_.D.envoyer({q:'fin',t,p:e.portes,m:e.manquees});E_.t1=.01;if(mode==='course'){const r=memoire();if(!r||t<r)retenir(t);k.partager()}if(finis_())E_.clos=true;tableau_()}
+function tableau_(){if(!E_||!etat?.fini)return;const D=E_.D,b=D.j==='balade',R_=[...E_.res.entries()].sort((a,c)=>a[1].t-c[1].t),moi_=D.moi,clos=E_.clos||finis_();clearTimeout(auto);fin.innerHTML='';const nom=i=>i===moi_?'Toi':D.L[i].nom;
+ if(b)ligne(clos?'🌲 Belle balade ensemble !':'🌲 T’es rendu. On attend les autres…',true);else{const g=R_[0]?.[0];ligne(!clos?'🏁 Arrivé ! On attend les autres…':g===moi_?'🏆 Tu gagnes la course !':'👏 '+nom(g)+' gagne !',true);R_.forEach(([i,r],j)=>ligne((j+1)+'. '+nom(i)+' · '+chrono(r.t)+(r.m?' ('+r.m+(r.m>1?' portes manquées)':' porte manquée)'):'')));if(clos&&!E_.gain){E_.gain=1;const n=k.gagner?.(g===moi_?700:450)||0;if(n)ligne('+'+n+' points')}}
+ for(const[i,q]of D.L.entries())if(!E_.res.has(i))ligne((E_.part.has(i)||q.part?'👋 ':'⏳ ')+q.nom+(E_.part.has(i)||q.part?' est parti':' rame encore'));
+ if(clos){D.termine?.();bouton('🔁 Revanche','krev',()=>{const q=D;E_=null;sortir();q.revanche()})}if(k.arriver)bouton('🪵 Accoster au party','kquai',()=>quai('🛶 Te v’là au quai du party'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false}
 /* un voisin qui rame en même temps */
 function voisin(id,nom,p){if(!etat||![p.x,p.z,p.c].every(Number.isFinite))return;let f=fantomes.get(id);if(!f){const o=coque('#2f66c4');const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 36px system-ui,sans-serif';x.fillStyle='#0f1726e0';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(String(nom).slice(0,12),128,34);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));sp.scale.set(1.6,.4,1);sp.position.y=1.85;o.add(sp);o.position.set(p.x,0,p.z);scene.add(o);f={o};fantomes.set(id,f);
   equiper('#2f66c4',['m8']).then(n=>{if(fantomes.get(id)!==f)return;n.position.copy(f.o.position);n.rotation.copy(f.o.rotation);n.add(sp);f.o.removeFromParent();f.o=n;scene.add(n)}).catch(()=>{})}f.x=p.x;f.z=p.z;f.c=p.c;f.quand=performance.now()}
 
 const bk=document.createElement('button');bk.id='bkayak';bk.textContent='🛶 Kayak sur la rivière';bk.onclick=()=>{k.menu.fermer();accueil()};k.menu.ajouter(bk);
-return{maj,accueil,partir,voisin,sortir,axe,placer:(x,z,c)=>{if(etat){etat.x=x;etat.z=z;etat.cap=c;suivi.set(x-Math.sin(c)*4.7,2.15,z-Math.cos(c)*4.7)}},rap:rapA,choisirMoment,places:n=>{places=n},get moi(){return moi},portes:()=>bouees.map(b=>({i:b.i,l:b.l})),actif:()=>!!etat,stat:()=>memoire(),get scene(){return scene},get cam(){return cam},etat:()=>etat&&{...etat,fantomes:fantomes.size,i:distance(etat.x,etat.z).i,l:distance(etat.x,etat.z).l}};
+return{maj,accueil,partir,voisin,sortir,axe,ensemble,/* avant de dire « je suis prêt » : la rivière bâtie, les kayaks chargés */async preparer(){const q=k.charger?.(1);if(q)await q;if(!scene)batir();await charger()},coup(d,i){if(!E_||!d)return;if(d.q==='la')E_.la.add(i);else if(d.q==='go')go_();else if(d.q==='p'){if(Number.isFinite(d.i))E_.pos.set(i,d.i);voisin(E_.D.L[i].id,E_.D.L[i].nom,d)}else if(d.q==='fin'&&Number.isFinite(d.t)){E_.res.set(i,{t:Math.max(5,Math.min(3600,+d.t)),p:d.p|0,m:Math.max(0,Math.min(60,d.m|0))});E_.t1=E_.t1||.01;dire('🏁 '+E_.D.L[i].nom+' est arrivé',3000);if(etat?.fini){if(finis_())E_.clos=true;tableau_()}}},parti(i){if(!E_)return;E_.part.add(i);if(etat?.fini){if(finis_())E_.clos=true;tableau_()}},placer:(x,z,c)=>{if(etat){etat.x=x;etat.z=z;etat.cap=c;suivi.set(x-Math.sin(c)*4.7,2.15,z-Math.cos(c)*4.7)}},rap:rapA,choisirMoment,places:n=>{places=n},get moi(){return moi},portes:()=>bouees.map(b=>({i:b.i,l:b.l})),actif:()=>!!etat,stat:()=>memoire(),get scene(){return scene},get cam(){return cam},etat:()=>etat&&{...etat,fantomes:fantomes.size,i:distance(etat.x,etat.z).i,l:distance(etat.x,etat.z).l}};
 }

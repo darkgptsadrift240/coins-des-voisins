@@ -1,6 +1,6 @@
 /* Les vraies fiches : chaque char du jeu est calé sur le vrai genre de machine qui l’a inspiré. Noms inventés, chiffres réalistes (fiches de fabricants pis essais de l’époque).
    [chevaux, couple lb-pi, poids kg, part du poids en avant, 0 à 100 en s, pointe km/h, freinage 100 à 0 en m, tenue en g, régime de puissance] */
-import {BANQUE} from './banque.js?v=2612312248';
+import {BANQUE} from './banque.js?v=2701010004';
 export const REEL={
  glisse:[140,152,1224,.53,9.2,193,45,.81,5600],panda:[124,110,970,.53,8.5,197,46,.80,6600],rotor:[146,138,1240,.505,8.4,206,42,.86,6500],roadster:[116,100,990,.52,8.8,190,46,.86,6500],turbo:[256,253,1195,.39,5.5,250,41,.87,5500],
  auto:[375,480,1650,.57,6.3,212,57,.73,5000],coupe:[271,312,1360,.55,8.2,200,54,.73,6000],fastback:[300,430,1590,.56,6.6,196,54,.72,5400],

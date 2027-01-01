@@ -1,12 +1,12 @@
-import {barreMenu} from './cherche.js?v=2612312248';
+import {barreMenu} from './cherche.js?v=2701010004';
 /* le menu « Plus » : pour que la barre du haut reste courte sur un téléphone */
 export function menu(){
 const haut=document.getElementById('haut'),b=document.createElement('button'),p=document.createElement('div');b.id='bplus';b.textContent='☰ Plus';p.id='plus';
 p.style.cssText='position:fixed;right:8px;top:52px;display:none;flex-direction:column;gap:6px;z-index:9;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#0f1726f2;border:1px solid #ffffff26;border-radius:12px;padding:8px;max-width:88vw';
 haut.insertBefore(b,document.getElementById('compte'));document.body.append(p);const ch=barreMenu(p);
 const fermer=()=>{p.style.display='none';b.className=''};
-b.onclick=()=>{const o=p.style.display==='none';p.style.display=o?'flex':'none';b.className=o?'on':'';if(o){ranger();const t=haut.getBoundingClientRect().bottom+6;p.style.top=t+'px';p.style.maxHeight='calc(100dvh - '+Math.round(t+10)+'px)';setTimeout(()=>ch.ouvrir(),0)}};
-addEventListener('pointerdown',e=>{if(!p.contains(e.target)&&e.target!==b)fermer()});
+b.onclick=()=>{const o=p.style.display==='none';p.style.display=o?'flex':'none';b.className=o?'on':'';if(o){ranger();const B=document.body.classList.contains('bords'),t=B?8:haut.getBoundingClientRect().bottom+6;p.style.left=B?'44px':'auto';p.style.right=B?'auto':'8px';p.style.maxWidth=B?'calc(100vw - 52px)':'88vw';p.style.top=t+'px';p.style.maxHeight='calc(100dvh - '+Math.round(t+10)+'px)';setTimeout(()=>ch.ouvrir(),0)}};
+addEventListener('pointerdown',e=>{if(!p.contains(e.target)&&e.target!==b&&!(document.body.classList.contains('bords')&&e.target.closest?.('#haut')))fermer()});haut.addEventListener('click',e=>{if(e.target!==b)fermer()});
 /* trois paquets, toujours dans le même ordre : jouer, chez moi, les réglages */
 /* dans un paquet, ce qui va ensemble se range sous un seul bouton qui s'ouvre */
 const RANGS={pl_ciel:['🔭 Le ciel : étoiles, observatoire et télescope',['betoiles','bobs','bscope']],pl_rouler:['🏁 Rouler pis courser',['bcircuit','bsalon','blac','btrail','breun','broches','blivret']],pl_air:['🚁 Dans les airs',['bhelico','bavion','bdrone','bmanche']],pl_dehors:['⛳ Sports, party et bois',['bgolf','bskate','bkayak','brive','bchasse','bneige']],pl_promener:['🧭 Aller quelque part : GPS, village',['bplaces','broute','bmarue','bterrain']],pl_filmer:['📸 Photos, films et jasette',['bphoto','bfilme','bvoix']],pl_char:['🚗 Conduite et moteur',['bmanu','bcle','brelax','bfacile','bfragile','bbris','bgaz','bvolant']]};
