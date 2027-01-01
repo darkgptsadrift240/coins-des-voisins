@@ -1,8 +1,8 @@
 /* La piste cyclable de l’avenue Sainte-Brigitte, du bord de la montagne, pis les coupes de roc où le chemin a été dynamité.
    Trajet indiqué par Fred ; relief au laser du gouvernement du Québec (CC BY 4.0). */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2701010121';
-import {hauteur,REL} from './relief.js?v=2701010121';
+import {SAISON} from './terrain.js?v=2701010227';
+import {hauteur,REL} from './relief.js?v=2701010227';
 const creux=(x,z)=>{const R=REL;if(!R.creux)return 0;return(R.creux[Math.round((z-R.z0)/R.pas)*R.NX+Math.round((x-R.x0)/R.pas)]||0)/10};
 const DE=1.7,LA=2.9,ROC=5.3;/* du bord de l’asphalte : début de la piste, largeur, pied du roc */
 const h1=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)},br=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),q=(a,b)=>h1(a*1.7+b*57.3);return(q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v};

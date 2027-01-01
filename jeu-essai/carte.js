@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2701010121';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701010121';
-import {estChef} from './bourse.js?v=2701010121';
+import {carteDonnees} from './donnees.js?v=2701010227';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701010227';
+import {estChef} from './bourse.js?v=2701010227';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
