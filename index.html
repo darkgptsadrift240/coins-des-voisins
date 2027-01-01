@@ -7264,7 +7264,7 @@ const ADMIN_KEY_SALT = "9bbb02445b4b0e66633743b74fc1467c";
 <script>
 // ===== Les gros morceaux, chargés seulement quand on en a besoin : la radio et les jeux =====
 (function(){
- const M={radio:{f:"morceaux/radio.js?v=d800c73e"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=17e1d203"},admin:{f:"morceaux/admin.js?v=1a535218"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=75f00c93"},essais:{f:"morceaux/essais.js?v=778a96a3"},plan:{f:"morceaux/plan.js?v=5e7915a8"},reperes:{f:"morceaux/reperes.js?v=a99cdf4e"},cherche:{f:"morceaux/cherche.js?v=d24fa3af"}};
+ const M={radio:{f:"morceaux/radio.js?v=d800c73e"},jeux:{f:"morceaux/jeux.js?v=89530bca"},plus:{f:"morceaux/plus.js?v=47fba5af"},globe:{f:"morceaux/globe.js?v=17e1d203"},admin:{f:"morceaux/admin.js?v=1a535218"},tresor:{f:"morceaux/tresor.js?v=e9ddc4fe"},liste:{f:"morceaux/liste_essais.js?v=75f00c93"},essais:{f:"morceaux/essais.js?v=ac75ff4c"},plan:{f:"morceaux/plan.js?v=5e7915a8"},reperes:{f:"morceaux/reperes.js?v=a99cdf4e"},cherche:{f:"morceaux/cherche.js?v=d24fa3af"}};
  window.rmMorceau=function(n){const m=M[n];if(!m)return Promise.reject(new Error("morceau inconnu : "+n));if(m.p)return m.p;
   m.p=new Promise((ok,non)=>{const s=document.createElement("script");s.src=m.f;s.onload=()=>{m.pret=true;ok()};s.onerror=()=>{s.remove();m.p=null;non(new Error("pas chargé : "+n))};document.head.appendChild(s)});return m.p};
  window.rmMorceau.pret=n=>!!(M[n]&&M[n].pret);
@@ -9835,7 +9835,7 @@ void main(){
   if(!u||u.id==="u-fred"||u.role==="admin")return "";
   const id=esc(u.id),b=(cls,t,extra)=>'<button type="button" class="btn-soft !py-1 !px-2.5 !text-xs '+cls+'" data-user-id="'+id+'"'+(extra||"")+'>'+t+'</button>';
   let h="";
-  if(u.status==="approved"){h+=b("fp-reset-btn","🔑 Mot de passe");if(u.realm!=="amis"){h+=b("rs-open","🔒 Restreindre");try{if(window.rmRestrict&&window.rmRestrict.active(u.id))h+='<span class="md-tag">🔒 restreint</span>'}catch(e){}}h+=b("md-act","⏸️ Bloquer",' data-act="block"')+b("md-act","🚫 Bannir",' data-act="ban"')}
+  if(u.status==="approved"){h+=b("fp-reset-btn","🔑 Mot de passe");if(u.realm!=="amis"){const vip=!!(window.rmRestrict&&window.rmRestrict.vip(u.id));h+=(vip?'<span class="md-tag" style="background:rgba(250,204,21,.2);border-color:#facc15;color:#fde68a">⭐ VIP du jeu</span>':"")+b("md-act",vip?"⭐ Enlever le VIP":"⭐ VIP du jeu",' data-act="'+(vip?"vipoff":"vipon")+'" title="Tout le jeu, comme toi : le grand garage, l’hélico, l’avion, la chasse, la liste d’essais. Jamais ton Admin."');h+=b("rs-open","🔒 Restreindre");try{if(window.rmRestrict&&window.rmRestrict.active(u.id))h+='<span class="md-tag">🔒 restreint</span>'}catch(e){}}h+=b("md-act","⏸️ Bloquer",' data-act="block"')+b("md-act","🚫 Bannir",' data-act="ban"')}
   else if(u.status==="blocked"){h+='<span class="md-tag">⏸️ bloqué</span>'+b("md-act","▶️ Débloquer",' data-act="unblock"')+b("md-act","🚫 Bannir",' data-act="ban"')}
   else if(u.status==="banned"){h+='<span class="md-tag md-ban">🚫 banni</span>'}
   return h;
@@ -9853,6 +9853,7 @@ void main(){
   if(act==="block"){if(setStatus(uid,"blocked")){redraw();toast(nm+" est bloqué. Tu peux le débloquer quand tu veux.")}}
   else if(act==="unblock"){if(setStatus(uid,"approved")){redraw();toast(nm+" est débloqué.")}}
   else if(act==="ban"){if(setStatus(uid,"banned")){redraw();toast(nm+" est banni. Ses publications et messages sont effacés.")}}
+  else if(act==="vipon"||act==="vipoff"){if(window.rmRestrict.donnerVip(uid,act==="vipon")){redraw();toast(act==="vipon"?"⭐ "+nm+" a tout le jeu, sauf ton Admin. Ça s’allume quand le jeu s’ouvre.":nm+" redevient comme les autres voisins dans le jeu.")}}
  }
 
  // ---------- texte d'explication (dialogue + guide) ----------
@@ -10826,7 +10827,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
    const out={},now=Date.now();
    [m.rs,state.rs].forEach(o=>{if(o&&typeof o==="object")Object.keys(o).forEach(k=>{const e=o[k];if(!e||!(+e.t>0))return;const c=out[k];if(!c||+e.t>+c.t)out[k]=e})});
    const live=new Set((m.users||[]).filter(u=>u&&u.status!=="banned"&&u.status!=="left").map(u=>u.id));
-   Object.keys(out).forEach(k=>{const e=out[k];if(!live.has(k)||(e.off&&now-e.t>14*864e5)||(e.u&&e.u<now-30*864e5))delete out[k]});
+   Object.keys(out).forEach(k=>{const e=out[k];if(!live.has(k)||(!e.vip&&((e.off&&now-e.t>14*864e5)||(e.u&&e.u<now-30*864e5))))delete out[k]});
    if(Object.keys(out).length||m.rs)m.rs=out;
   }catch(e){}
   return m;
@@ -10983,7 +10984,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   if(w.length<10){err("Écris la raison (au moins 10 lettres) : la personne la verra.");try{$("rs-why").focus()}catch(e){}return}
   const days=+$("rs-dur").value||0,now=Date.now(),u=days?now+days*864e5:0;
   state.rs=state.rs&&typeof state.rs==="object"?state.rs:{};
-  state.rs[eu]={s:s,w:w,t:now,u:u};
+  state.rs[eu]=Object.assign({s:s,w:w,t:now,u:u},vip(eu)?{vip:1}:{});
   const list=SEC.filter(x=>s[x[0]]).map(x=>"• "+x[1]+" : "+(s[x[0]]>=2?"fermé":"lecture seule")).join("\n");
   tell(eu,"🔒 Certains de tes accès ont changé","Bonjour "+uname(eu)+",\n\nL’administrateur a limité certains de tes accès au Coin :\n"+list+"\n\nRaison : « "+w+" »\n"+(u?"Jusqu’au "+fd(u)+".":"Jusqu’à ce que l’administrateur les rouvre.")+"\n\nLa radio, le guide et « Soutenir » restent ouverts. Tu retrouves le détail dans ton profil, sous « Mes accès ». Pour en parler, réponds simplement à ce message.");
   const nm=uname(eu);close();save();redraw();
@@ -10993,7 +10994,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   if(!isAdm()||!eu)return;
   const uid=eu,now=Date.now();
   state.rs=state.rs&&typeof state.rs==="object"?state.rs:{};
-  state.rs[uid]={off:1,t:now};
+  state.rs[uid]=Object.assign({off:1,t:now},vip(uid)?{vip:1}:{});
   tell(uid,"🔓 Tes accès sont rétablis","Bonjour "+uname(uid)+",\n\nTes accès au Coin sont de nouveau tous ouverts. Merci !");
   const nm=uname(uid);close();save();redraw();toast("Les accès de "+nm+" sont rétablis.");
  }
@@ -11001,6 +11002,16 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
   const b=ev.target&&ev.target.closest&&ev.target.closest(".rs-open");
   if(b){ev.preventDefault();open(b.getAttribute("data-user-id"))}
  },true);
+ // « VIP du jeu » : tout le jeu pour quelqu'un de la maison. Le jeu lit cette marque ; elle donne rien dans l'Admin ni dans la base.
+ function vip(uid){const R=state.rs&&state.rs[uid];return !!(R&&+R.vip===1)}
+ function donnerVip(uid,oui){
+  if(!isAdm())return false;
+  const u=(state.users||[]).find(x=>x&&x.id===uid);if(!u||u.status!=="approved"||u.id==="u-fred"||u.role==="admin"||isF(u))return false;
+  state.rs=state.rs&&typeof state.rs==="object"?state.rs:{};
+  const R=Object.assign({},state.rs[uid]||{off:1},{t:Math.max(Date.now(),(+(state.rs[uid]||{}).t||0)+1)});
+  if(oui)R.vip=1;else delete R.vip;
+  state.rs[uid]=R;save();return true;
+ }
  // bientôt levée (pour l'onglet d'alerte)
  function soon(){
   const out=[],lim=Date.now()+2*864e5;
@@ -11017,7 +11028,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
  // pour la boîte de messages : le voisin restreint peut seulement écrire à l'administrateur
  const msgRestricted=()=>{const m=nb(),R=m?active(m.id):null;return !!R&&lv(R,"msg")>0};
  const msgLocked=toId=>{if(!msgRestricted())return false;const a=adm();return !a||toId!==a.id};
- window.rmRestrict={active,open,soon,apply,lv,SEC,msgRestricted,msgLocked};
+ window.rmRestrict={active,open,soon,apply,lv,SEC,msgRestricted,msgLocked,vip,donnerVip};
 })();
 
 </script>
