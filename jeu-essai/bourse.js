@@ -17,6 +17,8 @@ export const niveau=(cle,k)=>etat.p[cle]?.[k]||0;
 export const pieces=cle=>etat.p[cle]||{};
 export const prix=(cle,k)=>{const p=PIECES[k].prix[niveau(cle,k)]??null;return p!==null&&estPatron()?0:p};
 export function gagner(n){n=Math.floor(n);if(!(n>0))return 0;etat=lire();etat.a+=n;garder(etat);suivre();return n}
+/* des chars qu’on a ôtés du jeu : les points mis dessus te reviennent, une seule fois. Rend combien */const PARTIS=['concept70','berlinette','coupe50','coupe07'];
+export function rembourser(){const e=lire();let n=0;for(const c of PARTIS){for(const k in e.p[c]||{})for(let i=0;i<e.p[c][k];i++)n+=PIECES[k].prix[i]||0;delete e.p[c];for(const q in e.k)if(q.startsWith(c+'.')){n+=400;delete e.k[q]}}if(!n)return 0;garder(e);return gagner(n)}
 export function acheter(cle,k){etat=lire();const p=prix(cle,k);if(p===null||etat.a<p)return false;etat.a-=p;(etat.p[cle]||(etat.p[cle]={}))[k]=niveau(cle,k)+1;garder(etat);suivre();crier(cle);return true}
 /* les pièces du kit : achetées une fois, gardées */
 export const aPiece=(cle,k,n)=>estPatron()||!!etat.k[cle+'.'+k+'.'+n];

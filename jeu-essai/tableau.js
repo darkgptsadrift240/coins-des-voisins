@@ -1,5 +1,6 @@
 /* Le tableau de bord : deux vrais cadrans (les tours pis la vitesse), l’aiguille à gaz, la température, les témoins (check engine, frein à bras, lumières),
    le rapport, les pédales, pis les quatre pneus en course. Dessiné maison. Les fonds sont peints une seule fois : à chaque image, juste les aiguilles. */
+import {RYTHME} from './cadrans.js?v=2701011724';
 const PI=Math.PI,L=940,H=400,CY=196,C1=196,C2=694,CM=445,R=188,A0=PI*.75,A1=PI*2.25,TX='system-ui,sans-serif';
 /* les p’tites jauges dans le bas des cadrans */
 const JY=CY+126,JR=50,J0=PI*1.16,J1=PI*1.84;
@@ -42,4 +43,4 @@ function dessin(d){const cl=performance.now()%440<220;x.clearRect(0,0,L,H);if(d.
  /* les pédales */for(const[i,v,co]of[[0,d.frein,'#ff5140'],[1,d.gaz,'#56dc82']]){const X=896+i*21;x.fillStyle='rgba(8,11,18,.70)';x.beginPath();x.roundRect(X,228,15,130,5);x.fill();x.fillStyle=co;if(v>.02){x.beginPath();x.roundRect(X,358-130*v,15,130*v,5);x.fill()}}}
 return{canvas:c,etat:()=>({ai,vi,gz,te,ech}),maj(dt,d){if(!d){if(!c.hidden)c.hidden=true;return}if(c.hidden){c.hidden=false;ai=vi=gz=0;ech=0;te=.05}const a=Math.min(1,dt*13),v=d.mort?0:Math.max(.1,d.tours),e=d.essence;d.sansGaz=e===undefined||e===null;
  ai+=(v+(v>.96?Math.random()*.02:0)-ai)*a;vi+=(d.kmh-vi)*Math.min(1,dt*11);gz+=((d.sansGaz?1:e)-gz)*Math.min(1,dt*2.4);te+=((d.mort?1:d.eau!==undefined?Math.max(.02,Math.min(1,Math.max((d.eau<=96?(d.eau-40)*.0088:.4928+(d.eau-96)*.0165),(d.chaud||0)>.45?.40+.58*d.chaud:0))):.40+.58*Math.min(1,d.chaud||0))-te)*Math.min(1,dt*1.8);/* longtemps plus lent : on revient au cadran de tous les jours */bas=d.kmh<170?bas+dt:0;if(ech&&bas>12)ech=0;
- if((attente-=dt)<=0){attente=.03;dessin(d)}}}}
+ if((attente-=dt)<=0){attente=RYTHME.t;dessin(d)}}}}

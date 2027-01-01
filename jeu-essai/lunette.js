@@ -1,7 +1,7 @@
 /* « C’est quoi ton télescope ? » : choisir un vrai modèle ou rentrer ses chiffres, voir ce que ça donne dans l’oculaire, comparer deux modèles, pis comment pointer celui-là. */
-import {GROUPES,MODELES,VU,prixDe,maxG,mien,choisir,choixBrut,oculaires,fort,faible,limite,finesse} from './modeles.js?v=2701010908';
-import {dessinPlan} from './dessinplan.js?v=2701010908';
-import {lunesJup} from './astro.js?v=2701010908';
+import {GROUPES,MODELES,VU,prixDe,maxG,mien,choisir,choixBrut,oculaires,fort,faible,limite,finesse} from './modeles.js?v=2701011724';
+import {dessinPlan} from './dessinplan.js?v=2701011724';
+import {lunesJup} from './astro.js?v=2701011724';
 const R=Math.PI/180,PLAN=['jup','sat','mar','ven','ura','nep','mer'];
 const MIN={M45:20,M44:20,M42:50,M31:50,M35:50,M8:50,M22:60,M37:60,M13:70,M27:70,M3:70,M5:70,M57:80,M81:80,M82:80,M1:100,M104:100,M51:130};
 export function lunette({A,el,nf,racine,cible,temps,change}){
@@ -26,7 +26,7 @@ export function lunette({A,el,nf,racine,cible,temps,change}){
   pousse:['Mets ton téléphone dans son support et pars l’application du fabricant.','Elle te montre avec des flèches où pousser. Le guide ici sert à choisir quoi regarder, et à vérifier.','Commence toujours avec l’oculaire le plus faible.'],
   auto:['Mets le télescope de niveau, puis fais son alignement : il te demande de centrer deux ou trois étoiles. La liste « Étoiles pour aligner » est plus bas.','Choisis la planète dans son menu. Si elle est pas là, rentre l’AD et la Déc du guide.','S’il tombe à côté, refais l’alignement : c’est presque toujours ça.'],
   photo:['Dépose-le de niveau et ouvre l’application du fabricant.','Choisis le nom dans la liste, il se rend tout seul.','Laisse-le ramasser la lumière quelques minutes : l’image s’améliore à mesure.']};
- function dessiner(){racine.textContent='';const m=mien(),s=choixBrut(),q=cible(),t=temps();el('h2',racine,{textContent:'🔭 C’est quoi ton télescope?'});el('button',racine,{textContent:'🖥️ Magasiner : modèles, prix, sites',style:'margin:0 0 10px',onclick:()=>import('./catalogue.js?v=2701010908').then(m=>m.ouvrirCatalogue({monde:false,change:()=>change(),essayer:id=>{choisir({id});change();racine.scrollIntoView({behavior:'smooth',block:'start'})}})).catch(()=>{})});
+ function dessiner(){racine.textContent='';const m=mien(),s=choixBrut(),q=cible(),t=temps();el('h2',racine,{textContent:'🔭 C’est quoi ton télescope?'});el('button',racine,{textContent:'🖥️ Magasiner : modèles, prix, sites',style:'margin:0 0 10px',onclick:()=>import('./catalogue.js?v=2701011724').then(m=>m.ouvrirCatalogue({monde:false,change:()=>change(),essayer:id=>{choisir({id});change();racine.scrollIntoView({behavior:'smooth',block:'start'})}})).catch(()=>{})});
   const r=el('div',racine,{className:'r'}),S=(v,vide,f,lab)=>{const e=el('select',r,{'aria-label':lab,style:'max-width:100%;flex:1 1 240px'});el('option',e,{value:'',textContent:vide});if(f!==2)el('option',e,{value:'moi',textContent:'✏️ Le mien : je rentre ses chiffres'});for(const[g,L]of GROUPES){const o=el('optgroup',e,{label:g});for(const a of L)el('option',o,{value:a.id,textContent:a.n+(a.prix?' · vu à '+prixDe(a):'')})}e.value=v||'';return e};
   const a=S(s.id,'J’en ai pas encore : je magasine',1,'Mon télescope');a.onchange=()=>{choisir(a.value?{id:a.value,...(a.value==='moi'?{D:s.D||70,F:s.F||700,p:'main'}:{})}:null);change()};
   if(!m&&s.id!=='moi'){el('p',racine,{style:'margin:10px 0 0',textContent:'Choisis-en un pour voir ce que ça donnerait pour vrai, à soir, avec. Les deux chiffres, comme 70/700, sont écrits sur le tube : la largeur de la lentille, pis la longueur.'});return}

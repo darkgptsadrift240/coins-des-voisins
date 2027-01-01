@@ -1,24 +1,24 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2701010908';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701010908';
-import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701010908';
-import {surToit} from './toit.js?v=2701010908';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2701010908';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701010908';
+import {plierRue} from './morceaux.js?v=2701011724';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701011724';
+import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701011724';
+import {surToit} from './toit.js?v=2701011724';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2701011724';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701011724';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701010908';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701011724';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701010908';
-import {chaleur} from './chaleur.js?v=2701010908';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701010908';
-import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701010908';
-import {BANQUE,estBanque} from './banque.js?v=2701010908';
-import {SAISON as SA_} from './terrain.js?v=2701010908';
-import {reel as reel_} from './specs.js?v=2701010908';
-import {machine3Peut} from './machine3.js?v=2701010908';
-import {aPiece,pieces as piecesDe} from './bourse.js?v=2701010908';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2701010908';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701011724';
+import {chaleur} from './chaleur.js?v=2701011724';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701011724';
+import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701011724';
+import {BANQUE,estBanque} from './banque.js?v=2701011724';
+import {SAISON as SA_} from './terrain.js?v=2701011724';
+import {reel as reel_} from './specs.js?v=2701011724';
+import {machine3Peut} from './machine3.js?v=2701011724';
+import {aPiece,pieces as piecesDe} from './bourse.js?v=2701011724';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2701011724';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -135,7 +135,7 @@ function construire(p,cle,caisse,long){const reserve=new THREE.Mesh(new THREE.Bo
   const I=mesurer(w,cibles,long,s.y*e,s.x*e,cle),acc=new THREE.Group();p.add(w,acc);p.remove(reserve);
   if(cle==='gratte'||cle==='remorqueuse'){const serie=new THREE.Group();p.add(serie);ajouts(serie,cle,long,s.y*e,s.x*e)}
   /* la caisse pis les vitres passent en vraies mesures, dans un groupe à part : on peut découper les portes */const cab=new THREE.Group();p.add(cab);{const inv=new THREE.Matrix4();w.updateMatrixWorld(true);p.updateWorldMatrix(true,false);inv.copy(p.matrixWorld).invert();for(const o of[...corps,...vitres]){o.updateWorldMatrix(true,false);const g=o.geometry.clone();for(const n in g.attributes){const a=g.attributes[n];if(a.isInterleavedBufferAttribute||a.normalized||!(a.array instanceof Float32Array)){const f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let c=0;c<a.itemSize;c++)f[i*a.itemSize+c]=a.getComponent(i,c);g.setAttribute(n,new THREE.BufferAttribute(f,a.itemSize))}}g.applyMatrix4(inv.clone().multiply(o.matrixWorld));o.geometry=g;o.removeFromParent();o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);cab.add(o)}}
-  let ou=null;try{ou=ouvrants(p,cab,[corps[0]],vitres[0],OUVRE[caisse],{couleur:()=>(p.userData.fixe||reglages[cle]||{}).in??0,teinte:()=>(p.userData.fixe||reglages[cle]||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}
+  let ou=null;try{ou=ouvrants(p,cab,[corps[0]],vitres[0],OUVRE[caisse],{cle,couleur:()=>(p.userData.fixe||reglages[cle]||{}).in??0,teinte:()=>(p.userData.fixe||reglages[cle]||{}).v||0})}catch(e){console.warn('ouvrants',cle,e)}
   pret={corps,vitres,roues,haut,acc,I,e,cab,ou};habiller()}).catch(e=>console.warn('autos',e))}
 
 export function declarer({A,defs,cats}){
@@ -202,10 +202,10 @@ export function conduite(k){
  /* la roue d’en avant qui lève, pis les deux roues quand ça tourne sec : le poids passe par-dessus l’essieu */
  const leve={x:0,vx:0,z:0,vz:0,dit:0};
  function lever_(dt,selle,t,dir,G,cl){const c=auto.userData.cle,tr=/^vtt3/.test(c),sp=/sport|course/.test(c);if(!selle||traction(c)!=='ar'&&!tr){leve.x=leve.vx=leve.z=leve.vz=0;return}dt=Math.min(dt,.04);
-  const a=(t.a?Math.max(0,axs)*1.72*G:0)+(elan_>0&&t.a?3.2*G:0)-(t.r||t.frein?9:0),seuil=(tr?sp?6.2:3.9:7.6)*(1-leve.x/1.5)+/* le chauffeur se penche en avant pour la ramener */leve.x*4.6+(Math.abs(dir)<.2?0:1.6);
+  const a=(t.a?Math.max(0,axs)*1.72*G:0)+(elan_>0&&t.a?3.2*G:0)-(t.r||t.frein?9:0),seuil=(tr?sp?6.2:3.9:7.6)*(1-leve.x/1.5)+/* le chauffeur se penche en avant pour la ramener */leve.x*4.6+(Math.abs(dir)<.2?0:/* un 3 roues : y a juste une roue pour virer. Dès que tu tournes, le chauffeur se penche en avant pour la remettre à terre */tr?5.2:1.6);
   leve.vx+=((a-seuil)*(tr?1.0:.8)-leve.vx*2.6)*dt;leve.x+=leve.vx*dt;if(leve.x<0){leve.x=0;leve.vx=Math.max(0,leve.vx)}
   if(leve.x>.92){/* assis sur le cul : la barre d’en arrière gratte à terre */leve.x=.92;leve.vx=-.5;v*=1-1.2*dt;if(leve.dit<=0){leve.dit=9;k.dire('🤘 Sur le cul ! Lâche un peu le gaz',1800)}}leve.dit=Math.max(0,leve.dit-dt);
-  /* sur deux roues : un 3 roues verse plus vite qu’un 4 roues */const f=rot*v*1.72,s=Math.sign(f)||1,sz=tr?4.0:6.6,av=leve.z*s;leve.vz+=((Math.max(0,Math.abs(f)-sz)*s*1.1)-(Math.abs(f)>sz?0:leve.z*13)-leve.vz*3.4)*dt;leve.z+=leve.vz*dt;const mz=tr?.46:.34;if(Math.abs(leve.z)>mz){leve.z=Math.sign(leve.z)*mz;leve.vz=0;v*=1-.5*dt}void av}
+  /* sur deux roues, quand ça vire ben sec. Le chauffeur du 3 roues se sort le cul du banc : il reste à terre aussi longtemps qu’un 4 roues */const f=rot*v*1.72,s=Math.sign(f)||1,sz=tr?7.2:6.6,av=leve.z*s;leve.vz+=((Math.max(0,Math.abs(f)-sz)*s*1.1)-(Math.abs(f)>sz?0:leve.z*13)-leve.vz*3.4)*dt;leve.z+=leve.vz*dt;const mz=tr?.20:.34;if(Math.abs(leve.z)>mz){leve.z=Math.sign(leve.z)*mz;leve.vz=0;v*=1-.5*dt}void av}
  const cabrer=I=>{if(leve.x>.001){I.rotation.x-=leve.x;I.position.y+=Math.sin(leve.x)*dim[1]*.52}if(Math.abs(leve.z)>.001){I.rotation.z+=leve.z;I.position.y+=Math.abs(Math.sin(leve.z))*dim[0]*.62}};
  /* lâcher la clutch d’un coup. Traction : ça patine pis ça boucane en avant. Propulsion : le derrière part. 4 roues motrices : pas de show, juste un bon coup qui pousse */
  let clT=0,clR=0;function clutcher(f,dir){const ax=traction(auto.userData.cle),V=Math.abs(v),s0=v<-.1?-1:1;k.tout?.(auto.position.x)?.coup?.(f);

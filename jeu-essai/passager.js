@@ -1,6 +1,6 @@
 /* Embarquer avec un ami : tu vas à côté de son char, tu pèses sur « Embarquer avec … », il dit oui, pis tu te promènes avec lui. Deux places, c’est deux ; quatre places, c’est quatre.
    C’est le chauffeur qui débarre. Quelqu’un qu’il a bloqué trouve la porte barrée, sans savoir pourquoi. Le passager touche jamais au volant : le char reste à son chauffeur. */
-const DEUX=/^(roadster|rotor|turbo|centrale91|berlinette|z23|fusee90|rotative93|concept70|inox81|italien66|proto|coin74|sport95|hot33|coupe33|hotpick|ptitpick78|pickderby|pickbas|derby79|coupe50|gratte|remorqueuse|cote.*)$/;
+const DEUX=/^(roadster|rotor|turbo|centrale91|z23|fusee90|rotative93|inox81|italien66|proto|coin74|sport95|hot33|coupe33|hotpick|ptitpick78|pickderby|pickbas|derby79|gratte|remorqueuse|cote.*)$/;
 export const places=c=>/^(quad|vtt|moto|trois)/.test(c||'')?2:DEUX.test(c||'')?2:/^(camion|neuf)$/.test(c||'')?3:4;
 const CLE='chezmoi_passagers',V0={x:0,z:0,c:0};
 export function passager(k){/* k : envoyer(t,à,o), amis() → [{id,nom,x,z,c,y,cle,obj,w}], ami(id), moi() → {x,z}, libre(), mien() → {cle,vit}|null, siege(cle), nom(cle), dire, clac, toc, lacher(), vue(oui), placer(x,z), bloque(id) */

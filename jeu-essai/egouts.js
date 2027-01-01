@@ -1,8 +1,8 @@
 /* Les bouches pis les grilles d’égout : une seule petite image, des carreaux collés sur l’asphalte. L’hiver, la bouche est tiède : la neige fond autour.
    Couvercle : modèle scanné de Poly Haven (CC0), vu d’en haut. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2701010908';
-let M=null;function mat(){if(M)return M;const t=new THREE.TextureLoader().load('m/sol/egout.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;M=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.62,metalness:.25,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});M.name='egout';return M}
+import {SAISON} from './terrain.js?v=2701011724';
+let M=null;function mat(){if(M)return M;const t=new THREE.TextureLoader().load('m/sol/egout.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;M=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.62,metalness:.25,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});M.name='egout';/* l’hiver, vue de loin, la bouche faisait une grosse tache noire dans la neige */if(!SAISON.value){M.color.setScalar(2.1);M.opacity=.8}return M}
 export function egouts({proche,maisons,mouille}){const h=n=>{const s=Math.sin(n*91.7)*43758.5;return s-Math.floor(s)};
  return{/* en pavant une rue : une bouche au milieu d’une voie aux 55 m, une paire de grilles aux 70 m, juste là où y a du monde */semer(v,coin){if(v.g==='service'||v.p.length<6)return;const p=v.p,n=p.length;let d=h(v.id)*40,g=12+h(v.id+9)*40;for(let i=1;i<n-1;i++){const a=p[i-1],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l,pas=Math.hypot(p[i][0]-a[0],p[i][1]-a[1]);d+=pas;g+=pas;const c=()=>coin(p[i][0],p[i][1]),ok=()=>maisons.pres(p[i][0],p[i][1],46).length>2&&!mouille(p[i][0],p[i][1]),met=(e,ty,w,L)=>{const q=c();(q.egouts||(q.egouts=[])).push([p[i][0]-dz*e,p[i][1]+dx*e,Math.atan2(dx,dz),ty,w,L])};
    if(d>55){if(!ok()){d=30;continue}d=h(i+v.id*3)*14;const e=(h(i*7+v.id)<.5?-1:1)*v.hw*(.36+h(i)*.18);if(!SAISON.value)met(e,2,2.1,2.1);met(e,0,.70,.70)}

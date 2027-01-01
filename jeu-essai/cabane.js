@@ -2,9 +2,9 @@
    Les vrais chiffres : à peu près 40 litres d’eau pour 1 litre de sirop ; le sirop est prêt à 104 °C (4 degrés de plus que l’eau qui bout), 66 % de sucre. Plus haut, c’est de la tire.
    L’endroit est choisi tout seul sur du plat, loin des maisons (© les contributeurs d’OpenStreetMap). La bâtisse est dessinée ici. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2701010908';
-import {chargerArbres} from './arbres.js?v=2701010908';
-import {bornerCam} from './cameradedans.js?v=2701010908';
+import {SAISON} from './terrain.js?v=2701011724';
+import {chargerArbres} from './arbres.js?v=2701011724';
+import {bornerCam} from './cameradedans.js?v=2701011724';
 const PI=Math.PI,W=6.6,L=8.6,H=2.55,CLE='chezmoi_sucre',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,nb=(v,d=1)=>v.toFixed(d).replace('.',',');
 /* où sont les érables entaillés, autour de la cabane (u : de côté, v : en avant) */
 export const ERABLES=[[-7.4,5.6],[-10.6,1.2],[-8.2,-3.8],[-11.8,-7.4],[-5.2,-8.8],[.6,-10.2],[6.0,-8.4],[10.4,-5.2],[8.4,-.6],[11.6,3.4],[7.6,6.6],[4.4,11.2]];

@@ -1,12 +1,12 @@
 /* Les cadrans de chaque char, comme dans le vrai : cinq ronds pour la Turbo 75, le muscle des années 60, les japonaises des années 80, le rotatif avec les tours dans le milieu,
    l’écran des chars d’aujourd’hui, le panneau de trail avec l’inclinomètre, pis l’écran de course. Tout est dessiné maison : pas de marque, pas de logo.
    Les fonds sont peints une fois ; à chaque image, juste les aiguilles pis les chiffres. */
-import {BANQUE,estBanque} from './banque.js?v=2701010908';
-import {reel} from './specs.js?v=2701010908';
+import {BANQUE,estBanque} from './banque.js?v=2701011724';
+import {reel} from './specs.js?v=2701011724';
 const PI=Math.PI,L=1024,H=436,TX='system-ui,"Segoe UI",sans-serif',TC='"Arial Narrow","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif',borne=(v,a=0,b=1)=>v<a?a:v>b?b:v,vir=n=>String(n).replace('.',',');
 const A0=PI*.75,A1=PI*2.25,P=(cx,cy,a,r)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
 /* le style de chaque char */
-export const STYLE=c=>({turbo:'cinq',coupe:'muscle60',fastback:'muscle60',auto:'muscle',glisse:'jap80',panda:'jap84',rotor:'rotatif',roadster:'jap84',camion:'camion',gratte:'camion',remorqueuse:'camion',toutterrain:'camion'}[c]||(estBanque(c)?BANQUE[c].c:0)||(/^trail_/.test(c)?'trail':/^(moto|quad|vtt|cote_)/.test(c)?'pod':'familier'));
+export const STYLE=c=>({turbo:'cinq',coupe:'muscle60',fastback:'muscle60',auto:'muscle',glisse:'jap80',panda:'jap84',rotor:'rotatif',roadster:'jap84',camion:'camion',gratte:'camion',remorqueuse:'camion',toutterrain:'camion',/* les vieux chars ont une vieille planche, pas un écran */taxi:'muscle60',berline:'jap80',familiale:'muscle',fourgonnette:'camion',hayon:'jap84'}[c]||(estBanque(c)?BANQUE[c].c:0)||(/^trail_/.test(c)?'trail':/^(moto|quad|vtt|cote_)/.test(c)?'pod':'familier'));
 /* ---------- un rond ---------- */
 /* o : {min,max,pas,petit,a0,a1,rouge,chiffre(v),titre,face,co,ro,cercle,police,taille,gras,dedans} */
 function rond(g,cx,cy,r,o){const a0=o.a0??A0,a1=o.a1??A1,an=v=>a0+(a1-a0)*(v-(o.min||0))/(o.max-(o.min||0)),co=o.co||'#f3f5f7',ro=o.ro||'#ff4a38';
@@ -91,9 +91,10 @@ function rapport(x,cx,cy,p,d,co){texte(x,d.rapport_,cx,cy,p,co,'center',800,TC)}
 function temoins(x,d,cx,cy,s){if(!s)return;const n=performance.now()%520<260,L_=[['huile',d.pho<16&&d.kt>.2||d.huile>138,'#ff3b28'],['moteur',d.mort||d.chaud>.45&&n||d.eau>116,'#ffa020'],['pile',d.volt<11.6,'#ff3b28'],['feux',d.feux,'#4aa3ff'],['P',d.main,'#ff3b28']],w=54*s*1.15;L_.forEach(([i,on,co],k)=>{const X=cx+(k-2)*w*1.0,c=on?co:'rgba(255,255,255,.10)';if(on){x.shadowColor=co;x.shadowBlur=12}if(i==='P'){x.strokeStyle=c;x.lineWidth=3*s;x.beginPath();x.arc(X,cy,13*s,0,7);x.stroke();texte(x,'P',X,cy+1,19*s,c,'center',800)}else icone[i](x,X,cy,s*(i==='moteur'?.72:1),c,true);x.shadowBlur=0})}
 
 /* ---------- le moteur du tableau ---------- */
+/* combien de temps entre deux dessins des cadrans : un p’tit ordi les redessine onze fois par seconde, pas trente-cinq */export const RYTHME={t:.028};
 export function cadrans(){const c=document.createElement('canvas');c.width=L;c.height=H;const x=c.getContext('2d'),fonds=new Map();let cle='',st='',S=null,B=null,F=null,D=null,t_=0;const doux={};
  function pour(cl,course){const n=course?'course':STYLE(cl);if(cl===cle&&n===st)return;cle=cl;st=n;const r=reel(cl),rg=(r[8]||6000)/1000,vm=r[5]||180;S={rouge:rg,max:Math.max(6,Math.ceil(rg+.6)),vmax:Math.ceil(Math.max(120,vm*1.12)/20)*20};if(S.vmax>240)S.vmax=Math.ceil(S.vmax/40)*40;const k=n+S.max+'|'+rg+'|'+S.vmax;if(!fonds.has(k)){const f=document.createElement('canvas');f.width=L;f.height=H;const g=f.getContext('2d'),q=(ST[n]||ST.familier).fond(g,S);fonds.set(k,[f,q])}[B,F]=fonds.get(k);for(const q in doux)delete doux[q]}
  const lisse=(k,v,r,dt)=>doux[k]=doux[k]===undefined?v:doux[k]+(v-doux[k])*(1-Math.exp(-dt*r));
  return{canvas:c,get style(){return st},get echelle(){return S},pour,
   /* d : ce que le char donne. tours : 1 = la ligne rouge */
-  maj(dt,d){if(!S)return false;D=d;const kt=lisse('kt',d.mort?0:Math.max(.06,d.tours)*S.rouge/.92,16,dt),kmh=lisse('v',d.kmh,14,dt),eau=lisse('eau',d.eau??88,2,dt),hu=lisse('hu',d.huile??92,2,dt),ph=lisse('ph',d.mort?0:(d.pho??(16+Math.min(1,d.tours)*52)),5,dt),vo=lisse('vo',d.volt??(d.mort?12.1:13.4+Math.min(.7,d.tours*1.4)),4,dt),ga=lisse('ga',d.essence??.8,2,dt),bo=d.boost===null||d.boost===undefined?null:lisse('bo',d.boost,9,dt);if((t_-=dt)>0)return false;t_=.028;x.clearRect(0,0,L,H);x.drawImage(B,0,0);(ST[st]||ST.familier).aiguilles(x,{ext:-8,heure:12,odo:0,roulis:0,tangage:0,...d,kt:Math.min(kt,S.max*1.01),kmh_:Math.min(kmh,S.vmax*1.01),eau,huile:hu,pho:ph,volt:vo,gaz_:borne(ga),boost:bo,rapport_:d.mort?'✕':String(d.rapport||'R')},F,S);return true}}}
+  maj(dt,d){if(!S)return false;D=d;const kt=lisse('kt',d.mort?0:Math.max(.06,d.tours)*S.rouge/.92,16,dt),kmh=lisse('v',d.kmh,14,dt),eau=lisse('eau',d.eau??88,2,dt),hu=lisse('hu',d.huile??92,2,dt),ph=lisse('ph',d.mort?0:(d.pho??(16+Math.min(1,d.tours)*52)),5,dt),vo=lisse('vo',d.volt??(d.mort?12.1:13.4+Math.min(.7,d.tours*1.4)),4,dt),ga=lisse('ga',d.essence??.8,2,dt),bo=d.boost===null||d.boost===undefined?null:lisse('bo',d.boost,9,dt);if((t_-=dt)>0)return false;t_=RYTHME.t;x.clearRect(0,0,L,H);x.drawImage(B,0,0);(ST[st]||ST.familier).aiguilles(x,{ext:-8,heure:12,odo:0,roulis:0,tangage:0,...d,kt:Math.min(kt,S.max*1.01),kmh_:Math.min(kmh,S.vmax*1.01),eau,huile:hu,pho:ph,volt:vo,gaz_:borne(ga),boost:bo,rapport_:d.mort?'✕':String(d.rapport||'R')},F,S);return true}}}
