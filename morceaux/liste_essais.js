@@ -58,7 +58,10 @@ window.rmListeEssais=[
 ["mai10","Les quatre saisons","Passe par hiver, printemps, été, automne.","Chaque saison est belle, pas de neige qui traîne en été.","bsaison"],
 ["mai11","Jour, soir, nuit","Change l’heure du jour.","La nuit, tu vois encore où tu vas.","bheure"],
 ["mai12","Toutes les météos","Essaie chaque météo : pluie, tempête, brume, beau.","T’entends la pluie, pis elle tombe pas en dedans.","bmeteo"],
-["mai13","Sauvegarde","Fais une sauvegarde, change quelque chose, remets la sauvegarde.","Tout revient comme avant.","bsauve"]]},
+["mai13","Sauvegarde","Fais une sauvegarde, change quelque chose, remets la sauvegarde.","Tout revient comme avant.","bsauve"],
+["mai14","Ajouter une porte ou une fenêtre","En dedans, « Aménager », ajoute une porte pis glisse-la dans un mur.","Ça perce le mur pour vrai. Dehors, rien a changé, pis tes meubles ont pas bougé."],
+["mai15","De quel bord la porte ouvre","Touche une porte en dedans : « Ouvre de l’autre bord », pis « Ouvre vers ».","Juste cette porte-là change, pis c’est encore de même après un F5."],
+["mai16","Marcher dans toutes les pièces","Passe dans chaque porte, des deux bords.","Tu restes jamais pris."]]},
 {i:"vil",e:"🧭",t:"Le village pis les commerces",m:90,L:[
 ["vil1","Aller au village","Prends la route, à pied ou en char.","Le village charge sans geler plus que quelques secondes.","broute"],
 ["vil2","Le GPS","Ouvre le GPS, choisis une place, suis le trait.","Il t’amène vraiment à la porte.","bplaces"],
@@ -75,7 +78,8 @@ window.rmListeEssais=[
 ["vil13","L’encan, les granges, les vieux chars","Trouve une grange, ouvre-la. Mise à l’encan.","Le trésor se ramasse juste une fois."],
 ["vil14","Les autres chars","Conduis cinq minutes dans la circulation.","Ils s’arrêtent aux stops, pis ils te rentrent pas dedans."],
 ["vil15","Défi du jour","Fais le défi au complet.","Les points arrivent.","bdefi"],
-["vil16","Cinq rues au hasard","Fais cinq rues d’un bout à l’autre.","Pas de poteau dans la rue, pas de maison dans le chemin."]]},
+["vil16","Cinq rues au hasard","Fais cinq rues d’un bout à l’autre.","Pas de poteau dans la rue, pas de maison dans le chemin."],
+["vil17","Le chemin le plus rapide","Avec le GPS, va de l’hôtel de ville à la cour à scrap.","Il passe drette par l’avenue, pas par le nouveau développement. Rendu dans la cour, ça le dit."]]},
 {i:"con",e:"🚗",t:"Conduire",m:45,L:[
 ["con1","Embarquer pis partir","Embarque, démarre, pars, recule, débarque.","Le démarreur sonne vrai, le chauffeur est assis comme du monde."],
 ["con2","Toutes les vues du char","Dehors, capot, en dedans.","Le tableau de bord marche : vitesse, tours, essence."],
@@ -83,7 +87,8 @@ window.rmListeEssais=[
 ["con4","Accrocher quelque chose","Frappe un arbre à 30 pis à 80.","La tôle plie pour vrai, un peu plus chaque coup, le capot pis le moteur aussi."],
 ["con5","La manette","Branche une manette, conduis, marche.","Tous les boutons répondent.","bctrl"],
 ["con6","Le volant","Si t’as un volant : règle-le pis fais un tour.","Le volant force dans les courbes.","bvolant"],
-["con7","Neige pis pluie","Conduis dans les deux.","Ça glisse plus, pis les essuie-glaces marchent."]]},
+["con7","Neige pis pluie","Conduis dans les deux.","Ça glisse plus, pis les essuie-glaces marchent."],
+["con8","Je suis pris","Pogne-toi dans un banc de neige. ☰ Plus, « Je suis pris ».","Ton char revient sur la route, pas ben loin. À pied aussi, ça marche."]]},
 {i:"pis",e:"🏁",t:"Les courses",m:180,L:[
 ["pis1","Circuit du Vieil Aéroport","Une course à chaque niveau : Relax, Moyen, Fort, Pro.","Les autres te dépassent propre, le classement est bon.","bcircuit"],
 ["pis2","Circuit de la Côte-du-Sud","Même affaire.","Les virages serrés se prennent bien.","bcircuit"],
@@ -170,7 +175,35 @@ window.rmListeEssais=[
 ["vx2","Jaser à deux","Embarquez tous les deux, un à côté de l’autre dans le jeu.","Vous vous entendez bien, sans écho."],
 ["vx3","S’éloigner","Marche jusqu’à l’autre bout de la rue en jasant.","La voix baisse, pis elle s’éteint. Elle vient du bon bord."],
 ["vx4","Le walkie-talkie","Un des deux s’en va en char. Tiens J, ou le bouton 📻, pis parle.","L’autre t’entend de loin, avec un son de radio."],
-["vx5","Tenir pour parler","Choisis « Tenir pour parler », pis tiens Y.","On t’entend juste quand tu tiens la touche."]]},
+["vx5","Tenir pour parler","Choisis « Tenir pour parler », pis tiens Y.","On t’entend juste quand tu tiens la touche."],
+["vx6","Tester ton micro","Ouvre « Mon micro, le son », pèse sur « M’essayer », pis parle normal.","Vert quand tu parles normal, jaune quand c’est fort, rouge quand c’est trop fort. Tu t’entends revenir."],
+["vx7","Le volume de chaque personne","À trois si tu peux : monte une personne, baisse l’autre.","Juste elle change, pis ton réglage reste la prochaine fois."],
+["vx8","Le jeu pis les voix","Tasse la balance du bord du jeu, après du bord des voix.","Tu comprends la personne même avec un char qui force."],
+["vx9","Sortir du chat","Sur la carte du micro, pèse sur « 🚪 Sortir du chat », pis reviens.","Vous vous entendez pus, mais t’es encore dans la gang."],
+["vx10","Le filtre de bruit","Mets un ventilateur ou de la musique à côté. Filtre à NON, après à OUI.","Le bruit part, ta voix reste claire."]]},
+{i:"mul",e:"👥",t:"Jouer avec du monde",m:90,L:[
+["mul1","Ma gang","☰ Plus, « 👥 Ma gang ». Invite quelqu’un, pis il dit oui.","La pastille à côté de son nom est verte, pis vous vous entendez partout.","bvoix"],
+["mul2","Cogner pis rentrer chez un voisin","👥 Voisins, « 👋 Cogner ». L’autre pèse sur « 🚪 Faire entrer ».","Tu tombes en dedans, tu marches dans toutes ses pièces, pis tu peux rien déplacer."],
+["mul3","Retourner chez toi","Chez l’autre, pèse sur « 🏠 Retourner chez moi ». Essaie « 🚪 Sortir » aussi.","Tu vois ben tous les boutons, pis tu reviens chez vous."],
+["mul4","Embarquer avec un ami","Va à côté de son char, « 🚗 Embarquer avec… », il dit oui.","T’es assis à la bonne place, tu vois la route, pis tu débarques quand tu veux."],
+["mul5","Voir le char de l’autre","Cognez un char, ouvrez un toit, une porte.","L’autre voit la même bosse, le même toit, la même porte."],
+["mul6","Les points GPS de tout le monde","Dans le même char, chacun met un point sur la carte.","Tout le monde voit les points avec les noms. C’est le chauffeur qui choisit, pis rendu là, le point se coche."],
+["mul7","Rejoindre quelqu’un","Sur la grande carte, « 📍 Rejoindre ».","Tu tombes juste à côté de lui."],
+["mul8","Les poches","Une partie à deux, trois ou quatre.","Les points sont pareils des deux bords, chacun son tour."],
+["mul9","La cloche","Une partie à deux, trois ou quatre.","Les points sont pareils des deux bords, chacun son tour."],
+["mul10","Les dards","Une partie à deux, trois ou quatre.","Les points sont pareils des deux bords, chacun son tour."],
+["mul11","Les échecs","Une partie au complet contre quelqu’un.","Les pièces bougent pareil des deux bords, pis ça dit qui gagne."],
+["mul12","Le tennis pis les tirs au but","Un match contre quelqu’un.","La balle va à la même place pour les deux, pis ça dit qui gagne."],
+["mul13","La course de kayak","Partez une course ensemble.","Départ en même temps, même gagnant des deux bords."],
+["mul14","Bloquer quelqu’un","Dans sa fiche, bloque-le. Essayez de vous parler. Débloque-le.","Vous vous entendez pus, pis rien lui dit que c’est toi."]]},
+{i:"app",e:"📱",t:"Le cellulaire, la caméra, les messages",m:35,L:[
+["app1","Appeler un voisin","Sors ton cellulaire, pèse sur 📞 à côté de son nom.","Ça sonne chez lui avec ton nom, pis vous vous entendez ben."],
+["app2","Avec la caméra","Pèse sur 🎥 à côté de son nom. L’autre répond avec sa caméra.","Vous vous voyez des deux bords. « 🐢 Petite image », ça veut dire que ça passe par le détour."],
+["app3","Jouer pendant l’appel","Réduis le téléphone, promène-toi, pis ramène-le.","Vous vous entendez encore, pis l’image revient."],
+["app4","Tourner la caméra","Sur un téléphone, pèse sur le bouton pour tourner.","L’autre voit ce que t’as devant toi."],
+["app5","La réunion vidéo","« Ma gang », « 🎥 Partir une réunion vidéo », pis invite du monde.","L’écran se sépare, celui qui parle s’allume en vert. Jusqu’à six."],
+["app6","Un message privé","☰ Plus, « ✉️ Mes messages ». Écris à une personne, colle un long texte.","Juste elle le voit, au complet. Si elle est partie, ça l’attend."],
+["app7","Pas te faire déranger","Dans le cellulaire, mets « Pas m’appeler » à OUI.","L’autre se fait dire que tu veux pas te faire déranger."]]},
 {i:"gar",e:"🔧",t:"Le gros garage",m:75,p:1,L:[
 ["gar1","Entrer dans le garage","Entre à pied, pis en char.","La porte ouvre, tous tes chars sont à leur place.","bmongarage"],
 ["gar2","Changer un char","Peinture, roues, moteur, pneus. Sauvegarde une version.","Les chevaux changent, la version revient quand tu la choisis."],
@@ -214,7 +247,8 @@ window.rmListeEssais=[
 ["tel2","Le jeu au doigt","Marche, regarde, conduis avec les doigts.","Tes pouces cachent pas l’affaire importante."],
 ["tel3","Une course au téléphone","Fais une course au complet.","C’est jouable, ça saccade pas trop."],
 ["tel4","La chaleur pis la batterie","Joue vingt minutes. Note la batterie avant pis après.","Le téléphone brûle pas les mains."],
-["tel5","Un appel pendant le jeu","Va dans une autre application pis reviens.","Le jeu repart où t’étais, le son revient."]]},
+["tel5","Un appel pendant le jeu","Va dans une autre application pis reviens.","Le jeu repart où t’étais, le son revient."],
+["tel6","Ma vitesse","☰ Plus, « 📈 Ma vitesse ». Attends quinze secondes.","Un verdict en mots, pis un bouton pour copier.","bvit"]]},
 {i:"fin",e:"⭐",t:"Pour finir",m:15,L:[
 ["fin1","Le plus beau","Écris la chose que t’as aimé le plus.","Une photo si tu veux."],
 ["fin2","Le plus plate","Écris la chose que tu changerais en premier.","Sois franc, c’est ça qui aide."],
@@ -223,8 +257,10 @@ window.rmListeEssais=[
 ];
 /* pas besoin de tout refaire sur chaque appareil : si ça marche sur l'ordi, on refait juste ce qui peut être différent */
 window.rmEssaisPour={
-"téléphone":"dep1 dep2 dep3 dep4 dep6 dep7 sit1 sit2 sit3 sit6 sit12 sit15 rad1 rad5 rad8 rad11 sal5 mai1 mai2 mai3 mai5 mai12 vil1 vil2 vil16 con1 con4 pis1 pis8 pis9 hor1 jeu1 jeu2 par1 par3 obs1 obs5 gar1 gar3 gar10 job1 job5 jar1 jar4 jar7 cha1 cha4 cha6 cha7 cha12 tel1 tel2 tel3 tel4 tel5 fin2 fin3 fin4".split(" "),
-"mac":"dep1 dep2 dep3 dep4 dep7 sit1 sit3 rad1 rad5 rad8 mai1 mai2 mai5 vil1 con1 con5 pis1 pis8 par1 obs1 gar1 cha1 cha6 cha7 fin4".split(" ")};
+"téléphone":"dep1 dep2 dep3 dep4 dep6 dep7 sit1 sit2 sit3 sit6 sit12 sit15 rad1 rad5 rad8 rad11 sal5 mai1 mai2 mai3 mai5 mai12 vil1 vil2 vil16 con1 con4 pis1 pis8 pis9 hor1 jeu1 jeu2 par1 par3 obs1 obs5 gar1 gar3 gar10 job1 job5 jar1 jar4 jar7 cha1 cha4 cha6 cha7 cha12 tel1 tel2 tel3 tel4 tel5 tel6 mai15 con8 vx1 vx2 vx6 vx9 mul1 mul2 mul3 mul4 mul6 mul7 mul8 mul10 app1 app2 app3 app4 app5 app6 fin2 fin3 fin4".split(" "),
+"mac":"dep1 dep2 dep3 dep4 dep7 sit1 sit3 rad1 rad5 rad8 mai1 mai2 mai5 vil1 con1 con5 pis1 pis8 par1 obs1 gar1 cha1 cha6 cha7 vx1 vx6 mul1 mul4 app2 app5 fin4".split(" ")};
 window.rmEssaisPour.tablette=window.rmEssaisPour["téléphone"];
+/* ce qui a été essayé POUR VRAI, à deux, pendant une soirée : « ok » marche ; « refaire » était brisé, c’est réparé, mais faut le réessayer */
+window.rmVecu={quand:"31 décembre",ok:"sit1 sit14 mai2 mai4 mai5 mai7 mai8 mai9 vil1 con1 pis10 jeu4 par1 par4 par6 obs1 obs2 vx1 vx2 tel2 mul1 mul2 mul4 mul8 mul9 mul10 mul12".split(" "),refaire:{vil2:"Le GPS faisait le tour par le nouveau développement.",vil17:"Il manquait un p’tit bout de l’avenue dans son calcul.",hor3:"Pris dans un banc de neige, le winch visait en dessous de la roue.",con8:"C’est nouveau, pour se sortir de là.",app2:"L’image de l’autre arrivait jamais.",mul3:"Les boutons se mettaient un par-dessus l’autre quand la fenêtre est petite.",mul5:"L’ami voyait pas tes bosses ni ton toit.",mai16:"Ça restait pris dans chaque porte.",mai14:"Ça mettait un mur de plus au lieu de percer.",vx9:"Y’avait pas moyen de sortir sans lâcher la gang."}};
 /* les p’tits films du jeu (jeu-essai/demos/) : quel film va avec quelle ligne de la liste */
 window.rmDemos={vil1:"village",vil14:"village",con4:"derby",pis1:"course",pis4:"course",pis8:"derby",pis9:"drift",hor1:"trail",jeu1:"golf",jeu2:"kayak",dro1:"drone",air1:"helico",par1:"party",par3:"party",obs1:"observatoire",mai4:"maison",mai5:"maison",gar3:"mecano",gar9:"mecano",job2:"remorque",job6:"remorque",job5:"sucre",cha15:"bucheron"};
