@@ -1,14 +1,14 @@
 /* Rendu réaliste de « Chez moi » : lumière, matières, meubles et cour.
    Les modèles et textures du dossier m/ sont crédités dans CREDITS.txt */
-import {cielCharge} from './lumieres.js?v=2701010522';
-import {salleDeBain} from './salledebain.js?v=2701010522';
+import {cielCharge} from './lumieres.js?v=2701010807';
+import {salleDeBain} from './salledebain.js?v=2701010807';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {silhouette} from './silhouette.js?v=2701010522';
-import {SAISON} from './terrain.js?v=2701010522';
+import {silhouette} from './silhouette.js?v=2701010807';
+import {SAISON} from './terrain.js?v=2701010807';
 export const ARBRES=[]; /* chaque épinette posée : la caméra pis le bonhomme s'en servent */
 
 export function realiser(k){

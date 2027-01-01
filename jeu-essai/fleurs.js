@@ -1,10 +1,10 @@
 /* Les fleurs du coin, les plates-bandes, les potagers pis les pommiers. Toutes les images sont dessinées maison.
    Lupins pis marguerites au bord du chemin, iris pis quenouilles les pieds dans l’eau, houx rouge l’hiver. */
 import * as THREE from 'three';
-import {opaque_} from './conifere.js?v=2701010522';
-import {SAISON,uTerrain,eauA} from './terrain.js?v=2701010522';
-import {ruisA,lacA} from './ruisseaux.js?v=2701010522';
-import {hauteur,trou} from './relief.js?v=2701010522';
+import {opaque_} from './conifere.js?v=2701010807';
+import {SAISON,uTerrain,eauA} from './terrain.js?v=2701010807';
+import {ruisA,lacA} from './ruisseaux.js?v=2701010807';
+import {hauteur,trou} from './relief.js?v=2701010807';
 /* case de la planche → hauteur (et largeur) en mètres */
 const HT=[1.05,1.05,1.0,.72,.92,1.75,1.05,.62,1.45,2.15,.95,.85,1.95,.62,1.9,2.0];
 let M=null;function mat(){if(M)return M;const s=SAISON.value,t=new THREE.TextureLoader().load(s===3?'m/arbres/fleurs_3.webp':s?'m/arbres/fleurs.webp':'m/arbres/fleurs_0.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;M=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,alphaTest:.16,vertexColors:true});opaque_(M);M.name='fleurs';M.onBeforeCompile=q=>{q.uniforms.uT=uTerrain.uT;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float aV;uniform float uT;varying float vV;').replace('#include <begin_vertex>','#include <begin_vertex>\nvV=aV;float ve=sin(uT*1.6+position.x*.7+position.z*.5)*.6+sin(uT*2.9+position.x*1.9)*.4;transformed.xz+=vec2(.8,.6)*ve*aV*aV*.045*min(1.4,position.y+.2);');

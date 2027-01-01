@@ -1,6 +1,6 @@
 /* Les roches pis les fossiles qu’on tient dans la main : la forme est calculée, la peau vient de vraies photos (voir CREDITS.txt). Le Cryptolithus est dessiné par nous. */
 import * as THREE from 'three';
-import {VRAIES,vraie,charger,petits,petiteVraie} from './roches_vraies.js?v=2701010522';
+import {VRAIES,vraie,charger,petits,petiteVraie} from './roches_vraies.js?v=2701010807';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,Q='q/roches/',CH=new THREE.TextureLoader(),T_=new Map();
 export function peau(n){let t=T_.get(n);if(!t){t=CH.load(Q+n+'.webp?n=1');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;T_.set(n,t)}return t}
 let F_=null,H_=null;/* avant de l’ouvrir : le vrai morceau numérisé */export const preparer=k=>VRAIES.has(k)?charger(k):Promise.resolve(null);
