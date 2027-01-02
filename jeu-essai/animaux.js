@@ -23,8 +23,9 @@ function chien(p,t,corps,pelage,e){const r_=reserve(p,.3*e,.62*e,.75*e),etat=p.u
   t.push(s=>{const dt=avant===null?0:Math.min(.1,Math.max(0,s-avant));avant=s;
    const passer=(n,d)=>{if(n&&n!==cur){n.reset().play();if(cur)n.crossFadeFrom(cur,d,false);cur=n}};
    if(etat.dort){passer(act.dodo,.8);fin=0}
+   else if(etat.joie){passer(act.queue||act.idle,.3);if(cur)cur.timeScale=1.7;fin=0}
    else if(etat.vit>.05){passer(act.marche,.25);if(cur)cur.timeScale=Math.max(.8,etat.vit/1.1);fin=0}
-   else if(s>=fin||etat.abord&&cur&&cur===act.dodo){let [nom,duree]=PAUSES[i++%PAUSES.length];/* en char, il reste réveillé, la langue au vent */if(etat.abord&&nom==='dodo'){nom='halete';duree=5}fin=s+duree;passer(act[nom]||act.idle,.7)}
+   else if(s>=fin||etat.abord&&cur&&cur===act.dodo){let [nom,duree]=PAUSES[i++%PAUSES.length];/* en char, il reste réveillé, la langue au vent */if(etat.abord&&nom==='dodo'){nom='halete';duree=5}fin=s+duree;passer(act[nom]||act.idle,.7);if(cur)cur.timeScale=1}
    mix.update(dt)})}).catch(e_=>console.warn(corps,e_))}
 const CHIENS=[['chien','Berger allemand','berger',null,1.3],['malamute','Malamute','malamute',null,1.38],['husky','Husky','berger','husky',1.22],
  ['chiendore','Chien doré','malamute','dore',1.25],['chiennoir','Chien noir','berger','noir',1.25],['chienchoco','Chien chocolat','malamute','chocolat',1.2],

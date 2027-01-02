@@ -2,10 +2,10 @@
    À plusieurs, c’est un plus gros truck, plus creux : un seul en vient pas à bout, faut que tout le monde accroche sa sangle pis tire du même bord.
    Un seul ordinateur fait le calcul (celui qui a reçu l’appel) ; les autres envoient leur force pis regardent le truck bouger. Tout le monde est inventé. */
 import * as THREE from 'three';
-import {victime} from './victime.js?v=2701020316';
-import {hauteur,trailA,REL} from './relief.js?v=2701020316';
-import {eauA} from './terrain.js?v=2701020316';
-import {personne} from './foule.js?v=2701020316';
+import {victime} from './victime.js?v=2701020403';
+import {hauteur,trailA,REL} from './relief.js?v=2701020403';
+import {eauA} from './terrain.js?v=2701020403';
+import {personne} from './foule.js?v=2701020403';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui le retient, selon combien on est : deux trucks, ça prend presque deux fois plus fort */
 export const FORCE=[4.6,9.2,13.4,17.2,20.6,23.6];

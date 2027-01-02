@@ -1,9 +1,9 @@
 /* Les terrains à vendre, loin de tout : tu achètes le lot avec tes points, tu bâtis ton chalet étape par étape, pis tu places tes affaires dessus.
    Les places sont choisies toutes seules sur du plat, loin des maisons (© les contributeurs d’OpenStreetMap) : ce sont des lots inventés, jamais le terrain de quelqu’un. */
 import * as THREE from 'three';
-import {TERRAINS} from './granges.js?v=2701020316';
-import {bornerCam} from './cameradedans.js?v=2701020316';
-import {SAISON} from './terrain.js?v=2701020316';
+import {TERRAINS} from './granges.js?v=2701020403';
+import {bornerCam} from './cameradedans.js?v=2701020403';
+import {SAISON} from './terrain.js?v=2701020403';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),CLE='chezmoi_terrains',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,mil=n=>n.toLocaleString('fr-CA');
 /* le chalet : W de large (x), L de creux (z), la façade en +z, la galerie en avant */
 const W=6.4,L=5.4,H=2.35,GA=1.7,FA=4.35,CH=[0,-3.6];/* où il est sur le lot */
@@ -86,4 +86,4 @@ export function terrains(k){/* k : scene, RX, dy(x,z), dire, ding, clac, tape, s
   if(ch){ch.t+=dt;const u=Math.min(1,ch.t/ch.d),n=ch.a+(ch.b-ch.a+6)*u;B.userData.aller(n);if((ch.son-=dt)<0){ch.son=.16+Math.random()*.22;cogne(e.n)}if(u>=1){ch=null;e.n++;garder();k.ding();voirDedans(e);B.userData.aller(e.n>=5?1e6:B.userData.total[e.n]);mettrePancarte();if(e.n>=6){e.f=1;k.dire('🎉 Ton chalet est fini ! Le poêle est parti, le lit est fait. Bienvenue chez vous.',7000)}else k.dire('✅ '+ETAPES[e.n-1][0]+' : fait. Prochaine étape : '+ETAPES[e.n][0].toLowerCase()+'.',3800)}}
   if(B&&e.n>=5){const U=B.userData,[u,v]=loc(ici,x,p.z),pr=Math.hypot(u-CH[0],v-CH[1]-L/2)<1.9?1:0;U.ou+=(pr-U.ou)*Math.min(1,dt*4);U.porte.rotation.y=U.ou*1.75;if(e.n>=6){const f=e.f?1:0,fl=.75+.25*Math.sin(T*11)*Math.sin(T*7.3+1);U.lf.intensity=f*fl*5;U.br.emissiveIntensity=f*fl*2.4;U.lu.intensity=e.l?9:0;U.am.emissiveIntensity=e.l?2:0;U.fu.forEach((o,i)=>{const q=(T*.13+i/9)%1;o.position.set(U.X0+q*q*2.4+Math.sin(T+i)*.1,4.5+q*3.6,U.Z0);o.scale.setScalar(.25+q*1.7);o.material.opacity=f*.34*(1-q)*Math.min(1,q*8)})}}}
  /* en dedans : le plancher te porte, pis la caméra passe pas à travers les murs */const dedans=(x,z)=>{if(!B||!ici||etat(ici).n<2)return 0;const[u,v]=loc(ici,x,z),a=Math.abs(u-CH[0]),b=v-CH[1];return a<W/2&&Math.abs(b)<L/2?(etat(ici).n>=4?2:1):a<W/2+.1&&b>=L/2&&b<L/2+GA?1:0};
- return{maj,actions,plein,dedans,sol:(x,z)=>dedans(x-k.RX,z)?B.position.y+G.position.y+.082:null,borner(cam,p){if(dedans(p.x-k.RX,p.z)<2)return 0;return bornerCam(cam,p,k.RX+P(ici,...CH)[0],P(ici,...CH)[1],ici.t,W/2-.22,L/2-.22,B.position.y+G.position.y,y=>FA)},ouvrir,vider,garder:()=>{if(ici)garder()},etat,acheter,etape,prendre,poser,annuler,catalogue,choisirCh,jardins:()=>O.filter(o=>!o.fantome&&/^(potager|serre|kiosque)$/.test(o.cle)).map(o=>o.g),get L(){return TERRAINS},get ici(){return ici},get B(){return B},get objets(){return O},get chantier(){return ch},get pose(){return pose},P,amenager:v=>{amen=v;barre()},vite(){if(ch)ch.t=ch.d},ETAPES,CH}}
+ return{maj,actions,plein,dedans,sol:(x,z)=>dedans(x-k.RX,z)?B.position.y+G.position.y+.082:null,borner(cam,p){if(dedans(p.x-k.RX,p.z)<2)return 0;return bornerCam(cam,p,k.RX+P(ici,...CH)[0],P(ici,...CH)[1],ici.t,W/2-.22,L/2-.22,B.position.y+G.position.y,y=>FA)},ouvrir,vider,garder:()=>{if(ici)garder()},etat,acheter,etape,prendre,poser,annuler,catalogue,choisirCh,jardins:()=>O.filter(o=>!o.fantome&&/^(potager|serre|kiosque|poulailler)$/.test(o.cle)).map(o=>o.g),cles:()=>O.filter(o=>!o.fantome).map(o=>o.cle),get L(){return TERRAINS},get ici(){return ici},get B(){return B},get objets(){return O},get chantier(){return ch},get pose(){return pose},P,amenager:v=>{amen=v;barre()},vite(){if(ch)ch.t=ch.d},ETAPES,CH}}

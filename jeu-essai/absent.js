@@ -1,0 +1,21 @@
+/* Parti sans le dire : une demi-heure sans rien toucher (ou sur une autre page), pis le jeu se sauve, lâche le salon, le micro, la caméra, pis s'arrête.
+   Une minute avant, il demande « T'es-tu encore là ? ». Jamais pendant que quelqu'un parle au micro, ni pendant qu'un ami tient ta manette. */
+export const LIMITE=30*60e3,AVIS=60e3;
+export function absent(k){
+ /* k : parle() quelqu'un jase, aide() un ami tient mes commandes, sauver(), partir() tout fermer, revenir() tout rouvrir, recharger() repartir à neuf, maint() l'heure (pour les essais) */
+ const el=(t,p,o={})=>{const e=document.createElement(t);Object.assign(e,o);p?.append(e);return e},maint=()=>k.maint?.()??Date.now();
+ el('style',document.head,{textContent:`#absv[hidden],#absp[hidden]{display:none!important}#absv,#absp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color:#eef3ff;font:500 17px/1.45 system-ui,sans-serif;text-align:center}#absv{z-index:95;background:#0008}#absp{z-index:96;background:#0a0f18}#absv>div,#absp>div{width:min(440px,100%);background:#0f1726;border:1px solid #ffb43b;border-radius:20px;padding:22px 18px;box-sizing:border-box;box-shadow:0 12px 50px #000c}#absv h2,#absp h2{margin:0 0 8px;font-size:23px;line-height:1.2}#absv p,#absp p{margin:0 0 15px}#absv button,#absp button{width:100%;min-height:56px;font-size:19px;font-weight:800;border-radius:14px;background:#1f7a46;border:2px solid #7ef0a6;color:#fff;cursor:pointer}#absv b{font-size:1.25em;color:#ffd23b}`});
+ const V=el('div',document.body,{id:'absv',hidden:true}),P=el('div',document.body,{id:'absp',hidden:true});for(const e of[V,P])e.setAttribute('role','alertdialog');
+ {const d=el('div',V);el('h2',d,{textContent:'👋 T’es-tu encore là ?'});const p=el('p',d);p.append('Ça fait une demi-heure que rien bouge. Dans ');el('b',p,{id:'absn'});p.append(' secondes, je sauve ta partie pis je te déconnecte.');el('button',d,{type:'button',id:'absoui',textContent:'Oui, je suis là',onclick:()=>bouge()})}
+ {const d=el('div',P);el('h2',d,{textContent:'💤 Y’avait pus personne, fait que j’ai fermé la lumière'});el('p',d,{textContent:'Ta partie est sauvée. Les voisins te voient plus, ton micro pis ta caméra sont fermés, pis le jeu est arrêté.'});el('button',d,{type:'button',id:'absrev',textContent:'▶️ Revenir jouer',onclick:()=>revenir()})}
+ let der=maint(),parti=0,tic=0,av=0;
+ const bouge=()=>{if(parti)return;der=maint();if(!V.hidden){V.hidden=true;clearInterval(av);av=0}};
+ /* un vrai geste : le pointeur qui « bouge » sans bouger (un objet qui passe en dessous) compte pas */
+ for(const n of['pointerdown','keydown','wheel','touchstart'])addEventListener(n,bouge,{capture:true,passive:true});
+ addEventListener('pointermove',e=>{if(e.movementX||e.movementY||e.pointerType==='touch')bouge()},{capture:true,passive:true});
+ const manette=()=>{try{for(const g of navigator.getGamepads?.()||[])if(g&&(g.buttons.some(b=>b.pressed||b.value>.3)||g.axes.slice(0,4).some(a=>Math.abs(a)>.35)))return true}catch(e){}return false};
+ function quitter(){if(parti)return;parti=maint();V.hidden=true;clearInterval(av);av=0;try{k.sauver()}catch(e){console.warn('absent',e)}try{k.partir()}catch(e){console.warn('absent',e)}P.hidden=false;try{document.exitPointerLock?.()}catch(e){}}
+ function revenir(){if(!parti)return;const l=maint()-parti;/* parti longtemps : on repart à neuf, avec la dernière version */if(l>2*3600e3&&k.recharger)return k.recharger();parti=0;der=maint();P.hidden=true;try{k.revenir()}catch(e){console.warn('absent',e);k.recharger?.()}}
+ function verif(){if(parti)return;if(manette()||k.aide?.()||k.parle?.()){bouge();return}const t=maint()-der;if(t>=LIMITE)return quitter();if(t>=LIMITE-AVIS&&V.hidden){V.hidden=false;const n=()=>{const s=Math.max(0,Math.ceil((LIMITE-(maint()-der))/1000)),b=document.getElementById('absn');if(b)b.textContent=s;if(manette())return bouge();if(!s)quitter()};n();clearInterval(av);av=setInterval(n,500)}}
+ tic=setInterval(verif,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verif()});
+ return{bouge,verif,quitter,revenir,get parti(){return!!parti},get depuis(){return maint()-der},arreter(){clearInterval(tic);clearInterval(av)}}}

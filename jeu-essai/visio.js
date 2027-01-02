@@ -1,6 +1,6 @@
 /* La réunion vidéo : toute la gang à l’écran, jusqu’à six. Les images vont direct d’un appareil à l’autre : personne d’autre les voit, rien est enregistré, rien coûte.
    Une caméra s’ouvre juste quand SON propriétaire pèse dessus. Les voix passent par le micro du jeu (voix.js), comme d’habitude. Y’a pas de boss : n’importe qui peut inviter. */
-import {trousseau} from './secret.js?v=2701020316';import {detour} from './detour.js?v=2701020316';import {filImage} from './filimage.js?v=2701020316';
+import {trousseau} from './secret.js?v=2701020403';import {detour} from './detour.js?v=2701020403';import {filImage} from './filimage.js?v=2701020403';
 const MAX=6,BAT=9000;
 const el=(t,p,o={})=>{const e=Object.assign(document.createElement(t),o);p?.append(e);return e};
 const CSS=`.reu{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;background:#05070b;color:#eef3ff;font:600 15px/1.35 system-ui,sans-serif;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.reu[hidden]{display:none!important}
