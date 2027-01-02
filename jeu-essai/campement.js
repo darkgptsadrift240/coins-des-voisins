@@ -3,10 +3,10 @@
    Pas de feu : juste un fanal. On fait pas de feu n’importe où dans le bois. La tente est bâtie ici ; le reste du stock vient de roches_vraies.js. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {hauteur,REL,raidir} from './relief.js?v=2701012320';
-import {eauA,SAISON} from './terrain.js?v=2701012320';
-import {objet} from './roches_vraies.js?v=2701012320';
-import {uCa} from './herbe.js?v=2701012320';
+import {hauteur,REL,raidir} from './relief.js?v=2701012349';
+import {eauA,SAISON} from './terrain.js?v=2701012349';
+import {objet} from './roches_vraies.js?v=2701012349';
+import {uCa} from './herbe.js?v=2701012349';
 const CLE='chezmoi_camp',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,PRES=4.6,PRES_CHAR=9.5;
 /* la toile : le tissage, les coutures, un peu de crasse dans le bas */
 const toiles={};function toile(c){if(toiles[c])return toiles[c];const e=document.createElement('canvas');e.width=256;e.height=256;const x=e.getContext('2d'),r=n=>{const s=Math.sin(n*127.1+7.7)*43758.5;return s-Math.floor(s)};x.fillStyle=c;x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle='rgba(0,0,0,'+(.03+.03*r(i))+')';x.fillRect(i,0,1,256);x.fillStyle='rgba(255,255,255,'+(.02+.03*r(i+9))+')';x.fillRect(0,i,256,1)}
@@ -29,8 +29,8 @@ export function campement(k){/* k : scene, RX, dire, clac, nuit() 0..1, mou(x,z)
   /* la tente : deux pans, le fond, une porte rabattue */const mt=toileM(a.de?'#5f7f4b':'#c8702a');a.mt=mt;B(plat([pan(1),pan(-1),bout(-DT,-1,1,.05),bout(DT,-1,-.04,-.05)]),mt);
   /* l’autre moitié de la porte : roulée pis attachée le long du pan */B(plat([baton([.05,HT-.10,DT+.01],[LT*.93,.10,DT+.01],.035,9)]),mt);B(plat([baton([.32,HT*.66,DT-.03],[.36,HT*.70,DT+.06],.012),baton([.64,HT*.32,DT-.03],[.68,HT*.36,DT+.06],.012)]),m.corde,false);
   /* le tapis de sol pis le sac de couchage */B(new THREE.BoxGeometry(LT*1.86,.02,DT*1.98).translate(0,.022,0),m.fond,false);{const g=new THREE.CapsuleGeometry(.27,1.25,6,14).rotateX(PI/2).scale(1,.42,1).translate(-.34,.13,-.10);B(plat([g]),m.lit);B(plat([new THREE.CapsuleGeometry(.12,.26,5,12).rotateZ(PI/2).scale(1,.62,1).translate(-.34,.13,-.88)]),m.corde)}
-  /* les piquets, le faîte, les cordes jusqu’aux p’tits piquets dans la terre */const L=[],K=[],F=[];for(const z of[-DT-.05,DT+.05])for(const s of[-1,1])L.push(baton([s*LT*1.02,-.05,z],[-s*.09,HT+.13,z],.019,7));L.push(baton([0,HT+.035,-DT-.16],[0,HT+.035,DT+.16],.016,7));B(plat(L),m.bois);
-  for(const s of[-1,1]){K.push(baton([0,HT+.05,s*(DT+.06)],[0,.05,s*(DT+1.15)],.006,5));F.push(baton([0,-.12,s*(DT+1.11)],[0,.12,s*(DT+1.20)],.012,6));for(const z of[-DT*.72,DT*.72]){K.push(baton([s*LT*.55,HT*.46,z],[s*(LT+.62),.05,z*1.15],.006,5));F.push(baton([s*(LT+.60),-.12,z*1.15],[s*(LT+.67),.12,z*1.15],.012,6))}}B(plat(K),m.corde,false);B(plat(F),m.fer,false);
+  /* les piquets, le faîte, les cordes jusqu’aux p’tits piquets dans la terre */const L=[],K=[],F=[];/* en dehors de la toile : au faîte, elle dépasse de neuf centimètres */for(const z of[-DT-.13,DT+.13])for(const s of[-1,1])L.push(baton([s*LT*1.02,-.05,z],[-s*.09,HT+.13,z],.019,7));L.push(baton([0,HT+.035,-DT-.20],[0,HT+.035,DT+.20],.016,7));B(plat(L),m.bois);
+  for(const s of[-1,1]){K.push(baton([0,HT+.05,s*(DT+.15)],[0,.05,s*(DT+1.15)],.006,5));F.push(baton([0,-.12,s*(DT+1.11)],[0,.12,s*(DT+1.20)],.012,6));for(const z of[-DT*.72,DT*.72]){K.push(baton([s*LT*.55,HT*.46,z],[s*(LT+.62),.05,z*1.15],.006,5));F.push(baton([s*(LT+.60),-.12,z*1.15],[s*(LT+.67),.12,z*1.15],.012,6))}}B(plat(K),m.corde,false);B(plat(F),m.fer,false);
   /* l’hiver, y’a de la neige dessus */if(SAISON.value<.5)B(plat([pan(1,.03,.72),pan(-1,.03,.72)]),m.neige,false);
   /* le coffre à outils : c’est lui qui remplit ton sac */{const g=new THREE.Group();const P=(q,mm)=>{const o=new THREE.Mesh(q,mm);o.castShadow=o.receiveShadow=true;g.add(o)};P(plat([new THREE.BoxGeometry(.56,.20,.27).translate(0,.12,0),new THREE.BoxGeometry(.58,.075,.29).translate(0,.265,0),new THREE.BoxGeometry(.50,.03,.21).translate(0,.315,0)]),m.rouge);P(plat([baton([-.15,.33,0],[-.15,.40,0],.012),baton([.15,.33,0],[.15,.40,0],.012),baton([-.17,.40,0],[.17,.40,0],.017),new THREE.BoxGeometry(.05,.07,.02).translate(-.14,.215,.15),new THREE.BoxGeometry(.05,.07,.02).translate(.14,.215,.15)]),m.fer);g.position.set(-1.62,0,.86);g.rotation.y=.42;g.name='coffre';O.add(g)}
   a.o=O;a.te=te;a.objs=[];/* le vrai stock de camping : une chaise, une glacière, un sac, un fanal */Promise.all([['chaise',.86,[1.52,0,1.42],-2.5],['glaciere',.40,[-1.30,0,1.62],.35],['sac',.52,[1.24,0,.52],-.5],['fanal',.30,[-1.30,.40,1.62],.2]].map(async([n,h,p,r])=>{try{const o=await objet(n,h);if(!o||a.o!==O)return;const g=new THREE.Group();o.position.y=o.bas||0;g.add(o);g.position.set(...p);g.rotation.y=r;g.name=n;o.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}});O.add(g);a.objs.push(g);if(n==='fanal')o.traverse(q=>{if(q.isMesh)a.fanal=q});asseoir(a);tN=0}catch(e){}}));

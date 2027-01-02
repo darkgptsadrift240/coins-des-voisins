@@ -1,7 +1,7 @@
 /* La tôle se cabosse pour vrai : on pousse les points de la carrosserie autour du choc, pis on froisse un peu.
    Chaque char garde ses bosses jusqu’à la réparation. Personne se fait mal : c’est juste de la tôle. */
 import * as THREE from 'three';
-import {squelette,accrocher,poserTole} from './squelette.js?v=2701012320';
+import {squelette,accrocher,poserTole} from './squelette.js?v=2701012349';
 const PAS=/ombre|roue|pneu|jante|rim|tire|wheel|reserve/i,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),h=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
 /* Chaque tôle pliée se souvient de celle d’où elle vient (userData.base). En remontant la file, on retrouve toujours la neuve, peu importe combien de coups pis qui les a donnés */
 /* le carnet des coups d’un char, pour que les amis voient les mêmes bosses (etat_char.js). Le plus petit s’oublie quand y’en a trop ; SANS : on refait de vieux coups, rien revole */

@@ -1,7 +1,7 @@
 /* « Ma gang » : une place de conversation à six, directement dans le jeu. Téléphone ou ordi, avec ou sans micro.
    Y’a pas de boss : n’importe qui de la gang peut inviter. Ceux de la gang se branchent direct d’un appareil à l’autre (lien.js) : leur char bouge mieux, pis ça coûte rien.
    Bloquer quelqu’un, ça regarde juste toi : il peut rester dans la gang avec les autres, mais vous vous entendez pas. On lui dit pas. */
-import {liens} from './lien.js?v=2701012320';
+import {liens} from './lien.js?v=2701012349';
 const MAX=6,CLE='chezmoi_gang',SOUV='chezmoi_gang_la',T=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n),code_=c=>/^[a-z0-9]{6,10}$/.test(c||'');
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 export const appareil=()=>matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'📱':'💻';
