@@ -1,10 +1,10 @@
 /* Le gaz : la jauge baisse en roulant, on fait le plein aux pompes du Gaz du Nord, pis on paye en dedans (ou à la pompe). */
-import {COUTS} from './economie.js?v=2701020818';
-import {cout} from './monnaie.js?v=2701020818';
+import {COUTS} from './economie.js?v=2701020930';
+import {cout} from './monnaie.js?v=2701020930';
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2701020818';
-import {saisir,seRendre} from './prise.js?v=2701020818';
-import {SIMPLES} from './carrosses.js?v=2701020818';
+import {bras} from './foule.js?v=2701020930';
+import {saisir,seRendre} from './prise.js?v=2701020930';
+import {SIMPLES} from './carrosses.js?v=2701020930';
 /* où la vraie trappe est dessinée sur le modèle : hauteur, longueur */const TRAPPE={auto:[.865,-1.50]};
 const PLANCHER=.34,BOYAU=3.7,CLE='chezmoi_gaz',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function essence(k){

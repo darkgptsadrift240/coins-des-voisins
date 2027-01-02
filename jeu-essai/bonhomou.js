@@ -1,5 +1,5 @@
 /* Quand est-ce que ton bonhomme devient mou : y tombe de sa machine, un chum le frappe, la winch le traîne, ou ben tu le laisses tomber pour le fun. Après, y se relève tout seul. */
-import {corpsMou,poserMou,deposerMou,relever} from './mou.js?v=2701020818';
+import {corpsMou,poserMou,deposerMou,relever} from './mou.js?v=2701020930';
 const OUVERT=/^(vtt|quad|moto|trois)/,CLE='chezmoi_mou',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,pige=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui se dit en atterrissant ; jamais méchant, pis pas à chaque fois */
 const PTIT=['Ouch.','Ça, c’était le coccyx.','Y’a rien de cassé. À part la fierté.'],GROS=['Ton casque est rendu chez le voisin.','Reste couché. On va dire que c’était voulu.','Ça a fait « pouf » pis « crounche ».'];

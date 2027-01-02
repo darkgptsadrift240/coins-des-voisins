@@ -1,19 +1,19 @@
 /* « Mon garage » : on choisit son véhicule sur les photos, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {etiquette} from './economie.js?v=2701020818';
-import {sous,cout as enSous} from './monnaie.js?v=2701020818';
-import {moteurMort,reparerMoteur} from './boite.js?v=2701020818';
+import {etiquette} from './economie.js?v=2701020930';
+import {sous,cout as enSous} from './monnaie.js?v=2701020930';
+import {moteurMort,reparerMoteur} from './boite.js?v=2701020930';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2701020818';
-import {KIT,CHARS,REGLES,estUse,aReglages} from './glisse.js?v=2701020818';
-import {PNEUS} from './pneus.js?v=2701020818';
-import {aSnorkel,aBarre,reserve} from './trail.js?v=2701020818';
-import {profil,fiche} from './dyna.js?v=2701020818';
-import {courbes} from './dyno.js?v=2701020818';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701020818';
-import {artisteDe} from './banque.js?v=2701020818';
-import {noteDe} from './noteschars.js?v=2701020818';
-import {COULP} from './perfo.js?v=2701020818';
-import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2701020818';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2701020930';
+import {KIT,CHARS,REGLES,estUse,aReglages} from './glisse.js?v=2701020930';
+import {PNEUS} from './pneus.js?v=2701020930';
+import {aSnorkel,aBarre,reserve} from './trail.js?v=2701020930';
+import {profil,fiche} from './dyna.js?v=2701020930';
+import {courbes} from './dyno.js?v=2701020930';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701020930';
+import {artisteDe} from './banque.js?v=2701020930';
+import {noteDe} from './noteschars.js?v=2701020930';
+import {COULP} from './perfo.js?v=2701020930';
+import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2701020930';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;

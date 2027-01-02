@@ -2,8 +2,8 @@
    Tout est bâti ici, à la vraie grandeur (en mètres), aucune marque. Chaque affaire sort en deux ou trois morceaux, pas plus, pour pas alourdir le jeu. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {tas,matiere} from './tas.js?v=2701020818';
-import {SAISON} from './terrain.js?v=2701020818';
+import {tas,matiere} from './tas.js?v=2701020930';
+import {SAISON} from './terrain.js?v=2701020930';
 const PI=Math.PI,H=Math.hypot,UP=new THREE.Vector3(0,1,0),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+7.7)*43758.5;return s-Math.floor(s)};
 /* le tissu : la trame, des plis à peine, un peu de vécu. raies : des bandes de couleur dans le long */
 const TX=new Map();function tissu(c,o={}){const cle=c+JSON.stringify(o);if(TX.has(cle))return TX.get(cle);const e=document.createElement('canvas');e.width=e.height=256;const x=e.getContext('2d');x.fillStyle=c;x.fillRect(0,0,256,256);if(o.raies){let X=0,i=0;while(X<256){const w=o.raies[i%o.raies.length];x.fillStyle=w[0];x.fillRect(X,0,w[1],256);X+=w[1];i++}}

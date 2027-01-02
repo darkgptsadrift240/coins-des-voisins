@@ -55,7 +55,7 @@ export const GAINS={
  geste:{i:'😇',n:'Aider le monde : un lift, un chum à sortir, laisser passer un piéton',c:.040,v:20,t:1,g:'geste'},
  lift:{i:'👍',n:'Donner un lift',c:.16,v:25,t:3,g:'geste'},noyade:{i:'🏊',n:'Revenir de loin',c:.10,v:8,t:1,g:'geste'}};
 /* ce qu’une affaire coûte : les vieux prix fois ça. Un plein d’essence : 4 boulons. Un café : 1. Un char modifié au complet : autour de 1 000 */
-export const COUTS={manger:.2,gaz:.1,pieces:.012,look:.02,terrain:.1,camp:.1};
+export const COUTS={manger:.2,gaz:.1,pieces:.012,look:.02,terrain:.1,camp:.1,/* les 33 meubles : à peu près 520 boulons en tout */meuble:.0127};
 export const PETITS={tip:2,lampion:1,pompe:5,police:3,gages:[5,15,40],encan:.02};
 /* des points de jeu en boulons, avec les miettes (une moitié de boulon se garde pour la prochaine fois) */
 export function valeur(q,n){if(!(n>0))return 0;const g=GAINS[q];let v=g?(g.r?Math.sqrt(n)*g.r:n*(g.c??.05)):n*.05;if(g?.m)v=Math.min(g.m,v);return v}
@@ -64,6 +64,6 @@ export const etiquette=(n,q='manger')=>n>0?Math.max(1,Math.round(n*(COUTS[q]??.1
 /* ce qu’une affaire ordinaire donne, pis à l’heure */
 export const typique=q=>{const g=GAINS[q];return g?Math.max(1,Math.round(valeur(q,g.v))):0},alheure=q=>{const g=GAINS[q];return g?valeur(q,g.v)/g.t*60:0};
 /* où l’argent s’en va : pour le relevé de la Caisse */
-export const SORTIES={depanneur:['🏪','Le dépanneur'],epicerie:['🛒','Les magasins du village'],resto:['🍟','Le service à l’auto'],gaz:['⛽','Le gaz'],piece:['🏎️','Les pièces de tes chars'],look:['🎨','Le look de tes chars'],grange:['🔧','Ta minoune'],camp:['🏕️','Ton p’tit camp'],terrain:['🏡','Ton terrain pis ton chalet'],encan:['🔨','L’encan'],gage:['🌙','Les gageures'],tip:['💵','Le pot à tip'],lampion:['🕯️','Les lampions'],police:['🚓','Les contraventions'],pompe:['🚒','La facture de la pompe'],autre:['🧾','Autre']};
+export const SORTIES={meubles:['🛋️','Les meubles de ta maison'],depanneur:['🏪','Le dépanneur'],epicerie:['🛒','Les magasins du village'],resto:['🍟','Le service à l’auto'],gaz:['⛽','Le gaz'],piece:['🏎️','Les pièces de tes chars'],look:['🎨','Le look de tes chars'],grange:['🔧','Ta minoune'],camp:['🏕️','Ton p’tit camp'],terrain:['🏡','Ton terrain pis ton chalet'],encan:['🔨','L’encan'],gage:['🌙','Les gageures'],tip:['💵','Le pot à tip'],lampion:['🕯️','Les lampions'],police:['🚓','Les contraventions'],pompe:['🚒','La facture de la pompe'],autre:['🧾','Autre']};
 /* l’argent qui rentre sans être une job : revendre, se faire rembourser… */
 export const ENTREES={revente:['💰','L’encan : revendu'],gage:['🌙','Les gageures gagnées'],interet:['🏦','Les intérêts de la Caisse'],bouette:['🛻','Dans la bouette'],depart:['🎁','Pour partir'],rembourse:['🚗','Des chars retirés'],tip:['💵','Le pot à tip']};

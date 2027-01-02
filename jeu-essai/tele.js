@@ -1,7 +1,7 @@
 /* Jouer sur la télé avec son téléphone comme manette. L’ordi est branché sur la télé pis fait rouler le jeu ; le téléphone pèse sur un code QR, pis y montre juste une manette (manette.html).
    Pour le jeu, le téléphone est une vraie manette de plus : tout ce qui marche à la manette marche avec lui (chauffer, marcher, les menus, le kayak, la pêche). */
-import {nouveauCode,coffre,fil,direct} from './telefil.js?v=2701020818';
-import {dessinerQR} from './qr.js?v=2701020818';
+import {nouveauCode,coffre,fil,direct} from './telefil.js?v=2701020930';
+import {dessinerQR} from './qr.js?v=2701020930';
 /* k : dire, ding, ligne() → {url, cle}, base → l’adresse du dossier du jeu, mode() → 'auto' | 'pied' | 'menu', vitesse() → km/h, mots() → {bouton : ce que ça fait} */
 export function tele(k){let F=null,C=null,D=null,code='',tel=null,vu=0,B=null,tE=0,dernE='',joint=false,etatTxt='';const maint=()=>performance.now();
  /* la manette virtuelle : même forme que celles que le navigateur donne */

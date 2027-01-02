@@ -1,7 +1,7 @@
 /* Le magasin du camp : des vraies affaires pour ton camp, avec l’argent du jeu (jamais du vrai). Ce que t’achètes reste à toi ; tu peux le sortir ou le ranger quand tu veux. Ta gang voit ce qui est sorti.
    Les objets eux-mêmes : campstock.js ; où y se placent pis ce qu’on fait avec : campvie.js. */
-import {etiquette} from './economie.js?v=2701020818';
-import {sous,cout,manque} from './monnaie.js?v=2701020818';
+import {etiquette} from './economie.js?v=2701020930';
+import {sous,cout,manque} from './monnaie.js?v=2701020930';
 import * as THREE from 'three';
 const CLE='chezmoi_campmag',P=(id,n,p,d)=>({id,n,p:etiquette(p,'camp'),d});
 /* les vieux prix, changés en boulons par economie.js */

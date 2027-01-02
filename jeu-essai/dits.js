@@ -1,6 +1,6 @@
 /* Ce que le monde des commerces a à dire. x : le panier, la mémoire de la visite, le GPS. Tout est inventé.
    À la pharmacie, on donne jamais de dose : l’étiquette, le pharmacien, le 811 ou le 911. */
-import {sous} from './monnaie.js?v=2701020818';
+import {sous} from './monnaie.js?v=2701020930';
 const pts=(q,x)=>sous(x.prix(q));
 const POTINS=[['Y paraît que les glissades sur tripes sont ouvertes au pied de la Montagne à Deux Têtes. Mon neveu a perdu sa tuque dans la grosse côte.','glissades'],['Le monde parle de l’observatoire. Quand le ciel est clair, on voit la Voie lactée à l’œil nu.','observatoire'],['Le camping est plein depuis une semaine. Y a une piscine, imagine-toi donc.','camping'],['Vas-tu voir l’Île Enchanteresse ? Faut portager ton canot par le sentier, mais ça vaut la peine.','ile'],['La patinoire est belle. Y cherchent toujours un gardien de but.','patinoire'],['Ben est rendu qu’y met des flammes sur tous les chars au garage. Même sur une minivan.','garage']];
 const potin={t:x=>{x.p=POTINS[Math.floor(Math.random()*POTINS.length)];return x.p[0]},c:[['🧭 Mets-moi ça dans le GPS',x=>{x.gps(x.p[1]);return'gps'}],['Pis quoi d’autre ?','potin'],['OK, merci pour la nouvelle',null]]},gps={t:['C’est fait. Conduis pas trop vite, là.','Parfait ! Le GPS va partir quand tu vas sortir.'],c:[['Merci !',null]]};

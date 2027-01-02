@@ -1,7 +1,7 @@
 /* Le poste de conduite de chaque char : la planche de bord, le volant, le bras de vitesse, les pédales, la console, les pare-soleil, le miroir. Bâti maison, un genre par char.
    Mesures prises dans la cabine type : +z = en avant, +x = le bord du chauffeur, l’œil à (.367, 1.03, −.30). La cabine du vrai char l’étire à sa grandeur. */
 import * as THREE from 'three';
-import {tas,toile,ecrit} from './tas.js?v=2701020818';
+import {tas,toile,ecrit} from './tas.js?v=2701020930';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 /* le miroir quand l’ordi est trop petit pour faire l’image pour vrai : un bout de ciel, la lisière, la route */let gl_=null;export function fondGlace(){if(gl_)return gl_;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#a9c0d4');g.addColorStop(.46,'#d5dee4');g.addColorStop(.47,'#4a5a48');g.addColorStop(.56,'#5b6656');g.addColorStop(.58,'#6b6f70');g.addColorStop(1,'#3d4042');x.fillStyle=g;x.fillRect(0,0,256,64);x.fillStyle='#53565a';x.beginPath();x.moveTo(118,36);x.lineTo(138,36);x.lineTo(250,64);x.lineTo(6,64);x.fill();x.strokeStyle='#e9e6d8';x.lineWidth=2;x.setLineDash([5,5]);x.beginPath();x.moveTo(128,37);x.lineTo(128,64);x.stroke();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return gl_=new THREE.MeshBasicMaterial({map:t})}
 export const VOLANT={c:[.367,.756,.331],p:.40};

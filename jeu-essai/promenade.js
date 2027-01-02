@@ -1,9 +1,9 @@
 /* La promenade : bruits de pas, toc-toc, porte, et le chien qui suit. Vrais sons enregistrés (vraissons.js) ; fabriqués ici tant qu’ils sont pas arrivés. */
-import {vrais} from './vraissons.js?v=2701020818';
-import {boiteDe,siegeDe} from './carrosses.js?v=2701020818';
-import {sonsDeChar} from './sons.js?v=2701020818';
-import {tropGros,enorme,COURSE} from './tropgros.js?v=2701020818';
-import {calins} from './calins.js?v=2701020818';
+import {vrais} from './vraissons.js?v=2701020930';
+import {boiteDe,siegeDe} from './carrosses.js?v=2701020930';
+import {sonsDeChar} from './sons.js?v=2701020930';
+import {tropGros,enorme,COURSE} from './tropgros.js?v=2701020930';
+import {calins} from './calins.js?v=2701020930';
 export function promenade(k){
 const {THREE,$,items,scenes,persos,vue,aller,marcher,sauver,dire,porte,creer,dep}=k;
 let ac=null,sortie=null,bruitB=null,muet=false;
@@ -141,7 +141,7 @@ const voile=document.createElement('div');voile.id='voile';voile.style.cssText='
 voile.innerHTML='<div style="font-size:30px">💤</div><div>Partie sauvegardée. À demain !</div><button>☀️ Me réveiller</button>';document.body.append(voile);
 const nuit=o=>{const c=document.querySelector('canvas');if(c){c.style.transition='filter 1.4s';c.style.filter=o?'brightness(.42) saturate(.7)':''}};
 const bLit=document.createElement('button');bLit.id='bdodo';bLit.textContent='🌙 Me coucher';$('haut').insertBefore(bLit,$('compte'));
-const trouverLit=()=>items.dedans.find(g=>g.userData.cle==='lit');
+/* un beau meuble (meubles.js) se prend comme celui de base : sa « sorte » */const sorteM=g=>g.userData.comme||g.userData.cle,hl=l=>(l.userData.hl||0)*l.scale.y;let litV=null;const trouverLit=()=>litV&&items.dedans.includes(litV)?litV:items.dedans.find(g=>sorteM(g)==='lit');
 function chemin(de,lit){const c=Math.cos(lit.rotation.y),s=Math.sin(lit.rotation.y),bord=V(lit.position.x-c*1.15,0,lit.position.z+s*1.15),pts=[];if(k.entree?.())return route(de,bord);
  /* passer par la porte si elle sépare de la chambre */
  for(const w of items.dedans){if(w.userData.cle!=='porte')continue;const n=V(Math.sin(w.rotation.y),0,Math.cos(w.rotation.y)),a=n.dot(de.clone().sub(w.position)),b=n.dot(bord.clone().sub(w.position));
@@ -152,7 +152,7 @@ function coucher(){if(dodo)return;if(repas)lever();if(!trouverLit()){dire('Il te
  dodo={etape:'va',t:0,chien:sorte==='chien'?plusProche(k.mode(),persos[k.mode()].g.position):null};
  if(k.mode()==='dehors')dodo.pts=[V(DEVANT[0],0,DEVANT[1]+.5),V(DEVANT[0],0,DEVANT[1])];
  else{const l=trouverLit(),c=Math.cos(l.rotation.y),s=Math.sin(l.rotation.y);dodo.pts=route(persos.dedans.g.position,V(l.position.x-c*1.15,0,l.position.z+s*1.15))}}
-bLit.onclick=coucher;
+bLit.onclick=()=>{litV=null;coucher()};
 function reveiller(){if(!dodo)return;const couche=dodo.etape==='couche'||dodo.etape==='dort',P=persos.dedans,lit=trouverLit();scenes.dedans.remove(couverte);P.g.rotation.x=0;nuit(false);voile.style.display='none';
  if(!couche){dodo=null;return}
  if(lit){const c=Math.cos(lit.rotation.y),s=Math.sin(lit.rotation.y);P.g.position.set(lit.position.x-c*1.15,0,lit.position.z+s*1.15)}else P.g.position.y=0;
@@ -174,9 +174,9 @@ function scenario(dt){if(!dodo)return false;const m=k.mode(),P=persos[m],p=P.g.p
   if(D.t>1.4){aller('dedans');const Q_=persos.dedans;const E_=ENTREE();Q_.g.position.set(E_[0],0,E_[1]);Q_.cap=E_[2];clac();
    if(chien){scenes.dehors.remove(chien);items.dehors.splice(items.dehors.indexOf(chien),1);scenes.dedans.add(chien);items.dedans.push(chien);chien.position.set(E_[0]+.4,0,E_[1]+.3)}
    const v=vue.dedans;v.c.set(E_[0],.8,E_[1]-.6);D.etape='va';D.t=0;D.pts=chemin(Q_.g.position.clone(),trouverLit())}}
- else if(D.etape==='couche'){const lit=trouverLit();if(!lit){dodo=null;return false}const u=Math.min(1,D.t/1.5),f=u*u*(3-2*u),ry=lit.rotation.y,but=V(lit.position.x+Math.sin(ry)*.82,.7,lit.position.z+Math.cos(ry)*.82);
+ else if(D.etape==='couche'){const lit=trouverLit();if(!lit){dodo=null;return false}const u=Math.min(1,D.t/1.5),f=u*u*(3-2*u),ry=lit.rotation.y,but=V(lit.position.x+Math.sin(ry)*.82,.7+hl(lit),lit.position.z+Math.cos(ry)*.82);
   regarder(dt,lit.position,.95,4.6);p.lerpVectors(D.depart,but,f);p.y+=Math.sin(Math.PI*u)*.25;P.g.rotation.order='YXZ';P.g.rotation.x=-Math.PI/2*f;P.cap+=Math.atan2(Math.sin(ry-P.cap),Math.cos(ry-P.cap))*Math.min(1,dt*6);
-  if(u>=1){P.cap=ry;D.etape='dort';couverte.position.set(lit.position.x+Math.sin(ry)*.3,.72,lit.position.z+Math.cos(ry)*.3);couverte.rotation.set(Math.PI/2,0,-ry);couverte.scale.set(1.55,1,.62);scenes.dedans.add(couverte);
+  if(u>=1){P.cap=ry;D.etape='dort';couverte.position.set(lit.position.x+Math.sin(ry)*.3,.72+hl(lit),lit.position.z+Math.cos(ry)*.3);couverte.rotation.set(Math.PI/2,0,-ry);couverte.scale.set(1.55,1,.62);scenes.dedans.add(couverte);
    if(etat){const c=Math.cos(ry),s=Math.sin(ry);chien.position.set(lit.position.x-c*1.35+s*.5,0,lit.position.z+s*1.35+c*.5);chien.rotation.y=ry+Math.PI*.8;etat.vit=0;etat.dort=true}
    sauver();nuit(true);voile.style.display='flex'}}
  else if(D.etape==='dort')regarder(dt,p,.95,4.6);
@@ -189,17 +189,19 @@ let repas=null,servie=null;/* l’assiette servie : la tienne, si t’as cuisin�
 const assiette=new THREE.Group();{const m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5}),a=(g,c,x,y,z)=>{const o=new THREE.Mesh(g,m(c));o.position.set(x,y,z);o.castShadow=true;assiette.add(o)};
  a(new THREE.CylinderGeometry(.16,.13,.025,24),'#f4f4f4',0,0,0);a(new THREE.SphereGeometry(.055,14,10),'#c98a3d',-.04,.04,0);a(new THREE.SphereGeometry(.035,12,8),'#4f8a3a',.06,.03,.03);a(new THREE.SphereGeometry(.035,12,8),'#e8c766',.02,.03,-.06)}
 const SIEGES=[['chaise',.46,.02],['divan',.46,.08],['divanv',.46,.08],['fauteuil',.46,.08],['chaiser',.46,.04],['chaised',.46,.04],['pouf',.4,0]];
-function siege(p){const d=o=>Math.hypot(o.position.x-p.x,o.position.z-p.z),tables=items.dedans.filter(g=>['table','ilot','basse'].includes(g.userData.cle));
- const chaises=items.dedans.filter(g=>g.userData.cle==='chaise');
- for(const c of chaises.sort((a,b)=>d(a)-d(b))){const t=tables.find(t=>Math.hypot(t.position.x-c.position.x,t.position.z-c.position.z)<1.5);if(t)return{g:c,table:t,h:.46,av:.02}}
- for(const [cle,h,av] of SIEGES){const g=items.dedans.filter(o=>o.userData.cle===cle).sort((a,b)=>d(a)-d(b))[0];if(g)return{g,h,av}}
+/* où on s’assoit : la hauteur, l’avancé, de côté (un divan à deux coussins) */const place_=g=>{const a=g.userData.assis||(SIEGES.find(x=>x[0]===sorteM(g))||[]).slice(1);return{h:a[0]??.46,av:a[1]??.02,dx:a[2]||0}};
+function siege(p){const d=o=>Math.hypot(o.position.x-p.x,o.position.z-p.z),tables=items.dedans.filter(g=>['table','ilot','basse'].includes(sorteM(g)));
+ const chaises=items.dedans.filter(g=>sorteM(g)==='chaise');
+ for(const c of chaises.sort((a,b)=>d(a)-d(b))){const t=tables.find(t=>Math.hypot(t.position.x-c.position.x,t.position.z-c.position.z)<1.5);if(t)return{g:c,table:t,...place_(c)}}
+ for(const [cle] of SIEGES){const g=items.dedans.filter(o=>sorteM(o)===cle).sort((a,b)=>d(a)-d(b))[0];if(g)return{g,...place_(g)}}
  return null}
+/* le dessus de la table, juste là où va l’assiette */const rayT=new THREE.Raycaster();function dessusDe(t,x,z){let h=9;for(const[a,b]of[[0,0],[.11,0],[-.11,0],[0,.11],[0,-.11]]){rayT.set(V(x+a,2.2,z+b),V(0,-1,0));const q=rayT.intersectObject(t,true)[0];if(q&&q.point.y>.2)h=Math.min(h,q.point.y)}return(h<9?h:.787*t.scale.y)+.013}
 function manger(){if(repas)return lever();asseoir(null,true)}
 /* s’asseoir sur un meuble précis (ou le meilleur), pis manger ou juste relaxer */
 /* sp : une place spéciale (la toilette, le bain) : {h, av, duree, mi(), fini()} */function asseoir(cible,manger_,sp){if(k.mode()!=='dedans'||dodo||repas)return;if(!k.marche())marcher();k.fermerTel();k.choisir(null);
- const P=persos.dedans,p=P.g.position,s=sp?{g:cible,h:sp.h,av:sp.av}:cible?(()=>{const def=SIEGES.find(x=>x[0]===cible.userData.cle),t=items.dedans.find(t=>['table','ilot','basse'].includes(t.userData.cle)&&Math.hypot(t.position.x-cible.position.x,t.position.z-cible.position.z)<1.5);return def&&{g:cible,h:def[1],av:def[2],table:cible.userData.cle==='chaise'?t:undefined}})():siege(p);if(!s){dire('Il te faut une chaise ou un divan');return}
+ const P=persos.dedans,p=P.g.position,s=sp?{g:cible,h:sp.h,av:sp.av}:cible?(()=>{const def=SIEGES.find(x=>x[0]===sorteM(cible)),t=items.dedans.find(t=>['table','ilot','basse'].includes(sorteM(t))&&Math.hypot(t.position.x-cible.position.x,t.position.z-cible.position.z)<1.5);return def&&{g:cible,...place_(cible),table:sorteM(cible)==='chaise'?t:undefined}})():siege(p);if(!s){dire('Il te faut une chaise ou un divan');return}
  const g=s.g,ry=s.table?Math.atan2(s.table.position.x-g.position.x,s.table.position.z-g.position.z):g.rotation.y,av=V(Math.sin(ry),0,Math.cos(ry)),ech=g.scale.x;
- const assis=V(g.position.x+av.x*s.av*ech,0,g.position.z+av.z*s.av*ech),devant=assis.clone().addScaledVector(av,.55*ech);
+ const cx=(s.dx||0)*ech,assis=V(g.position.x+av.x*s.av*ech+Math.cos(g.rotation.y)*cx,0,g.position.z+av.z*s.av*ech-Math.sin(g.rotation.y)*cx),devant=assis.clone().addScaledVector(av,.55*ech);
  /* à côté d’une table, on arrive par le côté de la chaise */
  if(s.table)devant.set(assis.x+av.z*.6,0,assis.z-av.x*.6);if(sp)/* on est déjà rendu devant */devant.copy(p);
  repas={sp,etape:'va',t:0,mange:manger_,pts:sp?[devant]:route(p,devant),ry,assis,sy:s.h*ech-.9,table:s.table,devant,d0:null}}
@@ -214,15 +216,15 @@ function scenarioRepas(dt){const P=persos.dedans,p=P.g.position,R=repas;if(k.mod
  {const c=R.cv??(R.cv=k.vueLibre?.(R.assis,[R.ry+2.35,R.ry-2.35,R.ry+1.5,R.ry-1.5,R.ry+3.1])??R.ry+2.35),v=P.yaw??P.cap;P.yaw=v+Math.atan2(Math.sin(c-v),Math.cos(c-v))*Math.min(1,dt*2.2)}
  if(R.etape==='assoit'){const u=Math.min(1,R.t/.8),f=u*u*(3-2*u);p.lerpVectors(R.d0,R.assis,f);p.y=R.sy*f;P.assis={k:f,mange:false};
   if(u>=1){R.etape=R.mange?'mange':'assis';R.t=0;if(!R.mange)return false;const av=V(Math.sin(R.ry),0,Math.cos(R.ry));
-   servie=k.assiette?.()||assiette;if(R.table)servie.position.set(R.assis.x+av.x*.48,.8*R.table.scale.y,R.assis.z+av.z*.48);else servie.position.set(R.assis.x+av.x*.32,.66,R.assis.z+av.z*.32);scenes.dedans.add(servie)}}
+   servie=k.assiette?.()||assiette;if(R.table){const x=R.assis.x+av.x*.48,z=R.assis.z+av.z*.48;servie.position.set(x,dessusDe(R.table,x,z),z)}else servie.position.set(R.assis.x+av.x*.32,.66,R.assis.z+av.z*.32);scenes.dedans.add(servie)}}
  else if(R.etape==='assis'&&R.sp){P.assis={k:1,mange:false};if(!R.mi&&R.t>.7){R.mi=1;R.sp.mi?.()}if(R.t>R.sp.duree)lever()}
  else if(R.etape==='mange'){P.assis={k:1,mange:true};/* à deux, on prend son temps */if(R.t>(k.aTable?.()?24:9)){R.etape='fini';R.t=0;servie?.removeFromParent();P.assis={k:1,mange:false};dire(k.miam?.()||'Miam ! Ça fait du bien.')}}
  else if(R.etape==='fini'&&R.t>1.2){lever()}
  return false}
 /* on a touché un objet en se promenant */
 function toucher(g){const cle=g.userData.cle,m=k.mode();if(k.marche()&&etatDe(g)&&(g.userData.int?.userData.chien||g.userData.int?.userData.poule)&&CAL.commencer(g))return true;
- if(m==='dedans'){if(cle==='lit'){coucher();return true}if(['table','ilot','basse'].includes(cle)){asseoir(null,true);return true}
-  if(SIEGES.some(x=>x[0]===cle)){const a_table=cle==='chaise'&&items.dedans.some(t=>['table','ilot','basse'].includes(t.userData.cle)&&Math.hypot(t.position.x-g.position.x,t.position.z-g.position.z)<1.5);asseoir(g,a_table);return true}}
+ if(m==='dedans'){const sm=sorteM(g);if(sm==='lit'){litV=g;coucher();return true}if(['table','ilot','basse'].includes(sm)){asseoir(null,true);return true}
+  if(SIEGES.some(x=>x[0]===sm)){const a_table=sm==='chaise'&&items.dedans.some(t=>['table','ilot','basse'].includes(sorteM(t))&&Math.hypot(t.position.x-g.position.x,t.position.z-g.position.z)<1.5);asseoir(g,a_table);return true}}
  if(estChien(g)){dep.aller(g.position.x,g.position.z,()=>dire(sorte==='chien'?'Bon chien ! 🐶':AMI()[1]+' content de te voir !'));return true}
  return false}
 

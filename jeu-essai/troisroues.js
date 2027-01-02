@@ -1,8 +1,8 @@
 /* Les trois roues, comme dans le bon vieux temps : un gros pneu balloune en avant, deux en arrière, pas de suspension en arrière sur celui de travail.
    Bâtis morceau par morceau, noms inventés. Même format que les 4 roues. */
 import * as THREE from 'three';
-import {atelier,lisse,ressort,coins,roue} from './trail.js?v=2701020818';
-import {coque} from './motoneige.js?v=2701020818';
+import {atelier,lisse,ressort,coins,roue} from './trail.js?v=2701020930';
+import {coque} from './motoneige.js?v=2701020930';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const TROIS={
  vtt3sport:{nom:'Trois-Pattes (3 roues de course)',col:'#d8261c',s:[.73,-.24],g:.30,ph:.80,fr:.66,kg:126,R:.275,lr:.27,Rf:.285,lf:.22,za:.76,zr:-.50,v:.86,acc:'jaune',sport:1,siege:[.10,-.62,.73,.105]},

@@ -1,8 +1,8 @@
 /* L’intérieur de chaque place du village. Marques, prix et monde inventés. */
-import {etiquette,PETITS} from './economie.js?v=2701020818';
-import {sous,cout} from './monnaie.js?v=2701020818';
-import {poubelle,cadre} from './habille.js?v=2701020818';
-import {drapeau} from './places.js?v=2701020818';
+import {etiquette,PETITS} from './economie.js?v=2701020930';
+import {sous,cout} from './monnaie.js?v=2701020930';
+import {poubelle,cadre} from './habille.js?v=2701020930';
+import {drapeau} from './places.js?v=2701020930';
 import * as THREE from 'three';
 const PI=Math.PI;
 /* clé : [bouton, prix, sorte, ce qu’on tient] ; mange = on le mange en payant ; maison = ça s’en va chez vous ; les autres ont un effet */

@@ -3,12 +3,12 @@
    Le feu : jamais à terre, juste dans un p’tit bac en métal sur des pattes, avec sa chaudière d’eau à côté (campvie.js, comme tout ce qu’on fait au camp). La tente est bâtie ici ; le reste du stock vient de roches_vraies.js. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {hauteur,REL,raidir} from './relief.js?v=2701020818';
-import {eauA,SAISON} from './terrain.js?v=2701020818';
-import {objet} from './roches_vraies.js?v=2701020818';
-import {uCa} from './herbe.js?v=2701020818';
-import {prospecteur,clarte,PRO} from './campstock.js?v=2701020818';
-import {propre} from './campmag.js?v=2701020818';
+import {hauteur,REL,raidir} from './relief.js?v=2701020930';
+import {eauA,SAISON} from './terrain.js?v=2701020930';
+import {objet} from './roches_vraies.js?v=2701020930';
+import {uCa} from './herbe.js?v=2701020930';
+import {prospecteur,clarte,PRO} from './campstock.js?v=2701020930';
+import {propre} from './campmag.js?v=2701020930';
 const CLE='chezmoi_camp',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,PRES=4.6,PRES_CHAR=9.5;
 /* la toile : le tissage, les coutures, un peu de crasse dans le bas */
 const toiles={};function toile(c){if(toiles[c])return toiles[c];const e=document.createElement('canvas');e.width=256;e.height=256;const x=e.getContext('2d'),r=n=>{const s=Math.sin(n*127.1+7.7)*43758.5;return s-Math.floor(s)};x.fillStyle=c;x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle='rgba(0,0,0,'+(.03+.03*r(i))+')';x.fillRect(i,0,1,256);x.fillStyle='rgba(255,255,255,'+(.02+.03*r(i+9))+')';x.fillRect(0,i,256,1)}

@@ -1,8 +1,8 @@
 /* Flatter un animal : le tien, ou n'importe lequel autour. Tu te mets à genoux à côté (ou debout, pour une vache), ta main suit son dos pour vrai,
    pis lui y réagit : la queue, le ronron, les yeux qui ferment. Rien à gagner, c'est juste doux. */
 import * as THREE from 'three';
-import {bras,jambe} from './foule.js?v=2701020818';
-import {poing,saisir} from './prise.js?v=2701020818';
+import {bras,jambe} from './foule.js?v=2701020930';
+import {poing,saisir} from './prise.js?v=2701020930';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>{x=bo(x,0,1);return x*x*(3-2*x)};
 /* la famille, à partir du nom de l'objet */
 const SORTE=c=>/^chati?(_|$)/.test(c)?'chat':/^(chien|malamute|husky|beagle)/.test(c)?'chien':/^(poule|chantecler|poulebarree)$/.test(c)?'poule':c==='poule2'?'coq':/^(canard|cane)$/.test(c)?'canard':/^oie/.test(c)?'oie':/^vache/.test(c)?'vache':/^cheval/.test(c)?'cheval':/^chevre/.test(c)?'chevre':/^(lapin|lievre)/.test(c)?'lapin':c;

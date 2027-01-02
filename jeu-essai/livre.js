@@ -1,5 +1,5 @@
 /* « Mon livre » : comment ajouter ses propres choses, les liens au bon endroit, et les crédits */
-import {MONNAIE} from './monnaie.js?v=2701020818';
+import {MONNAIE} from './monnaie.js?v=2701020930';
 export function livre({allerAToi}){
 const $=id=>document.getElementById(id),boite=$('liens');
 const sk=q=>'https://sketchfab.com/search?features=downloadable&type=models&q='+q;

@@ -1,10 +1,10 @@
 /* Le potager : des carrés de terre, une serre pour l’hiver, un kiosque au bord du chemin. Ça pousse pour vrai pendant que t’es parti, mais ça meurt jamais : au pire, ça attend.
    Toutes les plantes sont dessinées ici, à la main, en p’tites formes. */
-import {valeur} from './economie.js?v=2701020818';
-import {cout,plus,sous} from './monnaie.js?v=2701020818';
+import {valeur} from './economie.js?v=2701020930';
+import {cout,plus,sous} from './monnaie.js?v=2701020930';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ponte,peindreNid,MAX as NID_} from './oeufs.js?v=2701020818';
+import {ponte,peindreNid,MAX as NID_} from './oeufs.js?v=2701020930';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),CLE='chezmoi_jardin',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 /* n : nom ; e : émoji ; s : saisons où ça pousse dehors (1 printemps, 2 été, 3 automne) ; t : minutes avant la récolte ; q : combien ; p : points chacun ; f : forme ; c : couleur du fruit */
 export const CULTURES={

@@ -1,10 +1,10 @@
 /* Les néons en dessous du char. Sur le dur : une lueur à terre, qui s’allume tranquillement comme un vrai tube. Dans l’eau : la lueur est au fond, vue à travers l’eau (terrain.js la dessine) :
    elle danse avec les vagues, elle s’étale pis elle pâlit quand c’est creux. */
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2701020818';
-import {eauA,SAISON} from './terrain.js?v=2701020818';
-import {profond} from './gue.js?v=2701020818';
-import {NEO} from './neo.js?v=2701020818';
+import {REL} from './relief.js?v=2701020930';
+import {eauA,SAISON} from './terrain.js?v=2701020930';
+import {profond} from './gue.js?v=2701020930';
+import {NEO} from './neo.js?v=2701020930';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,dx_=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)},NX=7,NZ=11;
 export const NEONS=[null,'#1e90ff','#b23bff','#2bff6a','#ff2b3b','#ff9a10'],lueurs={};
 /* toutes les lueurs du jeu, sans empêcher un char de s’en aller */let L=[];

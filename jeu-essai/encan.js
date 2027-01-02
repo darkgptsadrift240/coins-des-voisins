@@ -1,10 +1,10 @@
 /* L’encan de la cour à scrap : six lots par jour, un crieur, cinq miseurs qui ont chacun leur caractère.
    Un lot, c’est un char pis des pièces déjà posées dessus. Le crieur vante tout, mais y’a des pièces finies : à toi de regarder avant de miser.
    On mise l’argent du jeu, jamais du vrai. Les noms sont inventés. */
-import {BANQUE} from './banque.js?v=2701020818';
-import {PIECES,solde,estPatron,depenser,encaisser,donner} from './bourse.js?v=2701020818';
-import {sous,cout,plus} from './monnaie.js?v=2701020818';
-import {PETITS} from './economie.js?v=2701020818';
+import {BANQUE} from './banque.js?v=2701020930';
+import {PIECES,solde,estPatron,depenser,encaisser,donner} from './bourse.js?v=2701020930';
+import {sous,cout,plus} from './monnaie.js?v=2701020930';
+import {PETITS} from './economie.js?v=2701020930';
 const CLE='chezmoi_encan',CHARS=['turbo','coupe','fastback','glisse','rotor','roadster','berline','compacte','hayon','familiale','panda','camion','vus','toutterrain','trail_quatrevents','trail_eclaireur','trail_tetu','vtt','vttsport','quad','cote_carcajou',...Object.keys(BANQUE)];
 const COUL=[[0x7b2a22,'rouge fané'],[0x31475f,'bleu terne'],[0x59604a,'vert armée'],[0xb7b1a2,'beige'],[0x2a2c2e,'noir mat'],[0x8b6a35,'or brun'],[0x6c7176,'gris'],[0x3d5a4a,'vert forêt'],[0x9a5a2c,'orange brûlé']];
 const HIST=['Un seul propriétaire, une madame qui allait juste à l’église.','Saisi pour des contraventions pas payées. Trente-deux.','Trouvé en arrière d’un motel. Y’avait encore un café dedans.','Le gars l’a monté pour la drag, pis sa blonde a dit non.','A dormi sept ans en dessous d’une galerie.','Un char de cégépien. Le système de son vaut plus que le reste.','Remorqué du bois. Le castor avait commencé à s’installer.','Un projet pas fini. Y manque juste… ben, on sait pas trop.','Roulé juste l’été. C’est ce que le papier dit.','Un ancien char de livraison. Ça sent le poulet.'];

@@ -1,13 +1,13 @@
 /* Les vraies places du village : commerces avec de vraies façades, stations-service avec leur marquise, la caserne.
    Bâties quand t’arrives proche, défaites quand t’es loin : la carte graphique respire. Noms, enseignes pis prix inventés. */
 import * as THREE from 'three';
-import {PAVE,SAISON} from './terrain.js?v=2701020818';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2701020818';
-import {objet} from './proches.js?v=2701020818';
-import {neigeMat} from './sol.js?v=2701020818';
-import {mairie,fenetre,nuitCivique,planche,carreau,pierre,tole} from './civique.js?v=2701020818';
-import {pavillon,vertPratique,voiturette,nuitClub} from './clubgolf.js?v=2701020818';
-import {garnirCaisse} from './caisse.js?v=2701020818';
+import {PAVE,SAISON} from './terrain.js?v=2701020930';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2701020930';
+import {objet} from './proches.js?v=2701020930';
+import {neigeMat} from './sol.js?v=2701020930';
+import {mairie,fenetre,nuitCivique,planche,carreau,pierre,tole} from './civique.js?v=2701020930';
+import {pavillon,vertPratique,voiturette,nuitClub} from './clubgolf.js?v=2701020930';
+import {garnirCaisse} from './caisse.js?v=2701020930';
 const PI=Math.PI;
 let nM=null;/* sur les toits pis les auvents : juste l’hiver */const neige=()=>SAISON.value>.5?null:nM||(nM=neigeMat({force:.9,brise:false}));
 const SCR='"Brush Script MT","Segoe Script",cursive';

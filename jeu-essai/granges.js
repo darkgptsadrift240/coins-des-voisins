@@ -1,12 +1,12 @@
 /* Les trésors de grange : cinq vieilles granges perdues le long des rangs, un char oublié sous une bâche dans chacune.
    Emplacements choisis tout seuls d’après la carte (© les contributeurs d’OpenStreetMap) : du plat, loin des maisons pis de l’eau. Les granges sont inventées. */
-import {plus} from './monnaie.js?v=2701020818';
+import {plus} from './monnaie.js?v=2701020930';
 import * as THREE from 'three';
-import {SAISON,eauA} from './terrain.js?v=2701020818';
-import {REL,aplanir} from './relief.js?v=2701020818';
-import {matiere} from './parcs.js?v=2701020818';
-import {tissu} from './housse.js?v=2701020818';
-import {batirCabane} from './cabane.js?v=2701020818';
+import {SAISON,eauA} from './terrain.js?v=2701020930';
+import {REL,aplanir} from './relief.js?v=2701020930';
+import {matiere} from './parcs.js?v=2701020930';
+import {tissu} from './housse.js?v=2701020930';
+import {batirCabane} from './cabane.js?v=2701020930';
 const PI=Math.PI,W=8.4,L=11,H=3.25,CLE='chezmoi_granges';
 /* ce qui dort là-dedans : le char, sa vieille couleur, l’histoire */
 export let GRISE=null;/* la grange de l’histoire (hist_2.js) */
