@@ -7705,9 +7705,9 @@ showAmt();secUi();
  const btn=document.createElement("button");btn.type="button";btn.id="amb-btn";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("aria-expanded","false");btn.innerHTML='🎨 Fonds et ambiance<span class="amb-new" id="amb-new" hidden>Nouveau</span>';
  const pan=document.createElement("div");pan.id="amb-panel";pan.hidden=true;pan.setAttribute("role","dialog");pan.setAttribute("aria-label","Fonds d’écran, ciel, contraste et souris");
  const SKY=[["réel","🌐 Météo réelle",6],["soleil","☀️ Soleil",0],["lune","🌙 Lune",1],["nuages","⛅ Nuages",2],["pluie","🌧️ Pluie",3],["neige","❄️ Neige",4],["éteint","🚫 Éteint",5]];
- const BGI=[["iss","🌌","Aurore"],["vent","☀️","Vent solaire"],["fjord","🏔️","Fjord"],["terre","🌍","Terre"],["orbi","🛰️","Orbiter"]];
+ const BGI=[["iss","🌌","Aurore"],["vent","☀️","Vent solaire"],["orbi","🛰️","Orbiter"]];
  const BGV=["très lente","lente","moyenne","vive","très vive"];
- const BGN={"":"C’est ton fond d’écran habituel, rien n’est téléchargé en plus.",fix:"Une seule image, fixe (environ 20 à 65 Ko, chargée une fois).",doux:"Les 5 images défilent au hasard : zoom lent et fondu. Chaque image ne se charge que quand son tour vient.",fusion:"Les 5 fonds mêlés en un décor vivant (environ 180 Ko en tout, une fois). Il passe seul en Doux si l’appareil est trop lent."};
+ const BGN={"":"C’est ton fond d’écran habituel, rien n’est téléchargé en plus.",fix:"Une seule image, fixe (environ 20 à 65 Ko, chargée une fois).",doux:"Les "+BGI.length+" images défilent au hasard : zoom lent et fondu. Chaque image ne se charge que quand son tour vient.",fusion:"Les "+BGI.length+" fonds mêlés en un décor vivant (moins de 180 Ko en tout, une fois). Il passe seul en Doux si l’appareil est trop lent."};
  const SL=[["dim","Voile sur le fond d’écran","--wp-dim",70,1],["gl","Fond des cartes (les bulles)","--glass-alpha",60,1],["wx","Fond de la météo","--glass-alpha",90,1.0]];
  pan.innerHTML='<div class="ab-h"><b>🎨 Fonds et ambiance</b><button type="button" class="ab-x" id="amb-x" aria-label="Fermer">✕</button></div>'
   +'<p class="ab-n">Tes choix restent sur cet appareil. Ils ne changent rien pour les autres.</p>'
@@ -7717,6 +7717,7 @@ showAmt();secUi();
   +'<div class="ab-row" id="amb-bgi" hidden style="margin-top:6px">'+BGI.map(b=>'<button type="button" class="ab-chip" data-bgi="'+b[0]+'">'+b[1]+' '+b[2]+'</button>').join("")+'</div>'
   +'<div class="ab-sl" id="amb-bgv-w" hidden><label for="amb-bgv"><span>Vitesse du mouvement</span><b id="amb-bgv-l"></b></label><input type="range" id="amb-bgv" min="1" max="5" step="1" data-bgv="1"></div>'
   +'<p class="ab-n" id="amb-bgn"></p>'
+  +'<p class="ab-n" id="amb-bgcr">Images : « Aurore », NASA. « Vent solaire » et « Solar Orbiter », © ESA, l’Agence spatiale européenne (Solar Orbiter : ESA/ATG medialab).</p>'
   +'<p class="ab-tip" id="amb-bgtip">💡 Choisis un fond et garde-le. Changer souvent recharge des images et peut ralentir le site pour tout le monde. Une fois chargé, le fond reste en mémoire. « Fixe » est le plus léger.</p>'
   +'<h4>Ciel</h4><div class="ab-row" id="amb-sky">'+SKY.map(s=>'<button type="button" class="ab-chip" data-sky="'+s[2]+'">'+s[1]+'</button>').join("")+'</div>'
   +'<h4>Force de la météo</h4><div class="ab-row" id="amb-wf">'+["Discrète","Forte","Très forte"].map((t,i)=>'<button type="button" class="ab-chip" data-wf="'+i+'">'+["🌤️","☀️","🔆"][i]+' '+t+'</button>').join("")+'</div>'
@@ -7852,7 +7853,7 @@ showAmt();secUi();
 
 </script>
 <script>
-// ===== Fonds d'écran au choix : Fixe / Doux (zoom lent + fondu) / Fusion (les 5 fonds mêlés) =====
+// ===== Fonds d'écran au choix : Fixe / Doux (zoom lent + fondu) / Fusion (tous les fonds mêlés) =====
 // Tout reste sur l'appareil (rm_amb_v1) : rien dans Supabase. Rien n'est téléchargé tant que la personne ne choisit pas un fond.
 // Par défaut : le fond d'écran du site, comme avant. Les images sont de petits fichiers à côté de index.html.
 (function(){
@@ -7862,8 +7863,6 @@ showAmt();secUi();
  const IM=[
   {id:"iss",e:"🌌",n:"Aurore vue de l’espace",f:"fond-aurore-iss.webp",v:.22,g:1},
   {id:"vent",e:"☀️",n:"Vent solaire",f:"fond-vent-solaire.webp",v:.30,g:.95},
-  {id:"fjord",e:"🏔️",n:"Aurore et fjord",f:"fond-aurore-fjord.webp",v:.35,g:1},
-  {id:"terre",e:"🌍",n:"Terre en réseau",f:"fond-terre-reseau.webp",v:.35,g:.85},
   {id:"orbi",e:"🛰️",n:"Solar Orbiter",f:"fond-solar-orbiter.webp",v:.50,g:.72}
  ];
  const FULL=window.__fondsFull||{};           // vide depuis le 28 déc. 2026 : chaque image est un fichier à côté, pris seulement quand on la choisit
@@ -7945,14 +7944,14 @@ showAmt();secUi();
  }
  // ---- DOUX ----
  function pick(){
-  if(!bag.length){bag=[0,1,2,3,4].sort(()=>Math.random()-.5);if(bag[0]===lastI)bag.push(bag.shift())}
+  if(!bag.length){bag=IM.map((_,k)=>k).sort(()=>Math.random()-.5);if(bag[0]===lastI)bag.push(bag.shift())}
   return lastI=bag.shift();
  }
  let busy=false;
  async function douxStep(g,first){
   if(busy&&!first)return;
   const i=first?imgIdx():(upNext>=0?upNext:pick());
-  if(first){lastI=i;bag=[0,1,2,3,4].filter(x=>x!==i).sort(()=>Math.random()-.5)}
+  if(first){lastI=i;bag=IM.map((_,k)=>k).filter(x=>x!==i).sort(()=>Math.random()-.5)}
   busy=true;
   try{await load(i)}catch(e){busy=false;if(g===gen)fail();return}
   busy=false;
@@ -8050,7 +8049,8 @@ void main(){
   if(g!==gen)return;
   ensureRoot();const ph=slide(i0);ph.id="wpx-ph";ph.style.transition="opacity 1.2s ease";root.appendChild(ph);void ph.offsetWidth;ph.style.opacity="1";setVeil(FUSION_VEIL);
   let ims;
-  try{ims=await Promise.all(IM.map((_,k)=>load(k)))}catch(e){if(g===gen)fail();return}
+  const S5=[0,1,2,3,4].map(k=>k%IM.length);   // la Fusion a cinq places : s’il y a moins de cinq images, elles reviennent
+  try{ims=await Promise.all(S5.map(k=>load(k)))}catch(e){if(g===gen)fail();return}
   if(g!==gen)return;
   const cv=document.createElement("canvas");cv.className="wpx-gl";
   let gl=null;try{gl=cv.getContext("webgl",{antialias:false,alpha:false,powerPreference:"low-power",depth:false,stencil:false})}catch(e){}
@@ -8072,7 +8072,7 @@ void main(){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.uniform1i(U("t"+k),k);gl.uniform2f(U("sz"+k),im.naturalWidth,im.naturalHeight);F.tx.push(tx);
    });
-   gl.uniform4f(U("gn"),IM[0].g,IM[1].g,IM[2].g,IM[3].g);gl.uniform1f(U("gn4"),IM[4].g);
+   gl.uniform4f(U("gn"),IM[S5[0]].g,IM[S5[1]].g,IM[S5[2]].g,IM[S5[3]].g);gl.uniform1f(U("gn4"),IM[S5[4]].g);
    F.xt=gl.getExtension("WEBGL_lose_context");
   }catch(e){if(isFile)glNo=true;toDoux(isFile?N_FILE:N_GL);return}
   F.cv=cv;F.gl=gl;F.tOff=20+Math.random()*60;F.rzf=()=>{clearTimeout(F.rz);F.rz=setTimeout(()=>{if(F.cv)fSize()},250)};
@@ -13080,7 +13080,7 @@ window.RM_QR={url:'https://darkgptsadrift240.github.io/coins-des-voisins/',n:37,
 
  // ---------- fichiers attendus à côté de index.html ----------
  function wanted(){
-  let clips=["clip-leger.mp4","clip-leger_3.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],mus="musique-guide.mp3",musAlt=[],fonds=["fond-aurore-iss.webp","fond-vent-solaire.webp","fond-aurore-fjord.webp","fond-terre-reseau.webp","fond-solar-orbiter.webp"];
+  let clips=["clip-leger.mp4","clip-leger_3.mp4","clip-epluchette.mp4","clip-epluchette (1).mp4","JHNH.mp4"],mus="musique-guide.mp3",musAlt=[],fonds=["fond-aurore-iss.webp","fond-vent-solaire.webp","fond-solar-orbiter.webp"];
   try{if(window.rmBienvenue&&window.rmBienvenue.clips)clips=window.rmBienvenue.clips}catch(e){}
   try{if(window.rmGuide&&window.rmGuide.files){const f=window.rmGuide.files();if(f&&f.mus)mus=f.mus;if(f&&f.musAlt)musAlt=f.musAlt.slice()}}catch(e){}
   try{if(window.__fonds&&window.__fonds.list&&window.__fonds.list.length)fonds=window.__fonds.list.map(x=>x.f)}catch(e){}

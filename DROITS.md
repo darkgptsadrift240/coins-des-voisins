@@ -13,3 +13,9 @@ Les arbres, les roches, les personnages, la chargeuse, la souffleuse et les kaya
 ## Le globe de la radio
 - Contours des pays : Natural Earth (domaine public), préparés à partir de `world-atlas` 110m (Michael Bostock, licence ISC). Code du globe écrit pour le site.
 - Postes : annuaire libre radio-browser.info (domaine public). Chaque poste appartient à son diffuseur.
+
+## Fonds d’écran au choix (Fonds et ambiance)
+- « Aurore » : NASA (domaine public), vue de la Station spatiale internationale.
+- « Vent solaire » : © ESA (Agence spatiale européenne).
+- « Solar Orbiter » : © ESA/ATG medialab.
+Images réduites pour le site. Conditions de l’ESA : https://www.esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos
