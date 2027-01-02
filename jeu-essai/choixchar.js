@@ -1,8 +1,8 @@
 /* Choisir son char avant une course : le rallye, la piste, le derby. Tes chars en premier, avec leur photo ; ensuite ceux que le club prête.
    Y’a pas de chrono ici : tu regardes, tu changes d’idée, pis le compte à rebours part juste quand tu pèses sur « Jouer ». */
-import {BANQUE} from './banque.js?v=2701020515';
-import {DRIFT} from './lesdrifts.js?v=2701020515';
-import {traction} from './autos.js?v=2701020515';
+import {BANQUE} from './banque.js?v=2701020643';
+import {DRIFT} from './lesdrifts.js?v=2701020643';
+import {traction} from './autos.js?v=2701020643';
 const el=(t,p,o={})=>{const e=document.createElement(t);for(const k in o)k==='style'?e.style.cssText=o[k]:e[k]=o[k];p?.append(e);return e};
 const LOURDS=new Set(['remorqueuse','gratte','cube85','blinde']),BOIS_=new Set(['toutterrain','jeep78','vieuxleve','armee']),r_=c=>BANQUE[c]?.r||'',bois=c=>/^trail_/.test(c);
 /* la sorte de char : les mêmes que chez le concessionnaire, plus la drift */
@@ -13,6 +13,7 @@ const dans=(c,s)=>sorte(c)===s||s==='drift'&&sorte(c)==='japon'&&traction(c)==='
 export const COURSES={
  rallye:{titre:'🏔️ Tu prends quel char pour le rallye ?',club:['panda','compacte','hayon88'],non:c=>LOURDS.has(c)||c==='fourgonnette'||c==='armee'?'trop pesant pour un rallye':r_(c)==='rod'||c==='pickbas'?'trop bas pour la gravelle':''},
  piste:{titre:'🏁 Tu prends quel char pour la piste ?',club:['compacte','berline','nerveuse95'],non:c=>LOURDS.has(c)?'trop pesant pour la piste':bois(c)||BOIS_.has(c)?'pneus de bouette : ça tient pas sur la piste':''},
+ bacs:{titre:'🗑️ Tu prends quel char pour le défi des bacs ?',club:['panda','roadster','glisse'],non:c=>c==='armee'?'trop gros pour la rue':''},
  derby:{titre:'💥 Tu prends quel char pour le derby ?',club:['derby79','berline83','pickderby'],non:()=>''}};
 let st=null;const style=()=>{if(st)return;st=el('style',document.head);st.textContent=`#choixchar{position:fixed;inset:0;z-index:62;background:#060a12e0;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
 #choixchar>div{background:#121a29;border:1px solid #ffffff26;border-radius:16px;padding:14px;max-width:960px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;box-sizing:border-box;color:#eef3ff;font:500 14px/1.35 system-ui,sans-serif}

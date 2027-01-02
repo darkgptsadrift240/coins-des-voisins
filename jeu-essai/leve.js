@@ -2,7 +2,7 @@
    Les morceaux viennent des vrais modèles (l_… dans m/….bin), déjà levés ; le bon bord sert pour les deux, en miroir.
    Avec le P-flow, la boîte du phare du bord de l’admission reste levée, son cap par-dessus ; la vitre pis le miroir partent. À la place : un contour moulé de la couleur du char, le filtre qui dépasse, pis une p’tite lumière ronde dans le bout. */
 import * as THREE from 'three';
-import {bouger} from './portes.js?v=2701020515';
+import {bouger} from './portes.js?v=2701020643';
 /* le contour : une plaque aux coins ronds, un trou rond, pis une lèvre qui sort autour du filtre */
 function contourMoule(w,h,r){const c=Math.min(w,h)*.16,x=w/2,y=h/2,s=new THREE.Shape();s.moveTo(-x+c,-y);s.lineTo(x-c,-y);s.quadraticCurveTo(x,-y,x,-y+c);s.lineTo(x,y-c);s.quadraticCurveTo(x,y,x-c,y);s.lineTo(-x+c,y);s.quadraticCurveTo(-x,y,-x,y-c);s.lineTo(-x,-y+c);s.quadraticCurveTo(-x,-y,-x+c,-y);const t=new THREE.Path();t.absarc(0,0,r,0,Math.PI*2,true);s.holes.push(t);
  const p=new THREE.ExtrudeGeometry(s,{depth:.010,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelOffset:-.006,bevelSegments:3,curveSegments:40});

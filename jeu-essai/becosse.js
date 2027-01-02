@@ -2,10 +2,10 @@
    Même système que le reste du stock (voyages.js) : pesante, haute, ça verse. Quand ça verse, la porte ouvre pis mononcle revole (mou.js). Y se relève, y chiale, y retourne s’asseoir.
    Une fois livrée, y trouve toujours une raison de changer de place. Tout est bâti ici. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2701020515';
-import {raidir,dy} from './relief.js?v=2701020515';
-import {corpsMou,poserMou,deposerMou,relever,reposDe} from './mou.js?v=2701020515';
-import {personne,plusDeGestes} from './foule.js?v=2701020515';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2701020643';
+import {raidir,dy} from './relief.js?v=2701020643';
+import {corpsMou,poserMou,deposerMou,relever,reposDe} from './mou.js?v=2701020643';
+import {personne,plusDeGestes} from './foule.js?v=2701020643';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,pige=L=>L[Math.floor(Math.random()*L.length)],CLE='chezmoi_becosse';
 /* où y veut aller, à tour de rôle : x, z, le nom, pis pourquoi y veut s’en aller d’où y est */
 const PLACES=[{x:160.3,z:5226.5,c:2.2,n:'à l’entrée de la trail'},{x:363,z:5152,reu:1,n:'à la réunion de 4x4'},{x:56.1,z:5324.6,c:2.3,n:'en dessous de la ligne'},{x:593.9,z:5330.7,c:.4,n:'au bord de la rivière, pour la vue'},{x:-163,z:5492.7,c:2.1,n:'dans le fond du bois, tranquille'},{x:303.9,z:5395.4,c:1.2,n:'à côté de la corde de bois'},{x:-380,z:5429,c:1.8,n:'en haut, où y’a du vent'}];

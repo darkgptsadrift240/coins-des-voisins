@@ -2,11 +2,11 @@
    Il vole pour vrai : la portance, la traînée, la poussée de l’hélice, le décrochage. En mode « Facile », il garde ses ailes à plat pis son altitude quand tu lâches tout.
    Gros pneus l’été, skis l’hiver. Il part pis il atterrit sur sa piste (aerodrome.js), mais n’importe quel champ assez long fait la job. */
 import * as THREE from 'three';
-import {hauteur,REL} from './relief.js?v=2701020515';
-import {SAISON,eauA} from './terrain.js?v=2701020515';
-import {PISTE,HANGAR,numero} from './aerodrome.js?v=2701020515';
-import {saisir} from './prise.js?v=2701020515';
-import {jambe} from './foule.js?v=2701020515';
+import {hauteur,REL} from './relief.js?v=2701020643';
+import {SAISON,eauA} from './terrain.js?v=2701020643';
+import {PISTE,HANGAR,numero} from './aerodrome.js?v=2701020643';
+import {saisir} from './prise.js?v=2701020643';
+import {jambe} from './foule.js?v=2701020643';
 const borne=(v,a,b)=>v<a?a:v>b?b:v,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,ang_=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* ---------- la coque : [z, bas, haut, demi-largeur, rondeur] ; z vers l’avant ; l’origine : là où les roues touchent, l’avion bien à plat ---------- */
 const T_=[[2.05,1.30,1.62,.15,2],[1.98,1.15,1.76,.34,2.3],[1.80,1.03,1.85,.45,2.7],[1.40,.95,1.90,.50,3],[.95,.92,1.94,.54,3.2],[.62,.90,2.12,.555,3.3],[.28,.90,2.27,.56,3.4],[-.5,.90,2.31,.56,3.4],[-1.3,.92,2.28,.54,3.3],[-1.75,.97,2.17,.47,3],[-2.5,1.08,2.02,.36,2.8],[-3.6,1.24,1.90,.24,2.6],[-4.6,1.38,1.84,.13,2.4],[-5.25,1.47,1.80,.045,2.2]];

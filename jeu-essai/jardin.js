@@ -2,7 +2,7 @@
    Toutes les plantes sont dessinées ici, à la main, en p’tites formes. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ponte,peindreNid,MAX as NID_} from './oeufs.js?v=2701020515';
+import {ponte,peindreNid,MAX as NID_} from './oeufs.js?v=2701020643';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),CLE='chezmoi_jardin',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 /* n : nom ; e : émoji ; s : saisons où ça pousse dehors (1 printemps, 2 été, 3 automne) ; t : minutes avant la récolte ; q : combien ; p : points chacun ; f : forme ; c : couleur du fruit */
 export const CULTURES={

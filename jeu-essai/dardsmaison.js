@@ -1,6 +1,6 @@
 /* Le jeu de dards de la maison : le même jeu que celui du party (kermesse.js), accroché où t'as posé ta cible, sur n'importe quel mur. */
 import * as THREE from 'three';
-import {kermesse} from './kermesse.js?v=2701020515';
+import {kermesse} from './kermesse.js?v=2701020643';
 const PI=Math.PI,CIB=[-9.6,10.05],HAUT=1.62;
 const toile=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
 export function dardsMaison(k){/* k : scene, P() mon bonhomme de dedans, libre(x,z), petit, dire, niveau(), gagner(n), touches, ivre(), vueNormale(), arret() */

@@ -1,9 +1,9 @@
 /* Pêcher n’importe où au village : au bord de la rivière, d’un ruisseau ou d’un lac l’été ; l’hiver, on perce la glace des lacs.
    C’est la même canne pis les mêmes poissons que chez nous (peche.js) : ici on trouve juste la bonne place, pis de quel bord est l’eau. */
 import * as THREE from 'three';
-import {eauA,courant,SAISON} from './terrain.js?v=2701020515';
-import {lacA} from './ruisseaux.js?v=2701020515';
-import {hauteur} from './relief.js?v=2701020515';
+import {eauA,courant,SAISON} from './terrain.js?v=2701020643';
+import {lacA} from './ruisseaux.js?v=2701020643';
+import {hauteur} from './relief.js?v=2701020643';
 const calme=(x,z)=>{const c=courant(x,z);return Math.hypot(c[0],c[1])<.25};
 /* un lac : de l’eau qui bouge pas, pis assez grande. Le bord de la rivière compte pas */
 export const surLac=(x,z,m=-.4)=>{const l=lacA(x,z);if(l!==null)return l<m;if(eauA(x,z)>m||!calme(x,z))return false;for(let i=0;i<16;i++){const a=i*.7854,r=i<8?15:6.5,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(eauA(X,Z)<.5&&!calme(X,Z))return false}return true};
@@ -13,9 +13,9 @@ export function bordDeLEau(k){
  let vu=null;const memo={x:1e9,z:1e9,L:[]};
  function chercher(x,z){const d=eauA(x,z);if(SAISON.value===0)return glace(x,z)&&d<-3.2?{glace:true,cap:null}:null;if(d<.05||d>3.6)return null;let m=null;for(let i=0;i<24;i++){const a=i*Math.PI/12,s=Math.sin(a),c=Math.cos(a);let n=0,p=0;for(let r=1;r<=9;r+=.8){const e=eauA(x+s*r,z+c*r);if(e<-.35){n++;p=Math.min(p,e)}}if(n>=2&&(!m||n-p*1.4>m.v))m={v:n-p*1.4,a,n}}return m&&{cap:m.a,glace:false}}
  return{actions(x,z){if(k.occupe())return[];if(Math.hypot(x-memo.x,z-memo.z)<.35)return memo.L;memo.x=x;memo.z=z;vu=k.surPont(x,z)?null:chercher(x,z);return memo.L=vu?[[vu.glace?'🧊 Percer un trou pis pêcher':'🎣 Pêcher ici',()=>pecher(x,z),'pecheici']]:[]},pecher,chercher};
- function pecher(x,z,cap){const q=chercher(x,z);if(!q)return false;const a=q.glace?(cap??k.cap()):q.cap,s=Math.sin(a),c=Math.cos(a);/* le bord de l’eau, tout droit devant */let bord=0;if(!q.glace)for(let r=.4;r<9;r+=.2)if(eauA(x+s*r,z+c*r)<-.2){bord=r;break}
+ /* bas : assis dans sa chaise, tout est plus bas */function pecher(x,z,cap,bas=0){const q=chercher(x,z);if(!q)return false;const a=q.glace?(cap??k.cap()):bas&&Number.isFinite(cap)?cap:q.cap,s=Math.sin(a),c=Math.cos(a);/* le bord de l’eau, tout droit devant */let bord=0;if(!q.glace)for(let r=.4;r<9;r+=.2)if(eauA(x+s*r,z+c*r)<-.2){bord=r;break}
   const ex=x+s*(bord+2.5),ez=z+c*(bord+2.5),lac=q.glace||surLac(ex,ez)||calme(ex,ez)&&lacA(ex,ez)!==null,co=courant(ex,ez),ru=eauA(ex,ez)>-1.6&&!lac;
-  k.partir({site:{monde:true,glace:q.glace,X:0,x:k.RX+x,z,cap:a,bord,sorte:q.glace?'glace':lac?'lac':ru?'ruisseau':'riviere',niveau:q.glace?0:hauteur(ex,ez)-hauteur(x,z),/* le courant, en mètres par seconde */cour:lac?[0,0]:[co[0]*(.25+co[2]*.5),co[1]*(.25+co[2]*.5)],eau:(X,Z)=>eauA(X-k.RX,Z)<-.3,moment:k.moment,groupe:()=>k.scene}});return true}}
+  k.partir({site:{monde:true,bas,glace:q.glace,X:0,x:k.RX+x,z,cap:a,bord,sorte:q.glace?'glace':lac?'lac':ru?'ruisseau':'riviere',niveau:q.glace?0:hauteur(ex,ez)-hauteur(x,z),/* le courant, en mètres par seconde */cour:lac?[0,0]:[co[0]*(.25+co[2]*.5),co[1]*(.25+co[2]*.5)],eau:(X,Z)=>eauA(X-k.RX,Z)<-.3,moment:k.moment,groupe:()=>k.scene}});return true}}
 /* la tarière, le trou, la sloche autour, la chaudière pour s’assir */
 export function trouDeGlace(){const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,...o}),B=(geo,m,x,y,z,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
  const trou=B(new THREE.CircleGeometry(.155,28).rotateX(-Math.PI/2),M('#0a1a22',{roughness:.06,metalness:.1}),0,.012,0);trou.castShadow=false;const an=new THREE.RingGeometry(.15,.21,28,1).rotateX(-Math.PI/2),glacon=B(an,M('#9fc6d6',{roughness:.2,transparent:true,opacity:.85}),0,.014,0);glacon.castShadow=false;

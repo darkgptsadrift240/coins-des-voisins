@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2701020515';
-import {manetteDirecte} from './hid.js?v=2701020515';
+import {boutonBoite} from './boite.js?v=2701020643';
+import {manetteDirecte} from './hid.js?v=2701020643';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -191,5 +191,5 @@ const bE=el('button','⏻ Éteindre la manette');bE.id='bmeteint';bE.hidden=true
 function boutonE(){bE.textContent=eteinte?'🎮 Rallumer la manette dans le jeu':'⏻ Éteindre la manette';bE.hidden=!eteinte&&!vue_}
 /* éteinte pis rallumée avec son bouton : elle revient toute seule */addEventListener('gamepaddisconnected',()=>{if(eteinte)eteinte='partie';setTimeout(boutonE,50)});addEventListener('gamepadconnected',()=>{if(eteinte==='partie'){eteinte=false;setTimeout(boutonE,50)}});
 const b=el('button','🎮 Contrôles');b.id='bctrl';b.onclick=()=>{menu.fermer();pan.style.display='block';dessinerPanneau()};menu.ajouter(b);menu.ajouter(bE);
-return{loin:faireLoin,etat,vibrer,toucher,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),eteindre,rallumer,get eteinte(){return!!eteinte},donnees:()=>choix,charger(d){appliquer(d);garder()}};
+return{loin:faireLoin,/* un panneau est ouvert : la croix pis OK s’y promènent */enMenu:()=>!!panneau(),etat,vibrer,toucher,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),eteindre,rallumer,get eteinte(){return!!eteinte},donnees:()=>choix,charger(d){appliquer(d);garder()}};
 }
