@@ -1,8 +1,8 @@
 /* Le magasin de meubles, dans « Aménager » : trois ensembles qui vont bien ensemble, une photo pis un prix pour chaque morceau. Tu l’achètes une fois avec l’argent du jeu (jamais du vrai), pis y reste à toi : tu peux en mettre autant que t’en veux dans la maison.
    Les meubles eux-mêmes : meubles.js ; les prix : economie.js. */
-import {MEUBLES,STYLES} from './meubles.js?v=2701020930';
-import {etiquette} from './economie.js?v=2701020930';
-import {sous,cout,manque} from './monnaie.js?v=2701020930';
+import {MEUBLES,STYLES} from './meubles.js?v=2701021059';
+import {etiquette} from './economie.js?v=2701021059';
+import {sous,cout,manque} from './monnaie.js?v=2701021059';
 const CLE='chezmoi_meubles',COL=7;
 export const RANGS={'🕺 Années 60':'60','🏙️ Moderne':'mo','🪵 Chalet':'ch'};
 /* k : dire, ding, clac, solde(), depenser(n,q), patron(), placer(cle), peindre() → refaire la barre */

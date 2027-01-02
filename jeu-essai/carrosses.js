@@ -1,16 +1,16 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe,vierge} from './cabosse.js?v=2701020930';
-import {BANQUE} from './banque.js?v=2701020930';
+import {usureTole,embouable,boueDe,vierge} from './cabosse.js?v=2701021059';
+import {BANQUE} from './banque.js?v=2701021059';
 import * as THREE from 'three';
-import {perfo} from './perfo.js?v=2701020930';
-import {relever,viser} from './releve.js?v=2701020930';
+import {perfo} from './perfo.js?v=2701021059';
+import {relever,viser} from './releve.js?v=2701021059';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2701020930';
-import {ouvrants} from './ouvrants.js?v=2701020930';import {oterBarres,arceau,grillage,enGrillage} from './arceau.js?v=2701020930';
-import {CAMIONS,fiche,COTES,ficheCote,chenille,surInscription} from './trail.js?v=2701020930';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2701020930';
-import {TROIS,ficheTrois} from './troisroues.js?v=2701020930';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2701021059';
+import {ouvrants} from './ouvrants.js?v=2701021059';import {oterBarres,arceau,grillage,enGrillage} from './arceau.js?v=2701021059';
+import {CAMIONS,fiche,COTES,ficheCote,chenille,surInscription} from './trail.js?v=2701021059';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2701021059';
+import {TROIS,ficheTrois} from './troisroues.js?v=2701021059';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={

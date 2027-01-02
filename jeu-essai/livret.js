@@ -1,7 +1,7 @@
 /* Le livret du pilote : des p’tits chapitres qui font visiter tout ce que le jeu a de bon, un défi à la fois, avec un écusson au bout de chaque.
    Rien est barré : tu fais ce que tu veux, dans l’ordre que tu veux. Le livret regarde ce que t’as déjà fait, pis il te donne le crédit. */
-import {valeur} from './economie.js?v=2701020930';
-import {cout,plus} from './monnaie.js?v=2701020930';
+import {valeur} from './economie.js?v=2701021059';
+import {cout,plus} from './monnaie.js?v=2701021059';
 const CLE='chezmoi_livret';
 /* un défi : [clé, texte, comment, combien, bouton du menu qui y mène]. Le compte vient d’un évènement (même nom) ou d’un record déjà gardé (REC) */
 const T=(c,t,h,n=1,b='')=>({c,t,h,n,b});

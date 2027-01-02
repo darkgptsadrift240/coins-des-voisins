@@ -1,15 +1,15 @@
 /* La vie au p’tit camp : t’assir dans ta chaise avec une bière, la déménager au bord de l’eau pour pêcher ben assis, le p’tit feu dans son bac en métal, rentrer te coucher dans la tente pour vrai,
    te réveiller, t’étirer, te faire à déjeuner su’l feu, pis ramasser tes affaires avant de crisser ton camp. Le camp lui-même est dans campement.js. Tout est bâti ici. */
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701020930';
-import {hauteur} from './relief.js?v=2701020930';
-import {eauA} from './terrain.js?v=2701020930';
-import {foyer} from './feu.js?v=2701020930';
-import {bras,jambe} from './foule.js?v=2701020930';
-import {saisir} from './prise.js?v=2701020930';
-import {objet as stock_} from './roches_vraies.js?v=2701020930';
-import {bache,table,guirlande,hamac,beauFoyer,fondre,clarte,HAM,PRO} from './campstock.js?v=2701020930';
-import {rougir} from './campmag.js?v=2701020930';
+import {tas,matiere} from './tas.js?v=2701021059';
+import {hauteur} from './relief.js?v=2701021059';
+import {eauA} from './terrain.js?v=2701021059';
+import {foyer} from './feu.js?v=2701021059';
+import {bras,jambe} from './foule.js?v=2701021059';
+import {saisir} from './prise.js?v=2701021059';
+import {objet as stock_} from './roches_vraies.js?v=2701021059';
+import {bache,table,guirlande,hamac,beauFoyer,fondre,clarte,HAM,PRO} from './campstock.js?v=2701021059';
+import {rougir} from './campmag.js?v=2701021059';
 const CLE='chezmoi_campvie',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=x=>{x=bo(x);return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),UP=V(0,1,0);
 /* où sont les affaires, dans le repère du camp (la porte de la tente regarde vers +z). Le feu : à deux mètres et demi de la toile au moins, à la première place où y’a rien */
 const GLA=[-1.30,1.62],porteDe=a=>a.grande?[0,2.05]:[.42,1.95],FEUX=[[.10,3.95],[1.4,3.8],[-1.4,3.8],[2.9,2.6],[-3.1,2.9],[3.5,.4],[-3.9,.4],[3.3,-1.8],[-3.3,-1.8],[.1,-3.9],[.1,3.5]],AUTOUR=[2.0,1.14,-1.14,-2.0,.3,-.3,2.7,-2.7];
@@ -108,7 +108,7 @@ export function campVie(k){const{RX,dire}=k,br_=craque(k),{sonner,taire}=br_;let
  /* où on en est : la hanche, la pente, le cap, pis comment placer les pieds pis les mains (qp : à quatre pattes, as : assis, co : couché) */
  const LIT0=[-.18,-1.05],LITA=[-.60,-1.05,.53],LITC=[-.80,-1.24,.60];
  function etape(s){const c=s.a.c,t=s.t;if(s.q==='hamac')return etapeH(s);if(s.gr)switch(s.et){case'assoit':case'leve2':{const u=s.et==='assoit'?sm(t/.9):1-sm(t/.8);return{h:mel([...LIT0,s.hh],LITA,u),th:.38*Math.sin(u*PI),c:c+PI2,as:u}}case'couche':case'assis2':{const u=s.et==='couche'?sm(t/1.1):1-sm(t/1.0);return{h:mel(LITA,LITC,u),th:-PI2*u,c:c+PI2*(1-u),as:1-u,co:u}}case'dort':return{h:[LITC[0],LITC[1],LITC[2]+.005*Math.sin(T*1.6)],th:-PI2,c,co:1}}switch(s.et){case'rentre':{const u=sm(t/.8),w=bo((t-.65)/2.1);return{h:t<.8?mel(DEH(s),SEUIL,u):mel(SEUIL,FOND,w),th:QP*u,c:c+PI,qp:u,m:w>0&&w<1?t*7.5:0}}/* y s’assoit sur ses talons, pis là y se vire de bord */case'tourne':{const u=sm(t/.65),w=sm((t-.5)/.9);return{h:w>0?mel(MIL,ASS,w):mel(FOND,MIL,u),th:QP*(1-u)+.25*u*(1-w),c:c+PI*(1-w),qp:1-sm((t-.3)/.7),as:sm((t-.5)/.7),m:0}}case'couche':{const u=sm(t/1.1);return{h:mel(ASS,COU,u),th:-PI/2*u,c,as:1-u,co:u}}case'dort':return{h:[COU[0],COU[1],COU[2]+.005*Math.sin(T*1.6)],th:-PI/2,c,co:1};case'assis2':{const u=1-sm(t/1.0);return{h:mel(ASS,COU,u),th:-PI/2*u,c,as:1-u,co:u}}case'sort':{const u=sm(t/.8),w=bo((t-.7)/1.9),x=sm((t-2.55)/.7);return{h:x>0?mel([PORTE[0],PORTE[1]+.1,.48],[PORTE[0],PORTE[1]+.3,s.hh],x):w>0?mel([.10,.25,.47],[PORTE[0],PORTE[1]+.1,.48],w):mel(ASS,[.10,.25,.47],u),th:QP*u*(1-x),c,qp:sm((t-.2)/.6)*(1-x),as:1-u,m:w>0&&w<1?t*7.5:0}}}return{h:[PORTE[0],PORTE[1]+.3,s.hh],th:0,c}}
- return{actions,get actif(){return!!S&&S.et!=='va'},get enRoute(){return S?.et==='va'},get etat(){return S&&{q:S.q,et:S.et,t:S.t}},etatDe:a=>{const q=etat(a);return{on:q.on,b:q.b,f:q.f}},assir,lever,prendre,deposer,coucher,dejeuner,ramasser,allumer,eteindre,buche,chaiseDe,pecherAssis,finir,monde,dansCamp:dans,feuDe,porteDe,etendre,elan,descendre,cafe,/* où tout est rendu : pour mes essais */places:a=>{const b=etat(a).ob||{},o={feu:feuDe(a),chaise:chaiseDe(a)};for(const i in b)o[i]=[b[i].u,b[i].v,b[i].c];return o},
+ return{actions,get actif(){return!!S&&S.et!=='va'},get enRoute(){return S?.et==='va'},get etat(){return S&&{q:S.q,et:S.et,t:S.t}},etatDe:a=>{const q=etat(a);return{on:q.on,b:q.b,f:q.f}},assir,lever,prendre,deposer,coucher,dejeuner,ramasser,allumer,eteindre,buche,chaiseDe,pecherAssis,finir,monde,dansCamp:dans,/* le feu juste à côté (le film de la journée) */foyer:(x,z,r)=>{let m=null;for(const c of k.camp.liste){if(!c.o)continue;const[a,b]=monde(c,...feuDe(c)),d=H(a-x,b-z);if(d<r){r=d;m={x:a,z:b}}}return m},feuDe,porteDe,etendre,elan,descendre,cafe,/* où tout est rendu : pour mes essais */places:a=>{const b=etat(a).ob||{},o={feu:feuDe(a),chaise:chaiseDe(a)};for(const i in b)o[i]=[b[i].u,b[i].v,b[i].c];return o},
   /* ce que l’autre voit : [hauteur, mange, couché] */assis:()=>S?.q==='assis'&&S.et==='fait'?[-.47,0]:S?.q==='dodo'&&/dort|couche/.test(S.et)?[.20,0,1]:null,
   /* où l’herbe est pilée : autour du feu pis de la chaise, ou là où la chaise est rendue */pile(a){const[fu,fv]=feuDe(a),[u,v]=chaiseDe(a),d=H(u-fu,v-fv),p=d<3.2?[(u+fu)/2,(v+fv)/2]:[u,v],[x,z]=monde(a,...p),R=[[x,z,d<3.2?2.0+d*.5:1.7]],b=etat(a).ob||{};for(const[o,r]of[[b.bache||b.table,b.bache?2.7:2.0],[b.hamac,2.7]])if(o){const[x,z]=monde(a,o.u,o.v);R.push([x,z,r])}return R},
   /* les affaires du camp sont solides, à pied : la toile, le feu, la glacière, le coffre, la chaise */bloque(X,z){if(S?.q==='dodo'||!k.camp.liste.length)return false;const x=X-RX,[mx,mz]=moi();for(const a of k.camp.liste){if(!a.o||H(a.x-x,a.z-z)>45)continue;const B=(x,z)=>{const[u,v]=dans(a,x,z);if(a.grande){/* les murs, pas la porte ; le poêle, le lit */const U=Math.abs(u);if(U<1.60&&v<1.34&&v>-2.60&&!(U<1.24&&v>-2.24&&v<1.02)&&!(U<.34&&v>.9))return true;if(H(u-.92,v+1.55)<.44||Math.abs(u+.80)<.42&&Math.abs(v+1.20)<1.05||H(u-1.26,v-1.78)<.40||H(u-1.02,v+.35)<.34)return true}else if(Math.abs(u)<1.12&&Math.abs(v)<1.42)return true;{const b=etat(a).ob||{},t=b.table,h=b.hamac,c=b.chaise2,L=(o,f)=>{const s=Math.sin(o.c),c=Math.cos(o.c),d=u-o.u,e=v-o.v;return f(d*c-e*s,d*s+e*c)};if(t&&L(t,(x,z)=>Math.abs(x)<.84&&Math.abs(z)<.53)||h&&S?.q!=='hamac'&&L(h,(x,z)=>Math.abs(x)<.72&&Math.abs(z)<1.82)||c&&H(u-c.u,v-c.v)<.40)return true}if(H(u-feuDe(a)[0],v-feuDe(a)[1])<.56||H(u-GLA[0],v-GLA[1])<.42||!a.grande&&H(u+1.62,v-.86)<.40)return true;const c=chaiseDe(a);return!(S?.q==='porte')&&H(u-c[0],v-c[1])<.40};if(B(x,z)&&!B(mx,mz))return true}return false},

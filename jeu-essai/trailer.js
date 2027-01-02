@@ -1,9 +1,9 @@
 /* Ton trailer : une remorque à bois à un essieu, qui t’attend à la grange à mononcle. T’as pas de boîte de pick-up ? Recule dessus, la pin rentre, pis le stock des défis embarque dessus.
    Y reste où tu le laisses. La boule descend ou monte selon ton truck, pis un gros 4x4 a droit à des plus grosses roues : le trailer reste de niveau. Tout est dessiné ici, aucune marque. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2701020930';
-import {hauteur,REL,raidir,vraiY} from './relief.js?v=2701020930';
-import {remorque,roueT,attelage} from './remorque.js?v=2701020930';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2701021059';
+import {hauteur,REL,raidir,vraiY} from './relief.js?v=2701021059';
+import {remorque,roueT,attelage} from './remorque.js?v=2701021059';
 const CLE='chezmoi_trailer',PI=Math.PI,H=Math.hypot,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* D : de l’essieu à la boule ; W : où sont les roues ; KG : vide ; PRET : à combien de la boule on peut l’accrocher (vide, ça se tire à bras) */
 export const D=2.62,W=.945,KG=260,PRET=2.3,LARG=.235;const LP=2.60,ZP=.12,WP=1.54;

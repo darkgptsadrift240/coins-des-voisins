@@ -1,11 +1,11 @@
 /* Le défi des bacs (une idée de Fred) : une rue, des bacs des deux bords, quatre-vingt-dix secondes. Tu les renverses en driftant, avec le cul du char : d’en arrière de la porte jusqu’au pare-chocs, à trente-cinq pis plus.
    La même rue pis les mêmes bacs pour tout le monde, chaque jour. Le classement se remet à zéro à minuit ; c’est ton meilleur essai qui compte. Rien à payer. */
-import {plus} from './monnaie.js?v=2701020930';
+import {plus} from './monnaie.js?v=2701021059';
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701020930';
-import {fondre} from './campstock.js?v=2701020930';
-import {hauteur} from './relief.js?v=2701020930';
-import {eauA} from './terrain.js?v=2701020930';
+import {tas,matiere} from './tas.js?v=2701021059';
+import {fondre} from './campstock.js?v=2701021059';
+import {hauteur} from './relief.js?v=2701021059';
+import {eauA} from './terrain.js?v=2701021059';
 const CLE='chezmoi_dbacs',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,DUREE=90,VMIN=35/3.6,ANGLE=.17,R=.36;
 export const jourBacs=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const hasard=g=>{g=(g*16807+11)%2147483647||7;return()=>(g=(g*48271)%2147483647)/2147483647};

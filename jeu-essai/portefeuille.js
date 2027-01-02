@@ -1,9 +1,9 @@
 /* Ton porte-monnaie : une p’tite pastille en dessous de la carte, qui dit ce que t’as, pis ce qui vient de rentrer ou de sortir. Les autres le voient pas.
    Tu pèses dessus : ce que t’as sur toi pis à la Caisse, ce que t’as gagné pis dépensé, tes derniers mouvements, pis « tu fais ça, ça te donne ça ».
    La toute première fois, une carte explique ce que c’est, avec une première job à faire. Le nom de la monnaie : monnaie.js ; les montants : economie.js. */
-import {solde,surToi,aLaCaisse,releve,estPatron,interets} from './bourse.js?v=2701020930';
-import {GAINS,SORTIES,ENTREES,typique} from './economie.js?v=2701020930';
-import {MONNAIE,sous,cout,plus} from './monnaie.js?v=2701020930';
+import {solde,surToi,aLaCaisse,releve,estPatron,interets} from './bourse.js?v=2701021059';
+import {GAINS,SORTIES,ENTREES,typique} from './economie.js?v=2701021059';
+import {MONNAIE,sous,cout,plus} from './monnaie.js?v=2701021059';
 const CLE='chezmoi_sous',el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},nb=n=>Math.round(n).toLocaleString('fr-CA');
 /* les sortes d’ouvrage, dans l’ordre de la page */
 const GROUPES=[['job','💪 Les jobs'],['char','🏁 En char'],['dehors','🌲 Dehors, à pied pis sur l’eau'],['jeux','🎯 Les jeux'],['jour','📅 Une fois par jour'],['une','🎖️ Ça se fait une fois, mais ça paye'],['geste','😇 Les p’tits gestes']];

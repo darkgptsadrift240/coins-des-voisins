@@ -1,9 +1,9 @@
 /* Le déneigement : la rue pis les entrées des voisins sous la neige. On gratte, on ramasse des points, on monte de niveau. */
-import {plus} from './monnaie.js?v=2701020930';
+import {plus} from './monnaie.js?v=2701021059';
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2701020930';
-import {MAISONS} from './voisins.js?v=2701020930';
-import {SAISON} from './terrain.js?v=2701020930';
+import {OX} from './quartier.js?v=2701021059';
+import {MAISONS} from './voisins.js?v=2701021059';
+import {SAISON} from './terrain.js?v=2701021059';
 
 /* l’automne, la même job, mais au râteau : des feuilles au lieu de la neige. Le printemps pis l’été, y’a rien à ramasser. */
 const FEUILLES=SAISON.value>2.5,RIEN=SAISON.value>.5&&!FEUILLES,IC=FEUILLES?'🍂':'❄️';

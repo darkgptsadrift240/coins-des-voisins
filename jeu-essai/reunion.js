@@ -1,19 +1,19 @@
 /* La réunion de 4x4 : une clairière au bout d’une p’tite trail, tout inventée (l’endroit : donnees.js). Des trucks le capot ouvert, un feu dans un rond de roches, des bûches pour s’asseoir, une marmite de blé d’Inde, une fille au cerceau, une jongleuse de feu, une radio.
    Tu peux y stationner ton truck : deux personnes viennent le voir pis te donnent une note. Bâtie juste quand t’arrives ; le décor est soudé, pour rester léger. */
-import {plus} from './monnaie.js?v=2701020930';
+import {plus} from './monnaie.js?v=2701021059';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {tas,matiere,ecrit} from './tas.js?v=2701020930';
-import {tex} from './sol.js?v=2701020930';
-import {REL,aplanir} from './relief.js?v=2701020930';
-import {SAISON} from './terrain.js?v=2701020930';
-import {foyer,troncs} from './feu.js?v=2701020930';
-import {feuVivant} from './feuvivant.js?v=2701020930';
-import {objet} from './objets.js?v=2701020930';
-import {objet as stock} from './roches_vraies.js?v=2701020930';
-import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2701020930';
-import {poing} from './prise.js?v=2701020930';
-import {deuxCotes} from './souder.js?v=2701020930';
+import {tas,matiere,ecrit} from './tas.js?v=2701021059';
+import {tex} from './sol.js?v=2701021059';
+import {REL,aplanir} from './relief.js?v=2701021059';
+import {SAISON} from './terrain.js?v=2701021059';
+import {foyer,troncs} from './feu.js?v=2701021059';
+import {feuVivant} from './feuvivant.js?v=2701021059';
+import {objet} from './objets.js?v=2701021059';
+import {objet as stock} from './roches_vraies.js?v=2701021059';
+import {personne,plusDeGestes,manteau,bras} from './foule.js?v=2701021059';
+import {poing} from './prise.js?v=2701021059';
+import {deuxCotes} from './souder.js?v=2701021059';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),COTE=35,RT=13.2;
 /* les trucks : modèle, couleur, angle autour du feu (0 = au fond, où y’a la vue sur la rivière) */
 const TRUCKS=[['trail_grosjean','#1f7a3a',-88],['trail_tetu','#c23a1c',-64],['camion','#1f4f8f',-40],['trail_sauterelle','#d9a21a',40],['trail_grandduc','#5b1630',64],['trail_maringouin','#e8e9e6',88]],

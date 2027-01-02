@@ -1,7 +1,7 @@
 /* Un feu qui vit : quand y’a du monde autour, quelqu’un le nourrit pis y flambe ben ; tout seul, y tombe à moitié mort pis y boucane.
    Tu peux y mettre du bois : ça monte jusqu’au maximum, pas plus. Chaque bûche brûle, noircit, rougit, pis disparaît dans la braise. */
 import * as THREE from 'three';
-import {buche,matBuches} from './feu.js?v=2701020930';
+import {buche,matBuches} from './feu.js?v=2701021059';
 const VIF=.62,MORT=.18,PLEIN=1;
 export function feuVivant({G,x,y,z,ech=1,R=.42,dire=()=>{},depart=VIF,fumee=false,bas=MORT,quelquun=true}){/* bas : y descend jamais plus bas ; quelquun=false : y’a personne d’attitré, c’est celui qui met du bois qui le remonte */let b=depart,f=depart,der=performance.now(),n=0,dit=-1e9,flambe=0;const L=[],F=[];let mats=null;
  /* la boucane d’un feu qui se meurt : grise, basse, paresseuse */const B=[];if(fumee){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,1,32,32,31);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.5,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);for(let i=0;i<7;i++){const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,color:'#8f8c88',transparent:true,opacity:0,depthWrite:false}));o.raycast=()=>{};o.renderOrder=4;o.visible=false;G.add(o);B.push(o)}}

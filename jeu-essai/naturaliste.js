@@ -1,9 +1,9 @@
 /* Le carnet de nature, dans le jeu (une idée à Fred) : tu te promènes, y’a des bêtes pis des plantes autour de toi ; un p’tit « ? » te dit que t’as pas encore trouvé celle-là. Tu t’approches doucement, tu l’identifies, pis ça tombe dans ton carnet, avec ta photo.
    Les bêtes ont peur : marche, cours pas. Reste tranquille, y’en sort plus. Chaque milieu, chaque saison pis chaque heure a les siennes. On regarde, c’est tout. */
 import * as THREE from 'three';
-import {ESPECES,PAGES,SOSIES,RARE,ICI} from './nature_fiches.js?v=2701020930';
-import {cout,plus} from './monnaie.js?v=2701020930';
-import {MILIEU} from './guide.js?v=2701020930';
+import {ESPECES,PAGES,SOSIES,RARE,ICI} from './nature_fiches.js?v=2701021059';
+import {cout,plus} from './monnaie.js?v=2701021059';
+import {MILIEU} from './guide.js?v=2701021059';
 const PI=Math.PI,CLE='chezmoi_nature',al=(a,b)=>a+Math.random()*(b-a),bo=(x,a=0,b=1)=>x<a?a:x>b?b:x,h2=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},rond=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const el=(t,p,o={},...f)=>{const e=document.createElement(t);for(const k in o)k==='css'?e.style.cssText=o[k]:k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...f);p?.append(e);return e};
 const E=ESPECES.map(([id,la,pg,r,mo,so,fa,d,g,i1,i2],n)=>{const[s,l]=so.split(':');return{id,la,pg,r,mo,s,l:l?l.split(','):[id],fa,d,g,i1,i2,n}}),PAR=new Map(E.map(e=>[e.id,e])),LAT=new Map(E.map(e=>[e.la,e]));
@@ -23,7 +23,7 @@ export function naturaliste(k){
  let R_=null;const lire=()=>{if(R_)return R_;try{R_=JSON.parse(localStorage.getItem(CLE))}catch(e){}if(!R_||typeof R_!=='object'||!R_.f)R_={v:1,f:{},p:{},o:{}};R_.p||(R_.p={});R_.o||(R_.o={});return R_},ecrire=()=>{try{localStorage.setItem(CLE,JSON.stringify(R_))}catch(e){}};
  const trouve=id=>!!lire().f[id],nb=pg=>E.filter(e=>(!pg||e.pg===pg)&&trouve(e.id)).length,tot=pg=>pg?E.filter(e=>e.pg===pg).length:E.length;
  /* ---------- les modèles, juste quand on en a besoin ---------- */
- let M=null,charge=null;const modeles=()=>M?Promise.resolve(M):charge||(charge=Promise.all([import('./faune3d.js?v=2701020930'),import('./ch_petits.js?v=2701020930'),import('./flore.js?v=2701020930'),import('./ailes.js?v=2701020930'),fetch('./q/nature.json').then(r=>r.json()),import('./hiboux.js?v=2701020930')]).then(([a,b,c,d,j,h])=>M={/* les hiboux ont leur modèle à eux */os:(n,o)=>h.HIBOUX.has(n)?h.hibou(n):a.beteOs(n,o),petit:b.batir,flore:c.flore,support:c.support,HAUT:c.HAUT,ailes:d.ailes,AIL:d.AIL,J:j,L:new Map(j.e.map(e=>[e[2],e]))}).catch(e=>{charge=null;throw e}));
+ let M=null,charge=null;const modeles=()=>M?Promise.resolve(M):charge||(charge=Promise.all([import('./faune3d.js?v=2701021059'),import('./ch_petits.js?v=2701021059'),import('./flore.js?v=2701021059'),import('./ailes.js?v=2701021059'),fetch('./q/nature.json').then(r=>r.json()),import('./hiboux.js?v=2701021059')]).then(([a,b,c,d,j,h])=>M={/* les hiboux ont leur modèle à eux */os:(n,o)=>h.HIBOUX.has(n)?h.hibou(n):a.beteOs(n,o),petit:b.batir,flore:c.flore,support:c.support,HAUT:c.HAUT,ailes:d.ailes,AIL:d.AIL,J:j,L:new Map(j.e.map(e=>[e[2],e]))}).catch(e=>{charge=null;throw e}));
  const fiche=e=>M?.L.get(e.la),nom=e=>fiche(e)?.[1]||e.la;
  /* ---------- ce qui est autour de toi ---------- */
  const L=[],cases=new Map();let t=0,pro=3,bete=6,calme=0,der=null,vit=0,dit=0,occupe=false,Q=null,cible=null,zone='';

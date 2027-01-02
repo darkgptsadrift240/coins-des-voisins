@@ -1,4 +1,4 @@
-import {points} from './cherche.js?v=2701020930';
+import {points} from './cherche.js?v=2701021059';
 /* L’écran de départ, « Quoi faire asteure ? », pis les p’tites démos. Les films sont tournés dans le jeu lui-même (dossier demos/), sans son, chargés juste quand on les regarde. */
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},lire=(c,d)=>{try{return JSON.parse(localStorage.getItem(c))??d}catch(e){return d}},garder=(c,v)=>{try{localStorage.setItem(c,JSON.stringify(v))}catch(e){}};
 /* f : le film ; b : le bouton du menu ☰ Plus qui fait la job ; p : juste pour le patron ; a : comment ça se joue */

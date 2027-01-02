@@ -1,8 +1,8 @@
 /* Les câbles pis les sangles, pour vrai : la corde de winch tressée avec son crochet rouge, la grosse sangle plate cousue, la sangle d’arbre, la manille, la poulie, la couverte sur le câble.
    Mou, ça pend pis ça traîne à terre ; quand ça tire, c’est droit comme une barre pis ça vibre. Ça se crotte dans la bouette. Tout est dessiné ici, aucune marque. */
 import * as THREE from 'three';
-import {tas,matiere,toile} from './tas.js?v=2701020930';
-import {REL,raidir} from './relief.js?v=2701020930';
+import {tas,matiere,toile} from './tas.js?v=2701021059';
+import {REL,raidir} from './relief.js?v=2701021059';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
 /* la corde tressée : douze brins qui se croisent, avec un fil de couleur. Une p’tite image, répétée */
 let tCo=null,tSa=null;const TRESSE=()=>{if(tCo)return tCo;const f=(x,w,h,bosse)=>{x.fillStyle=bosse?'#777':'#5d7488';x.fillRect(0,0,w,h);for(let j=-1;j<5;j++)for(let i=-1;i<5;i++)for(const s of[1,-1]){const X=i*16+(s>0?0:8),Y=j*16+(s>0?0:8),g=x.createLinearGradient(X,Y,X+(s>0?9:-9),Y+4);const a=bosse?['#f4f4f4','#3a3a3a']:(i+j*2+(s>0?0:1))%5===0?['#e88a2c','#8a4712']:['#9fb6c8','#33475a'];g.addColorStop(0,a[0]);g.addColorStop(1,a[1]);x.fillStyle=g;x.save();x.translate(X+8,Y+8);x.rotate(s*.72);x.beginPath();x.ellipse(0,0,4.3,9.6,0,0,7);x.fill();x.restore()}};const c=toile(64,64,(x,w,h)=>f(x,w,h,false),true),b=toile(64,64,(x,w,h)=>f(x,w,h,true),true);b.colorSpace=THREE.NoColorSpace;return tCo={map:c,bump:b}};

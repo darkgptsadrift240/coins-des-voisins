@@ -1,5 +1,5 @@
 /* Le drift : les traces, la neige qui lève, les points, pis la piste sur le lac gelé. */
-import {plus} from './monnaie.js?v=2701020930';
+import {plus} from './monnaie.js?v=2701021059';
 import * as THREE from 'three';
 
 export const LX=1600;

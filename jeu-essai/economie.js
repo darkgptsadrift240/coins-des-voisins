@@ -31,6 +31,10 @@ export const GAINS={
  peche:{i:'🎣',n:'Pogner un poisson',c:.018,m:20,v:190,t:2.2,g:'dehors',ou:'au bord de l’eau, ou à ton p’tit camp'},
  roches:{i:'🪨',n:'Trouver une roche ou un fossile pour Pierrot',c:.060,v:90,t:3.2,g:'dehors',ou:'☰ Plus → 🪨 Mes roches pis mes fossiles'},
  nature:{i:'🌿',n:'Trouver une bête ou une plante pour ton carnet de nature',c:1,m:14,v:4.5,t:3.1,g:'dehors',ou:'dehors, à pied : marche doucement, pis cherche les p’tits « ? »'},
+ tresors:{i:'🥾',n:'Ramasser ce que tes roues déterrent',c:1,m:40,v:1.7,t:1.3,g:'dehors',ou:'la bouette : fais spinner tes roues, pis débarque'},
+ film:{i:'🎞️',n:'La pire niaiserie du jour, votée au film',c:1,m:8,v:6,t:3,g:'jour',ou:'un feu de camp, le soir'},
+ tir:{i:'🪢',n:'Un tir au câble de trucks',c:1,m:8,v:4.5,t:2.4,g:'char',ou:'☰ Plus → 🪢 Tir au câble de trucks'},
+ lousse:{i:'📦',n:'Livrer du stock lousse, sans sangles',c:1,m:30,v:13,t:7.5,g:'job',ou:'☰ Plus → 📦 Livrer du stock lousse'},
  trail:{i:'🛻',n:'Un passage tough dans la trail',c:.050,v:150,t:4.5,g:'dehors',ou:'☰ Plus → 🛞 L’off-road'},
  skate:{i:'🛹',n:'Un run de skate',c:.034,m:14,v:95,t:2,g:'dehors',ou:'☰ Plus → 🛹 Le Hangar'},
  /* ---- les jeux ---- */
