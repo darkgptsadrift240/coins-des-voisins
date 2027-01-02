@@ -1,9 +1,12 @@
 /* Le bar de Jess, sur le bord de l’eau, à côté de Manon. Un petit menu, des vrais verres, pis la tête qui tourne un peu si t’en prends trop.
    Jess : personnage Rocketbox (MIT) rhabillé maison. Les noms du menu sont inventés. */
+import {encaisser} from './bourse.js?v=2701020818';
+import {PETITS} from './economie.js?v=2701020818';
+import {sous,plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2701020643';
-import {personne,bras} from './foule.js?v=2701020643';
-import {habillerJess} from './habits.js?v=2701020643';
+import {soudeur} from './souder.js?v=2701020818';
+import {personne,bras} from './foule.js?v=2701020818';
+import {habillerJess} from './habits.js?v=2701020818';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const BAR=[-17.2,-4.9],JESS=[-17.2,-5.75];
 /* clé, bouton, ce qu’elle en dit, force (0 = sans alcool, négatif = ça dégrise), sorte de verre, couleur */
@@ -48,8 +51,8 @@ function batirPot(x,y,z){gp=new THREE.Group();gp.position.set(x,y,z);G.add(gp);c
 function montrerPot(){billets.forEach((m,i)=>{m.visible=i<POT.n;const u=m.userData;m.position.set(u.p[0],u.y,u.p[1]);m.rotation.set(...u.r)});if(pieces_)pieces_.count=Math.min(34,8+POT.n)}
 /* un billet qui tombe dedans */
 function mettre(v){const i=Math.min(MAXB-1,POT.n);POT.n++;POT.v+=v;garderPot();const m=billets[i];if(m){m.visible=true;tombe.push({m,t:0})}if(pieces_)pieces_.count=Math.min(34,8+POT.n)}
-function tip(){const n=20;if(!k.patron?.()&&k.depenser&&!k.depenser(n)){dire('T’as pas '+n+' points sur toi. Jess comprend ça.',2600);return}mettre(n);merci=T+.6;k.ding?.();dire('💵 '+n+' points dans le pot. Jess te fait un clin d’œil',2800)}
-function vider(){const v=POT.v;if(!v)return;POT.n=0;POT.v=0;garderPot();tombe=[];montrerPot();k.gagner?.(v);k.ding?.();dire('💰 Le pot à tip est vidé : +'+v+' points',3500)}
+function tip(){const n=PETITS.tip;if(!k.patron?.()&&k.depenser&&!k.depenser(n,'tip')){dire('T’as pas '+sous(n)+' sur toi. Jess comprend ça.',2600);return}mettre(n);merci=T+.6;k.ding?.();dire('💵 '+sous(n)+' dans le pot. Jess te fait un clin d’œil',2800)}
+function vider(){const v=POT.n*PETITS.tip;if(!v)return;POT.n=0;POT.v=0;garderPot();tombe=[];montrerPot();encaisser(v,'tip');k.ding?.();dire('💰 Le pot à tip est vidé : '+plus(v),3500)}
 function majPot(dt,p){if(!gp)return;for(let i=tombe.length;i--;){const o=tombe[i],u=o.m.userData;o.t+=dt;const s=Math.min(1,o.t/.75),e=s*s;o.m.position.set(u.p[0]*e+(1-e)*Math.sin(o.t*9)*.018,.40+(u.y-.40)*e,u.p[1]*e+(1-e)*.03);o.m.rotation.set(u.r[0]*e+(1-e)*o.t*5,u.r[1],u.r[2]*e+(1-e)*o.t*3);if(s>=1)tombe.splice(i,1)}
  if(merci&&T>merci){merci=0;dit?.(I,pige(['Aww, merci mon trésor !','T’es ben fin, toi.','Ça, c’est du monde !','Le prochain, je te le fais double.']));I?.jouer('f_gestic_talk_cool',{fondu:.3,unefois:'f_idle_neutral_02'})}
  /* le reste du party en met aussi, de temps en temps */if((tPot-=dt)<0){tPot=26+Math.random()*40;if(POT.n<60&&Math.hypot(p.x-RX-BAR[0],p.z-BAR[1])<40)mettre([2,5,5,10][Math.floor(Math.random()*4)])}}

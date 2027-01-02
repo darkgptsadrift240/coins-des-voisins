@@ -1,8 +1,8 @@
 /* Choisir son char avant une course : le rallye, la piste, le derby. Tes chars en premier, avec leur photo ; ensuite ceux que le club prête.
    Y’a pas de chrono ici : tu regardes, tu changes d’idée, pis le compte à rebours part juste quand tu pèses sur « Jouer ». */
-import {BANQUE} from './banque.js?v=2701020643';
-import {DRIFT} from './lesdrifts.js?v=2701020643';
-import {traction} from './autos.js?v=2701020643';
+import {BANQUE} from './banque.js?v=2701020818';
+import {DRIFT} from './lesdrifts.js?v=2701020818';
+import {traction} from './autos.js?v=2701020818';
 const el=(t,p,o={})=>{const e=document.createElement(t);for(const k in o)k==='style'?e.style.cssText=o[k]:e[k]=o[k];p?.append(e);return e};
 const LOURDS=new Set(['remorqueuse','gratte','cube85','blinde']),BOIS_=new Set(['toutterrain','jeep78','vieuxleve','armee']),r_=c=>BANQUE[c]?.r||'',bois=c=>/^trail_/.test(c);
 /* la sorte de char : les mêmes que chez le concessionnaire, plus la drift */

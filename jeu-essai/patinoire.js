@@ -1,12 +1,13 @@
 /* La patinoire du village : une vraie game de hockey. Deux équipes en chandail, gardiens, arbitre, mises au jeu, trois périodes, pénalités, prolongation,
    du monde aux bandes. L’hiver sur la glace ; le reste de l’année, la même place sert au hockey-balle, en bottines. Équipes, joueurs pis commanditaires inventés. */
-import {SAISON} from './terrain.js?v=2701020643';
+import {plus} from './monnaie.js?v=2701020818';
+import {SAISON} from './terrain.js?v=2701020818';
 import * as THREE from 'three';
-import {bras,jambe} from './foule.js?v=2701020643';
-import {pencher} from './styles.js?v=2701020643';
-import {poing,saisir} from './prise.js?v=2701020643';
-import {tenueHockey} from './tenue.js?v=2701020643';
-import {bulle} from './village.js?v=2701020643';
+import {bras,jambe} from './foule.js?v=2701020818';
+import {pencher} from './styles.js?v=2701020818';
+import {poing,saisir} from './prise.js?v=2701020818';
+import {tenueHockey} from './tenue.js?v=2701020818';
+import {bulle} from './village.js?v=2701020818';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),H=(a,b)=>a+Math.random()*(b-a),A=L=>L[Math.random()*L.length|0];
 export const HL=13,HW=7;const GL=10.9,BUT=.95,RC=3.4;/* demi-longueur, demi-largeur, ligne des buts, demi-but, coin rond */
 const PORTE=8.6;/* la p'tite porte, côté rue */
@@ -86,12 +87,12 @@ export function patinoire(k){
  /* le point de mise au jeu le plus proche, dans ce bout-là */const point=(u,v)=>Math.abs(u)<3.2?[0,0]:[Math.sign(u)*7.6,(v>=0?1:-1)*3.4];
  function penalite(j,quoi){if(M.ph!=='jeu')return;sifflet();j.pun=j===moi?12:20;if(R.p===j)R.p=null;if(Z)Z.bras=2.4;const q=j===moi?'Pénalité à toi : 12 secondes, pour avoir '+quoi:'Pénalité : '+NOMS[j.id]+', 20 secondes, pour avoir '+quoi;mot('🟨 '+q+(j===moi?'':j.eq?'. Avantage aux Bleus !':'.'),3600);if(j===moi){const[x,z]=w(1.6,-HW-.75);moi.vu=moi.vv=0;P().g.position.x=RX+x;P().g.position.z=z;moi.u=1.6;moi.v=-HW-.75}M.ph='arret';M.t=1.6;M.suite=()=>mise(...point(R.u,R.v))}
  function compte(eq){const qui=R.der&&R.der.eq===eq?R.der:R.suite.find(j=>j.eq===eq)||null,aide=qui&&R.suite.find(j=>j!==qui&&j.eq===eq);pts[eq]++;corne();foule_(eq===0?1:.5);R.vu*=.15;R.vv*=.15;R.p=null;M.ph='but';M.t=3.6;M.qui=qui;if(Z)Z.bras=2.2;for(const j of J)j.joie=j.eq===eq&&j.r==='av'?3:0;/* un but en avantage libère le puni */for(const j of[...J,...(moi?[moi]:[])])if(j.pun>0&&j.eq!==eq)j.pun=.01;
-  if(moi){const n=qui?nomDe(qui):'';if(qui===moi){S.buts++;k.gagner(10)}else if(aide===moi){S.passes++;k.gagner(5)}k.mot(eq===0?(qui===moi?'🚨 BUT ! C’est toi !'+(S.buts===3?' 🎩 Tour du chapeau !':aide&&aide!==moi?' Passe de '+nomDe(aide)+'.':''):'🚨 BUT de '+n+' !'+(aide===moi?' Sur ta passe !':'')):'🚨 But des Bûcheux'+(n?' : '+n:'')+'…',3400)}else dit(qui||J.find(j=>j.eq===eq&&j.r==='av'),DITS.but);
+  if(moi){const n=qui?nomDe(qui):'';if(qui===moi){S.buts++;S.paye=(S.paye||0)+k.gagner(10,'patinoire')}else if(aide===moi){S.passes++;S.paye=(S.paye||0)+k.gagner(5,'patinoire')}k.mot(eq===0?(qui===moi?'🚨 BUT ! C’est toi !'+(S.buts===3?' 🎩 Tour du chapeau !':aide&&aide!==moi?' Passe de '+nomDe(aide)+'.':''):'🚨 BUT de '+n+' !'+(aide===moi?' Sur ta passe !':'')):'🚨 But des Bûcheux'+(n?' : '+n:'')+'…',3400)}else dit(qui||J.find(j=>j.eq===eq&&j.r==='av'),DITS.but);
   if(qui&&qui!==moi&&moi)dit(qui,DITS.but);M.suite=()=>{if(M.prol)finir();else mise(0,0)};peindre()}
  function finPeriode(){corne();R.p=null;if(M.per<3){M.ph='pause';M.t=6.5;mot('⏱️ Fin de la '+periode()+'. '+(pts[0]===pts[1]?'C’est égal !':pts[0]>pts[1]?'On mène !':'On tire de l’arrière.')+' Souffle un peu.',5200);M.suite=()=>{M.per++;M.chrono=DUREE;mot('🏒 '+(M.per===3?'La troisième. Tout le monde donne ce qui reste !':'C’est reparti pour la '+periode()),2600);mise(0,0)}}else if(pts[0]===pts[1]&&!M.prol){M.ph='pause';M.t=5;mot('⏱️ C’est égal après trois ! Prolongation : le prochain but gagne.',4600);M.suite=()=>{M.prol=true;M.chrono=1;mise(0,0)}}else finir();peindre()}
- function finir(){M.ph='fin';M.t=11;const g=pts[0]>pts[1];foule_(1);for(const j of J)j.joie=(j.eq===0)===g?5:0;if(moi){if(g)k.gagner(40);bilan(g)}M.suite=()=>{fiche.hidden=true;nouveau()}}
+ function finir(){M.ph='fin';M.t=11;const g=pts[0]>pts[1];foule_(1);for(const j of J)j.joie=(j.eq===0)===g?5:0;if(moi){if(g)S.paye=(S.paye||0)+k.gagner(40,'patinoire');bilan(g);S.paye=0}M.suite=()=>{fiche.hidden=true;nouveau()}}
  const fiche=document.createElement('div');fiche.id='hkfin';fiche.hidden=true;document.body.append(fiche);
- function bilan(g){fiche.textContent='';const q=(t,x)=>{const e=document.createElement(t);e.textContent=x;fiche.append(e);return e};q('b',(g?'🏆 Victoire ':'Défaite ')+pts[0]+' à '+pts[1]+(M.prol?' en prolongation':''));q('span','Toi : '+S.buts+(S.buts>1?' buts':' but')+', '+S.passes+(S.passes>1?' passes':' passe')+', '+S.tirs+(S.tirs>1?' lancers':' lancer'));q('span','Lancers : '+S.T[0]+' à '+S.T[1]+'. Arrêts : Lisette '+S.arr[0]+', Gros Louis '+S.arr[1]);q('span',g?'+40 $. Une autre dans pas long.':'On se reprend : une autre dans pas long.');fiche.hidden=false}
+ function bilan(g){fiche.textContent='';const q=(t,x)=>{const e=document.createElement(t);e.textContent=x;fiche.append(e);return e};q('b',(g?'🏆 Victoire ':'Défaite ')+pts[0]+' à '+pts[1]+(M.prol?' en prolongation':''));q('span','Toi : '+S.buts+(S.buts>1?' buts':' but')+', '+S.passes+(S.passes>1?' passes':' passe')+', '+S.tirs+(S.tirs>1?' lancers':' lancer'));q('span','Lancers : '+S.T[0]+' à '+S.T[1]+'. Arrêts : Lisette '+S.arr[0]+', Gros Louis '+S.arr[1]);q('span',(S.paye?plus(S.paye)+'. ':'')+(g?'Une autre dans pas long.':'On se reprend : une autre dans pas long.'));fiche.hidden=false}
 
  function tir(j,force,vu,vv,leve=0,passe=null){R.p=null;const l=Math.hypot(vu,vv)||1;R.vu=vu/l*force;R.vv=vv/l*force;R.lib=.35;R.der=j;R.vh=leve;R.vise=passe;R.tir=!passe;j.sw=-1;j.swT=.28;j.rep=.55;if(R.suite[0]!==j){R.suite=[j,...R.suite.filter(q=>q!==j)].slice(0,3)}if(!passe&&j.r==='av'&&(j.eq?-1:1)*vu>0&&Math.abs(R.u-but(j.eq))<16){S.T[j.eq]++;if(j===moi)S.tirs++}bruit(force>17?.13:.09,force>17?3200:2600,500,force>17?.8:.55,'bandpass')}
  const gardienDe=e=>J.find(j=>j.r==='g'&&j.eq===e);

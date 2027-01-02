@@ -1,9 +1,11 @@
 /* La circulation du village : une couple de chars, pis de temps en temps un camion de compagnie, l’autobus, la police, l’ambulance, les vidanges, la gratte.
    Chacun suit sa voie, fait ses stops, attend la verte, arrête pour les enfants pis pour toi. Personne se fait jamais mal. */
+import {PETITS} from './economie.js?v=2701020818';
+import {cout} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {tolier} from './cabosse.js?v=2701020643';
-import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2701020643';
-import {bulle} from './village.js?v=2701020643';
+import {tolier} from './cabosse.js?v=2701020818';
+import {vehicule,charger,AUTOS,PEINTURES,COMPAGNIES} from './vehicules.js?v=2701020818';
+import {bulle} from './village.js?v=2701020818';
 const A=L=>L[Math.floor(Math.random()*L.length)],H=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),cle=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
 const DITS={choc:['Heille ! Ma peinture neuve !','Voyons donc, toi ! Y a de la place en masse.','Mon char ! Ma femme va me tuer…','C’est-tu le permis dans une boîte de céréales ?'],police:['Ralentis un peu, mon ami.'],attend:['Avance, bonyenne !','C’est vert depuis à matin !','Tasse-toi, mon oncle !']};
 /* à quelle vitesse ça roule sur une rue, en mètres par seconde, selon sa sorte */const VITR={secondary:18,tertiary:15.5,unclassified:13,residential:11,service:5};export const vitRue=g=>VITR[g]||10;
@@ -121,5 +123,5 @@ export function circulation(k){
    /* les urgences : par où elles s’en viennent, 90 m d’avance */for(const a of L)if(urg(a)){if((a.tV=(a.tV||0)-dt)<0){a.tV=.2;a.voie_=!a.gere&&(a.vit>.5||a.gene&&a.gene!=='toi')?Array.from({length:a.presse?24:18},(_,i)=>sur(a,-9+i*5.8)):null}if(moi.a&&a.gyroAuto&&a.voie_&&T-(a.dit||-99)>25&&Math.hypot(a.x-moi.x,a.z-moi.z)<60&&a.voie_.some(P=>(P[0]-moi.x)**2+(P[1]-moi.z)**2<36)){a.dit=T;dire('🚨 Une urgence s’en vient : tasse-toi à droite pis laisse-la passer',4500)}}
    for(const o of[...L]){if(o.gere){o.V.maj(dt);continue}avancer(o,dt,moi);const d=Math.hypot(o.x-moi.x,o.z-moi.z);/* figé : ça fait combien de temps qu’il a pas fait un mètre à cause des autres (avancer-reculer sur place, ça compte pas) */if(!o.ancre||Math.hypot(o.x-o.ancre[0],o.z-o.ancre[1])>1.2||!o.gene||o.gene==='toi'){o.ancre=[o.x,o.z];o.fige=0}else o.fige+=dt;/* un bouchon en rond qui se défait pas tout seul : le moins pressé s’en va, quand personne regarde de proche */if(o.fige>25&&!o.special&&d>30&&(o.fige>45&&d>60||o.fige>100||!vu(o,d))){const M=rond(o);if(M?M.filter(m=>!m.special).sort((a,b)=>prio(a)-prio(b))[0]===o:o.fige>110){pris_++;enlever(o);continue}}if(!o.special&&(d>290||o.fin&&o.u>o.q.length-4&&d>40))enlever(o);else if(!o.special&&o.fin&&o.u>o.q.length-3.2){/* un cul-de-sac : il se vire de bord */const v=o.v,i=o.d>0?v.p.length-2:1;o.d*=-1;o.i=i;o.q=o.q.slice(-3).reverse().map(a=>[...a]);o.u=1;o.fin=false;o.arrets=[];const x0=o.x,z0=o.z;allonger(o);o.px=o.pz=0;poser(o);o.px=x0-o.x;o.pz=z0-o.z;o.pr=Math.PI;poser(o)}}
    majPoudre(dt);
-   /* la police : à plus de 110, elle te flashe */if(moi.a&&Math.abs(moi.v)*6.2>112&&T-ticket>45){const p=L.find(o=>o.V.nom==='police'&&!o.gyroAuto&&Math.hypot(o.x-moi.x,o.z-moi.z)<42);if(p){ticket=T;p.V.feux(true);setTimeout(()=>p.V.feux(false),9000);const a=Math.min(15,Math.max(0,k.solde?.()||0));if(a&&!k.patron?.())k.depenser?.(a);k.sirene?.(p,1.6);k.mal?.(4,'🚓 Flashé à '+Math.round(Math.abs(moi.v)*6.2)+' km/h ! Contravention : '+a+' points')}}},
+   /* la police : à plus de 110, elle te flashe */if(moi.a&&Math.abs(moi.v)*6.2>112&&T-ticket>45){const p=L.find(o=>o.V.nom==='police'&&!o.gyroAuto&&Math.hypot(o.x-moi.x,o.z-moi.z)<42);if(p){ticket=T;p.V.feux(true);setTimeout(()=>p.V.feux(false),9000);const a=Math.min(PETITS.police,Math.max(0,k.solde?.()||0));if(a&&!k.patron?.())k.depenser?.(a,'police');k.sirene?.(p,1.6);k.mal?.(4,'🚓 Flashé à '+Math.round(Math.abs(moi.v)*6.2)+' km/h ! Contravention : '+cout(a))}}},
   etat:()=>L.map(o=>[o.V.nom,+o.x.toFixed(1),+o.z.toFixed(1),+o.vit.toFixed(1),o.e])}}

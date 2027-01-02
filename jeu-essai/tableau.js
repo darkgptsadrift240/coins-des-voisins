@@ -1,6 +1,6 @@
 /* Le tableau de bord : deux vrais cadrans (les tours pis la vitesse), l’aiguille à gaz, la température, les témoins (check engine, frein à bras, lumières),
    le rapport, les pédales, pis les quatre pneus en course. Dessiné maison. Les fonds sont peints une seule fois : à chaque image, juste les aiguilles. */
-import {RYTHME} from './cadrans.js?v=2701020643';
+import {RYTHME} from './cadrans.js?v=2701020818';
 const PI=Math.PI,L=940,H=400,CY=196,C1=196,C2=694,CM=445,R=188,A0=PI*.75,A1=PI*2.25,TX='system-ui,sans-serif';
 /* les p’tites jauges dans le bas des cadrans */
 const JY=CY+126,JR=50,J0=PI*1.16,J1=PI*1.84;

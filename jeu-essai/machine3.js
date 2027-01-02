@@ -4,7 +4,7 @@
    Écrit ici au complet, d’après des travaux publics : Bekker (l’enfoncement selon la pression), Wong et Reece (la résistance du sol tassé), Janosi et Hanamoto
    (la traction monte avec le glissement : 1 - exp(-glissement / K)). Aucune librairie : ça roule sur un vieux portable pis sur un téléphone.
    Repère du char : X = à gauche, Y = en haut, Z = en avant. Une unité de vitesse = 6,2 km/h au cadran. */
-import {ttDe} from './banque.js?v=2701020643';
+import {ttDe} from './banque.js?v=2701020818';
 export const G0=7.9;/* la gravité du jeu : la même échelle que la prise des pneus en balade */
 const bo=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI,H=Math.hypot;
 /* ce qui change d’une sorte de machine à l’autre.

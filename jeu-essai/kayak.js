@@ -1,10 +1,11 @@
 /* L’été sur la rivière : la course entre les bouées pis la balade, tout seul ou à deux dans le même kayak. Contre le chrono, pis contre les voisins qui rament en même temps. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2701020643';
-import {personne,viser,bras} from './foule.js?v=2701020643';
-import {saisir} from './prise.js?v=2701020643';
-import {souffle,corne} from './elan.js?v=2701020643';
+import {matEau,vague,voute,regler,plantes,matSol,roche,matRoche} from './nature.js?v=2701020818';
+import {personne,viser,bras} from './foule.js?v=2701020818';
+import {saisir} from './prise.js?v=2701020818';
+import {souffle,corne} from './elan.js?v=2701020818';
 
 const CLE='chezmoi_kayak',LARGE=7.2,EAU=0;
 /* la veste de flottaison, attachée au dos */
@@ -114,13 +115,13 @@ function sortir(){clearTimeout(auto);if(E_){const D=E_.D;E_=null;D.finir()}etat=
 bq.onclick=sortir;
 let auto=0;const quai=t=>{clearTimeout(auto);sortir();k.arriver?.(t)},versQuai=t=>{if(!k.arriver)return;bouton('🪵 Accoster au party','kquai',()=>quai(t));ligne('Le courant t’amène au quai…');clearTimeout(auto);auto=setTimeout(()=>{if(etat?.fini&&!fin.hidden)quai(t)},7000)};
 const brume=document.createElement('div');brume.id='kbrume';brume.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;background:#dfe9ee;opacity:0;transition:opacity .42s';document.body.append(brume);
-const resultat=C=>{const r=memoire(),neuf=!r||C.total<r;if(neuf)retenir(+C.total.toFixed(1));const gain=k.gagner?.(400+C.portes*30+([0,250,120,50][C.rang]||0))||0;k.partager();return{neuf,gain}};
+const resultat=C=>{const r=memoire(),neuf=!r||C.total<r;if(neuf)retenir(+C.total.toFixed(1));const gain=k.gagner?.(400+C.portes*30+([0,250,120,50][C.rang]||0),'kayak')||0;k.partager();return{neuf,gain}};
 /* un banc de brume, pis on ressort devant le party, avec le même élan pis le même chrono */
 async function passer(){const e=etat;if(e.passe)return;e.passe=true;e.fini=true;brume.style.opacity=1;txt.textContent=e.libre?'🌲 Le party s’en vient…':`🛶 ${chrono(e.t)} · le party s’en vient…`;let ok=false;const duo=places===2;try{ok=(await Promise.all([k.preparer(places),new Promise(f=>setTimeout(f,430))]))[0]!==false}catch(q){console.warn('kayak',q)}
  if(etat!==e){brume.style.opacity=0;return}if(ok){const riv=rivaux.map(r=>({o:r.o,nom:r.nom,coul:r.coul,p:r.p,v:r.v,retard:(distance(e.x,e.z).i-r.i)*PAS_/Math.max(3,r.v),manq:r.manq}));rivaux=[];sortir();k.suite({t:e.t,v:Math.max(4.6,e.v),portes:e.portes,manquees:e.manquees,nb:bouees.length,duo,libre:e.libre,finir:resultat,rivaux:riv,animer})}else terminer();brume.style.opacity=0}
 function terminer(){const e=etat;if(e.libre){etat={...e,fini:true};fin.innerHTML='';ligne('🌲 Belle balade !',true);versQuai('🌲 Belle balade ! Te v’là au quai du party');bouton('🔁 Repartir d’en haut','kencore',()=>partir('balade'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false;return}
-  const total=e.t+e.manquees*3,gain=k.gagner?.(400+e.portes*30)||0,r=memoire(),neuf=!r||total<r;if(neuf)retenir(+total.toFixed(1));etat={...e,fini:true,v:e.v};k.partager();
-  fin.innerHTML='';ligne('🏁 Arrivé !',true);ligne(`${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(e.manquees?` (+${e.manquees*3} s)`:'')+(gain?` · +${gain} points`:''));if(neuf)ligne('🏆 Nouveau record !');
+  const total=e.t+e.manquees*3,gain=k.gagner?.(400+e.portes*30,'kayak')||0,r=memoire(),neuf=!r||total<r;if(neuf)retenir(+total.toFixed(1));etat={...e,fini:true,v:e.v};k.partager();
+  fin.innerHTML='';ligne('🏁 Arrivé !',true);ligne(`${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(e.manquees?` (+${e.manquees*3} s)`:'')+plus(gain,' · '));if(neuf)ligne('🏆 Nouveau record !');
   versQuai(`🏁 ${chrono(total)} · ${e.portes} portes sur ${bouees.length}`+(neuf?' · 🏆 Nouveau record !':''));bouton('🔁 Encore','kencore',()=>partir('course'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false}
 
 /* ---------- à chaque image ---------- */
@@ -180,7 +181,7 @@ function majEns(dt,e){const D=E_.D;E_.t+=dt;if(!E_.go){if(D.moi===premier_()&&(D
 const premier_=()=>E_.D.L.findIndex((q,i)=>!q.part&&!E_.part.has(i));
 function arriveeEns(){const e=etat;if(e.fini)return;e.fini=true;const t=+(e.t+e.manquees*3).toFixed(1);E_.res.set(E_.D.moi,{t,p:e.portes,m:e.manquees});E_.D.envoyer({q:'fin',t,p:e.portes,m:e.manquees});E_.t1=.01;if(mode==='course'){const r=memoire();if(!r||t<r)retenir(t);k.partager()}if(finis_())E_.clos=true;tableau_()}
 function tableau_(){if(!E_||!etat?.fini)return;const D=E_.D,b=D.j==='balade',R_=[...E_.res.entries()].sort((a,c)=>a[1].t-c[1].t),moi_=D.moi,clos=E_.clos||finis_();clearTimeout(auto);fin.innerHTML='';const nom=i=>i===moi_?'Toi':D.L[i].nom;
- if(b)ligne(clos?'🌲 Belle balade ensemble !':'🌲 T’es rendu. On attend les autres…',true);else{const g=R_[0]?.[0];ligne(!clos?'🏁 Arrivé ! On attend les autres…':g===moi_?'🏆 Tu gagnes la course !':'👏 '+nom(g)+' gagne !',true);R_.forEach(([i,r],j)=>ligne((j+1)+'. '+nom(i)+' · '+chrono(r.t)+(r.m?' ('+r.m+(r.m>1?' portes manquées)':' porte manquée)'):'')));if(clos&&!E_.gain){E_.gain=1;const n=k.gagner?.(g===moi_?700:450)||0;if(n)ligne('+'+n+' points')}}
+ if(b)ligne(clos?'🌲 Belle balade ensemble !':'🌲 T’es rendu. On attend les autres…',true);else{const g=R_[0]?.[0];ligne(!clos?'🏁 Arrivé ! On attend les autres…':g===moi_?'🏆 Tu gagnes la course !':'👏 '+nom(g)+' gagne !',true);R_.forEach(([i,r],j)=>ligne((j+1)+'. '+nom(i)+' · '+chrono(r.t)+(r.m?' ('+r.m+(r.m>1?' portes manquées)':' porte manquée)'):'')));if(clos&&!E_.gain){E_.gain=1;const n=k.gagner?.(g===moi_?700:450,'kayak')||0;if(n)ligne(plus(n))}}
  for(const[i,q]of D.L.entries())if(!E_.res.has(i))ligne((E_.part.has(i)||q.part?'👋 ':'⏳ ')+q.nom+(E_.part.has(i)||q.part?' est parti':' rame encore'));
  if(clos){D.termine?.();bouton('🔁 Revanche','krev',()=>{const q=D;E_=null;sortir();q.revanche()})}if(k.arriver)bouton('🪵 Accoster au party','kquai',()=>quai('🛶 Te v’là au quai du party'));bouton('Sortir de l’eau','ksortir',sortir);fin.hidden=false}
 /* un voisin qui rame en même temps */

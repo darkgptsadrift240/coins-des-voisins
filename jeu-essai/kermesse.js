@@ -1,9 +1,10 @@
 /* Le coin des p’tits jeux, à côté des échecs : le jeu de poches (tu tires, tu vises, tu lâches), la cloche au marteau pis les dards.
    Au doigt, à la souris, au clavier ou à la manette. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2701020643';
-import {bras,personne} from './foule.js?v=2701020643';
-import {saisir,poing,centrePrise} from './prise.js?v=2701020643';
+import {soudeur} from './souder.js?v=2701020818';
+import {bras,personne} from './foule.js?v=2701020818';
+import {saisir,poing,centrePrise} from './prise.js?v=2701020818';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>Math.max(a,Math.min(b,v)),A=L=>L[Math.floor(Math.random()*L.length)];
 /* où on se place, pis où on regarde */
 export const JEUX={poches:{x:-6.9,z:5.4,cap:-PI/2,nom:'🥏 Jeu de poches'},cloche:{x:-5.9,z:8.35,cap:0,nom:'🔔 La cloche au marteau'},dards:{x:-9.6,z:7.55,cap:0,nom:'🎯 Les dards'}};
@@ -92,7 +93,7 @@ function majPoches(dt){for(const p of poches){if(!p.e)continue;/* des p’tits p
 const fantome={p:V(),v:V(),r:0,e:0,t:0,pts:0};
 function prevoir(cote,D){elancer(fantome,cote,D,0);const L=[];let at=null;for(let i=0;i<260&&fantome.e<3;i++){if(fantome.e===1&&i%3===0)L.push(fantome.p.clone());const e=fantome.e;pas(fantome,.017,true);if(e===1&&fantome.e===2)at=[fantome.p.x,fantome.p.z]}return{L,at:at||[fantome.p.x,fantome.p.z],fin:[fantome.p.x,fantome.p.z],y:fantome.p.y,trou:fantome.e===4}}
 const compte=c=>{let n=0;for(let i=0;i<4;i++){const p=poches[c*4+i];n+=p.e>=4?3:p.e===3&&surPlanche(p.p.x,p.p.z)?1:0}return n};
-function terminer(mot,detail,pts,val){const s=S_;s.fini=true;const neuf=rec(s.j,val);const g=k.gagner?.(pts)||pts;s.mot=mot;s.detail=detail+(neuf?' · ton record !':'')+' · +'+g+' points';cacher();peindre()}
+function terminer(mot,detail,pts,val){const s=S_;s.fini=true;const neuf=rec(s.j,val);const g=k.gagner?.(pts,'kermesse')||0;s.mot=mot;s.detail=detail+(neuf?' · ton record !':'')+plus(g,' · ');cacher();peindre()}
 function cacher(){if(arc)arc.visible=rond.visible=false}
 function finir(){if(!S_)return;const J=JEUX[S_.j];if(S_.duo){const q=S_.duo,v=k.voisinage?.();for(const o of q.L)if(o.id)v?.fixer?.(o.id,null);q.finir()}if(S_.fov0&&cam_){cam_.fov=S_.fov0;cam_.updateProjectionMatrix()}S_=null;TK.clear();tire=null;cacher();pan.hidden=zone.hidden=true;document.body.classList.remove('kermesse');k.geste(null);const p=k.position();p.x=RX+J.x+(J.cap?.0:0);p.z=J.z-(J.cap?0:.15);k.vueNormale?.();if(marteau){marteau.position.copy(marteau.userData.r[0]);marteau.rotation.copy(marteau.userData.r[1])}}
 const RANG=[[.97,'🔔 DING ! T’as sonné la cloche !'],[.86,'🐻 Gros ours !'],[.70,'🪓 Bûcheron'],[.54,'🐰 Chaud lapin'],[.38,'🐓 P’tit coq'],[.2,'🐱 Chaton'],[0,'🦟 Moustique…']];
@@ -127,7 +128,7 @@ function majDuo(dt,mot){const s=S_,D=s.duo,t=tour(),L=s.lance;if(!t)return;
  if(s.j==='cloche'){s.bras=L.t<.16?0:Math.min(1,(L.t-.16)/.16);if(L.t>.32&&!L.boum){L.boum=true;s.choc=.35+.65*s.q;bruit(.3,320,50,.9);L.b=s.q}if(L.boum){const u=Math.min(1,(L.t-.32)/.55),h=L.b*(1-(1-u)**2);palet.position.y=hy(...TOUR)+.38+h*2.98;if(u>=1&&!L.haut){L.haut=true;const r=RANG.find(r=>L.b>=r[0]);s.score[t.qui]=Math.max(s.score[t.qui],Math.round(L.b*100));aideDuo();mot((moi_?'':qui+' : ')+r[1]+' '+Math.round(L.b*100));if(L.b>=.97){ding=1.6;for(const[h_,d]of[[1318,1.8],[2637,1.2],[3951,.8]])note(h_,d,.30);c.bravo?.()}}if(u>=1)palet.position.y=hy(...TOUR)+.38+L.b*2.98*Math.max(0,1-Math.pow(Math.max(0,L.t-1.25)/.6,2))}if(L.t>2.4)suivant();return}
  s.bras=.12+.88*Math.min(1,L.t/.10);const d=dards[t.p],u=borne((L.t-.09)/.26,0,1),y0=hy(...CIBLE)+1.62;if(!L.de){L.de=d.position.clone();bruit(.12,1800,700,.10,'bandpass')}t1.set(CIBLE[0]-L.x,y0+L.y,CIBLE[1]-.035);d.position.lerpVectors(L.de,t1,u);d.position.y+=.10*Math.sin(u*PI);d.rotation.set(u<1?.05-.15*u:.0,0,L.t*9*(u<1?1:0));if(u>=1&&!L.vu){L.vu=true;bruit(.07,900,200,.5);const q=points(L.x,L.y);s.score[t.qui]+=q;aideDuo();mot((moi_?'':qui+' : ')+(q>=50?'🎯 EN PLEIN CENTRE ! 50':q?q+' points':'à côté !'));if(q>=50)c.bravo?.()}if(L.t>1.5)suivant()}
 function finDuo(){const s=S_,D=s.duo;s.fini=true;let gagne,nul,mot;if(s.j==='poches'){s.pts=compte(0);s.eux=compte(1);gagne=s.pts>s.eux;nul=s.pts===s.eux;const deux=D.L.length===2,lui=nomDe_(1-D.moi%2);mot=nul?'🤝 Égalité !':gagne?deux?'🏆 T’as battu '+lui+' !':'🏆 Vous gagnez !':deux?'👏 '+lui+' gagne !':'👏 L’autre équipe gagne !';aideDuo()}else{const m=Math.max(...s.score),G_=s.score.map((v,i)=>v===m?i:-1).filter(i=>i>=0);gagne=G_.includes(D.moi)&&G_.length===1;nul=G_.length>1;mot=nul?'🤝 Égalité : '+G_.map(nomDe_).join(' pis '):gagne?'🏆 Tu gagnes le concours !':'👏 '+nomDe_(G_[0])+' gagne !';aideDuo()}
- const g=k.gagner?.(gagne?40:nul?25:15)||0;s.mot=mot;s.detail=s.aide+(g?' · +'+g+' points':'');if(gagne)c.bravo?.();cacher();placer();peindre();D.termine?.()}
+ const g=k.gagner?.(gagne?40:nul?25:15,'kermesse')||0;s.mot=mot;s.detail=s.aide+plus(g,' · ');if(gagne)c.bravo?.();cacher();placer();peindre();D.termine?.()}
 /* la pointe d’un dard : score de vraie cible */
 function points(x,y){const r=Math.hypot(x,y)/.295*254;if(r<10)return 50;if(r<22)return 25;if(r>196)return 0;const N=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],a=Math.atan2(x,y),i=((Math.round(a/(PI/10))%20)+20)%20,b=N[i];return r>184?b*2:r>110&&r<122?b*3:b}
 const v1=V(),t1=V(),ouvrir=j=>{const E=k.ensemble?.();E?E.choisir(j,()=>jouer(j)):jouer(j)};

@@ -1,14 +1,15 @@
 /* Le golf du Boisé : neuf trous inventés. Tu vises, tu tires vers le bas pour prendre ton élan, tu remontes d'un coup sec. Vent, pente, sable, eau, roulé.
    Entre les coups, tu chauffes ta voiturette toi-même : jusqu'à ta balle, pis par le sentier jusqu'au prochain départ. */
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701020643';
+import {plus} from './monnaie.js?v=2701020818';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701020818';
 import * as THREE from 'three';
-import {pavillon} from './clubgolf.js?v=2701020643';
-import {jeterTas} from './tas.js?v=2701020643';
-import {objet} from './proches.js?v=2701020643';
-import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2701020643';
-import {soudeur,deuxCotes} from './souder.js?v=2701020643';
-import {bras} from './foule.js?v=2701020643';
-import {saisir} from './prise.js?v=2701020643';
+import {pavillon} from './clubgolf.js?v=2701020818';
+import {jeterTas} from './tas.js?v=2701020818';
+import {objet} from './proches.js?v=2701020818';
+import {voute,regler,plantes,roche,matRoche} from './nature.js?v=2701020818';
+import {soudeur,deuxCotes} from './souder.js?v=2701020818';
+import {bras} from './foule.js?v=2701020818';
+import {saisir} from './prise.js?v=2701020818';
 export const GX=-6000;export const surGolf=x=>x<-3000;
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),lisse=(a,b,x)=>{x=borne((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),CLE='chezmoi_golf',verges=m=>Math.round(m*1.094);
 /* chaque trou : normale, l'axe [x,z] du départ au vert, largeur, sable [x,z,rx,rz], eau [x,z,rx,rz], relief [montée, bosses], le vert [rx,rz] */
@@ -110,7 +111,7 @@ export function golf(k){
  function dehors(){J.coups++;J.mot='🌲 Hors limites ! Un coup de punition';reprendre(true)}
  /* on redépose la balle : au bord de l'eau du côté d'où elle vient, ou d'où elle est partie */
  function reprendre(depart){const b=J.b,a=J.av;b.vx=b.vy=b.vz=0;if(depart){b.x=a.x;b.z=a.z}else{let x=b.x,z=b.z;const l=Math.hypot(a.x-x,a.z-z)||1;for(let i=0;i<200;i++){x+=(a.x-x)/l*0;const u=i/200;const X=b.x+(a.x-b.x)*u,Z=b.z+(a.z-b.z)*u;if(H0.sorte(X,Z)!=='eau'&&H0.sorte(X+(a.x-X)/l*1.2,Z+(a.z-Z)/l*1.2)!=='eau'){b.x=X+(a.x-X)/l*1.2;b.z=Z+(a.z-Z)/l*1.2;break}}}b.y=H0.haut(b.x,b.z);J.e='repos';J.t=0;J.pause=2.1}
- function fini(){const b=J.b;b.vx=b.vy=b.vz=0;b.roule=false;J.e='repos';J.t=0;if(J.dedans){note(420,.12,.3,'triangle');setTimeout(()=>note(300,.14,.25,'triangle'),110);const d=J.coups-H0.t.par,n=J.coups===1?'🏆 TROU D’UN COUP !!!':d<=-3?'🦅 Albatros !':d===-2?'🦅 Aigle !':d===-1?'🐦 Oiselet !':d===0?'👌 La normale':d===1?'Un de trop : boguey':d===2?'Double boguey':'Y fait frette, hein ? +'+d;J.mot=n;J.pts[trou]=J.coups;J.ami[trou]=Math.max(2,H0.t.par+[0,0,1,1,1,2,0,-1,1][(trou*5+J.gr)%9]);const g=J.coups===1?500:d<=-2?150:d===-1?50:d===0?20:5;k.gagner?.(g);if(d<=0)bravo(d<0?46:18);J.pause=3.4;J.e='trou'}else J.pause=J.club===7?.7:1.2}
+ function fini(){const b=J.b;b.vx=b.vy=b.vz=0;b.roule=false;J.e='repos';J.t=0;if(J.dedans){note(420,.12,.3,'triangle');setTimeout(()=>note(300,.14,.25,'triangle'),110);const d=J.coups-H0.t.par,n=J.coups===1?'🏆 TROU D’UN COUP !!!':d<=-3?'🦅 Albatros !':d===-2?'🦅 Aigle !':d===-1?'🐦 Oiselet !':d===0?'👌 La normale':d===1?'Un de trop : boguey':d===2?'Double boguey':'Y fait frette, hein ? +'+d;J.mot=n;J.pts[trou]=J.coups;J.ami[trou]=Math.max(2,H0.t.par+[0,0,1,1,1,2,0,-1,1][(trou*5+J.gr)%9]);const g=J.coups===1?500:d<=-2?150:d===-1?50:d===0?20:5;J.paye=(J.paye||0)+(k.gagner?.(g,'golf')||0);if(d<=0)bravo(d<0?46:18);J.pause=3.4;J.e='trou'}else J.pause=J.club===7?.7:1.2}
  /* ---------- jouer ---------- */
  function depart(i,enVoiture=false){descendre();if(i!==trou||!terrain)batirTrou(i);entrer();const h=H0;J.b={x:0,z:0,y:h.haut(0,0),vx:0,vy:0,vz:0};const a=R2()*6.28,f=.6+R2()*5.2;J.vent=[Math.sin(a)*f,Math.cos(a)*f];J.coups=0;J.dedans=false;J.a=h.dir;J.mot=null;J.cam=null;J.pk=null;if(!enVoiture)adresser(true)}
  const R2=()=>Math.random();
@@ -170,7 +171,7 @@ export function golf(k){
  /* au clavier pis à la manette : trois tapes (partir, la force, la précision) */
  function taper(){if(J?.e!=='vise'){if(J?.e==='trou'&&J.t>1)J.pause=0;return}const r=J.r3;if(!r){J.r3={e:1,t:0,p:0};aide.textContent='La force…'}else if(r.e===1){r.p=r.v;r.e=2;r.t=0;aide.textContent='Le milieu !'}else{const e=borne(r.x*1.25,-1.4,1.4),p=r.p;J.r3=null;poserBalle(0,0);frapper(p,Math.abs(e)<.12?0:e-Math.sign(e)*.12)}}
  addEventListener('keydown',e=>{if(!la||ui.hidden||J?.e==='kart'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if([' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)taper()}else if(e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();changerClub(-1)}else if(e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();changerClub(1)}},true);
- function carteFinale(){const h=9,t=el('table'),r=(n,f,c)=>{const l=el('tr',t);el('th',l,{textContent:n});for(let i=0;i<h;i++)el('td',l,{textContent:f(i),className:c?.(i)?'b':''});return l},par=TROUS.reduce((s,q)=>s+q.par,0),moi=J.pts.reduce((a,b)=>a+b,0),lui=J.ami.reduce((a,b)=>a+b,0);r('Trou',i=>i+1);r('Norm.',i=>TROUS[i].par);r('Toi',i=>J.pts[i]??'–',i=>J.pts[i]<TROUS[i].par);r('Gaston',i=>J.ami[i]??'–');fin.textContent='';const rec=lire().record,neuf=!rec||moi<rec;if(neuf)garder({record:moi});garder({parties:(lire().parties||0)+1});el('h3',fin,{textContent:moi<lui?'🏆 T’as battu Gaston !':moi===lui?'🤝 Égalité avec Gaston':'Gaston te paye la traite pareil',style:'margin:2px 0'});fin.append(t);el('div',fin,{textContent:`Toi ${moi} (${moi-par>0?'+':''}${moi-par}) · Gaston ${lui}${neuf?' · 🏅 Ton record':' · record '+rec}`});const b=el('div',fin,{style:'display:flex;gap:8px;justify-content:center;margin-top:10px'});el('button',b,{textContent:'🔁 On recommence',onclick:()=>commencer()});el('button',b,{textContent:'🏠 Retour chez moi',onclick:()=>{fin.hidden=true;k.quitter()}});fin.hidden=false;k.gagner?.(moi<lui?80:30)}
+ function carteFinale(){const h=9,t=el('table'),r=(n,f,c)=>{const l=el('tr',t);el('th',l,{textContent:n});for(let i=0;i<h;i++)el('td',l,{textContent:f(i),className:c?.(i)?'b':''});return l},par=TROUS.reduce((s,q)=>s+q.par,0),moi=J.pts.reduce((a,b)=>a+b,0),lui=J.ami.reduce((a,b)=>a+b,0);r('Trou',i=>i+1);r('Norm.',i=>TROUS[i].par);r('Toi',i=>J.pts[i]??'–',i=>J.pts[i]<TROUS[i].par);r('Gaston',i=>J.ami[i]??'–');fin.textContent='';const rec=lire().record,neuf=!rec||moi<rec;if(neuf)garder({record:moi});garder({parties:(lire().parties||0)+1});el('h3',fin,{textContent:moi<lui?'🏆 T’as battu Gaston !':moi===lui?'🤝 Égalité avec Gaston':'Gaston te paye la traite pareil',style:'margin:2px 0'});fin.append(t);el('div',fin,{textContent:`Toi ${moi} (${moi-par>0?'+':''}${moi-par}) · Gaston ${lui}${neuf?' · 🏅 Ton record':' · record '+rec}`});{const q=(J.paye||0)+(k.gagner?.(moi<lui?80:30,'golf')||0);J.paye=0;if(q)el('div',fin,{textContent:plus(q)+' pour la partie',style:'font-weight:800;margin-top:6px'})}const b=el('div',fin,{style:'display:flex;gap:8px;justify-content:center;margin-top:10px'});el('button',b,{textContent:'🔁 On recommence',onclick:()=>commencer()});el('button',b,{textContent:'🏠 Retour chez moi',onclick:()=>{fin.hidden=true;k.quitter()}});fin.hidden=false}
  /* ---------- la caméra ---------- */
  const cP=V(),cQ=V();
  function camera(cam,dt){if(!la||!J)return false;const b=J.b,h=H0,y0=G.position.y,S=Math.sin(J.a),C=Math.cos(J.a),port=cam.aspect<.9;let u=dt*3.2,f=port?58:46;

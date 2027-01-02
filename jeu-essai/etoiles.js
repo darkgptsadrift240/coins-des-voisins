@@ -2,9 +2,9 @@
    Les places viennent d’astro.js ; étoiles, lignes pis constellations : d3-celestial d’Olaf Frohn (BSD) ; limites des constellations : Astronomy Engine (MIT).
    Rien charge avant qu’on lève la tête. Jamais de cible quand le soleil est levé. */
 import * as THREE from 'three';
-import {altaz,precession,soleil,lune,planete,lever,dirNom,chargerCiel} from './astro.js?v=2701020643';
-import {ouvrirFiche,FICHES,photo} from './fiches_ciel.js?v=2701020643';
-import {tr as tr_} from './langue.js?v=2701020643';
+import {altaz,precession,soleil,lune,planete,lever,dirNom,chargerCiel} from './astro.js?v=2701020818';
+import {ouvrirFiche,FICHES,photo} from './fiches_ciel.js?v=2701020818';
+import {tr as tr_} from './langue.js?v=2701020818';
 const R=Math.PI/180,PI=Math.PI,bo=(v,a,b)=>v<a?a:v>b?b:v,dir=(a,o=new THREE.Vector3())=>o.set(Math.sin(a.az*R)*Math.cos(a.alt*R),Math.sin(a.alt*R),-Math.cos(a.az*R)*Math.cos(a.alt*R));
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;for(const k in r)k in e?e[k]=r[k]:e.setAttribute(k,r[k]);if(css)e.style.cssText=css;p?.append(e);return e};
 const PLAN={mer:['⚪','Mercure'],ven:['✨','Vénus'],mar:['🔴','Mars'],jup:['🟠','Jupiter'],sat:['🪐','Saturne']},TEINTE={mer:'#e8dccb',ven:'#fff6dd',mar:'#ff9a63',jup:'#ffe6bd',sat:'#ffe0a0'};
@@ -91,7 +91,7 @@ return;}vec3 R_=normalize(cross(d,vec3(0.,1.,0.))),H=cross(R_,d),n=normalize(R_*
  const WP=(fr,en)=>k.anglais?.()?'https://en.wikipedia.org/wiki/Special:Search?go=Go&search='+encodeURIComponent(en||fr):'https://fr.wikipedia.org/wiki/'+encodeURIComponent(fr.replace(/ /g,'_'));
  const WS=(nom,latin)=>k.anglais?.()?WP(nom,latin):'https://fr.wikipedia.org/wiki/Special:Search?go=Go&search='+encodeURIComponent(latin||nom);
  function direct(q){const a=q.a,f=t=>{if(q.t==='p'){const o=planete(D.p,q.id,t);return altaz(o.ra,o.de,t).alt}if(q.t==='l'){const L=lune(t);return L.sol(altaz(L.ra,L.de,t)).alt}return altaz(q.ra,q.de,t).alt},L=lever(f,t0,16),b='À '+Math.round(a.alt)+'° de haut, vers '+VERS(a.az);return b+'.'+(L.couche&&L.couche-t0<13*36e5?' Se couche vers '+heure(L.couche)+'.':q.t!=='c'&&!L.couche?' Se couche pas de la nuit.':'')}
- function choisir_(q,viser=0){choisi=q;const c=ui.ca;c.textContent='';c.hidden=!q;U.ro.visible=!!q;uS.value=-1;if(!q)return;U.ro.material.uniforms.d.value.copy(q.d);U.ro.material.uniforms.g.value=q.t==='l'?44:q.t==='c'?0:q.t==='m'?30:18;if(q.k>=0&&X.k[q.k])uS.value=q.k;suit=viser;if(viser)viser_()
+ function choisir_(q,viser=0){choisi=q;const c=ui.ca;c.textContent='';c.hidden=!q;U.ro.visible=!!q;uS.value=-1;if(!q)return;if(q.n)k.vu?.(q.t,q.n);U.ro.material.uniforms.d.value.copy(q.d);U.ro.material.uniforms.g.value=q.t==='l'?44:q.t==='c'?0:q.t==='m'?30:18;if(q.k>=0&&X.k[q.k])uS.value=q.k;suit=viser;if(viser)viser_()
   const co=X.k[q.k],h=t=>el('h2',c,{textContent:t}),p=(t,g)=>el('p',c,{textContent:t,className:g?'g':''});let id=null,wp=null;
   if(q.t==='p'){h(PLAN[q.id][0]+' '+q.n);p('C’est pas une étoile : c’est une planète, comme la Terre. Elle brille parce que le soleil l’éclaire.',0);id=q.id}
   else if(q.t==='l'){h('🌙 La Lune');const f=q.L.frac;p(f>.97?'Pleine lune, ou presque.':f<.03?'Nouvelle lune : on la voit à peine.':(q.L.croit?'Elle grossit':'Elle diminue')+' : '+Math.round(f*100)+' % éclairée.');id='lune'}

@@ -1,12 +1,14 @@
 /* Le gaz : la jauge baisse en roulant, on fait le plein aux pompes du Gaz du Nord, pis on paye en dedans (ou à la pompe). */
+import {COUTS} from './economie.js?v=2701020818';
+import {cout} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2701020643';
-import {saisir,seRendre} from './prise.js?v=2701020643';
-import {SIMPLES} from './carrosses.js?v=2701020643';
+import {bras} from './foule.js?v=2701020818';
+import {saisir,seRendre} from './prise.js?v=2701020818';
+import {SIMPLES} from './carrosses.js?v=2701020818';
 /* où la vraie trappe est dessinée sur le modèle : hauteur, longueur */const TRAPPE={auto:[.865,-1.50]};
 const PLANCHER=.34,BOYAU=3.7,CLE='chezmoi_gaz',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function essence(k){
- let S={n:{},d:0,on:1};try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&typeof d==='object'){for(const c in d.n||{})if(Number.isFinite(+d.n[c]))S.n[c]=borne(+d.n[c]);S.d=Math.max(0,Math.min(200,Math.round(+d.d||0)));S.on=d.on===0?0:1}}catch(e){}
+ let S={n:{},d:0,on:1,b:1};try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&typeof d==='object'){for(const c in d.n||{})if(Number.isFinite(+d.n[c]))S.n[c]=borne(+d.n[c]);/* une vieille facture, en points : pas plus qu’un plein */S.d=Math.max(0,Math.min(d.b?20:4,Math.round(+d.d||0)));S.on=d.on===0?0:1}}catch(e){}
  let sale=0,av=null,mot=0,R=null,fui=false,T=0;const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}},niv=c=>S.n[c]??.72;
  const cle=()=>k.char.actif()?k.char.quel():null;
  /* la pompe la plus proche du char arrêté */
@@ -26,10 +28,10 @@ export function essence(k){
   const pi=pistolet();pi.position.copy(trou).addScaledVector(n,-.035);{const but=trou.clone().addScaledVector(n,b.haut?-1:-1).add(V(0,b.haut?0:-.22,0));if(b.haut)but.addScaledVector(av_,-.45);/* la buse descend un peu vers le réservoir */pi.lookAt(trou.clone().multiplyScalar(2).sub(but))}g.add(pi);pi.updateMatrixWorld(true);const bout=pi.userData.bout.clone().applyMatrix4(pi.matrixWorld),main=V(0,-.012,.275).applyMatrix4(pi.matrixWorld),axeP=V(0,0,1).transformDirection(pi.matrixWorld);
   /* le boyau : de la pompe, il pend, fait le tour du char au besoin, pis arrive dans le pistolet */const de=V(P.x-av_.x*.36,1.18,P.z-av_.z*.36),L=Math.hypot(de.x-bout.x,de.z-bout.z),hors=n.clone().setY(0).normalize().multiplyScalar(b.haut?0:Math.min(.55,L*.35)),bas=Math.max(.07,.55-L*.16),mi=de.clone().lerp(bout,.52).add(hors).setY(bas),noir=new THREE.MeshStandardMaterial({color:'#16181c',roughness:.6}),fin=V(0,-.55,.85).transformDirection(pi.matrixWorld),t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([de,de.clone().addScaledVector(av_,-.10).setY(.92),de.clone().lerp(mi,.5).setY((bas+.62)/2),mi,mi.clone().lerp(bout,.55).add(hors.clone().multiplyScalar(.35)).setY((bas+bout.y)/2-.10),bout.clone().addScaledVector(fin,.12),bout]),48,.0145,8),noir);t.castShadow=true;g.add(t);k.scene.add(g);
   let pl=null;for(const e of[.20,-.30,.42,-.50,.05,.62,-.70]){const q_=b.haut?B(cote*(w+.32),b.p.z+e-.2,0):B(cote*(Math.abs(b.p.x)+.56),b.p.z+e,0);pl=pl||q_;if(!k.plein?.(q_.x,q_.z)){pl=q_;break}}R={g,o,bout:trou,n,n0:niv(o.userData.cle),cote,trou:main,axeP,place:pl,cap:Math.atan2(trou.x-pl.x,trou.z-pl.z),t:0,ding:0,noir};k.clac?.()}
- function finir(){if(!R)return;const r=R;R=null;r.g.traverse(m=>m.geometry?.dispose());r.noir.dispose();r.g.removeFromParent();const pris=niv(r.o.userData.cle)-r.n0,pts=Math.round(pris*40);if(pts>0){S.d+=pts;fui=false;k.dire(`⛽ ${Math.round(pris*50)} litres : ${pts} points. Va payer en dedans, ou à la pompe`,5000)}garder();k.clac?.();k.quandDette?.()}
+ function finir(){if(!R)return;const r=R;R=null;r.g.traverse(m=>m.geometry?.dispose());r.noir.dispose();r.g.removeFromParent();const pris=niv(r.o.userData.cle)-r.n0,pts=pris>.02?Math.max(1,Math.round(pris*40*COUTS.gaz)):0;if(pts>0){S.d+=pts;fui=false;k.dire(`⛽ ${Math.round(pris*50)} litres : ${cout(pts)}. Va payer en dedans, ou à la pompe`,5000)}garder();k.clac?.();k.quandDette?.()}
  return{niveau:()=>{const c=cle();return S.on&&c?niv(c):null},remplit:()=>!!R,etatR:()=>R&&{main:R.trou.toArray(),axeP:R.axeP.toArray(),trou:R.bout.toArray(),n:R.n.toArray(),place:R.place.toArray(),a:R.cote,d:(a=>[Math.cos(a)*R.cote,-Math.sin(a)*R.cote])(R.o.rotation.y)},dette:()=>S.d,mettre(c,v){S.n[c]=borne(v);garder()},payerGaz(n){S.d=0;garder();void n;if(fui){fui=false;k.bon?.(3,'T’es revenu payer ton gaz')}k.quandDette?.()},angle:()=>R?-R.cote*1.35:0,
   facteur:()=>1/* en balade, on tombe jamais à sec */,illimite(v){if(v!==undefined){S.on=v?0:1;garder()}return!S.on},
-  actions(){if(R)return[['✋ C’est assez',finir]];if(!cle()||Math.abs(k.char.vitesse())>1)return[];const P=pompe();if(!P)return[];const A=[];if(niv(cle())<.97&&S.on)A.push(['⛽ Mettre du gaz',commencer]);if(S.d)A.push(['💳 Payer à la pompe · '+S.d+' points',()=>{if(!k.patron()&&!k.depenser(Math.min(S.d,k.solde())))return;k.dire('💳 Payé. Bonne route !',2500);this.payerGaz()}]);return A},
+  actions(){if(R)return[['✋ C’est assez',finir]];if(!cle()||Math.abs(k.char.vitesse())>1)return[];const P=pompe();if(!P)return[];const A=[];if(niv(cle())<.97&&S.on)A.push(['⛽ Mettre du gaz',commencer]);if(S.d)A.push(['💳 Payer à la pompe · '+cout(S.d),()=>{if(!k.patron()&&!k.depenser(Math.min(S.d,k.solde()),'gaz'))return;k.dire('💳 Payé. Bonne route !',2500);this.payerGaz()}]);return A},
   maj(dt){T+=dt;const c=cle();if(!c){if(R)finir();av=null;return}const o=k.char.objet();
    if(R){if(R.o!==o)return finir();R.t+=dt;const P=k.perso();P.g.position.x=R.place.x;P.g.position.z=R.place.z;P.cap=P.yaw=R.cap;P.g.rotation.y=R.cap;P.g.visible=true;if(R.t>.7){S.n[c]=borne(niv(c)+dt*.135);R.ding+=dt;if(R.ding>.55){R.ding=0;k.ding?.(.35)}}if(niv(c)>=1)finir();return}
    if(!S.on||!k.brule())return;const p=o.position;if(av){const d=Math.hypot(p.x-av[0],p.z-av[1]);if(d<4){/* l’aiguille baisse un peu pour qu’on puisse faire le plein si ça nous tente, mais jamais en bas du tiers */const n=Math.max(PLANCHER,niv(c));S.n[c]=Math.max(PLANCHER,n-d/15000);if((sale+=dt)>6){sale=0;garder()}}}av=[p.x,p.z];

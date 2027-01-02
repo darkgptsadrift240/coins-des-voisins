@@ -1,17 +1,18 @@
 /* Le rallye : quatre vrais chemins de campagne fermés à la circulation, un copilote qui te lit la route, le chrono, pis des temps à battre.
    Les virages sont calculés à partir du vrai tracé (© les contributeurs d’OpenStreetMap) ; le relief est le vrai. Aucun nom de vrai rallye, aucun vrai pilote. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {NEUF,travaux} from './degats.js?v=2701020643';
-import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2701020643';
-import {croquis} from './croquis.js?v=2701020643';
-import {foule} from './paddock.js?v=2701020643';
-import {toile} from './tas.js?v=2701020643';
-import {asseoir} from './bonshommes.js?v=2701020643';
-import {poudre,fumer} from './poudre.js?v=2701020643';
-import {hauteur} from './relief.js?v=2701020643';
-import {ligneChar} from './choixchar.js?v=2701020643';
-import {PNEUS} from './pneus.js?v=2701020643';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2701020643';
+import {NEUF,travaux} from './degats.js?v=2701020818';
+import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2701020818';
+import {croquis} from './croquis.js?v=2701020818';
+import {foule} from './paddock.js?v=2701020818';
+import {toile} from './tas.js?v=2701020818';
+import {asseoir} from './bonshommes.js?v=2701020818';
+import {poudre,fumer} from './poudre.js?v=2701020818';
+import {hauteur} from './relief.js?v=2701020818';
+import {ligneChar} from './choixchar.js?v=2701020818';
+import {PNEUS} from './pneus.js?v=2701020818';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2701020818';
 export const SPECIALES=[
  {id:'bois',n:'Le Grand Bois',s:'forêt serrée, ça monte sans arrêt',a:[-536,-5311],b:[249,-7800]},
  {id:'village',n:'La Spéciale du Village',s:'des coins à 90, des maisons proches : freine tôt',a:[-277,-2965],b:[-1030,-1120]},
@@ -74,8 +75,8 @@ export function rallye(k){const{scene,RX,dire}=k,petit=matchMedia('(max-width:82
  /* se remettre sur le chemin : ça coûte dix secondes */function remettre(){if(phase!=='roule')return;pen+=10;const i=bo(Math.round(sMax/T.pas)-2,1,T.n-2);k.placer(RX+T.P[i][0],T.P[i][1],Math.atan2(T.D[i][0],T.D[i][1]));idx=i;s=i*T.pas;hors=0;affiche('+10 s',true,1.6)}
  /* la vue : le même choix qu’ailleurs, avec son nom dessus */const bv=el('button',bx,{id:'rlvue',title:'Changer de vue (V, ou △ sur la manette)',onclick:e=>{e.currentTarget.blur();k.vueSuivante?.();nomVue()}}),nomVue=()=>{const t='🎥 '+(k.nomVue?.()||'Vue');if(bv.textContent!==t)bv.textContent=t};nomVue();
  el('button',bx,{textContent:'↩️ Remets-moi',onclick:e=>{e.currentTarget.blur();remettre()}});el('button',bx,{textContent:'🚪 Lâcher',onclick:e=>{e.currentTarget.blur();S?.cancel();phase='';hud.hidden=bar.hidden=bx.hidden=true;gros.textContent='';panneau()}});
- function finir(){phase='fini';const tot=t+pen,M=lire(),c='m_'+cleB(),av=M[c],rec=!av||tot<av.t,med=medaille(tot);if(rec)garder({[c]:{t:+tot.toFixed(2),med,S:trace}});const gain=Math.round((med==='🥇'?900:med==='🥈'?600:med==='🥉'?400:220)*(T.L/2900)*(rec?1.25:1)),p=k.gagner?.(gain)||0;hud.hidden=bar.hidden=bx.hidden=true;S?.cancel();parle(rec?'Beau travail ! C’est ton meilleur temps.':'On est rendus. Beau roulage.',1.1);
-  pan.hidden=false;pan.textContent='';el('h2',pan,{textContent:(med?med+' ':'')+SPECIALES.find(q=>q.id===O.sp).n+' : '+mn(tot)});el('p',pan,{textContent:(pen?'Chrono '+mn(t)+', plus '+pen+' s de pénalité. ':'Aucune pénalité. ')+(av?rec?'Ton ancien meilleur : '+mn(av.t)+'.':'Ton meilleur reste '+mn(av.t)+'.':'Ton premier temps ici.')+(p?' +'+p+' $':'')});
+ function finir(){phase='fini';const tot=t+pen,M=lire(),c='m_'+cleB(),av=M[c],rec=!av||tot<av.t,med=medaille(tot);if(rec)garder({[c]:{t:+tot.toFixed(2),med,S:trace}});const gain=Math.round((med==='🥇'?900:med==='🥈'?600:med==='🥉'?400:220)*(T.L/2900)*(rec?1.25:1)),p=k.gagner?.(gain,'rallye')||0;hud.hidden=bar.hidden=bx.hidden=true;S?.cancel();parle(rec?'Beau travail ! C’est ton meilleur temps.':'On est rendus. Beau roulage.',1.1);
+  pan.hidden=false;pan.textContent='';el('h2',pan,{textContent:(med?med+' ':'')+SPECIALES.find(q=>q.id===O.sp).n+' : '+mn(tot)});el('p',pan,{textContent:(pen?'Chrono '+mn(t)+', plus '+pen+' s de pénalité. ':'Aucune pénalité. ')+(av?rec?'Ton ancien meilleur : '+mn(av.t)+'.':'Ton meilleur reste '+mn(av.t)+'.':'Ton premier temps ici.')+plus(p,' ')});
   if(ref){let g=O.sp.length*77+(O.inv?31:0)+7;const r=()=>(g=(g*16807)%2147483647)/2147483647,L=PILOTES.map((n,i)=>({n,t:ref.t*(1.035+i*.045+r()*.05)}));L.push({n:'Toi',t:tot,m:1});L.sort((a,b)=>a.t-b.t);const tb=el('table',pan);L.forEach((q,i)=>{const tr=el('tr',tb,{className:q.m?'m':''});for(const x of[i+1+'.',q.n,mn(q.t),i?'+'+(q.t-L[0].t).toFixed(1).replace('.',','):''])el('td',tr,{textContent:x})})}
   const tr=moi?travaux(moi.D):[];if(tr?.length)el('p',pan,{textContent:'🔧 À réparer : '+tr.map(q=>q.n||q[1]||q).slice(0,6).join(', ')+'. Le camion d’assistance s’en occupe entre deux spéciales.'});const o=el('div',pan,{className:'o'});el('button',pan,{className:'go',textContent:'🔁 Encore',onclick:()=>partir()});el('button',o,{textContent:'🗺️ Une autre spéciale',onclick:()=>{phase='';panneau()}});el('button',o,{textContent:'🏠 Revenir',onclick:()=>quitter(true)})}
  function quitter(rentrer=false){S?.cancel();phase='';hud.hidden=bar.hidden=bx.hidden=pan.hidden=true;gros.textContent='';oterDecor();moi?.tole?.neuf?.();moi=null;croq?.cacher();balayer_();pou?.vider();pou?.maj(0,k.cam?.());h0_=null;coPil?.ote();coPil=null;sansReflet(refO);refO=null;la_=false;document.body.classList.remove('circuit','rally');if(rentrer)k.rentrer?.()}

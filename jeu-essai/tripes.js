@@ -1,11 +1,12 @@
 /* Les Glissades Deux-Bosses : six couloirs de tripes au pied de la Montagne à Deux Têtes, un tapis qui te remonte, un chalet bar-resto pis des skidoos stationnés. Commerce inventé.
    L’hiver sur la neige, le reste de l’année sur un tapis mouillé : on glisse à l’année longue. Tout est fait maison, sauf les personnages (Microsoft Rocketbox, MIT). */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SAISON,bruit as bruitTex} from './terrain.js?v=2701020643';
-import {atelier,matiere} from './parcs.js?v=2701020643';
-import {tex} from './sol.js?v=2701020643';
-import {personne,plusDeGestes,manteau} from './foule.js?v=2701020643';
+import {SAISON,bruit as bruitTex} from './terrain.js?v=2701020818';
+import {atelier,matiere} from './parcs.js?v=2701020818';
+import {tex} from './sol.js?v=2701020818';
+import {personne,plusDeGestes,manteau} from './foule.js?v=2701020818';
 const PI=Math.PI,borne=(v,a,b)=>v<a?a:v>b?b:v,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const NC=6,PAS=4.4,LARG=NC*PAS,S0=2,ARR=52,DEP=206,FIN=208,LT=17.4,LS=46,LH=208;/* couloirs, largeur, bas, ligne d’arrivée, départ, tapis */
 const COUL=['#d8372f','#2f6fd0','#f0b429','#2f9a57','#8a4fc0','#ef7a24'],CLE='chezmoi_tripes';
@@ -99,7 +100,7 @@ export function tripes(k){
   const dir=j?borne(-j.x*1.3,-1,1):(t.g?1:0)-(t.d?1:0);/* le corps regarde en bas : gauche = +w */
   if(o.e==='pret'){const n=3-Math.floor(o.t/.75);if(n!==o.n){o.n=n;if(n>0){hud.textContent=String(n);bip(520)}else{hud.textContent='GO !';bip(980,.35);o.e='glisse';o.t=0;for(const g of gens)g.e2=1}}}
   else if(o.e==='glisse'){const pou=o.t<2.6&&(t.a||j&&j.y<-.35)?2.6:0;physique(o,dt,o.t<1.2?2.4+pou:pou);lateral(o,dt,dir);o.vmax=Math.max(o.vmax,o.vit);if(o.choc){coup(70+20*Math.random(),Math.min(.5,o.choc*.09));k.vibrer?.(Math.min(1,o.choc*.2));o.choc=0}
-   if(!o.fin&&o.s<=ARR){o.fin=o.t;let r=1;for(const g of gens)if(g.fini)r++;o.rang=r;bip(880,.2);const nv=!record||o.fin<record-.004;if(nv){record=o.fin;try{localStorage.setItem(CLE,JSON.stringify({t:+o.fin.toFixed(2)}))}catch(e){}}o.txt=(r===1?'🥇 Premier ! ':r===2?'🥈 Deuxième ! ':r===3?'🥉 Troisième ! ':'')+o.fin.toFixed(2).replace('.',',')+' s · '+Math.round(o.vmax*3.6)+' km/h'+(nv&&essais>1?' · nouveau record !':'');k.gagner?.(r===1?15:8)}
+   if(!o.fin&&o.s<=ARR){o.fin=o.t;let r=1;for(const g of gens)if(g.fini)r++;o.rang=r;bip(880,.2);const nv=!record||o.fin<record-.004;if(nv){record=o.fin;try{localStorage.setItem(CLE,JSON.stringify({t:+o.fin.toFixed(2)}))}catch(e){}}o.txt=(r===1?'🥇 Premier ! ':r===2?'🥈 Deuxième ! ':r===3?'🥉 Troisième ! ':'')+o.fin.toFixed(2).replace('.',',')+' s · '+Math.round(o.vmax*3.6)+' km/h'+(nv&&essais>1?' · nouveau record !':'');{const g=k.gagner?.(r===1?15:8,'tripes')||0;o.txt+=plus(g,' · ')}}
    hud.textContent=o.fin?o.txt:'⏱️ '+o.t.toFixed(1).replace('.',',')+' s · '+Math.round(o.vit*3.6)+' km/h'+(record?' · record '+record.toFixed(2).replace('.',','):'');souffle(o.vit,Math.min(.32,o.vit*.017)*(o.h>.05?.55:1));
    if(o.fin&&o.vit<.25||o.t>70){const tx=o.txt,[x,z]=place(Math.max(S0+4,o.s-1.4),o.v,0);finirMoi();p.g.position.x=RX+x;p.g.position.z=z;p.cap=p.yaw=cap0;k.dire('🛟 '+(tx||'Rendu en bas !')+(record?' · ton record : '+record.toFixed(2).replace('.',',')+' s':''),5200);return false}}
   if(!etat)return false;const[x,z,w]=place(o.s,o.v,o.off);p.g.position.x=RX+x;p.g.position.z=z;p.cap=p.yaw=cap0-borne((o.vo||0)*.05,-.25,.25);return false}

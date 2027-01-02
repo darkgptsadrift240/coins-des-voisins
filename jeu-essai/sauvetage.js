@@ -1,12 +1,13 @@
 /* Le sauvetage en trail : quelqu’un a calé son truck dans un trou, pis y appelle sur le CB. Tu y vas, tu accroches ta sangle, tu tires (ou tu winches).
    À plusieurs, c’est un plus gros truck, plus creux : un seul en vient pas à bout, faut que tout le monde accroche sa sangle pis tire du même bord.
    Un seul ordinateur fait le calcul (celui qui a reçu l’appel) ; les autres envoient leur force pis regardent le truck bouger. Tout le monde est inventé. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {victime} from './victime.js?v=2701020643';
-import {cordage} from './cordage.js?v=2701020643';
-import {hauteur,trailA,REL} from './relief.js?v=2701020643';
-import {eauA} from './terrain.js?v=2701020643';
-import {personne} from './foule.js?v=2701020643';
+import {victime} from './victime.js?v=2701020818';
+import {cordage} from './cordage.js?v=2701020818';
+import {hauteur,trailA,REL} from './relief.js?v=2701020818';
+import {eauA} from './terrain.js?v=2701020818';
+import {personne} from './foule.js?v=2701020818';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui le retient, selon combien on est : deux trucks, ça prend presque deux fois plus fort */
 export const FORCE=[4.6,9.2,13.4,17.2,20.6,23.6];
@@ -42,7 +43,7 @@ export function sauvetage(k){/* k : scene, RX, dire, ding, clac, gagner(n), fabr
   if(o.a==='fin'&&S&&S.de===de)sorti(false);if(o.a==='non'&&S&&S.de===de)oter()}
  /* ---------- la sangle ---------- */
  function sangle(){if(!S)return;if(VI.lie){VI.decrocher();k.freiner?.(false);k.clac?.();env({a:'d'});return}if(k.winchPris?.()){k.dire('🪝 Une seule attache par truck : rentre ton câble avant',2400);return}if(VI.accrocher()){k.clac?.();const n=1+F.size;k.dire(k.gang?.()&&amis(S.x,S.z,60).length&&n<2?'🪝 Ta sangle est accrochée. Y’est trop pesant pour toi tout seul : attends que ta gang accroche la leur':'🪝 Ta sangle est accrochée. Tire doucement, dans le sens de la trail',3600)}else k.dire('🛟 Trop loin : approche ton truck à une longueur du sien',2400)}
- function sorti(hote){if(!S||S.fini)return;S.fini=1;fini=T;const n=Math.max(1,n0,1+F.size),p=VI.lie||F.size||S.aide?300+150*(n-1):0;VI.decrocher();k.freiner?.(false);F.clear();S.ph='sorti';VI.retient=0;S.I?.jouer((S.h||'m')+'_cheer_01',{fondu:.3});if(p){k.gagner(p);k.ding?.();k.boulon?.(10)}k.dire('💪 Y’est sorti ! '+S.qui.m+(p?' +'+p+' points':''),6500);if(hote)env({a:'fin'});S.t=0;tA=170+Math.random()*120}
+ function sorti(hote){if(!S||S.fini)return;S.fini=1;fini=T;const n=Math.max(1,n0,1+F.size),p=VI.lie||F.size||S.aide?300+150*(n-1):0;VI.decrocher();k.freiner?.(false);F.clear();S.ph='sorti';VI.retient=0;S.I?.jouer((S.h||'m')+'_cheer_01',{fondu:.3});const paye=p?k.gagner(p,'sauvetage'):0;if(p)k.ding?.();k.dire('💪 Y’est sorti ! '+S.qui.m+plus(paye,' '),6500);if(hote)env({a:'fin'});S.t=0;tA=170+Math.random()*120}
  /* le voyant, comme un « check engine » : en haut à gauche, jamais dans la face. Y clignote tranquille quelques secondes, y s’éteint, pis y revient une fois de temps en temps pour dire « oublie pas ». Tu pèses dessus : c’est où, on y va-tu. Une fois la sangle accrochée, la même place dit combien y est sorti */
  let fi=null,tV=0,von=false,dort=0,quoi='';
  const ICONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5V9.6L6.2 6h6.2v4.2H19l2.2 2.2v3.1h-1.9a2.3 2.3 0 0 0-4.5 0H9.4a2.3 2.3 0 0 0-4.5 0H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.1" cy="16" r="1.6" fill="currentColor"/><circle cx="17.1" cy="16" r="1.6" fill="currentColor"/><path d="M2 20.3c1.7 0 1.7-1.1 3.4-1.1s1.7 1.1 3.4 1.1 1.7-1.1 3.4-1.1 1.7 1.1 3.4 1.1 1.7-1.1 3.4-1.1 1.6.9 3 1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';

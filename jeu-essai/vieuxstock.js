@@ -1,7 +1,8 @@
 /* Le vieux stock : du fer, de l’huile usée, des batteries, du recyclage pis des pneus laissés au chemin ou aux garages. Tu ramasses, tu vas porter ça au Dépôt du coin (les deux cours à scrap) : des points de bon citoyen pis un peu d’argent. Ça change à tous les jours. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2701020643';
-import {BAIES} from './coupieces.js?v=2701020643';
+import {soudeur} from './souder.js?v=2701020818';
+import {BAIES} from './coupieces.js?v=2701020818';
 const PI=Math.PI,R=n=>{let g=n;return()=>(g=(g*16807)%2147483647)/2147483647};
 /* i : l’image ; le, un : pour les phrases ; bon : bon citoyen ; sous : l’argent ; baie : sa place au dépôt */
 export const SORTES={fer:{i:'🔩',le:'le vieux fer',un:'Vieux fer',bon:2,sous:2,baie:0},huile:{i:'🛢️',le:'l’huile usée',un:'Huile usée',bon:3,sous:0,baie:1},batterie:{i:'🔋',le:'la vieille batterie',un:'Vieille batterie',bon:3,sous:3,baie:2},recyclage:{i:'♻️',le:'le recyclage',un:'Recyclage',bon:2,sous:1,baie:3},pneus:{i:'🛞',le:'les vieux pneus',un:'Vieux pneus',bon:2,sous:0,baie:0}};
@@ -42,7 +43,7 @@ export function vieuxStock(k){
  function prendre(n,d,g){if(total()>=place_()){dire(k.enAuto()?'♻️ C’est plein : va vider ça au Dépôt du coin':'♻️ T’as les bras pleins : prends ton char, ou va porter ça au Dépôt du coin',3400);return false}E.c[n]=(E.c[n]||0)+1;garder();k.bruit?.(n);const D=depots()[0],p=k.position(),e=D?Math.hypot(D.x+RX-p.x,D.z-p.z):0;dire(SORTES[n].i+' '+SORTES[n].un+' · '+total()+' / '+place_()+(e>40?' · dépôt à '+(e<950?Math.round(e/50)*50+' m':(e/1000).toFixed(1).replace('.',',')+' km'):''),2600);return true}
  const depots=()=>{const p=k.position();return k.cours.filter(q=>q.dep).map(q=>({q,x:q.dep.x,z:q.dep.z,t:q.dep.t})).sort((a,b)=>Math.hypot(a.x+RX-p.x,a.z-p.z)-Math.hypot(b.x+RX-p.x,b.z-p.z))};
  let vide=false;function deposer(D){if(vide)return;vide=true;const L=[];for(const n of NOMS)for(let i=0;i<(E.c[n]||0);i++)L.push(n);let bon=0,sous=0;const s=Math.sin(D.t),c=Math.cos(D.t);L.forEach((n,i)=>{const S=SORTES[n],u=BAIES[S.baie]+(Math.random()-.5)*.9,v=.35+Math.random()*.4,g=neuf(n);bon+=S.bon;sous+=S.sous;scene.add(g);g.rotation.y=D.t+Math.random();lancer(g,chez(),[RX+D.x+u*c+v*s,.75,D.z-u*s+v*c],i*.28,()=>{k.bruit?.(n);setTimeout(()=>g.removeFromParent(),2600)},1.9)});E.c={};E.f=(E.f||0)+L.length;garder();
-  setTimeout(()=>{vide=false;const a=sous?k.gagner(sous):0;k.bon(Math.min(18,bon),L.length>1?L.length+' affaires au bon endroit':'Au bon endroit');if(a)setTimeout(()=>dire('💵 Le fer pis les canettes : +'+a+' points · '+E.f+' affaires ramassées en tout',3200),3100)},L.length*280+500)}
+  setTimeout(()=>{vide=false;const a=sous?k.gagner(sous,'ferraille'):0;k.bon(Math.min(18,bon),L.length>1?L.length+' affaires au bon endroit':'Au bon endroit');if(a)setTimeout(()=>dire('💵 Le fer pis les canettes : '+plus(a)+' · '+E.f+' affaires ramassées en tout',3200),3100)},L.length*280+500)}
  /* ---------- les commerces ---------- */
  const donne=()=>{const p=k.position(),x=p.x-RX,z=p.z;for(const l of k.lots()||[]){const D=DONS[l.sorte];if(!D||Math.abs(l.x-x)>45||Math.abs(l.z-z)>45)continue;const dx=x-l.x,dz=z-l.z,c=Math.cos(l.t),s=Math.sin(l.t),u=dx*c-dz*s,v=dx*s+dz*c;if(Math.abs(u)>l.w/2+2||v<l.d/2-1||v>l.d/2+9)continue;const id='c'+Math.round(l.x)+'_'+Math.round(l.z);if(E.pris.includes(id))continue;return{id,l,n:D[Math.floor(hacher(Math.round(l.x),Math.round(l.z),E.j)*D.length)]}}return null};
  return{

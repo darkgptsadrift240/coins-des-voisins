@@ -1,0 +1,1 @@
+var MONNAIE={un:"boulon",des:"boulons",i:"🔩"},nb=n=>Math.round(+n||0).toLocaleString("fr-CA"),sous=n=>nb(n)+" "+(Math.abs(n)>=2?MONNAIE.des:MONNAIE.un),cout=n=>MONNAIE.i+" "+nb(n),plus=(n,a="")=>n>0?a+"+"+nb(n)+" "+MONNAIE.i:"",manque=n=>"Y te manque "+sous(Math.max(1,Math.ceil(n)));export{MONNAIE,sous,cout,plus,manque};

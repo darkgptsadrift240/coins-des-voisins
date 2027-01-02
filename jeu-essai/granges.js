@@ -1,11 +1,12 @@
 /* Les trésors de grange : cinq vieilles granges perdues le long des rangs, un char oublié sous une bâche dans chacune.
    Emplacements choisis tout seuls d’après la carte (© les contributeurs d’OpenStreetMap) : du plat, loin des maisons pis de l’eau. Les granges sont inventées. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {SAISON,eauA} from './terrain.js?v=2701020643';
-import {REL,aplanir} from './relief.js?v=2701020643';
-import {matiere} from './parcs.js?v=2701020643';
-import {tissu} from './housse.js?v=2701020643';
-import {batirCabane} from './cabane.js?v=2701020643';
+import {SAISON,eauA} from './terrain.js?v=2701020818';
+import {REL,aplanir} from './relief.js?v=2701020818';
+import {matiere} from './parcs.js?v=2701020818';
+import {tissu} from './housse.js?v=2701020818';
+import {batirCabane} from './cabane.js?v=2701020818';
 const PI=Math.PI,W=8.4,L=11,H=3.25,CLE='chezmoi_granges';
 /* ce qui dort là-dedans : le char, sa vieille couleur, l’histoire */
 export let GRISE=null;/* la grange de l’histoire (hist_2.js) */
@@ -59,4 +60,4 @@ export function granges(k){const {dire,RX,scene}=k;let F=null,ici=null,o=null,B=
   maj(dt,p,actif){T+=dt;if(!actif||!k.L?.length){if(ici)vider();return}const x=p.x-RX;if((cherche-=dt)<0){cherche=.8;let m=null;for(const q of k.L){const d=Math.hypot(q.x-x,q.z-p.z);if(d<(ici===q?150:120)&&(!m||d<m[0]))m=[d,q]}if((m?.[1]||null)!==ici)m?peupler(m[1]):vider()}
   /* la grosse porte bouge au vent quand t’arrives : elle roule pis elle chigne */if(ici){const d=Math.hypot(ici.porte[0]-x,ici.porte[1]-p.z);if(d<7&&!ici.chigne){ici.chigne=1;k.grince?.(.9)}else if(d>30)ici.chigne=0}
    if(!ici)return;g.position.y=k.dy(RX+ici.char[0],ici.char[1]);if(P){const a=P.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*.03;if(y<.2)y=3.8;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(T*.4+i)*dt*.04)}a.needsUpdate=true}
-   if(tire){uB=Math.min(1,uB+dt*.85);const e=uB*uB*(3-2*uB);if(B){B.position.z=-e*3.1;const d=B.userData.d;B.scale.set(d[0]*(1-.15*e),d[2]*Math.max(.09,1-e*1.02),d[1]*(1-.62*e))}if(uB>=1){tire=false;const q=ici.i,R=TRESORS[q];if(!lire()[q]){lire()[q]=1;garder();k.trouve?.(q);k.gagner?.(250);k.ding?.();dire('🏚️ Trésor de grange ('+Object.keys(F).length+' sur '+TRESORS.length+') : '+R.h,8000)}}}}}}
+   if(tire){uB=Math.min(1,uB+dt*.85);const e=uB*uB*(3-2*uB);if(B){B.position.z=-e*3.1;const d=B.userData.d;B.scale.set(d[0]*(1-.15*e),d[2]*Math.max(.09,1-e*1.02),d[1]*(1-.62*e))}if(uB>=1){tire=false;const q=ici.i,R=TRESORS[q];if(!lire()[q]){lire()[q]=1;garder();k.trouve?.(q);const g=k.gagner?.(250,'granges')||0;k.ding?.();dire('🏚️ Trésor de grange ('+Object.keys(F).length+' sur '+TRESORS.length+') : '+R.h+plus(g,' '),8000)}}}}}}

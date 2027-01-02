@@ -1,17 +1,18 @@
 /* Les places où on rentre pour vrai : épicerie, pharmacie, sous-marins, resto, église, caserne, mairie, poste, quincaillerie, motos, galeries.
    On se promène dedans, on ramasse des affaires, on jase au monde, on paye avec les points du jeu (jamais du vrai argent). Bâties quand tu pousses la porte. */
+import {sous,cout,manque} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2701020643';
-import {objet} from './proches.js?v=2701020643';
-import {personne,plusDeGestes} from './foule.js?v=2701020643';
-import {bulle} from './village.js?v=2701020643';
-import {vehicule} from './vehicules.js?v=2701020643';
-import {SALLES,PROD} from './pieces.js?v=2701020643';
-import {DITS} from './dits.js?v=2701020643';
-import {matieres} from './lueur.js?v=2701020643';
-import {rayons} from './rayons.js?v=2701020643';
-import {vitre,vitrines,trous,murPerce,placer,lumiere} from './regard.js?v=2701020643';
-import {habiller} from './habille.js?v=2701020643';
+import {tas,matiere as m,toile,ecrit,jeterTas} from './tas.js?v=2701020818';
+import {objet} from './proches.js?v=2701020818';
+import {personne,plusDeGestes} from './foule.js?v=2701020818';
+import {bulle} from './village.js?v=2701020818';
+import {vehicule} from './vehicules.js?v=2701020818';
+import {SALLES,PROD} from './pieces.js?v=2701020818';
+import {DITS} from './dits.js?v=2701020818';
+import {matieres} from './lueur.js?v=2701020818';
+import {rayons} from './rayons.js?v=2701020818';
+import {vitre,vitrines,trous,murPerce,placer,lumiere} from './regard.js?v=2701020818';
+import {habiller} from './habille.js?v=2701020818';
 const NEON=c=>{if(NEON[c])return NEON[c];const q=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.25,roughness:.5});q.name='neon';return NEON[c]=q},CADRE=()=>{if(CADRE.m)return CADRE.m;const q=new THREE.MeshStandardMaterial({color:'#d3d7da',metalness:.4,roughness:.4});q.name='neon';return CADRE.m=q};
 const PI=Math.PI,A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),DX=4290,CLE='chezmoi_frigo';
 export function salles(k){
@@ -19,7 +20,7 @@ export function salles(k){
  const css=document.createElement('style');css.textContent='#emplettes[hidden]{display:none!important}#emplettes{position:fixed;left:8px;top:calc(98px + env(safe-area-inset-top,0px));z-index:4;background:#0f1726ea;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;color:#eef3ff;font:600 13.5px/1.45 system-ui,sans-serif;pointer-events:none;max-width:min(250px,60vw);max-height:46vh;overflow:hidden}#emplettes b{display:block}#emplettes u{display:block;text-decoration:none;border-top:1px solid #ffffff30;margin-top:4px;padding-top:4px;color:#ffe27a}';document.head.append(css);
  const hud=document.createElement('div');hud.id='emplettes';hud.hidden=true;document.body.append(hud);
  const total=()=>panier.reduce((s,q)=>s+PROD[q][1],0);
- function peindre(){hud.hidden=!la||!panier.length;if(hud.hidden)return;hud.textContent='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;hud.append(e)};el('b',S.d.titre);const c={};for(const q of panier)c[q]=(c[q]||0)+1;for(const q in c)el('div',PROD[q][0]+(c[q]>1?' ×'+c[q]:'')+' · '+PROD[q][1]*c[q]);el('u','Total : '+total()+' points')}
+ function peindre(){hud.hidden=!la||!panier.length;if(hud.hidden)return;hud.textContent='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;hud.append(e)};el('b',S.d.titre);const c={};for(const q of panier)c[q]=(c[q]||0)+1;for(const q in c)el('div',PROD[q][0]+(c[q]>1?' ×'+c[q]:'')+' · '+cout(PROD[q][1]*c[q]));el('u','Total : '+cout(total()))}
  /* ---------- bâtir ---------- */
  const poser=(G,L_,P)=>{const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);for(const{m:mm,g}of L_){const o=new THREE.InstancedMesh(g,mm,P.length);P.forEach(([x,y,z,r=0,s=1],i)=>o.setMatrixAt(i,M.compose(new THREE.Vector3(x,y,z),Q.setFromAxisAngle(Y,r),typeof s==='number'?new THREE.Vector3(s,s,s):new THREE.Vector3(...s))));o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();o.userData.partage=true;G.add(o)}};
  async function batir(id){const d=SALLES[id],G=new THREE.Group(),{W,D}=d,H=d.HT||3.4,Z0=zDe(id);G.position.set(X0,0,Z0);G.name='salle-'+id;const T_=tas(),nl=d.sansPlafond||d.platre?null:[Math.max(1,Math.round(W/2)),Math.max(1,Math.round(D/2))],pl=d.sansPlafond?null:toile(256,256,x=>{x.fillStyle='#ecece9';x.fillRect(0,0,256,256);x.strokeStyle='#c4c4be';x.lineWidth=3;x.strokeRect(0,0,256,256);x.beginPath();x.moveTo(128,0);x.lineTo(128,256);x.moveTo(0,128);x.lineTo(256,128);x.stroke();for(let i=0;i<700;i++){x.fillStyle='rgba(110,110,104,.20)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}},true),mp0=d.platre?new THREE.MeshStandardMaterial({color:'#f4f1e8',roughness:.95,emissive:'#f4f1e8',emissiveIntensity:.16}):pl&&new THREE.MeshStandardMaterial({map:pl,roughness:.95,emissive:'#ffffff',emissiveMap:pl,emissiveIntensity:.30});if(mp0){mp0.userData.e=1.3;mp0.name='plafond'}
@@ -49,11 +50,11 @@ export function salles(k){
  function sortir(){if(occ)return;if(panier.length){const o=caissier();if(o)parler(o,'Heille ! T’as rien payé, ça reste ici, ça.');panier=[];peindre();return}occ=true;k.noircir(async()=>{const r=retour;quitter();k.aller(r.x,r.z,r.cap)}).finally(()=>{occ=false;if(ouAller){const q=ouAller;ouAller=null;k.guider?.(q)}})}
  function prendre(q){if(panier.length>=(S.d.max||14)){dire('T’as les bras pleins !',2000);return}panier.push(q);k.clac?.();peindre()}
  const garde=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch(e){return{}}};
- function payer(){const t=total(),o=caissier();if(!t)return;if(!k.patron()&&k.solde()<t){if(o)parler(o,'Y te manque quelques points, mon loup. Va déneiger une entrée !');dire('Il te manque '+(t-k.solde())+' points',3000);return}if(!k.patron())k.depenser(t);const L=panier;panier=[];k.ding?.();if(o)parler(o,A(o.q.merci||['Merci ben ! Bonne journée, là.','Parfait, ça. Salue ta gang !','Tiens, ta facture. À la prochaine !']));let maison=0;const F=garde();for(const q of L){const s=PROD[q][2];if(s==='mange'){if(file.length<4)file.push(PROD[q][3]||q)}else if(s==='maison'){maison++;F[q]=Math.min(99,(F[q]||0)+1)}else k.effet?.(q,s)}if(maison)try{localStorage.setItem(CLE,JSON.stringify(F))}catch(e){}dire('💳 Payé : '+t+' points'+(k.patron()?' (gratis, c’est toi le boss)':'')+(maison?' · '+maison+' article'+(maison>1?'s':'')+' rangé'+(maison>1?'s':'')+' chez vous':''),3400);peindre()}
+ function payer(){const t=total(),o=caissier();if(!t)return;if(!k.patron()&&k.solde()<t){if(o)parler(o,'Y te manque un peu d’argent, mon loup. Va déneiger une entrée !');dire(manque(t-k.solde()),3000);return}if(!k.patron())k.depenser(t,'epicerie');const L=panier;panier=[];k.ding?.();if(o)parler(o,A(o.q.merci||['Merci ben ! Bonne journée, là.','Parfait, ça. Salue ta gang !','Tiens, ta facture. À la prochaine !']));let maison=0;const F=garde();for(const q of L){const s=PROD[q][2];if(s==='mange'){if(file.length<4)file.push(PROD[q][3]||q)}else if(s==='maison'){maison++;F[q]=Math.min(99,(F[q]||0)+1)}else k.effet?.(q,s)}if(maison)try{localStorage.setItem(CLE,JSON.stringify(F))}catch(e){}dire('💳 Payé : '+cout(t)+(k.patron()?' (gratis, c’est toi le boss)':'')+(maison?' · '+maison+' article'+(maison>1?'s':'')+' rangé'+(maison>1?'s':'')+' chez vous':''),3400);peindre()}
  const bloque=(x,z,r,hmin=0)=>S.obst.some(o=>(o[4]??1.2)>hmin&&x>o[0]-r&&x<o[1]+r&&z>o[2]-r&&z<o[3]+r);
  return{lumiere:eclairer,entrer,charger,actif:()=>la,quitter,salle:()=>S,panier:()=>[...panier],prendre,payer,ids,X0,zDe,
   permis(lx,z){if(!la||!S)return null;const x=lx-DX,v=z-S.Z0,{W,D}=S.d;return Math.abs(x)<W-.3&&v>-D+.3&&v<D-.32&&!bloque(x,v,.24)&&!S.gens.some(o=>Math.hypot(o.x-x,o.z-v)<.42)},
-  actions(lx,z){if(!la||!S||occ)return[];const x=lx-DX,v=z-S.Z0,L=[];if(Math.hypot(x-S.px,v-S.d.D+.6)<1.45)L.push(['🚪 Sortir',sortir]);let c=false;for(const o of S.gens){const d=Math.hypot(o.x-x,o.z-v);if(o.q.role==='caisse'&&d<(o.q.portee||2.3)){c=true;if(panier.length)L.unshift(['💳 Payer '+total()+' points',payer])}if(d<(o.q.role?o.q.portee||2.3:1.9)){L.push(['💬 '+(o.q.nom?'Jaser avec '+o.q.nom:'Jaser'),()=>{if(!o.q.role)o.cap=Math.atan2(x-o.x,v-o.z);if(o===hote()&&jaser(o))return;parler(o,A(o.q.dits||['Fait frette, hein ?','Belle journée pareil !']))}]);for(const[t,f]of o.q.extra||[])L.push([t,()=>f(api,o)])}}
+  actions(lx,z){if(!la||!S||occ)return[];const x=lx-DX,v=z-S.Z0,L=[];if(Math.hypot(x-S.px,v-S.d.D+.6)<1.45)L.push(['🚪 Sortir',sortir]);let c=false;for(const o of S.gens){const d=Math.hypot(o.x-x,o.z-v);if(o.q.role==='caisse'&&d<(o.q.portee||2.3)){c=true;if(panier.length)L.unshift(['💳 Payer · '+cout(total()),payer])}if(d<(o.q.role?o.q.portee||2.3:1.9)){L.push(['💬 '+(o.q.nom?'Jaser avec '+o.q.nom:'Jaser'),()=>{if(!o.q.role)o.cap=Math.atan2(x-o.x,v-o.z);if(o===hote()&&jaser(o))return;parler(o,A(o.q.dits||['Fait frette, hein ?','Belle journée pareil !']))}]);for(const[t,f]of o.q.extra||[])L.push([t,()=>f(api,o)])}}
    for(const r of S.d.rayons||[]){const[a,b,e,f]=r.r;if(x>a&&x<b&&v>e&&v<f){for(const q of r.l||[])if(PROD[q])L.push([PROD[q][0]+' · '+PROD[q][1],()=>prendre(q)]);for(const[t,g]of r.f||[])L.push([t,()=>g(api,S)]);break}}
    if(panier.length&&!c)L.push(['↩️ Tout remettre',()=>{panier=[];peindre();k.clac?.()}]);return L},
   camera(cam,p){if(!S)return;const{W,D}=S.d,H=S.d.HT||3.4,x0=p.x-X0,z0=p.z-S.Z0,y0=1.5,dx=cam.position.x-p.x,dy=cam.position.y-y0,dz=cam.position.z-p.z,l=Math.hypot(dx,dy,dz)||1,n=Math.ceil(l/.12);let bon=.5;for(let i=1;i<=n;i++){const u=i/n,x=x0+dx*u,z=z0+dz*u,y=y0+dy*u;if(Math.abs(x)>W-.22||z<-D+.22||z>D-.22||y>H-.18||y<.25||S.obst.some(o=>(o[4]??1.2)>y&&x>o[0]-.10&&x<o[1]+.10&&z>o[2]-.10&&z<o[3]+.10)&&u*l>.5)break;bon=u*l}bon=Math.max(.45,bon-.06);if(bon<l-.02){cam.position.set(p.x+dx/l*bon,y0+dy/l*bon+(bon<1.2?(1.2-bon)*.25:0),p.z+dz/l*bon)}},
@@ -61,4 +62,4 @@ export function salles(k){
    for(const o of S.gens){o.I.maj(dt);if(o.b&&T>o.bT){o.b.removeFromParent();o.b.material.map.dispose();o.b=null}if(o.parle&&T>o.parle){o.parle=0;geste(o,o.q.g||(o.f?'f_idle_neutral_02':'m_idle_neutral_02'))}
     /* les clients se promènent d’un point à l’autre */const P=o.q.pts;if(P&&!o.parle){if(o.t>0){o.t-=dt;continue}const[x,z,c]=P[o.i],dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz),toi=Math.hypot(p.x-X0-o.x,p.z-S.Z0-o.z);if(d<.1){if(c!==undefined)o.cap=c;o.t=3+Math.random()*6;o.i=(o.i+1)%P.length;geste(o,A(o.f?['f_idle_look_around_01','f_idle_neutral_01','f_work_mid']:['m_idle_look_around_01','m_idle_neutral_01','m_work_mid']))}else if(toi<.75&&((p.x-X0-o.x)*dx+(p.z-S.Z0-o.z)*dz)>0){geste(o,o.f?'f_idle_neutral_01':'m_idle_neutral_01')}else{geste(o,o.f?'f_walk_neutral':'m_walk_neutral');const a=Math.min(d,1.15*dt);o.x+=dx/d*a;o.z+=dz/d*a;o.cap+=angle(Math.atan2(dx,dz)-o.cap)*Math.min(1,dt*7);o.I.racine.position.set(o.x,0,o.z)}}
     o.I.racine.rotation.y+=angle(o.cap-o.I.racine.rotation.y)*Math.min(1,dt*7)}}};
- var api;api={dire,sons:k.sons,depenser:n=>{if(k.patron())return true;if(k.solde()<n){dire('Il te manque '+(n-k.solde())+' points',2800);return false}k.depenser(n);return true},manger:q=>{if(file.length<4)file.push(q)},effet:k.effet,parler,k}}
+ var api;api={dire,sons:k.sons,depenser:(n,q='epicerie')=>{if(k.patron())return true;if(k.solde()<n){dire(manque(n-k.solde()),2800);return false}k.depenser(n,q);return true},manger:q=>{if(file.length<4)file.push(q)},effet:k.effet,parler,k}}

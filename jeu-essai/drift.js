@@ -1,4 +1,5 @@
 /* Le drift : les traces, la neige qui lève, les points, pis la piste sur le lac gelé. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
 
 export const LX=1600;
@@ -100,8 +101,8 @@ function perdre(){if(pts<50){pts=duree=0;return}pts=duree=0;hud.className='perdu
 const garder=m=>{try{localStorage.setItem(CLE,JSON.stringify(m))}catch(e){}};
 function lancer(){fin.hidden=true;pts=duree=0;defi={reste:90,total:0,dep:3.4}}
 function arreter(){defi=null;fin.hidden=true;pts=duree=0;hud.hidden=true}
-function bilan(){banquer();const t=defi.total,m=memoire(),neuf=t>m.defi;defi=null;hud.hidden=true;montre=0;if(neuf){m.defi=t;garder(m)}if(t)k.gagner?.(t);
- fin.textContent='';const l=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;fin.append(e);return e};l('h3','🏁 '+nb(t)+' points');l('p',neuf&&t?'Nouveau record !':'Ton record : '+nb(m.defi));const b=l('button','🔁 Encore');b.id='dencore';b.onclick=lancer;const f=l('button','Fermer');f.id='dfermer';f.onclick=()=>fin.hidden=true;fin.hidden=false}
+function bilan(){banquer();const t=defi.total,m=memoire(),neuf=t>m.defi;defi=null;hud.hidden=true;montre=0;if(neuf){m.defi=t;garder(m)}const paye=t?k.gagner?.(t,'drift')||0:0;
+ fin.textContent='';const l=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;fin.append(e);return e};l('h3','🏁 '+nb(t)+' points');if(paye)l('h3',plus(paye));l('p',neuf&&t?'Nouveau record !':'Ton record : '+nb(m.defi));const b=l('button','🔁 Encore');b.id='dencore';b.onclick=lancer;const f=l('button','Fermer');f.id='dfermer';f.onclick=()=>fin.hidden=true;fin.hidden=false}
 
 /* à chaque image où on conduit : e = {actif, beta, vit, x, z, cap, vx, vz, demi:[largeur, longueur], choc} */
 let avantX=null,noir=0;

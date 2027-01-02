@@ -1,15 +1,16 @@
 /* Descendre la vraie Montmorency en kayak, du haut de la vallée jusqu’aux chutes : le vrai tracé, le vrai courant, les rapides, sous les ponts.
    On peut aussi mettre son kayak à l’eau n’importe où au bord de la rivière ou d’un lac. Le courant vient de la carte (q/courant.png) ; la pagaie, le roulis pis l’esquimautage sont calculés ici. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {eauA,courant,SAISON} from './terrain.js?v=2701020643';
-import {trou,dy,pente as cote} from './relief.js?v=2701020643';
-import {viser,bras} from './foule.js?v=2701020643';
-import {saisir} from './prise.js?v=2701020643';
-import {surLac} from './bordeau.js?v=2701020643';
-import {souffle} from './elan.js?v=2701020643';
-import {rivage} from './rivage.js?v=2701020643';
-import {bouger} from './coque.js?v=2701020643';
+import {eauA,courant,SAISON} from './terrain.js?v=2701020818';
+import {trou,dy,pente as cote} from './relief.js?v=2701020818';
+import {viser,bras} from './foule.js?v=2701020818';
+import {saisir} from './prise.js?v=2701020818';
+import {surLac} from './bordeau.js?v=2701020818';
+import {souffle} from './elan.js?v=2701020818';
+import {rivage} from './rivage.js?v=2701020818';
+import {bouger} from './coque.js?v=2701020818';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(v,a,b)=>v<a?a:v>b?b:v,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),fr=(v,n=1)=>v.toFixed(n).replace('.',',');
 const pente=(x,z)=>{const e=2.5,a=(eauA(x+e,z)-eauA(x-e,z))/(2*e),b=(eauA(x,z+e)-eauA(x,z-e))/(2*e);return[a,b]};
 /* la ligne du milieu de la rivière, du haut jusqu’en bas : calculée d’avance (outils-carte/osm/axe_riviere.py), un point aux 11 m */
@@ -62,7 +63,7 @@ export function riviere(k){
    {const a=.12+e.f*.88,c=Math.sin(e.ph);O.P.position.set(-Math.sin(e.vir)*.04,.40+Math.abs(c)*.035*a,.12);const ap=e.app>0?Math.sin(Math.min(1,(.55-e.app)/.12)*Math.PI/2)*e.apb:0;O.P.rotation.set(0,Math.cos(e.ph)*.55*a*(1-Math.abs(ap)),(c*.62*a+e.vir*.42)*(1-Math.abs(ap))-ap*.95,'YXZ')}
    sil.position.set(RX+e.x-Math.sin(e.cap)*3.6,y+.025,e.z-Math.cos(e.cap)*3.6);sil.rotation.y=e.cap;sil.scale.set(1,1,.7+Math.abs(e.v)*.14);sil.material.opacity=borne((e.v-.9)*.28,0,.75)*(k.nuit?.()>.5?.35:1);for(const r of ronds){r.t+=dt;const q=r.t/1.7;r.r.visible=q<1;if(q<1){r.r.position.x+=cx*dt;r.r.position.z+=cz*dt;r.r.scale.setScalar((.1+q*1.4)*r.f);r.r.material.opacity=(1-q)*(1-q)*.34*Math.min(1,q*9)}}
    if(son){const t=son.A.currentTime,n=k.niveauSon?.()??.8;son.g.gain.setTargetAtTime((.05+ra*.42+Math.abs(e.v)*.010)*n,t,.25);son.f.frequency.setTargetAtTime(380+ra*1500,t,.3)}
-   /* où on est rendu */const vk=Math.hypot(Math.sin(e.cap)*e.v+cx,Math.cos(e.cap)*e.v+cz)*3.6;if(A&&!e.lac){e.n=proche(A,e.x,e.z,e.n);/* ça rame, mais ça avance pus : le bouton paraît */if(A.D[e.n]>(e.loin??-1)+4){e.loin=A.D[e.n];e.pogne=0}else if(av>0){const a=A.P[e.n],b=A.P[Math.min(A.P.length-1,e.n+2)];if(Math.sin(e.cap)*(b[0]-a[0])+Math.cos(e.cap)*(b[1]-a[1])>0)e.pogne=(e.pogne||0)+dt}bP.hidden=!(e.pogne>14);const r=A.L-A.D[e.n];hud.textContent=`🛶 ${r>950?fr(r/1000)+' km':Math.round(r/10)*10+' m'} avant les chutes · ${Math.round(vk)} km/h${ra>.45?' · 🌊 Rapide !':''}`;if(r<420&&!e.b1){e.b1=1;dire('🌊 T’entends-tu ça ? Les chutes sont pas loin…',3200);/* on les prépare pendant que tu rames */k.preparerChute?.()}if(r<30){const t=e.chrono,q=A.L-e.d0;const g=Math.round(20+q/60);k.gagner?.(g);const m=t!==undefined?` ${fr(q/1000)} km en ${Math.floor(t/60)} min ${String(Math.round(t%60)).padStart(2,'0')}.`:'';const dou=e.dou;sortir();k.chutes?.(`🏁 T’as descendu la Montmorency !${m} +${g}`,dou);return}}else hud.textContent=`🛶 ${Math.round(vk)} km/h`;
+   /* où on est rendu */const vk=Math.hypot(Math.sin(e.cap)*e.v+cx,Math.cos(e.cap)*e.v+cz)*3.6;if(A&&!e.lac){e.n=proche(A,e.x,e.z,e.n);/* ça rame, mais ça avance pus : le bouton paraît */if(A.D[e.n]>(e.loin??-1)+4){e.loin=A.D[e.n];e.pogne=0}else if(av>0){const a=A.P[e.n],b=A.P[Math.min(A.P.length-1,e.n+2)];if(Math.sin(e.cap)*(b[0]-a[0])+Math.cos(e.cap)*(b[1]-a[1])>0)e.pogne=(e.pogne||0)+dt}bP.hidden=!(e.pogne>14);const r=A.L-A.D[e.n];hud.textContent=`🛶 ${r>950?fr(r/1000)+' km':Math.round(r/10)*10+' m'} avant les chutes · ${Math.round(vk)} km/h${ra>.45?' · 🌊 Rapide !':''}`;if(r<420&&!e.b1){e.b1=1;dire('🌊 T’entends-tu ça ? Les chutes sont pas loin…',3200);/* on les prépare pendant que tu rames */k.preparerChute?.()}if(r<30){const t=e.chrono,q=A.L-e.d0;const g=k.gagner?.(Math.round(20+q/60),'riviere')||0;const m=t!==undefined?` ${fr(q/1000)} km en ${Math.floor(t/60)} min ${String(Math.round(t%60)).padStart(2,'0')}.`:'';const dou=e.dou;sortir();k.chutes?.(`🏁 T’as descendu la Montmorency !${m}${plus(g,' ')}`,dou);return}}else hud.textContent=`🛶 ${Math.round(vk)} km/h`;
    bA.hidden=eauA(e.x,e.z)<-6||e.cha>0;vie?.maj(dt,e,A)},
   corps(I){if(!e||!I?.os?.L_UpperArm)return;const o=O.o,c=V(),b=V();o.updateMatrixWorld(true);for(const[q,s]of[['L',1],['R',-1]]){c.set(s*.16,.235,.14);o.localToWorld(c);viser(I.os[q+'_Thigh'],I.os[q+'_Calf'],c);c.set(s*.13,.07,.56);o.localToWorld(c);viser(I.os[q+'_Calf'],I.os[q+'_Foot'],c)}for(const[q,s]of[['L',1],['R',-1]]){c.set(s*.34,.005,0);O.P.localToWorld(c);b.set(s*.55,-1,-.25).transformDirection(o.matrixWorld);saisir(I,q,c.clone(),new THREE.Vector3(s,0,0).transformDirection(O.P.matrixWorld),b,{ray:.015})}},
   camera(cam,dt){if(!e)return false;const s=Math.sin(e.cap),q=Math.cos(e.cap),l=cam.aspect<.9?6:4.9,y=-trou(e.x,e.z),X=RX+e.x-s*l,Z=e.z-q*l,eau=dy(X,Z)-trou(X-RX,Z),p=V(X,Math.max(y+2.25,eau+1.1),Z);/* pas dans la berge */{const d=eauA(X-RX,Z);if(d>0)p.y=Math.max(p.y,eau+1.7+Math.min(1.6,d*.35))}if(!cp||Math.hypot(cp.x-p.x,cp.z-p.z)>14)cp=p.clone();cp.x+=(p.x-cp.x)*Math.min(1,dt*3.4);cp.z+=(p.z-cp.z)*Math.min(1,dt*3.4);cp.y+=(p.y-cp.y)*Math.min(1,dt*2.4);cam.position.copy(cp);cam.lookAt(RX+e.x+s*2.8,y+.8,e.z+q*2.8);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}return true}}}

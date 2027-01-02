@@ -1,7 +1,7 @@
 /* La table d’échecs du party : on s’assoit, le jeu s’ouvre, pis Tante Rita joue pour vrai. Les pièces en 3D sur la table suivent la partie. */
 import * as THREE from 'three';
-import {depart,coups,jouer,fin,echec,cle,notation,penser} from './echecs.js?v=2701020643';
-import {personne,plusDeGestes} from './foule.js?v=2701020643';
+import {depart,coups,jouer,fin,echec,cle,notation,penser} from './echecs.js?v=2701020818';
+import {personne,plusDeGestes} from './foule.js?v=2701020818';
 export const OU=[-8.8,1.5];
 const CLE='chezmoi_echecs',GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'},V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const NIV=[['😌 Relax',{prof:1,ms:200,hasard:110}],['🙂 Correct',{prof:2,ms:600,hasard:22}],['🧠 Forte',{prof:4,ms:1700,hasard:0}]];
@@ -39,10 +39,10 @@ let D2=null,solo=null,bout='';
 const lui=()=>D2?D2.L[1-D2.moi].nom:'Tante Rita';
 function ensemble(D){if(D2)rendre_();else solo={S,hist,moi,niv};D2=D;bout='';moi=D.moi===0?'w':'b';no++;pense=false;pro=null;sel=-1;S=depart();hist=[S];if(rita)rita.racine.visible=false;k.voisinage?.()?.fixer?.(D.L[1-D.moi].id,{x:RX+X0,z:Z0-.80,c:0,assis:1});dresser();if(ouvert){pan.hidden=false;peindre()}else{ouvert=true;k.lacher();k.asseoir(RX+X0,Z0+.80,Math.PI);document.body.classList.add('echecs');pan.hidden=false;peindre()}dire(moi==='w'?'♟️ T’as les blancs : à toi de commencer':'♟️ T’as les noirs : '+lui()+' commence',4000)}
 function rendre_(){if(!D2)return;const D=D2;D2=null;k.voisinage?.()?.fixer?.(D.L[1-D.moi].id,null);if(rita)rita.racine.visible=true;D.finir();if(solo){({S,hist,moi,niv}=solo);solo=null}bout='';no++;pense=false;pro=null;sel=-1;if(S)dresser()}
-function coupAmi(d){if(!D2||bout)return;if(d.q==='ab'){bout='ab';D2.termine?.();k.gagner?.(60);peindre();return}if(d.n!==hist.length||S.t===moi)return;const v=coups(S).find(q=>q.d===d.d&&q.a===d.a&&(q.p||'')===(d.p||''));if(v)faire(v,true)}
+function coupAmi(d){if(!D2||bout)return;if(d.q==='ab'){bout='ab';D2.termine?.();k.gagner?.(60,'echecs');peindre();return}if(d.n!==hist.length||S.t===moi)return;const v=coups(S).find(q=>q.d===d.d&&q.a===d.a&&(q.p||'')===(d.p||''));if(v)faire(v,true)}
 function partiAmi(){if(!D2||bout||etat())return;bout='parti';D2.termine?.();peindre()}
 const parle=q=>{const L=DIT[q];if(rita&&ouvert&&!D2)F.dit(rita,L[Math.floor(Math.random()*L.length)])};
-function faire(m,deLui=false){const de=S,pris=m.x;if(D2&&!deLui)D2.envoyer({q:'c',n:hist.length,d:m.d,a:m.a,p:m.p||''});m.n=notation(de,m);S=jouer(de,m);S.m=m;hist.push(S);sel=-1;garder();bouger3(m);peindre();const f=etat(),aElle=de.t!==moi;if(f){parle(f==='mat'?aElle?'gagne':'perd':'nulle');if(D2){D2.termine?.();if(f==='mat'&&!aElle)k.gagner?.(300)}else if(f==='mat'&&!aElle)k.gagner?.([120,300,800][niv]);return}if(D2)return;if(aElle){if(echec(S))parle('echec');else if(pris&&Math.random()<.5)parle('prend')}else{if(pris&&Math.random()<.4)parle('pris');elle()}}
+function faire(m,deLui=false){const de=S,pris=m.x;if(D2&&!deLui)D2.envoyer({q:'c',n:hist.length,d:m.d,a:m.a,p:m.p||''});m.n=notation(de,m);S=jouer(de,m);S.m=m;hist.push(S);sel=-1;garder();bouger3(m);peindre();const f=etat(),aElle=de.t!==moi;if(f){parle(f==='mat'?aElle?'gagne':'perd':'nulle');if(D2){D2.termine?.();if(f==='mat'&&!aElle)k.gagner?.(300,'echecs')}else if(f==='mat'&&!aElle)k.gagner?.([120,300,800][niv],'echecs');return}if(D2)return;if(aElle){if(echec(S))parle('echec');else if(pris&&Math.random()<.5)parle('prend')}else{if(pris&&Math.random()<.4)parle('pris');elle()}}
 function elle(){if(D2||pense||!rend()||etat())return;pense=true;const id=++no,t0=performance.now(),o={...NIV[niv][1],vus:hist.map(cle)},s={b:S.b,t:S.t,r:S.r,e:S.e,h:S.h},fini=m=>{if(id!==no)return;setTimeout(()=>{if(id!==no)return;pense=false;const v=coups(S).find(q=>q.d===m.d&&q.a===m.a&&(q.p||'')===(m.p||''));if(v)faire(v)},Math.max(0,700-(performance.now()-t0)))};
  try{if(!fil){const u=new URL(import.meta.url);fil=new Worker(new URL('./echecs.js'+u.search,u),{type:'module'})}fil.onmessage=({data})=>{if(data.id===no)fini(data.m)};fil.onerror=()=>{fil=null;fini(penser(s,o))};fil.postMessage({id,s,o})}catch(e){fini(penser(s,o))}}
 function toucher(i){if(rend()||etat()||pro)return;const L=coups(S),m=L.filter(q=>q.d===sel&&q.a===i);if(m.length>1){pro=m;peindre();return}if(m.length){faire(m[0]);return}const P=S.b[i];sel=P!==' '&&(P<'a')===(moi==='w')&&i!==sel?i:-1;peindre()}

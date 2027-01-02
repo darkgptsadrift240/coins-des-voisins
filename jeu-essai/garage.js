@@ -1,17 +1,19 @@
 /* « Mon garage » : on choisit son véhicule sur les photos, on le modifie, on le sort dans sa cour. Le look est gratuit pis gardé ; les pièces de performance s’achètent avec les points gagnés en jouant. */
-import {moteurMort,reparerMoteur} from './boite.js?v=2701020643';
+import {etiquette} from './economie.js?v=2701020818';
+import {sous,cout as enSous} from './monnaie.js?v=2701020818';
+import {moteurMort,reparerMoteur} from './boite.js?v=2701020818';
 import * as THREE from 'three';
-import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2701020643';
-import {KIT,CHARS,REGLES,estUse,aReglages} from './glisse.js?v=2701020643';
-import {PNEUS} from './pneus.js?v=2701020643';
-import {aSnorkel,aBarre,reserve} from './trail.js?v=2701020643';
-import {profil,fiche} from './dyna.js?v=2701020643';
-import {courbes} from './dyno.js?v=2701020643';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701020643';
-import {artisteDe} from './banque.js?v=2701020643';
-import {noteDe} from './noteschars.js?v=2701020643';
-import {COULP} from './perfo.js?v=2701020643';
-import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2701020643';
+import {reglages,MAXI,NOMS_C,VEHICULES,SIMPLES,temper,traction,chenillable} from './autos.js?v=2701020818';
+import {KIT,CHARS,REGLES,estUse,aReglages} from './glisse.js?v=2701020818';
+import {PNEUS} from './pneus.js?v=2701020818';
+import {aSnorkel,aBarre,reserve} from './trail.js?v=2701020818';
+import {profil,fiche} from './dyna.js?v=2701020818';
+import {courbes} from './dyno.js?v=2701020818';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701020818';
+import {artisteDe} from './banque.js?v=2701020818';
+import {noteDe} from './noteschars.js?v=2701020818';
+import {COULP} from './perfo.js?v=2701020818';
+import {aPiece,acheterPiece,estPatron,estChef,PIECES,solde,niveau,prix,acheter,quandCaChange,pieces} from './bourse.js?v=2701020818';
 
 /* trois places dans la cour ; l’administrateur, lui, a pas de limite */
 export const PLACES_MAX=3;const PLUS_=[[-1.2,9.3],[1.6,9.3],[3.9,9.3],[6.1,9.3],[8.2,9.3]],max=()=>estPatron()?99:PLACES_MAX;
@@ -66,9 +68,9 @@ body.garage #bas,body.garage #sel{display:none!important}
  /* toutes les photos : ceux de ta cour en premier, après par sorte */let choisi_=false;const CAT=catalogue({id:'gcat',titre:()=>'🚗 Choisis ton char',fermer:()=>{if(!choisi_)fermer()},choisir:c=>{choisi_=true;CAT.fermer();montrer(c)},
   groupes(){const D=dehors().filter(g=>!g.userData.pret).map(g=>g.userData.cle),f=c=>{let hp=0;try{hp=courbes(c,reglages[c]||{},pieces(c)).f.hp}catch(e){}return{cle:c,nom:defs[c].nom.replace(/ \(.*/,''),emo:defs[c].emo,sous:(hp?hp+' ch · ':'')+genreDe(c),etiq:D.includes(c)?'🏡 dans ta cour':'',pt:noteDe(c),on:c===cle&&choisi_,mots:defs[c].nom+' '+RANGEES[sorteDe(c)][6]+' '+artisteDe(c)}},T=liste(),G=[],L=[...new Set(D)];if(L.length)G.push({t:'🏡 Dans ta cour',coul:'#6fe08a',note:estPatron()?'':L.length+' / '+PLACES_MAX,raccourci:1,L:L.map(f)});const R=derniers().filter(c=>T.includes(c)&&!L.includes(c)).slice(0,6);if(R.length)G.push({t:'🕘 Tes derniers sortis',coul:'#ffb43b',raccourci:1,L:R.map(f)});RANGEES.forEach(([t,coul,,,e],i)=>{const q=T.filter(c=>sorteDe(c)===i);if(q.length)G.push({t:e+' '+t,coul,note:String(q.length),L:q.map(f)})});return G}});
  /* le kit du char de drift : une pièce s’achète une fois, après elle est à toi */
- function peindreKit(c){for(const [k_,nom,noms,cout,pour] of KIT){if(pour&&!pour.includes(cle))continue;const vals=noms||NOMS_C,b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);b.dataset.kit=k_;b.dataset.o=OU[k_]||'look';b.className=v?'on':'';const suiv=(v+1)%vals.length,du=cout&&suiv&&!aPiece(cle,k_,suiv)&&!(k_==='to'&&suiv===1);/* la toile vient avec le char */
-   s.textContent=vals[v]+(du?' → '+vals[suiv]+' : '+cout+' points':'');
-   b.onclick=()=>{if(du){if(solde()<cout){/* pas assez : on saute à la prochaine qu’on a déjà */let n=suiv;while(n&&!aPiece(cle,k_,n))n=(n+1)%vals.length;if(n===v||!v&&!n){dire('« '+vals[suiv]+' » coûte '+cout+' points. Il t’en manque '+(cout-solde())+'.');return}poserKit(k_,n);return}acheterPiece(cle,k_,suiv,cout);dire(vals[suiv]+' : c’est à toi')}poserKit(k_,suiv)};opts.append(b)}}
+ function peindreKit(c){for(const [k_,nom,noms,vieux_,pour] of KIT){const cout=etiquette(vieux_,'look');if(pour&&!pour.includes(cle))continue;const vals=noms||NOMS_C,b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);b.dataset.kit=k_;b.dataset.o=OU[k_]||'look';b.className=v?'on':'';const suiv=(v+1)%vals.length,du=cout&&suiv&&!aPiece(cle,k_,suiv)&&!(k_==='to'&&suiv===1);/* la toile vient avec le char */
+   s.textContent=vals[v]+(du?' → '+vals[suiv]+' : '+enSous(cout):'');
+   b.onclick=()=>{if(du){if(solde()<cout){/* pas assez : on saute à la prochaine qu’on a déjà */let n=suiv;while(n&&!aPiece(cle,k_,n))n=(n+1)%vals.length;if(n===v||!v&&!n){dire('« '+vals[suiv]+' » coûte '+sous(cout)+'. Il t’en manque '+(cout-solde())+'.');return}poserKit(k_,n);return}acheterPiece(cle,k_,suiv,cout);dire(vals[suiv]+' : c’est à toi')}poserKit(k_,suiv)};opts.append(b)}}
  function titre(x,o){if(!filtre)return;const t=document.createElement('div');t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=x;opts.append(t)}
  function poserKit(k_,n){const r=reglages[cle]||(reglages[cle]={});if(n)r[k_]=n;else delete r[k_];partout();peindreOptions();sauver()}
  function peindreOptions(){peindreTout();if(!filtre){for(const b of[...opts.children])if(b.dataset.o&&!b.dataset.o.includes(onglet))b.remove();if(!opts.querySelector('button')){const d=document.createElement('div');d.className='vide';d.textContent='Rien à changer ici pour ce véhicule-là.';opts.append(d)}}if(filtre)for(const b of[...opts.children]){if(b.id==='gfiche')continue;const q=b.dataset?.opt||b.dataset?.kit||b.dataset?.regle||b.dataset?.piece||b.id||'';if(q&&!filtre(q)||!q&&filtre('d')&&!filtre('n'))b.remove()}}
@@ -84,9 +86,9 @@ body.garage #bas,body.garage #sel{display:none!important}
   if(moteurMort(cle)){const b=document.createElement('button'),s=document.createElement('small');b.id='gmoteur';b.dataset.o='moteur';b.append('🔧 Réparer le moteur',s);s.textContent='Il a sauté';b.onclick=()=>{reparerMoteur(cle);dire('🔧 Moteur neuf !');peindreOptions()};opts.append(b)}
   for(const [k_,nom,valeurs,autoSeul] of OPTIONS){if(k_==='sn'&&!aSnorkel(cle)||k_==='b'&&aBarre(cle)||k_==='ch'&&!chenillable(cle)||autoSeul&&!complet&&!(k_==='c'&&cle!=='quad')||glisse&&!['gm','rf','c','v','n','h','m','x'].includes(k_)||k_==='gm'&&/^moto/.test(cle)||k_==='rf'&&/^(moto|quad|vtt|cote|motoneige|skidoo)/.test(cle))continue;const b=document.createElement('button'),s=document.createElement('small'),v=c[k_]||0;b.append(nom,s);s.textContent=valeurs[v];b.dataset.opt=k_;b.dataset.o=OU[k_]||'look';b.className=v?'on':'';
    b.onclick=()=>{const r=reglages[cle]||(reglages[cle]={});r[k_]=((r[k_]||0)+1)%(MAXI[k_]+1);if(!r[k_])delete r[k_];if(k_==='c')delete r.pc;partout();peindreOptions();sauver()};opts.append(b)}
-  const nb=n=>n.toLocaleString('fr-CA'),t=document.createElement('div');t.id='gbourse';t.dataset.o='moteur';t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=estPatron()?'🏆 Performance · '+(estChef()?'administrateur':'VIP')+' : tout est à toi':'🏆 Performance · tu as '+nb(solde())+' points';opts.append(t);
-  for(const k_ in PIECES){if(PIECES[k_].gros&&!complet)continue;const P=PIECES[k_],n=niveau(cle,k_),p_=prix(cle,k_),b=document.createElement('button'),s=document.createElement('small');b.append(P.nom+(n?' '+'I'.repeat(n):''),s);b.dataset.piece=k_;b.dataset.o='moteur';b.className=n?'on':'';s.textContent=p_===null?'Au maximum':(P.turbo&&!niveau(cle,'t')?'Il faut un turbo avant · ':'')+P.effet+(p_?' · '+nb(p_)+' points':'');b.disabled=p_===null||!!P.turbo&&!niveau(cle,'t');if(p_!==null&&solde()<p_)b.style.opacity=.6;
-   b.onclick=()=>{if(acheter(cle,k_)){dire(P.nom+' posé sur ton '+defs[cle].nom.toLowerCase());peindreOptions()}else dire('Il te manque '+nb(p_-solde())+' points. Déneige, drifte ou rame pour en gagner.')};opts.append(b)}
+  const nb=n=>n.toLocaleString('fr-CA'),t=document.createElement('div');t.id='gbourse';t.dataset.o='moteur';t.style.cssText='grid-column:1/-1;font-weight:700;margin-top:4px';t.textContent=estPatron()?'🏆 Performance · '+(estChef()?'administrateur':'VIP')+' : tout est à toi':'🏆 Performance · t’as '+sous(solde());opts.append(t);
+  for(const k_ in PIECES){if(PIECES[k_].gros&&!complet)continue;const P=PIECES[k_],n=niveau(cle,k_),p_=prix(cle,k_),b=document.createElement('button'),s=document.createElement('small');b.append(P.nom+(n?' '+'I'.repeat(n):''),s);b.dataset.piece=k_;b.dataset.o='moteur';b.className=n?'on':'';s.textContent=p_===null?'Au maximum':(P.turbo&&!niveau(cle,'t')?'Il faut un turbo avant · ':'')+P.effet+(p_?' · '+enSous(p_):'');b.disabled=p_===null||!!P.turbo&&!niveau(cle,'t');if(p_!==null&&solde()<p_)b.style.opacity=.6;
+   b.onclick=()=>{if(acheter(cle,k_)){dire(P.nom+' posé sur ton '+defs[cle].nom.toLowerCase());peindreOptions()}else dire('Y te manque '+sous(p_-solde())+'. Déneige, drifte ou rame pour en gagner.')};opts.append(b)}
   /* les pièces qui paraissent : on choisit leur couleur */if(complet&&['f','u','s','w','z'].some(q=>niveau(cle,q))){const r=document.createElement('div'),l=document.createElement('span');r.id='gcoulp';r.dataset.o='moteur';r.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px';l.textContent='🎨 Couleur des étriers, des ressorts pis de l’arceau';l.style.cssText='flex:1 1 100%;font-weight:600';r.append(l);COULP.forEach(([n,h],i)=>{const b=document.createElement('button'),on=(c.ce||0)===i;b.style.cssText=`width:42px;height:42px;min-width:0;min-height:0;padding:0;border-radius:50%;background:${h};border:3px solid ${on?'#ffffff':'#ffffff3a'};box-shadow:${on?'0 0 0 3px #ffb43b':'none'}`;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(on));b.dataset.ce=i;b.onclick=()=>{const q=reglages[cle]||(reglages[cle]={});if(i)q.ce=i;else delete q.ce;partout();peindreOptions();sauver()};r.append(b)});opts.append(r)}opts.scrollTop=haut}
  quandCaChange(()=>{if(ouvert||filtre)peindreOptions()});
  function montrer(c){cle=c;choisi_=true;if(onglet==='conduite'&&!aReglages(c))onglet='look';vitrine();peindreListe();peindreOptions();opts0.scrollTop=0}

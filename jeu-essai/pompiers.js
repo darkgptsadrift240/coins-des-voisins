@@ -1,13 +1,15 @@
 /* La caserne 33 pis ses pompiers. Tu fonces dans une pompe à gaz : ça pogne en feu, le camion sort de la caserne avec la sirène, ils débarquent, déroulent le boyau,
    éteignent le feu, te font la leçon, ramassent leurs affaires pis retournent à la caserne. Personne se fait jamais mal. */
+import {PETITS} from './economie.js?v=2701020818';
+import {cout} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {vehicule,halo} from './vehicules.js?v=2701020643';
-import {personne,plusDeGestes,bras} from './foule.js?v=2701020643';
-import {saisir} from './prise.js?v=2701020643';
-import {brasier} from './brasier.js?v=2701020643';
-import {tas,matiere as m,jeterTas} from './tas.js?v=2701020643';
-import {un} from './proches.js?v=2701020643';
-import {bulle} from './village.js?v=2701020643';
+import {vehicule,halo} from './vehicules.js?v=2701020818';
+import {personne,plusDeGestes,bras} from './foule.js?v=2701020818';
+import {saisir} from './prise.js?v=2701020818';
+import {brasier} from './brasier.js?v=2701020818';
+import {tas,matiere as m,jeterTas} from './tas.js?v=2701020818';
+import {un} from './proches.js?v=2701020818';
+import {bulle} from './village.js?v=2701020818';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),A=L=>L[Math.floor(Math.random()*L.length)],angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const DITS={jase:['On lave le camion trois fois par semaine. Y brille plus que mon char.','La poutine de la caserne, le jeudi, c’est sacré.','Change les piles de ton avertisseur de fumée. C’est gratis pis ça sauve.','Le plus gros feu qu’on a eu ? Le BBQ à Gaston.','On est prêts en une minute. Moins si y a pas de café sur le feu.'],arrive:['Tout le monde recule ! On s’en occupe.','Le boyau, vite ! Fermez le gaz !'],eteint:['C’est beau, c’est éteint. Y a personne de blessé, c’est ça qui compte.','Feu éteint ! La pompe est finie, par exemple.'],toi:['Toi, la prochaine fois, tu vises la place de stationnement, OK ?','Une pompe à gaz, ça se contourne, mon ami.','On va mettre ça sur ta facture, hein.']};
 export function pompiers(k){
@@ -55,7 +57,7 @@ export function pompiers(k){
      E.but=[[...bord(2.0,2.6)],[E.x+ux*r,E.z+uz*r],[E.x+ux*(r+1.5)+uz*.25,E.z+uz*(r+1.5)-ux*.25],[E.x+ux*5.2-uz*5.2,E.z+uz*5.2+ux*5.2]];C.L.forEach((p,i)=>{const[x,z]=bord(1.7,1.8-i*.75);poser(p,x,z,o.cap+cote*PI/2);p.att=.3+i*.45;p.dedans=false});parler(C.L[0],A(DITS.arrive))}return}
   if(E.ph==='debarque'){E.ta+=dt;let n=0;for(const p of C.L){if(E.ta<p.att)continue;p.I.racine.visible=true;if(va(p,...E.but[p.i],dt,true,Math.atan2(E.x-p.x,E.z-p.z))){n++;geste(p,p.i===0?'m_gestic_talk_cool':'m_idle_neutral_02')}}if(n===4||E.ta>14){E.ph='combat';E.ta=0;const p=C.L[1],a=V(RX+E.bord(1.35,-1.4)[0],1.0,E.bord(1.35,-1.4)[1]),d=V(E.x-p.x,0,E.z-p.z).normalize();E.lance=V(RX+p.x+d.x*.62,1.18,p.z+d.z*.62);boyau(a,E.lance,E.P.clone().setY(1.6));const p3=C.L[3],d3=V(E.x-p3.x,0,E.z-p3.z).normalize();E.lance2=V(RX+p3.x+d3.x*.62,1.18,p3.z+d3.z*.62);boyau(V(RX+E.bord(1.35,-2.4)[0],1.0,E.bord(1.35,-2.4)[1]),E.lance2,E.P.clone().setY(1.6))}return}
   if(E.ph==='combat'){E.ta+=dt;for(const p of C.L)p.cap+=angle(Math.atan2(E.x-p.x,E.z-p.z)-p.cap)*Math.min(1,dt*4),p.I.racine.rotation.y=p.cap;if(E.ta>1){if(!E.eau){E.eau=true;E.jet=k.sons()?.boucle('eau')}const c=E.P.clone().add(V(Math.sin(T*1.7)*.5,.5+.4*Math.sin(T*2.3),Math.cos(T*1.3)*.5));feu.jet(E.lance,c,dt);feu.jet(E.lance2,c,dt,.7);feu.vapeur(E.P,dt,1)}if(E.f<=0&&E.ta>4){E.reste=(E.reste??3.5)-dt;if(E.reste<=0){E.eau=false;E.jet?.fin();E.jet=null;E.ph='lecon';E.ta=0;parler(C.L[0],A(DITS.eteint));geste(C.L[0],'m_gestic_talk_cool')}}return}
-  if(E.ph==='lecon'){E.ta+=dt;feu.vapeur(E.P,dt,.6);if(E.ta>1.2&&tuy.length){oterBoyaux()}const p=C.L[0],j=k.position(),jx=j.x-RX,d=Math.hypot(jx-p.x,j.z-p.z);for(const q of C.L.slice(1))geste(q,'m_idle_look_around_01');if(!E.dit){if(d>3.2&&d<32&&E.ta<11){if(E.ta>2.4)va(p,jx+(p.x-jx)/d*2.4,j.z+(p.z-j.z)/d*2.4,dt,false)}else if(E.ta>3){E.dit=true;p.cap=Math.atan2(jx-p.x,j.z-p.z);p.I.racine.rotation.y=p.cap;geste(p,'f_documents_note');parler(p,A(DITS.toi));const n=k.patron?.()?0:Math.min(40,Math.max(0,k.solde?.()||0));if(n)k.depenser(n);dire(n?'🧾 Facture de la pompe : '+n+' points':'🧾 La facture de la pompe est réglée',4000);E.tf=E.ta}}else if(E.ta>E.tf+4.6){E.ph='ramasse';E.ta=0}if(E.ta>20)E.ph='ramasse',E.ta=0;return}
+  if(E.ph==='lecon'){E.ta+=dt;feu.vapeur(E.P,dt,.6);if(E.ta>1.2&&tuy.length){oterBoyaux()}const p=C.L[0],j=k.position(),jx=j.x-RX,d=Math.hypot(jx-p.x,j.z-p.z);for(const q of C.L.slice(1))geste(q,'m_idle_look_around_01');if(!E.dit){if(d>3.2&&d<32&&E.ta<11){if(E.ta>2.4)va(p,jx+(p.x-jx)/d*2.4,j.z+(p.z-j.z)/d*2.4,dt,false)}else if(E.ta>3){E.dit=true;p.cap=Math.atan2(jx-p.x,j.z-p.z);p.I.racine.rotation.y=p.cap;geste(p,'f_documents_note');parler(p,A(DITS.toi));const n=k.patron?.()?0:Math.min(PETITS.pompe,Math.max(0,k.solde?.()||0));if(n)k.depenser(n,'pompe');dire(n?'🧾 Facture de la pompe : '+cout(n):'🧾 La facture de la pompe est réglée',4000);E.tf=E.ta}}else if(E.ta>E.tf+4.6){E.ph='ramasse';E.ta=0}if(E.ta>20)E.ph='ramasse',E.ta=0;return}
   if(E.ph==='ramasse'){E.ta+=dt;let n=0;const[x,z]=E.bord(1.7,1.4);for(const p of C.L){if(p.dedans){n++;continue}if(E.ta>p.i*.5&&va(p,x,z,dt,p.i!==0)){p.dedans=true;p.I.racine.visible=false;n++}}if(n===4||E.ta>22){for(const p of C.L){p.dedans=true;p.I.racine.visible=false}E.ph='retour';E.ta=0;/* ils s’en vont : la place peut redevenir comme avant */reparerBientot(E);C.cam.feux(false);dire('🚒 Les pompiers retournent à la caserne. Merci, la gang !',3500);o.gere=false;o.gyroAuto=false;o.arret=null;o.fin=false;o.arrets=[];repartir(o)}return}
   if(E.ph==='retour'){E.ta+=dt;const j=k.position(),d=Math.hypot(j.x-RX-o.x,j.z-o.z),lc=caserne(),dc=Math.hypot(j.x-RX-lc.x,j.z-lc.z);if(!E.route){if((E.essai=(E.essai||0)-dt)<0){E.essai=2;ramener(o)}}
    if(E.route&&o.reste!==undefined&&o.reste<.8&&o.vit<.3){E.ph='recule';E.ta=0;o.gere=true;E.de=[o.x,o.z,o.cap];E.bip=0;return}if(d>270&&dc>200||E.ta>170){finCamion()}return}

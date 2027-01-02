@@ -1,11 +1,12 @@
 /* La bécosse à mononcle : du stock qui jase. Une bécosse en bois à déménager, mais y’a quelqu’un dedans, pis y’a pas fini son chapitre.
    Même système que le reste du stock (voyages.js) : pesante, haute, ça verse. Quand ça verse, la porte ouvre pis mononcle revole (mou.js). Y se relève, y chiale, y retourne s’asseoir.
    Une fois livrée, y trouve toujours une raison de changer de place. Tout est bâti ici. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2701020643';
-import {raidir,dy} from './relief.js?v=2701020643';
-import {corpsMou,poserMou,deposerMou,relever,reposDe} from './mou.js?v=2701020643';
-import {personne,plusDeGestes} from './foule.js?v=2701020643';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2701020818';
+import {raidir,dy} from './relief.js?v=2701020818';
+import {corpsMou,poserMou,deposerMou,relever,reposDe} from './mou.js?v=2701020818';
+import {personne,plusDeGestes} from './foule.js?v=2701020818';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,pige=L=>L[Math.floor(Math.random()*L.length)],CLE='chezmoi_becosse';
 /* où y veut aller, à tour de rôle : x, z, le nom, pis pourquoi y veut s’en aller d’où y est */
 const PLACES=[{x:160.3,z:5226.5,c:2.2,n:'à l’entrée de la trail'},{x:363,z:5152,reu:1,n:'à la réunion de 4x4'},{x:56.1,z:5324.6,c:2.3,n:'en dessous de la ligne'},{x:593.9,z:5330.7,c:.4,n:'au bord de la rivière, pour la vue'},{x:-163,z:5492.7,c:2.1,n:'dans le fond du bois, tranquille'},{x:303.9,z:5395.4,c:1.2,n:'à côté de la corde de bois'},{x:-380,z:5429,c:1.8,n:'en haut, où y’a du vent'}];
@@ -70,7 +71,7 @@ export function becosse(k){/* k : RX, scene, dire, pose, lire(I,s) la pose assis
  function recu(id,o,nom){const n=q=>Number.isFinite(q)&&Math.abs(q)<2e4;if(!o||typeof o!=='object'||mode==='truck')return;
   if(o.o==='c'){chum=id;tCh=0;return}if(o.o==='d'){const m=DIT[o.c]?.[o.n];if(chum!==id||!m||pres_()>70)return;tDit=T;if(o.c==='gros'||o.c==='penche'){ouvreV+=8;P.allonger(6)}else ouvreV+=3;k.dire('🚽 Mononcle : « '+m+' »',3800);marmonner(Math.min(14,Math.max(4,Math.round(m.length/5))),o.c==='gros'||o.c==='penche'?1:0);return}
   if(o.o==='t'&&n(o.x)&&n(o.z)&&n(o.a)&&n(o.e?.[0])&&n(o.e?.[1])){const loin=mode!=='ami'||!G?.parent;chum='';if(loin){/* j’étais pas à côté : je le retrouve à terre, assis dans sa bécosse */v.x=o.x;v.z=o.z;tomb=0;return}if(pres_()<160){garrocher(o.x,o.z,o.b<0?-1:1,o.a,[Math.max(-25,Math.min(25,o.e[0])),Math.max(-25,Math.min(25,o.e[1]))],false);k.boum?.(.4);setTimeout(()=>k.dire('🚽 La bécosse à mononcle vient de verser dans la boîte à '+nom+' !',3800),300)}else{v.x=o.x;v.z=o.z}return}
-  if(o.o==='l'&&PLACES[o.i]){chum='';S.i=o.i;S.n++;lieu(o.i);garder();choisir();appelle=0;tA=0;P.couper();const g=110;k.gagner?.(g);k.dire('🤝 '+nom+' a livré mononcle '+PLACES[o.i].n+'. +'+g+' $ pour toi aussi',4800);return}
+  if(o.o==='l'&&PLACES[o.i]){chum='';S.i=o.i;S.n++;lieu(o.i);garder();choisir();appelle=0;tA=0;P.couper();const g=k.gagner?.(160,'voyages')||0;k.dire('🤝 '+nom+' a livré mononcle '+PLACES[o.i].n+'.'+(g?' '+plus(g)+' pour toi aussi':''),4800);return}
   if(o.o==='r'&&chum===id){chum='';lieu(S.i);P.couper()}}
  /* sur le truck : ce que la caisse endure. a : la secousse, pe : comment ça penche, vx, vz : la vitesse */
  let v1=0,tP=0,tJ=0;v.brasse=(dt,a,pe,vx,vz,coup)=>{if(etat!=='assis')return 0;const V_=Math.hypot(vx,vz),t=k.dansTruck?.(),dv=Math.abs(V_-v1);v1=V_;let mal=0;tP-=dt;tJ+=dt;

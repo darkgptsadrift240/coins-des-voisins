@@ -1,8 +1,9 @@
 /* Le déneigement : la rue pis les entrées des voisins sous la neige. On gratte, on ramasse des points, on monte de niveau. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {OX} from './quartier.js?v=2701020643';
-import {MAISONS} from './voisins.js?v=2701020643';
-import {SAISON} from './terrain.js?v=2701020643';
+import {OX} from './quartier.js?v=2701020818';
+import {MAISONS} from './voisins.js?v=2701020818';
+import {SAISON} from './terrain.js?v=2701020818';
 
 /* l’automne, la même job, mais au râteau : des feuilles au lieu de la neige. Le printemps pis l’été, y’a rien à ramasser. */
 const FEUILLES=SAISON.value>2.5,RIEN=SAISON.value>.5&&!FEUILLES,IC=FEUILLES?'🍂':'❄️';
@@ -80,9 +81,9 @@ async function commencer(avec){if(prepare)return;prepare=true;fin.hidden=true;di
   const outil=avec==='gratte'||avec==='souffleuse'?avec:avec==='garder'?'auto':'pied',mi=MISSIONS[outil];
   graine=7+Math.floor(Math.random()*9999);poser(mi);jeu={reste:DUREE,pts:0,n:0,besoin:Math.ceil(liste.length*(mi.seuil||SEUIL)),outil};hud.hidden=false;vol=[];mottes.visible=false;prepare=false;afficher();dire(mi.texte+(outil==='gratte'||outil==='auto'?' · ▲ gaz, ◀ ▶ volant':' · suis la flèche orange'),6000)}
 function afficher(){const t=Math.ceil(jeu.reste);lignes.textContent=`${IC} ${Math.min(100,Math.floor(jeu.n/Math.max(1,jeu.besoin)*100))} % · ${jeu.pts} pts · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
-function terminer(fini){const m=memoire(),avantN=niveau(m.total),bonus=fini?Math.ceil(jeu.reste)*20:0,pts=jeu.pts+bonus,neuf=pts>m.record;m.total+=pts;if(neuf)m.record=pts;retenir(m);k.gagner?.(pts);const pct=Math.min(100,Math.floor(jeu.n/Math.max(1,jeu.besoin)*100));
+function terminer(fini){const m=memoire(),avantN=niveau(m.total),bonus=fini?Math.ceil(jeu.reste)*20:0,pts=jeu.pts+bonus,neuf=pts>m.record;m.total+=pts;if(neuf)m.record=pts;retenir(m);const gain_=k.gagner?.(pts,'neige')||0;const pct=Math.min(100,Math.floor(jeu.n/Math.max(1,jeu.besoin)*100));
   if(fini){liste.forEach((t,i)=>{if(t.la){t.la=false;tas.setMatrixAt(i,zero)}});tas.instanceMatrix.needsUpdate=true}jeu=null;hud.hidden=true;ranger();k.partager?.();
-  fin.innerHTML='';ligne(fini?'🎉 Mission réussie !':'⏱️ C’est fini',fin,true);ligne(`${pct} % · ${pts} points`+(bonus?` (dont ${bonus} de temps restant)`:''),fin);if(neuf)ligne('🏆 Nouveau record !',fin);const n=niveau(m.total);ligne((n>avantN?'⬆️ Tu montes au niveau ':'Niveau ')+n+' : '+titre(n),fin);
+  fin.innerHTML='';ligne(fini?'🎉 Mission réussie !':'⏱️ C’est fini',fin,true);ligne(`${pct} % · ${pts} points`+(bonus?` (dont ${bonus} de temps restant)`:''),fin);if(gain_)ligne(plus(gain_),fin,true);if(neuf)ligne('🏆 Nouveau record !',fin);const n=niveau(m.total);ligne((n>avantN?'⬆️ Tu montes au niveau ':'Niveau ')+n+' : '+titre(n),fin);
   bouton('🔁 Encore','nencore',()=>accueil(),fin);bouton('Fermer','nferme',()=>{fin.hidden=true;effacer()},fin);fin.hidden=false}
 function effacer(){ranger();if(tas){groupe.remove(tas);tas.dispose();tas=null}liste=[];mottes.visible=false}
 bq.onclick=()=>{jeu=null;hud.hidden=true;effacer();dire(FEUILLES?'Râtelage arrêté':'Déneigement arrêté')};
@@ -101,6 +102,6 @@ function maj(dt){groupe.visible=k.mode()==='dehors'&&k.pos().x<-400;if(!tas)retu
     fleche.visible=!!pres&&q>36;if(fleche.visible)fleche.position.set(pres.x,rue.hauteur(pres.x,pres.z)+2.6+Math.sin(jeu.reste*5)*.25,pres.z)}
   afficher();if(jeu.n>=jeu.besoin)terminer(true);else if(jeu.reste<=0)terminer(false)}
 
-const bn=document.createElement('button');bn.id='bneige';bn.textContent=FEUILLES?'🍂 Ramasser les feuilles (points)':'❄️ Déneiger (points)';bn.hidden=RIEN;bn.onclick=()=>{k.menu.fermer();accueil()};k.menu.ajouter(bn);
+const bn=document.createElement('button');bn.id='bneige';bn.textContent=FEUILLES?'🍂 Ramasser les feuilles (ça paye)':'❄️ Déneiger (ça paye)';bn.hidden=RIEN;bn.onclick=()=>{k.menu.fermer();accueil()};k.menu.ajouter(bn);
 return{maj,accueil,groupe,reste:()=>liste.filter(t=>t.la).map(t=>[t.x,t.z]),stat:()=>{const m=memoire();return{record:m.record,niveau:niveau(m.total)}},etat:()=>jeu&&{...jeu,tas:liste.length}};
 }

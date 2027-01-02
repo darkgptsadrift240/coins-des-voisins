@@ -1,4 +1,5 @@
 /* Le raccompagnement : tu calles avec ton cellulaire, quelqu’un vient te chercher pis te ramène chez vous. Un bénévole, du monde du party, ou un vrai voisin en ligne. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI;
 export function lift(k){
@@ -24,7 +25,7 @@ function demander(g){if(att)return;att={id:g.id,nom:g.nom,t:0};k.envoyer('d-lift
 const nomPropre=s=>String(s||'').slice(0,24);
 function recu(t,g,m){if(t==='d-lift'){if(L||offre||k.occupe()){k.envoyer('r-lift',g.id,{ok:0});return}offre={id:g.id,nom:g.nom,t:0};pan.textContent='';el('h3',pan,{textContent:'📞 '+nomPropre(g.nom)+' te calle'});el('p',pan,{textContent:'« Heille, viendrais-tu me chercher ? J’voudrais rentrer. »'});el('button',pan,{textContent:'🚗 J’arrive !',id:'liftoui',onclick:()=>{pan.hidden=true;accepter()}});el('button',pan,{textContent:'😴 Pas à soir',id:'liftnon',onclick:()=>{pan.hidden=true;k.envoyer('r-lift',offre.id,{ok:0});offre=null}});pan.hidden=false;k.toc()}
  else if(t==='r-lift'){if(att?.id!==g.id)return;att=null;if(m.ok===1){L={nom:g.nom,id:g.id,e:'attend',t:0,C:null};k.dire('🚗 '+g.nom+' s’en vient te chercher !',5000)}else k.dire(g.nom+' peut pas à soir. Calle quelqu’un d’autre.',4500)}
- else if(t==='lift-in'){if(offre?.id!==g.id)return;offre.abord=true;k.dire('🙌 '+g.nom+' est à bord. Fais un tour, ou ramène-le direct.',5500);boutons([['🏠 Ramener '+nomPropre(g.nom)+' chez lui',()=>{k.envoyer('lift-fin',g.id);k.dire('Bon gars ! '+g.nom+' est rendu chez lui. Merci pour lui 🙏',4500);k.gagner(25);offre=null;boutons([])},'liftfin']])}
+ else if(t==='lift-in'){if(offre?.id!==g.id)return;offre.abord=true;k.dire('🙌 '+g.nom+' est à bord. Fais un tour, ou ramène-le direct.',5500);boutons([['🏠 Ramener '+nomPropre(g.nom)+' chez lui',()=>{k.envoyer('lift-fin',g.id);k.dire('Bon gars ! '+g.nom+' est rendu chez lui. Merci pour lui 🙏'+plus(k.gagner(25,'lift'),' · '),4500);offre=null;boutons([])},'liftfin']])}
  else if(t==='lift-out'){if(offre?.id===g.id){offre=null;boutons([]);k.dire(g.nom+' a débarqué. Merci pour le lift !',4000)}}
  else if(t==='lift-fin'){if(L?.id===g.id&&L.e==='roule'){passe('maison')}else if(L?.id===g.id){L=null;boutons([])}}}
 async function accepter(){const o=offre;if(!o)return;k.envoyer('r-lift',o.id,{ok:1});k.dire('🚗 En route vers '+o.nom+' !',4000);const p=k.ou(o.id);if(p)await k.allerChercher(p)}

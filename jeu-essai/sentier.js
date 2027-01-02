@@ -1,10 +1,11 @@
 /* Le Sentier du Relais : une boucle à pied dans le bois, avec un abri, un feu, du chocolat chaud, des chevreuils pis cinq sculptures à trouver. Inventé. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {formes as G,nouveauModele} from './village.js?v=2701020643';
-import {bete} from './sauvages.js?v=2701020643';
-import {foyer} from './feu.js?v=2701020643';
-import {SAISON} from './terrain.js?v=2701020643';
-import {rueMat} from './sol.js?v=2701020643';
+import {formes as G,nouveauModele} from './village.js?v=2701020818';
+import {bete} from './sauvages.js?v=2701020818';
+import {foyer} from './feu.js?v=2701020818';
+import {SAISON} from './terrain.js?v=2701020818';
+import {rueMat} from './sol.js?v=2701020818';
 const PI=Math.PI,H=(a,b)=>a+Math.random()*(b-a),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),CLE='chezmoi_sentier';
 const CENTRE=[110,-1500],LARGE=1.35;
 export function sentier(k){
@@ -61,4 +62,4 @@ export function sentier(k){
    for(const o of cerfs){const e=Math.hypot(o.x-x,o.z-z);o.t+=dt;let v=0;if(o.e==='broute'){if(e<10){o.e='fuit';o.t=0;o.c=Math.atan2(o.x-x,o.z-z)+H(-.4,.4);if(!vus[o.n]){vus[o.n]=true;k.dire(MOTS[o.n],3200)}}else if(e<18)o.c+=angle(Math.atan2(x-o.x,z-o.z)-o.c)*Math.min(1,dt*1.5);else if(e>130)cerf(o,x,z)}
     else{v=7.5;o.x+=Math.sin(o.c)*v*dt;o.z+=Math.cos(o.c)*v*dt;if(o.t>5||e>48)cerf(o,x,z)||(o.e='broute')}
     const y=v&&o.n==='chevreuil'?Math.max(0,Math.sin(o.t*8.5))*.32:0;o.g.visible=e<95;o.g.position.set(RX+o.x,y,o.z);o.g.rotation.y+=angle(o.c-o.g.rotation.y)*Math.min(1,dt*7);if(o.g.visible)o.g.anime(T,v?3.2:0)}
-   for(const s of SC)if(!trouve.has(s.n)&&Math.hypot(s.x-x,s.z-z)<2.6){trouve.add(s.n);try{localStorage.setItem(CLE,JSON.stringify([...trouve]))}catch(e){}k.gagner(10);const n=trouve.size;if(n===5)k.gagner(50);k.dire(n===5?`${BOIS[s.n][0]} Les 5 sculptures trouvées ! +60 $`:`${BOIS[s.n][0]} T’as trouvé ${BOIS[s.n][1]} : ${n} sur 5 · +10 $`,4200)}}}}
+   for(const s of SC)if(!trouve.has(s.n)&&Math.hypot(s.x-x,s.z-z)<2.6){trouve.add(s.n);try{localStorage.setItem(CLE,JSON.stringify([...trouve]))}catch(e){}const n=trouve.size,g=k.gagner(n===5?60:10,'sentier');k.dire(n===5?`${BOIS[s.n][0]} Les 5 sculptures trouvées !${plus(g,' ')}`:`${BOIS[s.n][0]} T’as trouvé ${BOIS[s.n][1]} : ${n} sur 5${plus(g,' · ')}`,4200)}}}}

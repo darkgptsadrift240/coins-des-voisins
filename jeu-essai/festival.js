@@ -2,10 +2,10 @@
    Tout le décor fixe est soudé en un seul morceau, pour que ça reste léger. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {personne} from './foule.js?v=2701020643';
-import {vraieBete} from './betes.js?v=2701020643';
-import {QX,MANON} from './manon.js?v=2701020643';
-import {tr as tr_} from './langue.js?v=2701020643';
+import {personne} from './foule.js?v=2701020818';
+import {vraieBete} from './betes.js?v=2701020818';
+import {QX,MANON} from './manon.js?v=2701020818';
+import {tr as tr_} from './langue.js?v=2701020818';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),lisse=u=>{u=borne(u,0,1);return u*u*(3-2*u)};
 export const CABINES=[[13.98,22.4],[15.32,22.4]],FILE=[13.1,20.4],LAVE=[12.98,22.65];const LC=1.18,PC=1.2,HC=2.2,MADO=[15.1,1.75],BACS=[[-12.6,-2.9],[2.15,2.7],[17.0,8.3]],TABLES=[[19.2,-.4,1.35],[-12.9,.2,.25]],TOURS=[1.75,11.85],TZ=8.7;
 export function festival(c){
@@ -83,7 +83,7 @@ function scenario(dt){if(RUB?.visible&&!seance?.ruban){RUB.userData.f=(RUB.userD
  else if(s.e==='rouvre'){if(s.t>.6)passe('sort')}
  else if(s.e==='sort'){if(!pas(p,FACE(s.i),dt,1.2)||s.t>4){q.but=0;occ[s.i]=null;setTimeout(clac,430);dire('🧻 Heille ! T’as du papier de collé en dessous du soulier.',3800);passe('marche')}else return true}
  /* dehors, on se lave les mains pour vrai ; une flèche, pis t’es libre */else if(s.e==='marche'){if(touche()){s.ruban=0;if(RUB)RUB.userData.f=9;dire('🙈 Les mains sales, le papier au pied. La grande classe.',3200);finir_();return false}if(!pas(p,[LAVE[0]+.02,LAVE[1]-.47],dt,1.15)||s.t>6){k.cap(0);passe('lave');s.ruban=0;if(RUB)RUB.userData.f=7;robinet();frotte();k.geste?.('gestic_talk_cool');dire('🧼 On frotte, on frotte…',2400)}else return true}
- else if(s.e==='lave'){k.cap(0);eau_(s.t<3.0,s.t);p.z=LAVE[1]-.47-.15*borne((s.t-2.9)/.4,0,1);if(s.t>1.9&&!s.f2){s.f2=1;frotte()}if(s.t>3.3){finir_();dire(['Mains propres, vessie vide. 👌','Ahhh. Ça fait du bien.','Propre, propre, propre. Suivant !'][Math.floor(Math.random()*3)],3400);k.gagner?.(1)}}
+ else if(s.e==='lave'){k.cap(0);eau_(s.t<3.0,s.t);p.z=LAVE[1]-.47-.15*borne((s.t-2.9)/.4,0,1);if(s.t>1.9&&!s.f2){s.f2=1;frotte()}if(s.t>3.3){finir_();dire(['Mains propres, vessie vide. 👌','Ahhh. Ça fait du bien.','Propre, propre, propre. Suivant !'][Math.floor(Math.random()*3)],3400);k.gagner?.(1,'geste')}}
  return false}
 /* la caméra attend dehors, polie ; en dedans, elle regarde juste la face */
 function camera(cam,dt){const s=seance;if(!s||s.e==='va')return false;const[x,z]=CABINES[s.i],y=G.position.y+haut(x,z),fv=f=>{if(cam.fov!==f){cam.fov=f;cam.updateProjectionMatrix()}};cam.clearViewOffset();
@@ -147,7 +147,7 @@ function plat(q){const L=[],o=coin(0,0,0,0,L);o.c(.042,.030,.15,'#f3fbff',0,.075
  const g=new THREE.Group(),m=new THREE.Mesh(mergeGeometries(L),matC);m.castShadow=true;g.add(m);return g}
 const PRES=(x,z,q,r)=>Math.hypot(x-q[0],z-q[1])<r;
 return{batir,peupler,plat,etapesToilette,scenario,camera,get actif(){return !!seance},get etat(){return{seance,occ,portes:portes.map(q=>q.a),libre:libre()}},betes,get vendeur(){return vendeur},presBac:(x,z)=>BACS.some(b=>PRES(x,z,b,1.6)),
- jeter(){plouf();if(T-(this.tj||-99)>20){this.tj=T;k.gagner?.(1)}dire('🗑️ À la bonne place. Le bord de l’eau reste propre !',2600)},
+ jeter(){plouf();if(T-(this.tj||-99)>20){this.tj=T;k.gagner?.(1,'geste')}dire('🗑️ À la bonne place. Le bord de l’eau reste propre !',2600)},
  permis(x,z,r=.18){for(const[a,b]of CABINES)if(Math.abs(x-a)<LC/2+r&&Math.abs(z-b)<PC/2+r)return false;return true},
  fermer(){if(seance){portes[seance.i].but=0;if(PAP)PAP.visible=false;finir_()}if(RUB)RUB.visible=false;attente=0},
  actions(x,z,mange){if(seance)return[];const L=[];if(CABINES.some(b=>PRES(x,z,[b[0],b[1]-1.1],1.35))||PRES(x,z,FILE,1.2)){const n=libre();if(n>=0)L.push(['🚽 Aller à la toilette',()=>{const i=libre();if(i>=0)entrer(i)}]);else L.push([attente?'⏳ T’attends ton tour':'⏳ Attendre mon tour',()=>{attente=attente?0:1;if(attente)dire('C’est une à la fois : t’es le prochain',3000)}]);if(occ.some(o=>o&&o!=='moi')&&!attente)L.push(['✊ Cogner',()=>{toc();setTimeout(()=>dire('« OCCUPÉ ! »',2500),700)}])}else if(attente)attente=0;

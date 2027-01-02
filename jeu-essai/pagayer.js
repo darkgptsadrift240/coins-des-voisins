@@ -1,12 +1,13 @@
 /* Le kayak devant le party : la même rivière, le même monde, la même musique. On se promène, on pêche assis dedans, pis on accoste au quai. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {viser,bras} from './foule.js?v=2701020643';
-import {saisir} from './prise.js?v=2701020643';
-import {QX,FIN,ILE,COIN_P} from './manon.js?v=2701020643';
-import {crete,rives,courant,H as HAUTEUR} from './chute.js?v=2701020643';
-import {devant,DEPART,chrono} from './devant.js?v=2701020643';
-import {compagnon} from './compagnon.js?v=2701020643';
-import {souffle} from './elan.js?v=2701020643';
+import {viser,bras} from './foule.js?v=2701020818';
+import {saisir} from './prise.js?v=2701020818';
+import {QX,FIN,ILE,COIN_P} from './manon.js?v=2701020818';
+import {crete,rives,courant,H as HAUTEUR} from './chute.js?v=2701020818';
+import {devant,DEPART,chrono} from './devant.js?v=2701020818';
+import {compagnon} from './compagnon.js?v=2701020818';
+import {souffle} from './elan.js?v=2701020818';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),EAU=-.42;
 export const ASSISE=EAU-.335;
 const QUAI=[QX-1.55,-13.1],SUR=[QX,-12.0],SCENE=[6.8,6.5];
@@ -36,7 +37,7 @@ function tomber(){const Z=c.chute();e.ch={t:0,x0:e.x,z0:e.z,cap:e.cap,y:0,p:0,r:
 const DUREE=Math.sqrt(2*(HAUTEUR-.4)/GR),qk=new THREE.Quaternion(),ek=new THREE.Euler(0,0,0,'YXZ'),vk=V();
 function chuter(dt){const h=e.ch;h.t+=dt;const t=Math.min(h.t,DUREE);h.y=-.5*GR*t*t;e.x=h.x0+VX*t;e.z=h.z0+(e.z-h.z0)*(1-dt*.2);/* le nez plonge, pis ça vire de bord */const a=calme?.5:1,p=Math.min(1.25,t*1.15)*a+Math.max(0,t-1.6)*.22*a,r=(Math.sin(t*1.9)*.32+Math.max(0,t-1)*.26)*a;h.p=p;h.r=r;e.f=.25;e.ph+=dt*7;
  if(h.t>=DUREE&&!h.plouf){h.plouf=1;c.chute()?.plouf(k.niveau?.()??.8);voile.querySelector('b').textContent='PLOUF !';voile.querySelector('span').textContent=`${HAUTEUR} mètres, 30 de plus que les chutes du Niagara. `+(h.n>1?`C’est ta ${h.n}e fois !`:'T’as pas froid aux yeux !')}
- const f=h.t-DUREE;voile.style.opacity=f<-.12?0:f<3.4?Math.min(1,(f+.12)*3.2):1;if(f>3.4){/* on te repêche : te v’là au quai, comme si de rien n’était */const n=h.n;e.ch=null;document.body.classList.remove('tombe');k.pencher?.(0,0);c.cacher(false);avis=0;const fin_=e.fin;sortirDe(!fin_);k.gagner?.(n===1?83:8);if(fin_)fin_(n);let o=1;const v=voile,id=setInterval(()=>{o-=.06;v.style.opacity=Math.max(0,o);if(o<=0){clearInterval(id);v.hidden=true}},40);c.reveil?.(n)}}
+ const f=h.t-DUREE;voile.style.opacity=f<-.12?0:f<3.4?Math.min(1,(f+.12)*3.2):1;if(f>3.4){/* on te repêche : te v’là au quai, comme si de rien n’était */const n=h.n;e.ch=null;document.body.classList.remove('tombe');k.pencher?.(0,0);c.cacher(false);avis=0;const fin_=e.fin;sortirDe(!fin_);k.gagner?.(n===1?83:8,'noyade');if(fin_)fin_(n);let o=1;const v=voile,id=setInterval(()=>{o-=.06;v.style.opacity=Math.max(0,o);if(o<=0){clearInterval(id);v.hidden=true}},40);c.reveil?.(n)}}
 /* la caméra : en arrière quand ça bascule, avec toi dans le vide, pis d’en bas pour voir la grosseur de l’affaire */
 function filmer(cam){const h=e.ch,g=G.position.y,t=Math.min(h.t,DUREE),X=RX+e.x,Y=g+EAU+h.y;if(e.fov0===undefined)e.fov0=cam.fov;let fov=62;const large=t>2.35||calme&&t>1;c.cacher(large);
  if(large){fov=cam.aspect<.9?40:25;cam.far=700;cam.updateProjectionMatrix();cam.position.set(RX+272,g+BASC+12,-27);const m=.72;cam.lookAt(X*m+(RX+158)*(1-m),(Y)*m+(g-46)*(1-m),e.z*m+(-43)*(1-m))}
@@ -49,7 +50,7 @@ function bloquer(){/* les rives, le bout du monde, pis le quai */e.x=Math.max(e.
 const cible=V(),bas=V();
 /* la course finit ici, pis quand vous êtes deux, vous débarquez deux */
 k.lacheCourse=()=>{V_.arreter();dire('Course lâchée. Promène-toi, ou rentre au quai',3500)};
-k.finCourse=C=>{const m=C.r.finir?.(C)||{},t=chrono(C.total);c.arrivee(C,m,`🏁 ${t} · ${C.portes} portes sur ${C.nb}`+(C.manq?` (+${C.manq*3} s)`:'')+(m.gain?` · +${m.gain} points`:'')+(m.neuf?' · 🏆 Nouveau record !':''));if(e){e.at=0;e.auto={retour:1,fixe:5}}};
+k.finCourse=C=>{const m=C.r.finir?.(C)||{},t=chrono(C.total);c.arrivee(C,m,`🏁 ${t} · ${C.portes} portes sur ${C.nb}`+(C.manq?` (+${C.manq*3} s)`:'')+plus(m.gain,' · ')+(m.neuf?' · 🏆 Nouveau record !':''));if(e){e.at=0;e.auto={retour:1,fixe:5}}};
 const V_=devant({G,k,el,foule:(q,C)=>c.passe(C)}),A=compagnon({G,RX,k,gens:c.gens,dit:c.dit,nommer:c.nommer,permis:c.permis,sol:c.sol});
 /* Manon le met à l’eau, collé sur le quai */
 function garer(){if(e)return;prendre(0);gare=[QUAI[0],QUAI[1]-.3,Math.PI*.98];obj.o.visible=true;obj.o.position.set(gare[0],EAU,gare[1]);obj.o.rotation.set(0,gare[2],0);obj.P.position.set(0,.2,.5);obj.P.rotation.set(0,.5,.06)}

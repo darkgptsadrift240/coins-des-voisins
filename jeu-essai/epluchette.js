@@ -1,10 +1,11 @@
 /* L’épluchette, collée sur le feu de camp : le chaudron, une table à carreaux où Mado sert, un rond de balles de foin ouvert vers le feu, le monde qui épluche, pis le concours contre Ginette. Avec les lanternes qui éclairent tout le site. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2701020643';
-import {feuVivant} from './feuvivant.js?v=2701020643';
-import {objet as vraiObjet} from './objets.js?v=2701020643';
-import {personne,bras} from './foule.js?v=2701020643';
-import {saisir,poing} from './prise.js?v=2701020643';
+import {soudeur} from './souder.js?v=2701020818';
+import {feuVivant} from './feuvivant.js?v=2701020818';
+import {objet as vraiObjet} from './objets.js?v=2701020818';
+import {personne,bras} from './foule.js?v=2701020818';
+import {saisir,poing} from './prise.js?v=2701020818';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 export const TABLE_E=[15.0,.95],CHAUDRON=[12.1,-4.75],CERCLE=[15.1,-3.1];
 const BALLES=[0,1,2,3,4,5].map(i=>{const a=-.90+i*.86;return[CERCLE[0]+Math.sin(a)*2.05,CERCLE[1]+Math.cos(a)*2.05,a]});/* la place du joueur : la balle 3 */const MOI=3;
@@ -74,7 +75,7 @@ function peindre(){const s=seance;pan.textContent='';if(!s){pan.hidden=true;retu
  const f=el('div',pan);if(s.etape==='fini')el('button',f,{id:'epencore',className:'f',textContent:'🔁 Revanche',onclick:commencer});el('button',f,{id:'epfin',className:'f',textContent:s.etape==='fini'?'🧍 Me lever':'Laisse faire',onclick:finir});pan.hidden=false}
 function tirer(){const s=seance;if(!s||s.etape!=='go')return;s.u+=1;s.tire=1;const p=k.position();voler(p.x-RX+Math.sin(s.cap||0)*.3,haut(p.x-RX,p.z)+.7,p.z,2,(s.cap||0));k.froisse?.();if(s.u>=5){s.u=0;s.n++;if(s.n>=5)terminer()}}
 addEventListener('keydown',e=>{if(seance?.etape==='go'&&!e.repeat&&[' ','Enter','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();e.stopPropagation();tirer()}},true);
-function terminer(){const s=seance,t=s.t,gagne=t<GIN*5,rec=lireR(),neuf=!rec||t<rec;if(neuf)try{localStorage.setItem('chezmoi_epluchette',t.toFixed(2))}catch(e){}s.etape='fini';const pts=k.gagner?.(gagne?60:20)||(gagne?60:20);s.mot=gagne?'🏆 T’as battu Ginette !':'🧈 Ginette gagne. Va chercher le beurre !';s.detail=t.toFixed(1)+' secondes'+(neuf?' · ton record':' · ton record : '+rec.toFixed(1)+' s')+' · +'+pts+' points';if(gagne)c.bravo?.();const G_=gens[0]?.I;if(G_)c.dit?.(G_,gagne?'Ben coudonc ! J’ai trouvé chaussure à mon pied.':'Ha ! Pas mal, mais reviens me voir l’année prochaine.');peindre()}
+function terminer(){const s=seance,t=s.t,gagne=t<GIN*5,rec=lireR(),neuf=!rec||t<rec;if(neuf)try{localStorage.setItem('chezmoi_epluchette',t.toFixed(2))}catch(e){}s.etape='fini';const pts=k.gagner?.(gagne?60:20,'epluchette')||0;s.mot=gagne?'🏆 T’as battu Ginette !':'🧈 Ginette gagne. Va chercher le beurre !';s.detail=t.toFixed(1)+' secondes'+(neuf?' · ton record':' · ton record : '+rec.toFixed(1)+' s')+plus(pts,' · ');if(gagne)c.bravo?.();const G_=gens[0]?.I;if(G_)c.dit?.(G_,gagne?'Ben coudonc ! J’ai trouvé chaussure à mon pied.':'Ha ! Pas mal, mais reviens me voir l’année prochaine.');peindre()}
 function finir(){if(!seance)return;seance=null;if(mains)mains.visible=false;document.body.classList.remove('epluche');pan.hidden=true;k.geste(null);const[x,z,a]=BALLES[MOI],p=k.position();p.x=RX+x+Math.sin(a)*.95;p.z=z+Math.cos(a)*.95;k.cap(a+PI);k.vueNormale?.()}
 return{batir,peupler,TABLE_E,get actif(){return !!seance},get seance(){return seance},commencer,finir,tirer,gens:()=>gens,choisirMoment(m){moment=m},LANT,
  get vit(){return vit}, actions(x,z){if(seance)return[];const L=[];if(vit&&Math.hypot(x-CHAUDRON[0],z-CHAUDRON[1])<2)L.push(['🪵 Une bûche en dessous du chaudron',()=>vit.bois()]);if(Math.hypot(x-CERCLE[0],z-CERCLE[1])<3.5)L.push(['🏆 Concours d’épluchage',commencer]);return L},

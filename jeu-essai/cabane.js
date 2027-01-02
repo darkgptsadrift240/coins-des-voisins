@@ -1,10 +1,11 @@
 /* La cabane à sucre : au printemps, l’eau d’érable coule, tu ramasses les chaudières, tu fais bouillir, tu coules ton sirop au bon degré, pis tu vends tes cannes.
    Les vrais chiffres : à peu près 40 litres d’eau pour 1 litre de sirop ; le sirop est prêt à 104 °C (4 degrés de plus que l’eau qui bout), 66 % de sucre. Plus haut, c’est de la tire.
    L’endroit est choisi tout seul sur du plat, loin des maisons (© les contributeurs d’OpenStreetMap). La bâtisse est dessinée ici. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2701020643';
-import {chargerArbres} from './arbres.js?v=2701020643';
-import {bornerCam} from './cameradedans.js?v=2701020643';
+import {SAISON} from './terrain.js?v=2701020818';
+import {chargerArbres} from './arbres.js?v=2701020818';
+import {bornerCam} from './cameradedans.js?v=2701020818';
 const PI=Math.PI,W=6.6,L=8.6,H=2.55,CLE='chezmoi_sucre',V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,nb=(v,d=1)=>v.toFixed(d).replace('.',',');
 /* où sont les érables entaillés, autour de la cabane (u : de côté, v : en avant) */
 export const ERABLES=[[-7.4,5.6],[-10.6,1.2],[-8.2,-3.8],[-11.8,-7.4],[-5.2,-8.8],[.6,-10.2],[6.0,-8.4],[10.4,-5.2],[8.4,-.6],[11.6,3.4],[7.6,6.6],[4.4,11.2]];
@@ -44,7 +45,7 @@ export function cabane(k){/* k : dire, ding, clac, scene, RX, dy(x,z), gagner, s
    ERABLES.forEach(([a,b],i)=>{if(Math.hypot(u-a,v-b)<1.7){const l=E.seaux[i]*10;if(l>.8&&main<39)L_.push(['🪣 Vider la chaudière ('+nb(l)+' L)',()=>{const q=Math.min(l,40-main);main+=q;E.seaux[i]-=q/10;garder();k.son?.('eau');k.dire('🪣 T’as '+nb(main)+' litres dans tes deux chaudières.',2200)},'ramasse']);else if(main>=39)L_.push(['🪣 Tes chaudières sont pleines',()=>k.dire('Va vider ça dans le bassin, en dedans, au fond à droite.',2600)]);else L_.push(['💧 Ça coule goutte à goutte',()=>k.dire('💧 Écoute… Reviens tantôt, la chaudière se remplit.',2600)])}});
    if(Math.hypot(u-2.3,v+2.9)<1.9){if(main>.5)L_.push(['💧 Vider dans le bassin ('+nb(main)+' L)',()=>{E.b+=main;main=0;garder();k.son?.('eau');k.dire('💧 '+nb(E.b)+' litres dans le bassin. '+(E.b>=20?'Assez pour bouillir !':'Vise au moins 20 litres.'),3000)},'ramasse']);else L_.push(['💧 Le bassin : '+nb(E.b)+' L',()=>k.dire('Quarante litres d’eau, ça fait un litre de sirop. Ramasse !',3000)])}
    const ev=u>-2.4&&u<1.2&&v>-3.9&&v<1.9;if(ev){if(E.b>.5&&p<34)L_.push(['🚰 Ouvrir la valve',()=>{const q=Math.min(E.b,40-p);E.b-=q;p+=q;su+=q;garder();k.son?.('eau');k.dire('🚰 '+nb(q)+' litres dans la panne. '+(feu>.1?'Ça repart à bouillir.':'Chauffe-moi ça !'),3000)},'ramasse']);if(p>.1&&degre()>102.8)L_.unshift(['🍯 Couler le sirop ('+nb(degre())+' °C)',couler,'ramasse']);if(feu<.75)L_.push(['🔥 Bourrer le poêle',()=>{feu=Math.min(1,feu+.5);k.clac?.();k.dire(feu>.9?'🔥 Le feu ronfle.':'🔥 Ça pogne.',1600)},'ramasse'])}
-   if(E.c>0&&Math.hypot(u-2,v-1.9)<1.9)L_.push(['🥫 Vendre tes '+E.c+' canne'+(E.c>1?'s':''),()=>{const n=Math.round(E.v*140/5)*5;const c=E.c;E.c=0;E.v=0;garder();k.gagner(n);k.ding?.();k.dire('🥫 '+c+' canne'+(c>1?'s':'')+' vendue'+(c>1?'s':'')+' : +'+n.toLocaleString('fr-CA')+' points. « Du vrai de vrai, ça ! »',5000)},'ramasse']);
+   if(E.c>0&&Math.hypot(u-2,v-1.9)<1.9)L_.push(['🥫 Vendre tes '+E.c+' canne'+(E.c>1?'s':''),()=>{const n=k.gagner(E.v*140,'cabane'),c=E.c;E.c=0;E.v=0;garder();k.ding?.();k.dire('🥫 '+c+' canne'+(c>1?'s':'')+' vendue'+(c>1?'s':'')+' : '+plus(n)+'. « Du vrai de vrai, ça ! »',5000)},'ramasse']);
    if(Math.hypot(u+2.3,v-2.6)<1.6)L_.push(['🍭 Manger de la tire sur la neige',()=>k.dire('🍭 Ça colle aux dents, ça fond, pis t’en reprends. T’as six ans.',3500)]);return L_},
   maj(dt,q,actif){T+=dt;if(!site)return;const X=q.x-k.RX,d=Math.hypot(X-site.x,q.z-site.z);if(!actif||d>170){if(G)vider();return}if(!G&&d<130&&!charge){charge=1;peupler().catch(e=>{console.warn('cabane',e);charge=0;G=null})}if(charge<2||!U)return;const pr=printemps();
    /* ça coule : une chaudière se remplit en trois minutes et demie */if(pr)for(let i=0;i<ERABLES.length;i++)E.seaux[i]=Math.min(1,E.seaux[i]+dt/210);

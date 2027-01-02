@@ -1,10 +1,11 @@
 /* Le défi des bacs (une idée de Fred) : une rue, des bacs des deux bords, quatre-vingt-dix secondes. Tu les renverses en driftant, avec le cul du char : d’en arrière de la porte jusqu’au pare-chocs, à trente-cinq pis plus.
    La même rue pis les mêmes bacs pour tout le monde, chaque jour. Le classement se remet à zéro à minuit ; c’est ton meilleur essai qui compte. Rien à payer. */
+import {plus} from './monnaie.js?v=2701020818';
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701020643';
-import {fondre} from './campstock.js?v=2701020643';
-import {hauteur} from './relief.js?v=2701020643';
-import {eauA} from './terrain.js?v=2701020643';
+import {tas,matiere} from './tas.js?v=2701020818';
+import {fondre} from './campstock.js?v=2701020818';
+import {hauteur} from './relief.js?v=2701020818';
+import {eauA} from './terrain.js?v=2701020818';
 const CLE='chezmoi_dbacs',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,DUREE=90,VMIN=35/3.6,ANGLE=.17,R=.36;
 export const jourBacs=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const hasard=g=>{g=(g*16807+11)%2147483647||7;return()=>(g=(g*48271)%2147483647)/2147483647};
@@ -36,7 +37,7 @@ export function defiBacs(k){const{RX,dire}=k;let E=null,B=[],IM=null,T=0,hud=nul
  let mot=null;function peindre(){if(!hud){hud=el('div',null,document.body);hud.id='dbacs';mot=el('div',null,document.body);mot.id='dbacsm'}hud.hidden=!E;mot.hidden=!E||!(E.tm>0)&&E.et!=='compte';if(!E)return;hud.textContent='';const r=Math.max(0,Math.ceil(E.r));el('b',r+' s',hud,r<11?'fin':'');el('span','🗑️ '+E.n,hud);el('i',E.s+' pts',hud);if(E.ch>1)el('span','×'+E.ch,hud);if(E.et==='compte'){mot.className='';mot.textContent='';mot.append(E.c>0?String(Math.ceil(E.c)):'GO !');el('small','En drift, avec le cul du char. 35 km/h pis plus.',mot)}else if(E.tm>0){mot.className=E.mot[0]==='0'?'non':'bon';mot.textContent='';mot.append(E.mot[0]==='0'?E.mot[1]:E.mot[0]);if(E.mot[0]!=='0')el('small',E.mot[1],mot)}}
  const classement=()=>Object.entries(table()).map(([id,v])=>({id,s:v[0],n:v[1],nom:id===k.moi().id?k.moi().nom||'Toi':k.nom(id)||'Un voisin'})).sort((a,b)=>b.s-a.s||b.n-a.n).slice(0,10);
  function montrer(fini){style();if(!carte){carte=el('div',null,document.body);carte.id='dbacsc';carte.setAttribute('role','dialog');carte.onclick=e=>{if(e.target===carte)fermer()}}carte.hidden=false;carte.textContent='';const d=el('div',null,carte);el('h3',fini?'🗑️ Terminé !':'🗑️ Le défi des bacs',d);
-  if(fini){const r=el('div',null,d,'r');for(const[a,b]of[[fini.n,fini.n>1?'bacs':'bac'],[fini.s,'points'],['×'+fini.mx,'ta plus longue']]){const q=el('div',null,r);el('strong',a,q);el('span',b,q)}el('p',fini.rec?'🏆 Ton meilleur essai de la journée !':'Ton meilleur aujourd’hui : '+(table()[k.moi().id]?.[0]||0)+' points.',d)}
+  if(fini){const r=el('div',null,d,'r');for(const[a,b]of[[fini.n,fini.n>1?'bacs':'bac'],[fini.s,'points'],['×'+fini.mx,'ta plus longue'],...(fini.paye?[[plus(fini.paye),'dans tes poches']]:[])]){const q=el('div',null,r);el('strong',a,q);el('span',b,q)}el('p',fini.rec?'🏆 Ton meilleur essai de la journée !':'Ton meilleur aujourd’hui : '+(table()[k.moi().id]?.[0]||0)+' points.',d)}
   else el('p','Renverse le plus de bacs que tu peux en driftant, avec le cul du char : d’en arrière de la porte jusqu’au pare-chocs, à 35 km/h pis plus. Avec le nez, ça compte pas. Plus t’en pognes de suite sans te redresser, plus ça vaut. T’as 90 secondes. La même rue pour tout le monde aujourd’hui.',d);
   const L=classement();if(L.length){el('p','Le classement d’aujourd’hui (à zéro à minuit) :',d);const o=el('ol',null,d);L.forEach((q,i)=>{const l=el('li',null,o,q.id===k.moi().id?'moi':'');el('span',['🥇','🥈','🥉'][i]||i+1+'.',l);el('b',q.nom,l);el('span',q.n+(q.n>1?' bacs':' bac'),l);el('strong',q.s,l)})}else if(!fini)el('p','Personne l’a essayé encore aujourd’hui. Pars le bal !',d);
   const g=el('div',null,d,'g'),j=el('button',fini?'🔁 Encore':'▶ Jouer',g,'v'),f=el('button',fini?'✓ C’est correct':'✕ Pas tout de suite',g);j.onclick=()=>{carte.hidden=true;k.clac?.();partir(!!fini)};f.onclick=()=>{fermer();if(fini)finir()};setTimeout(()=>j.focus({preventScroll:true}),30)}
@@ -44,7 +45,7 @@ export function defiBacs(k){const{RX,dire}=k;let E=null,B=[],IM=null,T=0,hud=nul
  /* ---------- partir, jouer, finir ---------- */
  let va=false;async function partir(meme){if(va)return;va=true;try{style();if(!meme||!k.actif()){if(!await k.choisir())return}if(!rues()){await k.charger?.();if(!rues()){dire('La rue est pas prête. Réessaie dans deux minutes.',3000);return}}const P=parcours();if(!P){dire('Pas de belle rue aujourd’hui… Réessaie tantôt.',3000);return}k.vider?.();await k.placer(RX+P.d[0],P.d[1],P.d[2]);poser(P.P);E={et:'compte',c:3.4,r:DUREE,n:0,s:0,ch:0,mx:0,tc:0,rate:0,tm:0,mot:['',''],d:P.d};peindre()}finally{va=false}}
  function finir(){E=null;oter();peindre();if(carte)carte.hidden=true}
- function terminer(){const e=E,id=k.moi().id,t=table(),av=t[id]?.[0]||0,rec=e.s>av;if(rec){t[id]=[e.s,e.n];garder();dit()}E.et='fini';const p=Math.min(120,e.s*2);if(p)k.gagner(p);k.fait?.(e.n);k.ding?.();montrer({n:e.n,s:e.s,mx:e.mx,rec});if(p)dire('🗑️ '+e.n+(e.n>1?' bacs':' bac')+' · +'+p+' points',3200)}
+ function terminer(){const e=E,id=k.moi().id,t=table(),av=t[id]?.[0]||0,rec=e.s>av;if(rec){t[id]=[e.s,e.n];garder();dit()}E.et='fini';const p=Math.min(120,e.s*2);const paye=p?k.gagner(p,'bacs'):0;k.fait?.(e.n);k.ding?.();montrer({n:e.n,s:e.s,mx:e.mx,rec,paye});if(paye)dire('🗑️ '+e.n+(e.n>1?' bacs':' bac')+plus(paye,' · '),3200)}
  /* ---------- les voisins ---------- */const dit=()=>{const m=table(),L=Object.entries(m).sort((a,b)=>b[1][0]-a[1][0]).slice(0,12).map(([id,v])=>[id,v[0],v[1]]);if(L.length&&k.presents?.()>0)k.diffuser?.({t:'db',j:jourBacs(),L})};
  function recu(m){if(m?.j!==jourBacs()||!Array.isArray(m.L))return;const t=table();let n=0;for(const q of m.L.slice(0,12)){if(!Array.isArray(q)||typeof q[0]!=='string'||q[0].length>60||!Number.isInteger(q[1])||!Number.isInteger(q[2]))continue;const s=bo(q[1],0,400),b=bo(q[2],0,60);if(q[0]!==k.moi().id&&(!t[q[0]]||t[q[0]][0]<s)){t[q[0]]=[s,b];n++}}if(n)garder()}
  return{ouvrir:()=>montrer(null),partir,finir,frapper,recu,parcours,rues,classement,get etat(){return E&&{...E,reste:B.filter(b=>b.la).length,tous:B.length}},get B(){return B},get la(){return!!E},/* le char est retenu : le 3-2-1, pis quand c’est fini */attend:()=>!!E&&E.et!=='joue',/* pour les essais */sauter:s=>{if(E)E.r=s},

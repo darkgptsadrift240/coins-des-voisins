@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2701020643';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701020643';
-import {estChef} from './bourse.js?v=2701020643';
+import {carteDonnees} from './donnees.js?v=2701020818';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701020818';
+import {estChef} from './bourse.js?v=2701020818';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -53,7 +53,7 @@ export function carte(k){
   return{x:q.x+gx*ec,z:q.z+gz*ec,dx,dz}}
 
  /* tout ce qui se dessine, avec sa boîte : on montre juste ce qui est dans l’image */
- let O=null;const COUL={place:'#d9c3d6',epicerie:'#d9c3d6',station:'#d9c3d6',salon:'#d9c3d6',quincaillerie:'#d9c3d6',resto:'#d9c3d6',casse:'#d9c3d6',moto:'#d9c3d6',garage:'#d9c3d6',ecole:'#e6cfa8',eglise:'#e6cfa8',mairie:'#e6cfa8',caserne:'#e9b3a8',poste:'#e6cfa8'},SOL={parc:'#cfe6bf',loisirs:'#cfe6bf',jeux:'#cfe6bf',soccer:'#bfe0ae',baseball:'#bfe0ae',champ:'#e6e6c4',cimetiere:'#d3dfc8',carriere:'#dcd6cd',stationnement:'#e2e2e4',golf_fairway:'#d2ebbf',golf_green:'#a9dc92',golf_tee:'#bfe3ab',golf_bunker:'#f0e6c0',sable:'#f0e6c0',camping:'#d9e8c6',tennis:'#b7d3c2',pickleball:'#b7d3c2',basketball:'#c9c9cd',skateboard:'#c9c9cd',piscine:'#9cc7ee',golf_water_hazard:'#9cc7ee',golf_lateral_water_hazard:'#9cc7ee'};
+ let O=null;const COUL={place:'#d9c3d6',epicerie:'#d9c3d6',station:'#d9c3d6',salon:'#d9c3d6',quincaillerie:'#d9c3d6',resto:'#d9c3d6',casse:'#d9c3d6',moto:'#d9c3d6',garage:'#d9c3d6',ecole:'#e6cfa8',eglise:'#e6cfa8',mairie:'#e6cfa8',caserne:'#e9b3a8',poste:'#e6cfa8',caisse:'#e6cfa8'},SOL={parc:'#cfe6bf',loisirs:'#cfe6bf',jeux:'#cfe6bf',soccer:'#bfe0ae',baseball:'#bfe0ae',champ:'#e6e6c4',cimetiere:'#d3dfc8',carriere:'#dcd6cd',stationnement:'#e2e2e4',golf_fairway:'#d2ebbf',golf_green:'#a9dc92',golf_tee:'#bfe3ab',golf_bunker:'#f0e6c0',sable:'#f0e6c0',camping:'#d9e8c6',tennis:'#b7d3c2',pickleball:'#b7d3c2',basketball:'#c9c9cd',skateboard:'#c9c9cd',piscine:'#9cc7ee',golf_water_hazard:'#9cc7ee',golf_lateral_water_hazard:'#9cc7ee'};
  function cadrer(){O=[];const bb=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,z]of p){if(x<a)a=x;if(x>b)b=x;if(z<c)c=z;if(z>d)d=z}return[a,b,c,d]},P=(p,f)=>{const q=new Path2D();p.forEach(([x,z],i)=>i?q.lineTo(x,z):q.moveTo(x,z));if(f)q.closePath();return q},met=(t,p,f,o)=>O.push({t,b:bb(p),p:P(p,f),...o});
   for(const q of D.places)if(q.p.length>2&&SOL[q.s])met('sol',q.p,1,{c:SOL[q.s]});for(const e of D.eau)met('eau',e,1);for(const r of D.ruisseaux)met('ruis',r.p);for(const r of D.sentiers)if(r.p.length>1)met('sent',r.p,0,{g:r.g});/* le pont suspendu de la trail, pis les deux gués */met('sent',[[500,5471],[508,5466],[516,5456.2],[538,5436],[560.5,5415.6],[579.5,5398.8],[593.6,5383]],0,{g:'track'});met('pont',[[517.5,5466.2],[578.2,5411.1]]);
   for(const q of D.maisons){const x=q[0]/10,z=q[1]/10,w=q[2]/20,d=q[3]/20,a=q[4]*Math.PI/180,c=Math.cos(a),s=Math.sin(a);met('bat',[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*w*c+v*d*s,z-u*w*s+v*d*c]),1,{c:'#cfc6bb'})}

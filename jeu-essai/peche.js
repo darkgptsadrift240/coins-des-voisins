@@ -1,13 +1,15 @@
 /* La pêche à la truite, au bout du quai. On vise, on lance, on attend que ça morde, on ferre, pis on la ramène sans casser la ligne. */
-import {QX,ILE} from './manon.js?v=2701020643';
-import {bibittes} from './bibittes.js?v=2701020643';
+import {valeur} from './economie.js?v=2701020818';
+import {plus} from './monnaie.js?v=2701020818';
+import {QX,ILE} from './manon.js?v=2701020818';
+import {bibittes} from './bibittes.js?v=2701020818';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {truite,ESPECES_T,longueurDe} from './truite.js?v=2701020643';
-import {bras} from './foule.js?v=2701020643';
-import {saisir,poing} from './prise.js?v=2701020643';
-import {trouDeGlace} from './bordeau.js?v=2701020643';
-import {dy as relDy} from './relief.js?v=2701020643';
+import {truite,ESPECES_T,longueurDe} from './truite.js?v=2701020818';
+import {bras} from './foule.js?v=2701020818';
+import {saisir,poing} from './prise.js?v=2701020818';
+import {trouDeGlace} from './bordeau.js?v=2701020818';
+import {dy as relDy} from './relief.js?v=2701020818';
 const CLE='chezmoi_peche',V=(x,y,z)=>new THREE.Vector3(x,y,z),EAU=-.42;
 /* les appâts : des noms du coin. aime = ce que chaque truite préfère, heure = le meilleur moment */
 export const APPATS=[['ver','🪱 Ver de terre','Le classique : ça mord souvent, des petites',{mouchetee:1.3,arc:.9,brune:.6},{jour:1.1,soir:1,nuit:.9},.75],['cuillere','🥄 Cuillère Montmo','Brille au soleil, l’arc-en-ciel aime ça',{mouchetee:.9,arc:1.7,brune:.8},{jour:1.35,soir:1,nuit:.45},1],['mouche','🪰 Mouche à Ti-Guy','À la brunante, les mouchetées montent',{mouchetee:1.8,arc:1.1,brune:.7},{jour:.7,soir:1.6,nuit:.8},1.05],['mene','🐟 Méné rouge','Pour les grosses brunes, la nuit',{mouchetee:.6,arc:.8,brune:2.1},{jour:.6,soir:1.1,nuit:1.6},1.35]];
@@ -60,8 +62,8 @@ function choisirPoisson(){const A=APPATS.find(a=>a[0]===appat),h=A[4][heure()]||
 function perdre(t){dis(t);e.etape='perdu';e.t=0;const p=e.poisson;if(p)p.userData.suit=0;e.poisson=null}
 function attraper(){const f=e.pris,m=lire(),av=m[f.c]?.max||0,neuf=f.kg>av;m[f.c]={n:(m[f.c]?.n||0)+1,max:Math.max(av,+f.kg.toFixed(3))};garder(m);const pts=Math.round((60+f.kg*170)*ESPECES_T[f.c].pts*(f.leg?3:1));e.etape='prise';e.t=0;if(e.poisson){e.poisson.userData.suit=0;e.poisson.userData.n.z=-24+PZ();e.poisson=null}
  const L=longueurDe(f.kg,f.c),o=truite(f.c,L);obj.prise=o;plat(o);maison.add(o);boite.hidden=true;fen.textContent='';el('h3',fen,{textContent:(f.leg?'👑 La vieille du pont! ':'')+ESPECES_T[f.c].nom});el('p',fen,{textContent:`${kg(f.kg)} · ${Math.round(L*100)} cm${neuf?' · 🏆 Ton record!':av?' · ton record : '+kg(av):''}`});
- el('button',fen,{id:'pecremet',textContent:`💧 Remettre à l’eau (+${Math.round(pts*1.4)} points)`,onclick:()=>fini(Math.round(pts*1.4),true)});el('button',fen,{textContent:`🍳 Garder pour souper (+${pts})`,onclick:()=>fini(pts,false)});fen.hidden=false}
-function fini(p,remise){k.gagner?.(p);fen.hidden=true;if(obj.prise){obj.prise.removeFromParent();obj.prise=null}if(remise){{const[a,b]=DEV();rond(PIED[0]+a*1.6,PIED[1]+b*1.6);gicler(PIED[0]+a*1.6,PIED[1]+b*1.6,14,1)}dire('Elle repart en forme. Bon geste! +'+p+' points',4000)}else dire('Ça va être bon dans le beurre! +'+p+' points',4000);e.etape='pret';e.force=0;e.t=0;boite.hidden=false;tient=avTient=false}
+ el('button',fen,{id:'pecremet',textContent:`💧 Remettre à l’eau (${plus(Math.max(1,Math.round(valeur('peche',pts*1.4))))})`,onclick:()=>fini(Math.round(pts*1.4),true)});el('button',fen,{textContent:`🍳 Garder pour souper (${plus(Math.max(1,Math.round(valeur('peche',pts))))})`,onclick:()=>fini(pts,false)});fen.hidden=false}
+function fini(p,remise){p=k.gagner?.(p,'peche')||0;fen.hidden=true;if(obj.prise){obj.prise.removeFromParent();obj.prise=null}if(remise){{const[a,b]=DEV();rond(PIED[0]+a*1.6,PIED[1]+b*1.6);gicler(PIED[0]+a*1.6,PIED[1]+b*1.6,14,1)}dire('Elle repart en forme. Bon geste!'+plus(p,' '),4000)}else dire('Ça va être bon dans le beurre!'+plus(p,' '),4000);e.etape='pret';e.force=0;e.t=0;boite.hidden=false;tient=avTient=false}
 
 const bib=bibittes({scene:()=>maison,niveau:()=>k.niveau?.()??.8});
 function maj(dt){if(!obj)return;if(!e&&(site||maison.parent!==k.groupe()))loger(null);temps+=dt;const G=maison;{const I=k.corps?.(),h=I?.os?.Head;if(h){h.getWorldPosition(tete_);G.worldToLocal(tete_)}bib.maj(dt,!!e,tete_);if(e&&bib.n&&!bTas.dataset.v){bTas.dataset.v=1;bTas.hidden=false}else if((!e||!bib.n)&&bTas.dataset.v){delete bTas.dataset.v;bTas.hidden=true}}
