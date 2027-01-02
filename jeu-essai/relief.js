@@ -2,9 +2,9 @@
    par rapport à la hauteur où tu te trouves. Les montagnes, les côtes, les chars, le monde, les maisons : tout suit pareil.
    Hauteurs : tuiles libres d’AWS Terrain Tiles (données ouvertes), rues adoucies pis rivière mise à niveau par nous. */
 import * as THREE from 'three';
-import {PHARE,PHARE_GL} from './phare.js?v=2701020403';
-import {inscrire} from './leger.js?v=2701020403';
-import {uClarte} from './clarte.js?v=2701020403';
+import {PHARE,PHARE_GL} from './phare.js?v=2701020515';
+import {inscrire} from './leger.js?v=2701020515';
+import {uClarte} from './clarte.js?v=2701020515';
 export const REL={/* les roches plus basses que ça passent sous les roues (la vraie physique les monte) */passe:0,on:false,h0:0,X:0,pret:false,NX:0,NZ:0,x0:0,z0:0,pas:10,H:null,creux:null,tex:null,normales:null,bord:4000};
 const U={uFin:{value:null},uFinA:{value:new THREE.Vector4(0,0,0,0)},uRel:{value:null},uRelA:{value:new THREE.Vector4(0,0,0,0)},uRelB:{value:new THREE.Vector4(0,0,.1,0)}};
 export const relU=U;
@@ -76,6 +76,7 @@ let branche=false;
 /* (la case du coin, w : la seule qui fait jamais croire au jeu que l’objet est viré à l’envers) « raide » : ces morceaux-là suivent leur char, pas les bosses du terrain. Le signal voyage dans une case vide de la matrice, juste le temps de dessiner */
 const mot=r=>2+(r.dy||0)*.001;const met_=function(){const r=this.userData.raide;if(r)this.matrixWorld.elements[15]=mot(r)},ote_=function(){this.matrixWorld.elements[15]=1};
 /* on = true : le char qu’on conduit ; on = {dy} : un char stationné qui garde sa pose (dy : son terrain comparé au nôtre) */export function raidir(o,on){o.traverse(m=>{if(!(m.isMesh||m.isSprite||m.isLine||m.isPoints))return;const d=m.userData;if(on){if(d.raide===on||m.name==='ombre'||m.name==='neon')return;/* l’ombre reste couchée sur le terrain */d.raide=on;m.onBeforeShadow=met_;m.onAfterShadow=ote_;m.onAfterRender=ote_}else if(d.raide){delete d.raide;delete m.onBeforeShadow;delete m.onAfterShadow;delete m.onAfterRender}})}
+/* la vraie hauteur d’un point (du monde) d’un char : au volant il est raide, stationné il garde sa pose, sinon y suit le terrain. J : son intérieur ; en_ : est-on en vrai terrain ? */export function vraiY(J,p,en_){if(!en_)return p.y;let r;J.traverse(m=>{if(r===undefined&&m.isMesh&&m.name!=='ombre'&&m.name!=='neon')r=m.userData.raide||null});return r?p.y+(r.dy||0)+REL.h0:p.y+hauteur(p.x-REL.X,p.z)}
 /* l’ombre d’un char qui penche (dans le fossé, towé dans une côte) : elle reste à plat à terre. y : où est le sol, ou false pour la remettre comme avant */
 const Ma=new THREE.Matrix4(),Mb=new THREE.Matrix4();export function coucher(g,y){const u=g.userData;let L=u.omb_;if(y===false){if(L)for(const o of L)o.m.matrixAutoUpdate=true;u.omb_=null;return}if(!L){L=u.omb_=[];g.traverse(m=>{if(m.name!=='ombre')return;m.matrixAutoUpdate=true;m.updateMatrix();const a=new THREE.Matrix4();for(let q=m.parent;q&&q!==g;q=q.parent){q.updateMatrix();a.premultiply(q.matrix)}L.push({m,l:m.matrix.clone(),a,i:a.clone().invert()});m.matrixAutoUpdate=false})}if(!L.length)return;g.updateMatrix();Ma.copy(g.matrix).invert();Mb.makeRotationY(g.rotation.y).setPosition(g.position.x,y,g.position.z);for(const o of L){o.m.matrix.copy(o.i).multiply(Ma).multiply(Mb).multiply(o.a).multiply(o.l);o.m.matrixWorldNeedsUpdate=true}}
 export function brancher(){if(branche)return;branche=true;const P=THREE.Material.prototype;P.onBeforeRender=function(r,s,c,g,o){if(o.userData.raide)o.matrixWorld.elements[15]=mot(o.userData.raide)};const rien=function(){},vide=enrober(rien);function enrober(f){const w=function(s,r){inscrire(this);if(s.uniforms.envMap){s.uniforms.uAP=uClarte.uAP;s.uniforms.uAN=uClarte.uAN}f.call(this,s,r);retoucher(s,this)};w.toString=()=>f.toString()+'/relief';w.f=f;return w}

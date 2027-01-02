@@ -2,7 +2,7 @@
    se servir un café, se laver les mains, aller à la toilette, prendre sa douche ou son bain, cuisiner un p'tit plat, manger à deux, jouer aux dards.
    Rien à acheter, rien à gagner : c'est juste pour être bien chez vous. */
 import * as THREE from 'three';
-import {saisir} from './prise.js?v=2701020403';
+import {saisir} from './prise.js?v=2701020515';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>{x=bo(x,0,1);return x*x*(3-2*x)};
 /* ce qu'on peut faire avec quoi : t le bouton, d où se tenir en avant du meuble (en mètres), dx de côté, rob le bout du robinet */
 const QUOI={cafe:{t:'☕ Me servir un café',d:.66,q:'cafe'},lavabo:{t:'🧼 Me laver les mains',d:.60,q:'mains',rob:[0,1.075,-.075],bas:.90},armoire:{t:'🧼 Me laver les mains',d:.70,dx:-.4,q:'mains',rob:[-.4,1.205,-.04],bas:.95},

@@ -1,10 +1,10 @@
 /* Le Sentier du Relais : une boucle à pied dans le bois, avec un abri, un feu, du chocolat chaud, des chevreuils pis cinq sculptures à trouver. Inventé. */
 import * as THREE from 'three';
-import {formes as G,nouveauModele} from './village.js?v=2701020403';
-import {bete} from './sauvages.js?v=2701020403';
-import {foyer} from './feu.js?v=2701020403';
-import {SAISON} from './terrain.js?v=2701020403';
-import {rueMat} from './sol.js?v=2701020403';
+import {formes as G,nouveauModele} from './village.js?v=2701020515';
+import {bete} from './sauvages.js?v=2701020515';
+import {foyer} from './feu.js?v=2701020515';
+import {SAISON} from './terrain.js?v=2701020515';
+import {rueMat} from './sol.js?v=2701020515';
 const PI=Math.PI,H=(a,b)=>a+Math.random()*(b-a),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),CLE='chezmoi_sentier';
 const CENTRE=[110,-1500],LARGE=1.35;
 export function sentier(k){

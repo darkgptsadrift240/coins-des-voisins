@@ -1,14 +1,15 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
-import {ORN,ORN_GL} from './ornieres.js?v=2701020403';
+import {ORN,ORN_GL} from './ornieres.js?v=2701020515';
+import {NEO} from './neo.js?v=2701020515';
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2701020403';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2701020403';
-import {PHARE,PHARE_GL} from './phare.js?v=2701020403';
-import {neigeMat,tex} from './sol.js?v=2701020403';
-import {pits} from './donnees.js?v=2701020403';
-import {ondes} from './nature.js?v=2701020403';
-import {avantImage} from './clarte.js?v=2701020403';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2701020515';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2701020515';
+import {PHARE,PHARE_GL} from './phare.js?v=2701020515';
+import {neigeMat,tex} from './sol.js?v=2701020515';
+import {pits} from './donnees.js?v=2701020515';
+import {ondes} from './nature.js?v=2701020515';
+import {avantImage} from './clarte.js?v=2701020515';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{/* une saison prêtée par un voisin : à la prochaine ouverture du jeu, on te remet la tienne */const p=JSON.parse(localStorage.getItem('chezmoi_saison_pret')||'null');if(p&&!sessionStorage.getItem('chezmoi_invite')){if(p.v===null)localStorage.removeItem('chezmoi_saison');else localStorage.setItem('chezmoi_saison',p.v);localStorage.removeItem('chezmoi_saison_pret')}}catch(e){}try{if(v===null)v=localStorage.getItem('chezmoi_saison');/* la toute première fois : l’été, pour que la bouette revole */if(v===null&&!localStorage.getItem('chezmoi1')&&!navigator.webdriver){v='2';localStorage.setItem('chezmoi_saison','2')}}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute, 4 bouette, 5 chemin de roches */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp','m/sol/boue.webp','m/sol/chemin.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -82,7 +83,7 @@ export function terrain({petit=false,groupe,X,rendu=null,scene=null,eaux=null}){
  /* quatre recettes : proche ou loin, au sec ou mouillé. Chaque tuile prend la moins chère qui fait la job */
  const recette=(eau,loin,so=0)=>{
  const m=so===1?new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1}):neigeMat({force:.85,brise:false});m.plat=true;m.name='terrain';m.roughness=1;
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,uTerrain,PHARE,ORN,relU,uMasque,so?uCuit:null,{uNat:{value:NA.t},uCour:{value:NA.tc},uNor:{value:REL.normales},uBru:{value:bruit()},uCan:{value:canopee(petit)},uOnd:{value:ondes()},uGr:sols(petit),uRu:{value:NA.tr||(NA.tr=lignes([],1,1))},uNa:{value:new THREE.Vector4(NA.x0,NA.z0,NA.W,NA.H)},uRe:{value:new THREE.Vector4(REL.x0,REL.z0,REL.NX,REL.NZ)}});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,uTerrain,NEO,PHARE,ORN,relU,uMasque,so?uCuit:null,{uNat:{value:NA.t},uCour:{value:NA.tc},uNor:{value:REL.normales},uBru:{value:bruit()},uCan:{value:canopee(petit)},uOnd:{value:ondes()},uGr:sols(petit),uRu:{value:NA.tr||(NA.tr=lignes([],1,1))},uNa:{value:new THREE.Vector4(NA.x0,NA.z0,NA.W,NA.H)},uRe:{value:new THREE.Vector4(REL.x0,REL.z0,REL.NX,REL.NZ)}});
   s.vertexShader=DECL+s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aI;varying vec2 vP;varying float vD;\n'+COMMUN+ORN_GL)
    .replace('#include <beginnormal_vertex>',`float gs=aI.z*uEc;vec2 gc=floor(uC/(gs*2.)+.5)*gs*2.,gw=gc+(position.xz+aI.xy)*gs,cf=floor(uC/gs+.5)*gs;
 vec2 nu=(gw-uRe.xy+4.)/(uRe.zw*8.);vec4 nn=textureLod(uNor,nu,0.);vec3 objectNormal=normalize(vec3(nn.x*2.-1.,.92,nn.y*2.-1.));vP=gw;`)
@@ -97,7 +98,7 @@ else{float m_=smoothstep(uFp.y-3.6,uFp.y-2.4,cF);if(m_>0.){float G=uFp.z;vec2 g0
 vec3 transformed=vec3(gw.x,hh+fo-uRelA.y-.03-min(dd,1100.)*.0021-creux-orF-pF*pv,gw.y);`);
   if(so===1){cuitFrag(s);return}
   if(so===2)s.vertexShader=s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvP=uCz.xy+position.xz*uCz.zw;vD=uCl;gl_Position=vec4(position.x*2.-1.,position.z*2.-1.,0.,1.);').replace('void main() {','uniform vec4 uCz;uniform float uCl;\nvoid main() {');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+PHARE_GL+ORN_GL+'vec4 gOr=vec4(0.);vec2 gOg=vec2(0.);\nuniform mediump sampler2D uFin;uniform highp vec4 uFinA;varying vec2 vP;varying float vD;float gTr=0.,gTd=9.,gTb=0.;vec2 gTv=vec2(0.);float gEau=0.,gLoin=0.,gGlace=0.,gDe=99.,gRu=0.,gFin=0.,gBoue=0.;vec4 gCa=vec4(.5);vec2 gCo=vec2(0.);vec3 gN=vec3(0.,1.,0.);vec2 gX=vec2(0.),gY=vec2(0.);float gSo=.5;\nfloat gL=0.,gLn=0.;\n#define TL_uBru(u,k) textureLod(uBru,u,gL+log2((k)*256.))\n#define TL_uOnd(u,k) textureLod(uOnd,u,gL+log2((k)*128.))\n#ifdef SHADOWMAP_TYPE_BASIC\n#define TL_uGr(u,k) textureLod(uGr,u,gLn+log2((k)*${TS}.))\n#define TL_normalMap(u,k) textureLod(normalMap,u,gLn+log2((k)*1024.))\n#else\n#define TL_uGr(u,k) textureGrad(uGr,u,gX*(k),gY*(k))\n#define TL_normalMap(u,k) textureGrad(normalMap,u,gX*(k),gY*(k))\n#endif\n'.replace('${TS}',petit?512:1024)+COMMUN+`
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+PHARE_GL+ORN_GL+'vec4 gOr=vec4(0.);vec2 gOg=vec2(0.);\nuniform mediump sampler2D uFin;uniform highp vec4 uFinA;varying vec2 vP;varying float vD;float gTr=0.,gTd=9.,gTb=0.;vec2 gTv=vec2(0.);float gEau=0.,gLoin=0.,gGlace=0.,gDe=99.,gRu=0.,gFin=0.,gBoue=0.;vec4 gCa=vec4(.5);vec2 gCo=vec2(0.);vec3 gN=vec3(0.,1.,0.);vec2 gX=vec2(0.),gY=vec2(0.);float gSo=.5;\nfloat gL=0.,gLn=0.;\nuniform vec4 uNe[3];uniform vec4 uNc[3];uniform float uNk;\n#define TL_uBru(u,k) textureLod(uBru,u,gL+log2((k)*256.))\n#define TL_uOnd(u,k) textureLod(uOnd,u,gL+log2((k)*128.))\n#ifdef SHADOWMAP_TYPE_BASIC\n#define TL_uGr(u,k) textureLod(uGr,u,gLn+log2((k)*${TS}.))\n#define TL_normalMap(u,k) textureLod(normalMap,u,gLn+log2((k)*1024.))\n#else\n#define TL_uGr(u,k) textureGrad(uGr,u,gX*(k),gY*(k))\n#define TL_normalMap(u,k) textureGrad(normalMap,u,gX*(k),gY*(k))\n#endif\n'.replace('${TS}',petit?512:1024)+COMMUN+`
 vec3 onde(vec2 u,vec2 d,float k){float f=fract(uT*.42),h=fract(uT*.42+.5);vec3 a=TL_uOnd((u-d*(f-.5)*2.2)*k,k).xyz-.5,b=TL_uOnd((u-d*(h-.5)*2.2)*k+.37,k).xyz-.5;return mix(a,b,abs(f*2.-1.));}`)
    .replace('#include <map_fragment>',`
 #if !defined(LOIN) && !defined(CUISSON)
@@ -179,6 +180,8 @@ float s_=(128.-textureLod(uNat,natUV(vP+rh*t_),0.).r*255.)*.5;if(s_<.6&&t_>0.)br
  vec2 nu_=rf.xz/(rf.y+.16)*.050+uT*.0004;float nua=smoothstep(.47,.70,textureLod(uBru,nu_,1.5).r);vec3 rfl=mix(mix(uCiel,uHaut,pow(clamp(rf.y,0.,1.),.6))*mix(vec3(1.),vec3(1.22,1.16,1.08),nua),fc,mt*.93);
  /* au bord, on voit les roches au fond */vec3 lit=mix(TL_uGr(vec3(vP*.31+Nw.xz*.10,0.),.31).rgb,TL_uGr(vec3(vP.yx*.12+Nw.zx*.06,0.),.12).rgb,.45)*vec3(.62,.55,.42)*(uCiel*.8+.12),pf=mix(lit,mix(vec3(.018,.030,.027),vec3(.040,.032,.016),vi*.75)*(uCiel+.25),smoothstep(.05,.85,pr));/* un lac de tourbière : l’eau est brune comme du thé, presque noire d’en haut */float tb_=(1.-vi)*step(gRu,.5)*step(.5,uSa);pf=mix(pf,pf*vec3(.42,.36,.36),tb_*smoothstep(.2,1.,pr));vec3 cw=mix(pf,rfl*mix(vec3(1.),vec3(.56,.66,.88),tb_*(1.-mt)),clamp(fr*(1.-.25*tb_)+.04*(1.-tb_*.6),0.,1.));
  float so=max(0.,dot(rf,normalize(uSol)));/* vue d’en haut, l’eau renvoie presque pas le soleil ; au ras, elle brille */cw+=uSolC*(pow(so,240.)*2.2+pow(so,30.)*.07)*(1.-.7*uNuit)*clamp(fr*7.+.05,0.,1.);
+ /* les néons : la lueur est au fond, vue à travers l’eau. Elle danse avec les vagues, elle s’étale pis elle pâlit quand c’est creux ; les crêtes en attrapent un peu */if(uNk>.5){vec3 lg=vec3(0.),lc_=vec3(0.);for(int i=0;i<3;i++){if(float(i)>uNk-.5)break;vec2 q_=vP+Nw.xz*(.45+pr*1.6)-uNe[i].xy,r_=vec2(q_.x*uNe[i].z-q_.y*uNe[i].w,q_.x*uNe[i].w+q_.y*uNe[i].z)/(vec2(.62,1.)*uNc[i].w*(1.02+pr*.8));float d_=dot(r_,r_);if(d_<4.){float g_=exp(-d_*2.3)*smoothstep(4.,2.,d_);lg+=uNc[i].rgb*g_;lc_+=uNc[i].rgb*g_*g_;}}
+  float pa_=exp(-pr*2.3),su_=1.-.85*clamp(fr,0.,1.);cw+=(lit/(uCiel*.8+.12)*1.9+.055)*lg*pa_*su_+lg*.050*exp(-pr*1.1)*su_+lc_*smoothstep(.16,.46,abs(a.x+b.y*.6))*.16*(1.-pr*.5);}
  /* l’écume file dans le sens du courant : une direction par carreau de 18 m, quatre carreaux fondus */float fi=0.,nl=clamp(log2(max(1.,vD)*.045),0.,6.);if(gRu>.5)fi=(onde(vP,cd*1.6,.33).x+onde(vP.yx*vec2(1.,-1.),vec2(cd.y,-cd.x)*1.3,.81).y*.8)*1.5;else if(ra>.06){vec2 gq=vP/18.-.5,g0=floor(gq),fr2=gq-g0;fr2=fr2*fr2*(3.-2.*fr2);float va=uT*(.55+ra*1.5);for(int q=0;q<4;q++){vec2 of=vec2(float(q&1),float(q>>1)),ce=g0+of+.5;vec2 dq=textureLod(uCour,natUV(ce*18.),0.).rg*255./124.-1.;float lq=length(dq);dq=lq>.25?dq/lq:vec2(0.,1.);vec2 l_=vP-ce*18.,al=vec2(dot(l_,dq),dot(l_,vec2(-dq.y,dq.x)))+ce*7.3;vec2 wq=mix(1.-fr2,fr2,of);
   fi+=wq.x*wq.y*((textureLod(uOnd,vec2(al.y*.21+a.x*.06,al.x*.026-va*.026),nl).x-.5)*1.25+(textureLod(uOnd,vec2(al.y*.55+.3+a.y*.05,al.x*.070-va*.070),nl+.6).y-.5)*.80+(textureLod(uOnd,vec2(al.y*1.45,al.x*.17-va*.17),nl+1.4).x-.5)*.30);}fi*=1.25;}
  float zo=smoothstep(.40,.62,TL_uBru(vP*.0195+cd*.02,.0195).g*.7+TL_uBru(vP*.0063,.0063).r*.3),mo=(smoothstep(.20-ra*.24,.98-ra*.30,fi+a.x*.16)*(.30+.70*zo)+.26*smoothstep(-.05,.55,fi+a.y*.22)*zo)*smoothstep(.10,.5,ra)*mix(.30,1.,zo);

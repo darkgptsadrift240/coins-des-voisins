@@ -1,24 +1,25 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2701020403';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701020403';
-import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701020403';
-import {surToit} from './toit.js?v=2701020403';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2701020403';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701020403';
+import {plierRue} from './morceaux.js?v=2701020515';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701020515';
+import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701020515';
+import {surToit} from './toit.js?v=2701020515';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2701020515';
+import {neon} from './neons.js?v=2701020515';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701020515';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701020403';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701020515';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701020403';
-import {chaleur} from './chaleur.js?v=2701020403';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701020403';
-import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701020403';
-import {BANQUE,estBanque} from './banque.js?v=2701020403';
-import {SAISON as SA_} from './terrain.js?v=2701020403';
-import {reel as reel_} from './specs.js?v=2701020403';
-import {machine3Peut} from './machine3.js?v=2701020403';
-import {aPiece,pieces as piecesDe} from './bourse.js?v=2701020403';
-import {CAMIONS,APTITUDE,COTES,surInscription,minouneDe,aMorceau} from './trail.js?v=2701020403';import {REEL} from './specs.js?v=2701020403';import {MOTEUR_DE} from './sons.js?v=2701020403';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701020515';
+import {chaleur} from './chaleur.js?v=2701020515';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701020515';
+import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701020515';
+import {BANQUE,estBanque} from './banque.js?v=2701020515';
+import {SAISON as SA_} from './terrain.js?v=2701020515';
+import {reel as reel_} from './specs.js?v=2701020515';
+import {machine3Peut} from './machine3.js?v=2701020515';
+import {aPiece,pieces as piecesDe} from './bourse.js?v=2701020515';
+import {CAMIONS,APTITUDE,COTES,surInscription,minouneDe,aMorceau} from './trail.js?v=2701020515';import {REEL} from './specs.js?v=2701020515';import {MOTEUR_DE} from './sons.js?v=2701020515';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -65,12 +66,8 @@ const mat_=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.5,meta
 const mettre=(w,g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;w.add(o);return o};
 const bloc=(w,a,b,c,m,x,y,z)=>mettre(w,new THREE.BoxGeometry(a,b,c),m,x,y,z);
 
-/* la lueur sous l’auto ; elle ne compte pas dans la grosseur du véhicule */
-const NEONS=[null,'#1e90ff','#b23bff','#2bff6a','#ff2b3b','#ff9a10'],lueurs={};
-export function neon(p,larg,long,i){const vieux=p.getObjectByName('neon');if(vieux)p.remove(vieux);if(!NEONS[i])return;
- if(!lueurs[i]){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,8,64,64,64);g.addColorStop(0,NEONS[i]+'ee');g.addColorStop(.5,NEONS[i]+'99');g.addColorStop(1,NEONS[i]+'00');x.fillStyle=g;x.fillRect(0,0,128,128);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;lueurs[i]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false})}
- const g=new THREE.PlaneGeometry(larg*1.9,long*1.35);g.rotateX(-Math.PI/2);g.boundingBox=new THREE.Box3();const o=new THREE.Mesh(g,lueurs[i]);o.name='neon';o.position.y=.045;p.add(o)}
+/* la lueur sous l’auto (neons.js) ; elle ne compte pas dans la grosseur du véhicule */
+export {neon};
 
 /* les affaires de série : gyrophare, gratte, remorqueuse */
 function ajouts(w,genre,L,H_,larg){const jaune=mat_('#f0b400',{roughness:.35,metalness:.4,side:THREE.DoubleSide}),noir=mat_('#15161a',{roughness:.6,metalness:.5});
@@ -249,7 +246,7 @@ export function conduite(k){
  bRoute.onclick=()=>{bRoute.blur();remettre()};
  /* la neige sous le char : sa hauteur en avant, en arrière pis de chaque bord */
  let lev=0,tang=0,roul=0;/* la caisse sur ses ressorts, quand elle passe par-dessus un banc de neige : [vitesse, combien de temps encore] */const CA={y:0,x:0,z:0,t:0},RO_=[0,1,2,3].map(()=>({x:0,z:0,y:0,l:.11}));
-  function assiette(dt,roulis){const I=auto.userData.int;if(!I)return;const TT=k.tout?.(auto.position.x);if(TT){neige=0;TT.poser(auto,dim,dt,roulis,v);/* le coup s’éteint ici aussi, sinon le char vire en rond pour toujours */ressort(dt,I);cabrer(I);return}const A=auto.position,s=Math.sin(auto.rotation.y),c=Math.cos(auto.rotation.y),[w,l]=dim,F=(a,b)=>k.fond?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0,h=(a,b)=>Math.min(1.1,k.neige?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0),/* ce que la neige porte pour vrai sous chaque roue (le village l’hiver) ; ailleurs, l’à-peu-près d’avant */po=(a,b)=>{const x=A.x+a*w*.80*c+b*l*.62*s,z=A.z-a*w*.80*s+b*l*.62*c,q=k.porte?.(x,z,.44);const o=RO_[(b>0?0:2)+(a>0?0:1)];o.x=x-(k.bancs?.RX||0);o.z=z;o.y=q===null||q===undefined?-1:Math.max(0,q);return q===null||q===undefined?h(a,b)*.8:q},g1=po(1,1),g2=po(-1,1),g3=po(1,-1),g4=po(-1,-1),f1=F(1,1),f2=F(-1,1),f3=F(1,-1),f4=F(-1,-1),m=(h(1,1)+h(-1,1)+h(1,-1)+h(-1,-1))/4,bl=Math.max(g1,g2,g3,g4),by=(g1+g2+g3+g4+f1+f2+f3+f4)/4,vn=RO_[0].y>=0,lx=vn?.80:.75,lz=vn?.62:.7,bx=-Math.atan((g1+g2-g3-g4)/2/(l*lz*2)+(f1+f2-f3-f4)/2/(l*1.4)),bz=Math.atan((g1+g3-g2-g4)/2/(w*lx*2)+(f1+f3-f2-f4)/2/(w*1.5))+roulis;
+  function assiette(dt,roulis){const I=auto.userData.int;if(!I)return;const TT=k.tout?.(auto.position.x);if(TT){neige=0;TT.poser(auto,dim,dt,roulis,v);/* le coup s’éteint ici aussi, sinon le char vire en rond pour toujours */ressort(dt,I);cabrer(I);return}const A=auto.position,s=Math.sin(auto.rotation.y),c=Math.cos(auto.rotation.y),[w,l]=dim,/* pas de neige à terre : le char flotte pas au-dessus du gazon (y levait d’un pied à côté de la rue, l’été) */sec_=!!k.sansNeige?.(A.x),F=(a,b)=>k.fond?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0,h=(a,b)=>Math.min(1.1,k.neige?.(A.x+a*w*.75*c+b*l*.7*s,A.z-a*w*.75*s+b*l*.7*c)||0),/* ce que la neige porte pour vrai sous chaque roue (le village l’hiver) ; ailleurs, l’à-peu-près d’avant */po=(a,b)=>{const x=A.x+a*w*.80*c+b*l*.62*s,z=A.z-a*w*.80*s+b*l*.62*c,q=k.porte?.(x,z,.44);const o=RO_[(b>0?0:2)+(a>0?0:1)];o.x=x-(k.bancs?.RX||0);o.z=z;o.y=q===null||q===undefined?-1:Math.max(0,q);return q===null||q===undefined?sec_?0:h(a,b)*.8:q},g1=po(1,1),g2=po(-1,1),g3=po(1,-1),g4=po(-1,-1),f1=F(1,1),f2=F(-1,1),f3=F(1,-1),f4=F(-1,-1),m=(h(1,1)+h(-1,1)+h(1,-1)+h(-1,-1))/4,bl=Math.max(g1,g2,g3,g4),by=(g1+g2+g3+g4+f1+f2+f3+f4)/4,vn=RO_[0].y>=0,lx=vn?.80:.75,lz=vn?.62:.7,bx=-Math.atan((g1+g2-g3-g4)/2/(l*lz*2)+(f1+f2-f3-f4)/2/(l*1.4)),bz=Math.atan((g1+g3-g2-g4)/2/(w*lx*2)+(f1+f3-f2-f4)/2/(w*1.5))+roulis;
   neige=Math.max(m,h(0,0))*flotte;/* par-dessus un banc : la caisse monte, pique du nez, pis rebondit une couple de fois sur ses ressorts */if(bl>.05&&vn)CA.t=1.3;if(CA.t>0){CA.t-=dt;const n=Math.max(1,Math.ceil(dt/.017)),e=dt/n;for(let i=0;i<n;i++){CA.y+=((by-lev)*230-CA.y*11.5)*e;lev+=CA.y*e;CA.x+=((bx-tang)*200-CA.x*10)*e;tang+=CA.x*e;CA.z+=((bz-roul)*200-CA.z*10)*e;roul+=CA.z*e}if(CA.t<=0)CA.y=CA.x=CA.z=0}else{const u=Math.min(1,dt*13);lev+=(by-lev)*u;tang+=(bx-tang)*u;roul+=(bz-roul)*u}
   if(vn)k.bancs?.rouler?.(auto,RO_,dt,v,lat);I.position.y=lev;I.rotation.x=tang+plonge;I.rotation.z=roul+(neige>.1?Math.sin(performance.now()*.021)*.006*Math.min(1,Math.abs(v)/3):0);{const q=dommage();if(q!==RIEN){I.rotation.z+=q.penche;I.rotation.x+=q.pique}}ressort(dt,I);cabrer(I);tordre(I,[f1+g1,f2+g2,f3+g3,f4+g4],w*lx,l*lz,dt)}
  /* chaque roue reste collée à son bout de terrain pendant que la caisse penche : i = avant gauche, avant droite, arrière gauche, arrière droite */

@@ -2,10 +2,11 @@
    À plusieurs, c’est un plus gros truck, plus creux : un seul en vient pas à bout, faut que tout le monde accroche sa sangle pis tire du même bord.
    Un seul ordinateur fait le calcul (celui qui a reçu l’appel) ; les autres envoient leur force pis regardent le truck bouger. Tout le monde est inventé. */
 import * as THREE from 'three';
-import {victime} from './victime.js?v=2701020403';
-import {hauteur,trailA,REL} from './relief.js?v=2701020403';
-import {eauA} from './terrain.js?v=2701020403';
-import {personne} from './foule.js?v=2701020403';
+import {victime} from './victime.js?v=2701020515';
+import {cordage} from './cordage.js?v=2701020515';
+import {hauteur,trailA,REL} from './relief.js?v=2701020515';
+import {eauA} from './terrain.js?v=2701020515';
+import {personne} from './foule.js?v=2701020515';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui le retient, selon combien on est : deux trucks, ça prend presque deux fois plus fort */
 export const FORCE=[4.6,9.2,13.4,17.2,20.6,23.6];
@@ -20,8 +21,8 @@ const QUI=[
  {n:'Réjean',p:'m20',a:'« Réjean à la base. Négatif su’l gros gaz. J’répète : négatif. »',b:'« J’ai essayé en avant, en arrière, pis en sacrant. »',m:'« Mission accomplie. Terminé, bonsoir. »'}];
 const COUL=['#b5291f','#1f4f8f','#d6d9dd','#2f6b3f','#d9861a','#3b3f45','#7a5230'];
 export function sauvetage(k){/* k : scene, RX, dire, ding, clac, gagner(n), fabriquer(cle, fixe), objet(), longueur(g), kilos(), pos(), enTrail(), enChar(), aWinch(), cap() où on regarde, dedans() assis au volant, occupe(), libre(x, z), hiver(), nuit(), gang() → {ids, envoyer(o), autoDe(id), nom(id)}|null, moi() */
- let S=null,L=null,att=0,tA=26,T=0,tE=0,tC=0,el=null,n0=1,fini=0,muet=false,vC=null;const V3=new THREE.Vector3();const F=new Map(),cables=[];try{muet=localStorage.getItem('chezmoi_sauv')==='0'}catch(e){}
- const VI=victime({scene:k.scene,RX:k.RX,objet:()=>k.enChar()?k.objet():null,longueur:k.longueur,kilos:k.kilos,haut:()=>0,zone:()=>true,autres:()=>{const A=[];for(const q of F.values())if(T-q.t<1.3)A.push(q);return A.length?A:null},suit:()=>!!S&&!S.hote});
+ let S=null,L=null,att=0,tA=26,T=0,tE=0,tC=0,el=null,n0=1,fini=0,muet=false,vC=null;const V3=new THREE.Vector3();const F=new Map(),cables=[];let COR=null;try{muet=localStorage.getItem('chezmoi_sauv')==='0'}catch(e){}
+ const VI=victime({oeil:k.oeil,scene:k.scene,RX:k.RX,objet:()=>k.enChar()?k.objet():null,longueur:k.longueur,kilos:k.kilos,haut:()=>0,zone:()=>true,autres:()=>{const A=[];for(const q of F.values())if(T-q.t<1.3)A.push(q);return A.length?A:null},suit:()=>!!S&&!S.hote});
  async function trous(){if(L)return L;const r=await fetch('q/fin/trous.json?n=1');if(!r.ok)throw 0;return L=await r.json()}
  /* le sens de la trail à cette place-là */const sens=(x,z)=>{let be=0,bs=-1;for(let a=0;a<PI;a+=.08){let q=0;for(const d of[-7,-5,-3,3,5,7]){const t=trailA(x+Math.sin(a)*d,z+Math.cos(a)*d);q+=t?Math.max(0,1.7-t.d):0}if(q>bs){bs=q;be=a}}return bs>1.5?be:null};
  const amis=(x,z,r)=>{const g=k.gang?.();if(!g)return[];return g.ids().filter(i=>{const p=g.autoDe(i);return p&&H(p.x-k.RX-x,p.z-z)<r})};
@@ -30,7 +31,7 @@ export function sauvetage(k){/* k : scene, RX, dire, ding, clac, gagner(n), fabr
   }catch(e){console.warn('sauvetage',e)}finally{att=0;if(!S)tA=40}}
  async function poser(d,hote,de){oter();const s=S={...d,hote,de,ph:'pris',vu:0,t:0,qui:QUI[d.q]||QUI[0]};n0=1;const o=await k.fabriquer(d.m,{c:d.k});if(S!==s||!o)return;const l=k.longueur(o)||2.1;VI.mettre({objet:o,x:d.x,z:d.z,cap:d.c,enf:d.e,rou:d.r,S:d.S,besoin:d.b,fait:d.f||0,bout:l,sansFeux:true});s.l=l;o.userData.boue?.(1);try{const I=await personne(s.qui.p);if(S!==s){I.enlever();return}s.I=I;I.racine.position.set(k.RX+d.ou[0],0,d.ou[1]);I.racine.rotation.y=Math.atan2(d.x-d.ou[0],d.z-d.ou[1]);k.scene.add(I.racine);const h=s.qui.p[0]==='f'?'f':'m';s.h=h;I.jouer(h+'_wave_01',{depuis:Math.random()*2})}catch(e){}
   if(hote)publier('la');k.ding?.();k.dire('📻 '+s.qui.a,7000);tE=0}
- function oter(){if(VI.lie)k.freiner?.(false);if(S)S.I?.enlever();VI.oter();F.clear();for(const c of cables)c.visible=false;S=null;dort=0;tV=0;eteindre()}
+ function oter(){if(VI.lie)k.freiner?.(false);if(S)S.I?.enlever();VI.oter();F.clear();for(const c of cables)c.montrer(false);S=null;dort=0;tV=0;eteindre()}
  /* ---------- la gang ---------- */
  const env=o=>k.gang?.()?.envoyer({t:'sauv',...o}),A=v=>+v.toFixed(2),publier=a=>{if(!S)return;const q=VI.resume;env({a,x:A(q.x||S.x),z:A(q.z||S.z),c:+(q.cap||S.c).toFixed(3),f:A(q.fait||0),...(a==='la'?{ou:S.ou.map(A),m:S.m,k:S.k,q:S.q,e:S.e,r:S.r,b:S.b,S:VI.retient||S.S,x0:A(S.x),z0:A(S.z)}:{S:A(VI.retient||S.S)})})};
  function recu(id,o){const N=v=>Number.isFinite(+v),de=String(id);if(!o)return;
@@ -57,7 +58,7 @@ export function sauvetage(k){/* k : scene, RX, dire, ding, clac, gagner(n), fabr
   B('🧭 Y aller avec le GPS',()=>{dort=0;k.gps?.({i:'🛟',n:S.qui.n,x:r.x,z:r.z,pr:14,mot:'SOS : '})});B('⏰ Pas tout de suite',()=>{dort=240;tV=0;eteindre();k.dire('⏰ Correct. Je te le rappelle dans quatre minutes',2400)});B('✖ Laisse faire, quelqu’un d’autre va y aller',()=>{if(S?.hote)env({a:'non'});oter();tA=300});
   const e=document.createElement('small');e.textContent='Tu veux pus d’appels ? ☰ Plus, « Appels à l’aide ».';fi.append(e);fi.hidden=false;const o=el.getBoundingClientRect();fi.style.left=Math.max(8,Math.min(innerWidth-fi.offsetWidth-8,o.left))+'px';fi.style.top=Math.max(8,Math.min(innerHeight-fi.offsetHeight-8,o.bottom+6))+'px'}
  /* le câble des autres, pour les voir tirer */
- function cordes(){let i=0;for(const q of F.values()){if(T-q.t>1.3||q.hx===null)continue;let c=cables[i];if(!c){c=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(17*3),3)),new THREE.LineBasicMaterial({color:'#e8c33a'}));c.frustumCulled=false;c.name='cable';k.scene.add(c);cables[i]=c}const r=VI.place,b=q.b,x=r.x+Math.sin(r.cap)*(S.l||2)*b,z=r.z+Math.cos(r.cap)*(S.l||2)*b,P=c.geometry.attributes.position;for(let j=0;j<17;j++){const u=j/16;P.setXYZ(j,k.RX+x+(q.hx-x)*u,.46+.05*u,z+(q.hz-z)*u)}P.needsUpdate=true;c.visible=true;i++}for(;i<cables.length;i++)cables[i].visible=false}
+ function cordes(){let i=0;for(const q of F.values()){if(T-q.t>1.3||q.hx===null)continue;let c=cables[i];if(!c)c=cables[i]=(COR=COR||cordage({scene:k.scene,RX:k.RX,abs:(a,b)=>hauteur(a,b),cam:k.oeil})).corde('sangle');const r=VI.place,b=q.b,x=r.x+Math.sin(r.cap)*(S.l||2)*b,z=r.z+Math.cos(r.cap)*(S.l||2)*b,fo=Math.hypot(q.x||0,q.z||0);c.poser([x,hauteur(x,z)+.42,z],[q.hx,hauteur(q.hx,q.hz)+.50,q.hz],{T:Math.min(1,fo/5),mou:fo>.2?0:.35});i++}for(;i<cables.length;i++)cables[i].montrer(false)}
  return{/* sur la carte : où y’est */get marque(){return S&&!S.fini&&VI.la?{x:VI.place.x,z:VI.place.z,n:S.qui.n}:null},get voyant(){return{on:von,dort,t:tV,fiche:!!fi&&!fi.hidden}},fiche,VI,appeler,sangle,recu,oter,get etat(){return S&&{x:S.x,z:S.z,ph:S.ph,hote:S.hote,de:S.de,n:S.qui.n,m:S.m,S:VI.retient,fait:VI.fait,forces:F.size,I:!!S.I}},get charge(){return S?VI.charge:null},get lie(){return VI.lie},
   get muet(){return muet},choisir(v){muet=!v;try{localStorage.setItem('chezmoi_sauv',v?'1':'0')}catch(e){}if(muet&&S&&!VI.lie){if(S.hote)env({a:'non'});oter()}},
   /* on fonce pas au travers : trois ronds dans le long du truck */dur(X,z){if(!S||!VI.la)return false;const r=VI.place,x=X-k.RX;if(Math.abs(x-r.x)>5||Math.abs(z-r.z)>5)return false;const s=Math.sin(r.cap),c=Math.cos(r.cap),l=(S.l||2)-.75;for(const u of[-1,0,1])if(H(x-r.x-s*l*u,z-r.z-c*l*u)<.86)return true;return false},

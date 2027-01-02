@@ -1,6 +1,6 @@
 /* L’état d’un char, dit aux amis : ses coups, ses morceaux partis, ses roues croches, sa saleté, ses portes, son capot, ses phares. Chez l’autre, on redonne les mêmes coups à sa copie du char : y voit ton char comme toi tu le vois. */
-import {redresser,SANS} from './cabosse.js?v=2701020403';
-import {tolerie} from './morceaux.js?v=2701020403';
+import {redresser,SANS} from './cabosse.js?v=2701020515';
+import {tolerie} from './morceaux.js?v=2701020515';
 const a1=v=>Math.round(v*10)/10,a2=v=>Math.round(v*100)/100,fini=Number.isFinite,bo=(v,a,b)=>v<a?a:v>b?b:v;
 /* mon char, en petit */
 export function etatDe(int,feux){const d=int?.userData;if(!d)return null;const C=d.coups,u=d.usure?.etat?.()||{},w=d.pentures?.voulu,R=d.rouesD,e={ep:C?C.ep:0};if(C?.L.length)e.L=C.L;const s=a1(u.s||0);if(s)e.s=s;if(Array.isArray(u.d?.[0])){e.d=u.d;const g=a1(u.g||0);if(g)e.g=g}if(w?.some(x=>x))e.o=w.map(a1);if(R&&(R.p.some(x=>x)||R.r.some(x=>Math.abs(x)>.02)||R.s.some(x=>Math.abs(x)>.02)))e.r=[R.r.map(a2),R.s.map(a2),R.p];if(feux!==undefined)e.f=feux?1:0;return e}

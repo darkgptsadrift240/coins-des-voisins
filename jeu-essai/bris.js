@@ -3,9 +3,9 @@
    Un seul bris à la fois. Il se replace tout seul après un bout de temps, ou tu débarques le « patenter » avec ce que t’as dans ton sac. Trois patentes dans le sac, pis on le remplit au départ de la trail ou au garage.
    Tout est dessiné pis bruité ici : aucun modèle, aucun son téléchargé. */
 import * as THREE from 'three';
-import {REL,raidir,socle,hauteur} from './relief.js?v=2701020403';
-import {bras,jambe} from './foule.js?v=2701020403';
-import {poing} from './prise.js?v=2701020403';
+import {REL,raidir,socle,hauteur} from './relief.js?v=2701020515';
+import {bras,jambe} from './foule.js?v=2701020515';
+import {poing} from './prise.js?v=2701020515';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=t=>{t=bo(t);return t*t*(3-2*t)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),CLE='chezmoi_bris',SAC=3;
 /* le réglage : à quel point ça s’use, pis en combien de secondes ça se replace tout seul (0 = jamais, faut le patenter) */

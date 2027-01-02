@@ -1,8 +1,8 @@
 /* Une main qui ferme pour vrai autour de ce qu’elle tient : les doigts plient chacun à leurs jointures, le pouce passe par-dessus.
    Marche pour tous nos personnages (squelettes Rocketbox, MIT) : l’axe de chaque doigt est trouvé dans la pose de repos. */
 import * as THREE from 'three';
-import {bras,jambe} from './foule.js?v=2701020403';
-import {pencher} from './styles.js?v=2701020403';
+import {bras,jambe} from './foule.js?v=2701020515';
+import {pencher} from './styles.js?v=2701020515';
 const V=()=>new THREE.Vector3(),cache=new WeakMap();
 function preparer(I,c){const m=(I.mailles||[I.mesh])[0],sk=m.skeleton,nom=b=>b.name.replace(/^Bip01_?/,''),ix={};sk.bones.forEach((b,i)=>ix[nom(b)]=i);const M=n=>ix[c+'_'+n]===undefined?null:sk.boneInverses[ix[c+'_'+n]].clone().invert(),pos=n=>V().setFromMatrixPosition(M(n));
  if(!M('Finger1')||!M('Finger21')||!M('Finger4')||!M('Finger01'))return null;const trois=!!M('Finger12');const a=pos('Finger4').sub(pos('Finger1')).normalize(),d=pos('Finger21').sub(pos('Finger2')).normalize(),n=a.clone().cross(d).normalize(),mi=pos('Finger1').add(pos('Finger4')).multiplyScalar(.5).add(pos('Hand')).multiplyScalar(.5),pou=pos(M('Finger02')?'Finger02':'Finger01').sub(mi);if(pou.dot(n)<0)n.negate();

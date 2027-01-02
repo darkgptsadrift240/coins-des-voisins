@@ -1,6 +1,6 @@
 /* Les reflets dans la peinture, les vitres pis le chrome sur les pistes : une petite image du ciel, des arbres pis du sol, faite une fois par moment de la journée. */
 import * as THREE from 'three';
-import {MOMENTS} from './nature.js?v=2701020403';
+import {MOMENTS} from './nature.js?v=2701020515';
 const FAITS=new Map(),MIS=new Map();
 /* sol : la couleur du terrain sous le char */
 export function env(R,moment='jour',gris=0,sol='#5d5f60'){const cle=moment+(gris>.45?'g':'')+sol;if(FAITS.has(cle))return FAITS.get(cle);try{const o=MOMENTS[moment]||MOMENTS.jour,g=gris>.45,c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,0,128);const h=g?(moment==='nuit'?'#1a2130':'#87919b'):o.h,b=g?(moment==='nuit'?'#2a3342':'#c3cad1'):o.b;q.addColorStop(0,h);q.addColorStop(.62,h);q.addColorStop(1,b);x.fillStyle=q;x.fillRect(0,0,512,129);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;/* des nuages */x.globalAlpha=g?.35:.5;for(let i=0;i<26;i++){const X=r()*512,Y=28+r()*70,l=30+r()*80;const z=x.createRadialGradient(X,Y,2,X,Y,l);z.addColorStop(0,moment==='nuit'?'#46546c':'#ffffff');z.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=z;x.save();x.translate(0,Y*.6);x.scale(1,.4);x.fillRect(X-l,Y-l,l*2,l*2);x.restore()}x.globalAlpha=1;
