@@ -2,10 +2,10 @@
    Même système que le reste du stock (voyages.js) : pesante, haute, ça verse. Quand ça verse, la porte ouvre pis mononcle revole (mou.js). Y se relève, y chiale, y retourne s’asseoir.
    Une fois livrée, y trouve toujours une raison de changer de place. Tout est bâti ici. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2701012051';
-import {raidir,dy} from './relief.js?v=2701012051';
-import {corpsMou,poserMou,deposerMou,relever,reposDe} from './mou.js?v=2701012051';
-import {personne,plusDeGestes} from './foule.js?v=2701012051';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2701012242';
+import {raidir,dy} from './relief.js?v=2701012242';
+import {corpsMou,poserMou,deposerMou,relever,reposDe} from './mou.js?v=2701012242';
+import {personne,plusDeGestes} from './foule.js?v=2701012242';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,pige=L=>L[Math.floor(Math.random()*L.length)],CLE='chezmoi_becosse';
 /* où y veut aller, à tour de rôle : x, z, le nom, pis pourquoi y veut s’en aller d’où y est */
 const PLACES=[{x:160.3,z:5226.5,c:2.2,n:'à l’entrée de la trail'},{x:363,z:5152,reu:1,n:'à la réunion de 4x4'},{x:56.1,z:5324.6,c:2.3,n:'en dessous de la ligne'},{x:593.9,z:5330.7,c:.4,n:'au bord de la rivière, pour la vue'},{x:-163,z:5492.7,c:2.1,n:'dans le fond du bois, tranquille'},{x:303.9,z:5395.4,c:1.2,n:'à côté de la corde de bois'},{x:-380,z:5429,c:1.8,n:'en haut, où y’a du vent'}];
@@ -42,7 +42,7 @@ const NP=30,PAS=.24;function ruban(scene){const X=new Float32Array(NP*3),Y=new F
   const q=g.attributes.position;for(let i=0;i<NP;i++){const a=i*3,b=Math.min(NP-1,i+1)*3,c=Math.max(0,i-1)*3;let tx=X[b]-X[c],tz=X[b+2]-X[c+2];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const k=.052*(1+.15*Math.sin(i*1.7+T*3)),e=.03*Math.sin(i*.8+T*4);q.setXYZ(i*2,X[a]-tz*k,X[a+1]+e,X[a+2]+tx*k);q.setXYZ(i*2+1,X[a]+tz*k,X[a+1]-e,X[a+2]-tx*k)}q.needsUpdate=true;m.visible=true}}}
 /* ---------- */
 export function becosse(k){/* k : RX, scene, dire, pose, lire(I,s) la pose assise avec le journal, sol(x,z), plat(x,z), mou(x,z), troncs, boites, ac(), sortie(), niveau(), pos(), nuit(), actif() (au village, le jeu roule), dansTruck() → {cle,v,colle}|null, h0(), gps(q) */
- let S={i:0,n:0};try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q&&Number.isInteger(q.i)&&PLACES[q.i])S={i:q.i,n:q.n|0,h:q.h|0}}catch(e){}const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+ let S={i:0,n:0};try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q&&Number.isInteger(q.i)&&PLACES[q.i])S={i:q.i,n:q.n|0,h:q.h|0}}catch(e){}addEventListener('chezmoi-relu',()=>{try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q)S.n=Math.max(S.n,q.n|0)}catch(e){}});const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
  const v={id:'becosse',i:'🚽',n:'La bécosse à mononcle',de:'une bécosse en bois, pis y’a quelqu’un dedans',kg:255,prix:220,fr:.34,w:W+.04,h:HA+.10,l:L+.06,sz:[-.36,.36],sp:[[-.545,1.20],[-.66,1.90],[-.66,2.062],[.66,2.062],[.66,1.90],[.545,1.20]],x:PLACES[0].x,z:PLACES[0].z,c:PLACES[0].c,extra:1,a:'« '+DIT.embarque[2]+' »',m:''};
  let redresse=0,but=S.i?0:1,qui=null,charge=false,por=null,etat='',ouvre=0,ouvreV=0,but_=0,T=0,tDit=-9,tArr=0,G=null,mode='',lv=null,appelle=0,tA=0,dernier='',cible=null,vole=null,tV=0,aX=0,aZ=0,tomb=0,ecoute=null,chum='',tCh=0,cP=null,vC=[0,0];const passe=o=>{try{k.envoyer?.({t:'bec',...o})}catch(e){}},lieu=i=>{const p=PLACES[i];v.x=p.reu?k.reu()[0]:p.x;v.z=p.reu?k.reu()[1]:p.z;v.c=p.c??1.2};const P=ruban(k.scene),C=corpsMou({RX:k.RX,sol:k.sol,plat:k.plat,mou:k.mou,troncs:k.troncs,boites:k.boites}),J=journal();
  const choisir=()=>{const L_=PLACES.map((_,i)=>i).filter(i=>i!==S.i&&!(i===0&&S.n<3));but=S.i===0&&S.n===0?1:L_[Math.floor(Math.random()*L_.length)]};choisir();
@@ -60,7 +60,7 @@ export function becosse(k){/* k : RX, scene, dire, pose, lire(I,s) la pose assis
  v.faire=batirBecosse;v.vivre=(o,raide,ou)=>habiter(o,raide,ou);v.but=()=>PLACES[but];v.ou=()=>({x:v.x,z:v.z});
  v.charge=()=>{passe({o:'c'});k.gps?.(PLACES[but]);dit('embarque',true);return'🚽 '+'La bécosse à mononcle : '+Math.round(v.kg*2.205)+' lb, pis y’est assis dedans. Amène ça '+PLACES[but].n+'.'};
  /* ça vient de verser : x, z où la bécosse tombe ; on prend mononcle où y est, pis on le garroche */
- v.tombe=(x,z,bord,cap)=>{const e=k.elan?.()||[0,0];passe({o:'t',x:+x.toFixed(1),z:+z.toFixed(1),b:bord<0?-1:1,a:+cap.toFixed(2),e:[+e[0].toFixed(1),+e[1].toFixed(1)]});garrocher(x,z,bord,cap,e,true)};function garrocher(x,z,bord,cap,e,raide){v.x=x;v.z=z;tomb=1;P.couper();if(!qui||etat!=='assis')return;let I=null;qui.poser(T,false,q=>{k.lire(q,T);I=q});const pos=C.prendrePose(I,qui.obj,{raide,h0:k.h0()});J.visible=false;k.moment?.();k.scene.add(qui.obj);raidir(qui.obj,false);const S_=Math.cos(cap)*bord,C_=-Math.sin(cap)*bord;qui.obj.rotation.set(0,cap,0);C.lancer(I,qui.obj,{pos,v:[e[0]*.5+S_*3.4,3.1,e[1]*.5+C_*3.4],tourne:3});etat='vole';tV=0;if(raide)setTimeout(()=>dit('tombe',true),900)}
+ v.tombe=(x,z,bord,cap)=>{const e=k.elan?.()||[0,0];passe({o:'t',x:+x.toFixed(1),z:+z.toFixed(1),b:bord<0?-1:1,a:+cap.toFixed(2),e:[+e[0].toFixed(1),+e[1].toFixed(1)]});garrocher(x,z,bord,cap,e,true)};function garrocher(x,z,bord,cap,e,raide){v.x=x;v.z=z;tomb=1;P.couper();if(!qui||etat!=='assis')return;let I=null;qui.poser(T,false,q=>{k.lire(q,T);I=q});const pos=C.prendrePose(I,qui.obj,{raide,h0:k.h0()});J.visible=false;k.moment?.();k.scene.add(qui.obj);raidir(qui.obj,false);const S_=Math.cos(cap)*bord,C_=-Math.sin(cap)*bord;qui.obj.rotation.set(0,cap,0);C.lancer(I,qui.obj,{pos,v:[e[0]*.5+S_*3.4,3.1,e[1]*.5+C_*3.4],tourne:3});etat='vole';tV=0;if(raide)k.vol?.(C,[e[0]*.5+S_*3.4,e[1]*.5+C_*3.4],cap,bord);if(raide)setTimeout(()=>dit('tombe',true),900)}
  v.livre=e=>{S.n++;S.h=e;const i=but;S.i=i;passe({o:'l',i,e:Math.round(e)});lieu(i);garder();choisir();appelle=0;tA=0;P.couper();setTimeout(()=>dit('livre',true),700);return'🚽 '+(e>=92?'Mononcle est de bonne humeur. Ça arrive pas souvent.':e>=60?'Livré. Mononcle a renversé son café, mais y survit.':'Livré. Mononcle te parle pus.')};
  v.retour=()=>{passe({o:'r'});lieu(S.i);P.couper();etat=qui?'assis':''};
  /* ---------- à plusieurs ---------- mononcle est tout seul de sa sorte : quand un chum l’embarque, y est sur son truck à lui pour toute la gang, pis tout le monde le voit revoler */

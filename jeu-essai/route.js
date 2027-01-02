@@ -1,42 +1,42 @@
 /* La route jusqu'au village : les vraies rues pis la rivière (© les contributeurs d'OpenStreetMap),
    avec des maisons inventées. Bâtie seulement quand on y va. 1 unité = 1 mètre. */
-import {HAUT} from './haut.js?v=2701012051';
-import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2701012051';
-import {bancs} from './bancs.js?v=2701012051';
-import {pylones} from './pylone.js?v=2701012051';
+import {HAUT} from './haut.js?v=2701012242';
+import {rueMat,neigeMat,rubans,bancDeNeige,plaques} from './sol.js?v=2701012242';
+import {bancs} from './bancs.js?v=2701012242';
+import {pylones} from './pylone.js?v=2701012242';
 import * as THREE from 'three';
-import {signaler} from './signalisation.js?v=2701012051';
-import {village,chargerLoin} from './village.js?v=2701012051';
-import {coniferes} from './conifere.js?v=2701012051';
-import {sentier} from './sentier.js?v=2701012051';
-import {patinoire} from './patinoire.js?v=2701012051';
-import {carteDonnees,REU} from './donnees.js?v=2701012051';
-import {glace} from './bordeau.js?v=2701012051';
-import {chargerAxe,duChenal} from './riviere.js?v=2701012051';
-import {PONT,REL,brancher,charger as chargerRelief,chargerFin,finirRelief,aplanir,hauteur,suivre,dy,trou,trailA} from './relief.js?v=2701012051';
-import {cyclable} from './cyclable.js?v=2701012051';
-import {egouts} from './egouts.js?v=2701012051';
-import {fleurir} from './fleurs.js?v=2701012051';
-import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2701012051';
-import {epaves} from './epaves.js?v=2701012051';
-import {batirTerre,bosse} from './solcour.js?v=2701012051';
-import {vieCour} from './cour_vie.js?v=2701012051';
-import {caser} from './cases.js?v=2701012051';
-import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2701012051';
-import {ranger as rangerParcs,batirParcs,surTerrain,nivelerTerrains} from './parcs.js?v=2701012051';
-import {batirPont} from './pontrail.js?v=2701012051';
-import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2701012051';
-import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain,plage} from './terrain.js?v=2701012051';
-import {menes} from './menes.js?v=2701012051';
-import {tripes} from './tripes.js?v=2701012051';
-import {lieux,preparerLieux} from './lieux.js?v=2701012051';
-import {coinsDuVillage} from './coins.js?v=2701012051';
-import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2701012051';
-import {chargerArbres} from './arbres.js?v=2701012051';
-import {herbe,brins} from './herbe.js?v=2701012051';
-import {berges} from './berge.js?v=2701012051';
-import {profond,FOND} from './gue.js?v=2701012051';
-import {lointain} from './loin.js?v=2701012051';
+import {signaler} from './signalisation.js?v=2701012242';
+import {village,chargerLoin} from './village.js?v=2701012242';
+import {coniferes} from './conifere.js?v=2701012242';
+import {sentier} from './sentier.js?v=2701012242';
+import {patinoire} from './patinoire.js?v=2701012242';
+import {carteDonnees,REU} from './donnees.js?v=2701012242';
+import {glace} from './bordeau.js?v=2701012242';
+import {chargerAxe,duChenal} from './riviere.js?v=2701012242';
+import {PONT,REL,brancher,charger as chargerRelief,chargerFin,finirRelief,aplanir,hauteur,suivre,dy,trou,trailA} from './relief.js?v=2701012242';
+import {cyclable} from './cyclable.js?v=2701012242';
+import {egouts} from './egouts.js?v=2701012242';
+import {fleurir} from './fleurs.js?v=2701012242';
+import {COURS,dansCour,preparerCours,batirCours} from './scrap.js?v=2701012242';
+import {epaves} from './epaves.js?v=2701012242';
+import {batirTerre,bosse} from './solcour.js?v=2701012242';
+import {vieCour} from './cour_vie.js?v=2701012242';
+import {caser} from './cases.js?v=2701012242';
+import {ranger as rangerPonts,batirPonts} from './ponts.js?v=2701012242';
+import {ranger as rangerParcs,batirParcs,surTerrain,nivelerTerrains} from './parcs.js?v=2701012242';
+import {batirPont} from './pontrail.js?v=2701012242';
+import {ruisA,surPont,preparerRuisseaux} from './ruisseaux.js?v=2701012242';
+import {terrain,PAVE,tracerRues,lireNature,eauA,tondu,bois,boisPixel,nature,SAISON,uTerrain,plage} from './terrain.js?v=2701012242';
+import {menes} from './menes.js?v=2701012242';
+import {tripes} from './tripes.js?v=2701012242';
+import {lieux,preparerLieux} from './lieux.js?v=2701012242';
+import {coinsDuVillage} from './coins.js?v=2701012242';
+import {chantier,maison,remise,eglise,ecole,preparerMaisons,uM} from './maisons.js?v=2701012242';
+import {chargerArbres} from './arbres.js?v=2701012242';
+import {herbe,brins} from './herbe.js?v=2701012242';
+import {berges} from './berge.js?v=2701012242';
+import {profond,FOND} from './gue.js?v=2701012242';
+import {lointain} from './loin.js?v=2701012242';
 brancher();
 
 export const RX=7000; /* dans le jeu : x = x de la carte + RX */
@@ -218,7 +218,7 @@ export function route(k){
   for(const q of COURS){const b=q.bat[0],s=Math.sin(b.t),c=Math.cos(b.t),po=b.po??b.port.at(-1).x,x=b.x+po*c+(b.d/2+1.2)*s,z=b.z-po*s+(b.d/2+1.2)*c;portes.push({x,z,lot:b,l:q.mots.map(([a,t])=>[a,()=>k.dire?.(t[Math.floor(Math.random()*t.length)],4600)])})}
   /* le portique de l’hôtel de ville : on s’arrête en bas des marches, on passe pas au travers */const perron=(l,u,v)=>l.sorte==='mairie'&&v>0&&Math.abs(u-(l.pe||0))<4.3?2.75:0;
   const dur_=(x,z)=>!(!maisons.pres(x,z,30).some(l=>{if(l.libre)return false;const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z,eg=l.sorte==='eglise';return Math.abs(dx*c-dz*s)<(eg?Math.min(Math.max(l.w,11),16):l.w)/2+.38&&Math.abs(dx*s+dz*c)<(eg?Math.min(Math.max(l.d,20),30)+8.6:l.d)/2+.45+perron(l,dx*c-dz*s,dx*s+dz*c)})&&!troncs.pres(x,z,3).some(l=>Math.hypot(x-l.x,z-l.z)<.5));aPied=(x,z)=>(!!k.gue?.(x,z)||(!mouille_(x,z)||/* l’hiver, les lacs portent */glace(x,z,.3))&&!surRoc_(x,z))&&!dur_(x,z);/* en sautant : l’eau pis les p’tites affaires passent dessous ; jamais une maison, un arbre ou le roc */aSaut=(x,z)=>!surRoc_(x,z)&&!dur_(x,z);
-  horsRue=(x,z,eau=false)=>(eau||!mouille_(x,z))&&!surRoc_(x,z)&&!vil.plein(x,z,.9)&&!maisons.pres(x,z,24).some(l=>{if(l.libre)return!l.sport&&(l.dans?l.dans(x,z,-.4):Math.hypot(x-l.x,z-l.z)<l.r*.82);const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+.35&&Math.abs(dx*s+dz*c)<l.d/2+.35+perron(l,dx*c-dz*s,dx*s+dz*c)})&&!troncs.pres(x,z,3).some(l=>{if(l.mou)return false;const d=Math.hypot(x-l.x,z-l.z);return l.h===undefined||!REL.passe?d<.55:l.h>REL.passe&&d<l.r*.80});
+  horsRue=(x,z,eau=false)=>(eau||!mouille_(x,z))&&!surRoc_(x,z)&&!vil.plein(x,z,.9)&&!maisons.pres(x,z,24).some(l=>{if(l.libre)return!l.sport&&(l.dans?l.dans(x,z,-.4):Math.hypot(x-l.x,z-l.z)<l.r*.82);const s=Math.sin(l.t),c=Math.cos(l.t),dx=x-l.x,dz=z-l.z;return Math.abs(dx*c-dz*s)<l.w/2+.35&&Math.abs(dx*s+dz*c)<l.d/2+.35+perron(l,dx*c-dz*s,dx*s+dz*c)})&&!troncs.pres(x,z,3).some(l=>{if(l.mou)return false;const d=Math.hypot(x-l.x,z-l.z);return l.h===undefined||!REL.passe?d<.55:l.h>REL.passe&&d<l.r*.93});
   /* la nuit : les fenêtres s'allument, les lampadaires font des ronds de lumière */k.heure?.abonner((n,m)=>{uM.uNuitM.value=n;uTerrain.uNuit.value=n;uTerrain.uCiel.value.set(m==='nuit'?'#1c2b4a':m==='soir'?'#d99a78':'#aebfce');uTerrain.uHaut.value.set(m==='nuit'?'#070d1c':m==='soir'?'#4b5a86':'#6f93b8');uTerrain.uSolC.value.set(m==='nuit'?'#9fb4e8':m==='soir'?'#ffb27a':'#fff1d8');vil.nuit(n,m)});
   fini=true}
 
@@ -242,7 +242,7 @@ export function route(k){
   charger(){return pret||(pret=lire().catch(e=>{pret=null;console.warn('route',e);dire('La route n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
   pret:()=>fini,/* combien de mètres jusqu’au bord de la rue la plus proche */rueA:(x,z)=>{const p=proche(x-RX,z,20);return p?p.d-p.s.hw:99},
   /* on reste sur les rues pis leurs accotements */
-  /* un sentier est un peu plus haut que le bois autour */piste:(x,z)=>fini&&surPiste_(x-RX,z),
+  /* un sentier est un peu plus haut que le bois autour */piste:(x,z)=>fini&&surPiste_(x-RX,z),/* le sol préparé d’avance (terrain.js), pour les essais */solCuit:()=>sol_?.cuit||null,
    sautable(x,z){if(!fini)return false;const lx=x-RX;if(k.interieur?.()?.actif?.()||pat?.permis(lx,z)===false||sen?.permis(lx,z)===false||vil.plein(lx,z,.25,true)||k.vehicules?.(lx,z,.22)||CV?.plein(lx,z,.25)||lx<BOITE.x1+6||lx>BOITE.x2-6||z<BOITE.z1+6||z>BOITE.z2-6)return false;return aSaut(lx,z)},
   permis(x,z){if(!fini)return false;const lx=x-RX,dn=k.interieur?.()?.permis(lx,z);if(dn===true||dn===false)return dn;const a=pat?.permis(lx,z);if(a===true||a===false)return a;{const q=PONT.permis(lx,z,.12,1.75);if(q!==null)return q&&!k.vehicules?.(lx,z,.22)}if(vil.plein(lx,z,.25)||k.vehicules?.(lx,z,.22)||CV?.plein(lx,z,.25))return false;const s=sen?.permis(lx,z);if(s===true||s===false)return s;if(lx<BOITE.x1+6||lx>BOITE.x2-6||z<BOITE.z1+6||z>BOITE.z2-6)return false;const p=proche(lx,z,30),cr=trou(lx,z);if(cr>.5&&p&&p.d>.35&&p.d<1.8&&!surPiste_(lx,z)&&!surPont(lx,z))return false;return!!p&&p.d<.9||aPied(lx,z)||portes.some(q=>q.loin&&surSeg(lx,z,q.loin).d<1.6)},
   /* en char : le garage */actionsChar(x,z){if(!fini)return[];const lx=x-RX;const l=lots.find(l=>l.sorte==='garage'&&Math.hypot(l.x-lx,l.z-z)<36);if(!l)return[];const s=Math.sin(l.t),c=Math.cos(l.t),dx=lx-l.x,dz=z-l.z,u=dx*c-dz*s,v=dx*s+dz*c;if(Math.abs(u)>l.w/2+2||v<l.d/2-1||v>l.d/2+l.prof+2)return[];const[a,b]=vil.sur(l,Math.max(-l.w/2+3,Math.min(l.w/2-3,u)),l.d/2+6.2);return[['🔧 Entrer au garage',()=>k.entrer?.({x:a+RX,z:b,cap:l.t,style:l.style},'garage'),'lance']]},

@@ -1,7 +1,7 @@
 /* La petite carte en haut à droite (boussole) pis la grande carte : les vraies rues (© les contributeurs d’OpenStreetMap). */
-import {carteDonnees} from './donnees.js?v=2701012051';
-import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701012051';
-import {estChef} from './bourse.js?v=2701012051';
+import {carteDonnees} from './donnees.js?v=2701012242';
+import {secretVu,basculerSecret,secretOn,SIGNE,COULS} from './satellite.js?v=2701012242';
+import {estChef} from './bourse.js?v=2701012242';
 const XRUE=-13.9, ZBOUT=200, ZMAISON=-15.6;
 
 export function carte(k){
@@ -11,7 +11,7 @@ export function carte(k){
  const css=document.createElement('style');
  css.textContent=`#mini{position:fixed;right:8px;z-index:2;width:118px;padding:0;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px}
 #mini canvas{width:118px;height:118px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);background:#eef1ee}
-#mini span{font-size:11px;background:rgba(15,23,38,.85);color:#fff;padding:2px 7px;border-radius:8px;white-space:nowrap}
+#mini span{font-size:11px;background:rgba(15,23,38,.85);color:#fff;padding:2px 7px;border-radius:8px;white-space:nowrap;/* un long nom de rue : y reste en dedans de l’écran */transform:translateX(min(0px,calc(63px - 50%)))}
 #plan{position:fixed;left:8px;right:8px;top:8px;bottom:8px;max-width:1240px;margin:0 auto;z-index:8;background:#eef1ee;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);touch-action:none}
 #plan[hidden],#mini[hidden]{display:none}@media(max-height:660px){#mini{right:60px}}
 #plan canvas{width:100%;height:100%;display:block}

@@ -1,6 +1,6 @@
 /* Le défi des trous de bouette : chaque trou de la carte compte une seule fois. Gardé sur l’appareil, pis dans la sauvegarde. */
-import {trailA} from './relief.js?v=2701012051';
-import {SAISON} from './terrain.js?v=2701012051';
+import {trailA} from './relief.js?v=2701012242';
+import {SAISON} from './terrain.js?v=2701012242';
 const CLE='chezmoi_trous';
 const hasard=L=>L[Math.floor(Math.random()*L.length)];
 export function trous(k){let L=null,G=null,dem=false,N=0,bits=null,el=null,vu=0,T=0,acc=0,der=-99,accueil=false;

@@ -2,10 +2,10 @@
    pis tu le ramènes sans le briser ni l’échapper. Ce que t’apportes reste là pour de bon : la place se monte avec tes voyages.
    Le poids est vrai (machine3.js, lester) : le derrière s’écrase, les pneus calent plus, pis en hauteur ça verse plus vite. Tout est bâti ici, morceau par morceau. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2701012051';
-import {hauteur,REL,raidir} from './relief.js?v=2701012051';
-import {REU} from './donnees.js?v=2701012051';
-import {tr as tr_} from './langue.js?v=2701012051';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2701012242';
+import {hauteur,REL,raidir} from './relief.js?v=2701012242';
+import {REU} from './donnees.js?v=2701012242';
+import {tr as tr_} from './langue.js?v=2701012242';
 const CLE='chezmoi_voyages',SEUIL=7.5,PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PRES=8.2,PRET=7.5;
 /* x, z : où c’est dans le bois. w, h, l : la grosseur sur le truck. fr : à quel point c’est fragile. slot : où ça va sur la place (à droite, au fond, viré de combien) */
 export const VOYAGES=[
@@ -43,6 +43,7 @@ const RENDU={
 /* k : scene, RX, dire, clac, ding, boum(f), gagner(n), pos(), nuit(), petit, plus(bouton), gps(q), arretGps(), auto() → {o, cle, v}|null, phys() → la machine (machine3) quand elle roule, trucks(cle) → 'truck' | 'cote' | '' , occupe(), fete(G) → les feux d’artifice */
 export function voyages(k){
  const{scene,RX,dire}=k;let S={f:{},p:{}};try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q&&typeof q==='object'){for(const v of VOYAGES){const e=+q.f?.[v.id];if(e>0)S.f[v.id]=bo(e,1,100);const p=q.p?.[v.id];if(Array.isArray(p)&&p.length>2&&p.every(Number.isFinite))S.p[v.id]=[p[0],p[1],bo(p[2],5,100)]}if(q.fete)S.fete=1;if(q.vu)S.vu=1}}catch(e){}
+ addEventListener('chezmoi-relu',()=>{try{const q=JSON.parse(localStorage.getItem(CLE)||'null');for(const v of VOYAGES){const e=+q?.f?.[v.id];if(e>0)S.f[v.id]=bo(Math.max(e,S.f[v.id]||0),1,100)}if(q?.fete)S.fete=1;if(q?.vu)S.vu=1}catch(e){}});
  const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
  let T=0,c=null,TAS=new Map(),pl=null,zone=null,cr=0,hs=0,tV=0,dT=0,hT=0,choT=-9,pub=null,Fx=null,vuP=-99,av=null,dep=null,tabl=null;
  /* du stock à part, qui compte pas dans les dix affaires de la place : la bécosse à mononcle (becosse.js) */const EX=k.extra||[],TOUS=[...VOYAGES,...EX],parIdT=n=>TOUS.find(q=>q.id===n),butDe=v=>{if(!v?.extra)return pD;const b=v.but();return b.reu?pD:[b.x,b.z]};

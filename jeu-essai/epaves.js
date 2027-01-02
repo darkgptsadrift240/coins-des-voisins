@@ -1,10 +1,10 @@
 /* Les épaves des deux cours à scrap (pis les chars saisis de la fourrière) : les mêmes vrais modèles que dans la rue, bossés, rouillés, démanchés par la carte graphique.
    Trois distances : le vrai modèle au complet, une version moyenne avec la même texture (mi.bin), pis une toute légère (loin.bin). */
 import * as THREE from 'three';
-import {modeleChar} from './village.js?v=2701012051';
-import {SAISON} from './terrain.js?v=2701012051';
-import {charger} from './vehicules.js?v=2701012051';
-import {fondre} from './proches.js?v=2701012051';
+import {modeleChar} from './village.js?v=2701012242';
+import {SAISON} from './terrain.js?v=2701012242';
+import {charger} from './vehicules.js?v=2701012242';
+import {fondre} from './proches.js?v=2701012242';
 /* ---------- les épaves : de proche le vrai modèle au complet, de loin sa version légère ---------- */
 export const BRUIT3=`float hE(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float nE(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hE(i),hE(i+vec3(1,0,0)),f.x),mix(hE(i+vec3(0,1,0)),hE(i+vec3(1,1,0)),f.x),f.y),mix(mix(hE(i+vec3(0,0,1)),hE(i+vec3(1,0,1)),f.x),mix(hE(i+vec3(0,1,1)),hE(i+vec3(1,1,1)),f.x),f.y),f.z);}

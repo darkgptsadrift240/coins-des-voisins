@@ -1,5 +1,5 @@
 /* Quand est-ce que ton bonhomme devient mou : y tombe de sa machine, un chum le frappe, la winch le traîne, ou ben tu le laisses tomber pour le fun. Après, y se relève tout seul. */
-import {corpsMou,poserMou,deposerMou,relever} from './mou.js?v=2701012051';
+import {corpsMou,poserMou,deposerMou,relever} from './mou.js?v=2701012242';
 const OUVERT=/^(vtt|quad|moto|trois)/,CLE='chezmoi_mou',bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,pige=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui se dit en atterrissant ; jamais méchant, pis pas à chaque fois */
 const PTIT=['Ouch.','Ça, c’était le coccyx.','Y’a rien de cassé. À part la fierté.'],GROS=['Ton casque est rendu chez le voisin.','Reste couché. On va dire que c’était voulu.','Ça a fait « pouf » pis « crounche ».'];
@@ -11,7 +11,7 @@ export function bonhomou(k){/* k : RX, perso() → {g,reel,cap}, pose, sol(x,z),
  /* v : la vitesse de départ, en mètres par seconde */
  function partir(v,o={}){const P=k.perso(),I=P.reel;if(!I||!k.peut())return false;if(etat==='mou'){C.pousser(...v);return true}lv=null;if(I.mouPose)deposerMou(I);C.lancer(I,P.g,{v,tourne:o.tourne??2.2,pos:o.pos||null});etat='mou';cause=o.cause||'';const c=C.centre();d0=[c[0],c[2]];hMax=dMax=0;dit=0;fin_=0;tP=0;k.arreter?.();placer();return true}
  /* éjecté de la machine : on prend sa pose sur le banc, on débarque, pis bye */
- function ejecter(v,o={}){const P=k.perso(),I=P.reel;if(!I)return false;const pos=C.prendrePose(I,P.g,{raide:k.raide(),h0:k.h0()}),yaw=P.yaw??P.cap,cap=P.cap;k.debarquer();P.cap=cap;if(!partir(v,{...o,pos}))return false;k.vue?.(yaw);return true}
+ function ejecter(v,o={}){const P=k.perso(),I=P.reel;if(!I)return false;const pos=C.prendrePose(I,P.g,{raide:k.raide(),h0:k.h0()}),yaw=P.yaw??P.cap,cap=P.cap,g=k.char?.()||null;k.debarquer();P.cap=cap;if(!partir(v,{...o,pos}))return false;k.vue?.(yaw);/* la caméra se plante en avant pour voir ça */k.vol?.(g,[v[0],v[2]],cap);return true}
  function placer(){const P=k.perso(),c=C.centre();P.g.position.set(k.RX+c[0],0,c[2])}
  /* à chaque image, juste après que le char a avancé : un gros coup sec, ou à l’envers, pis le chauffeur reste pas sur son banc */
  function surveiller(dt){if(!k.auVolant()){v0=0;cle0='';return}const c=k.quel(),v=k.vitesse(),p=k.perso().g.position,e=k.elan();if(c!==cle0||Math.hypot(p.x-x0,p.z-z0)>Math.max(3,Math.abs(v0)*dt*3+1)){cle0=c;v0=v;e0=e;x0=p.x;z0=p.z;tR=0;return}x0=p.x;z0=p.z;if(P_.non||!OUVERT.test(c)||!k.peut()){v0=v;e0=e;return}

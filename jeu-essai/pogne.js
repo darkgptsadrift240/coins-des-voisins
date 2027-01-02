@@ -1,7 +1,7 @@
 /* Les petites drôleries quand t’es pogné : la pancarte « Pogné depuis 42 minutes » que tes chums voient aussi, mononcle qui t’appelle pour rire de toi, pis le diplôme de sorteux.
    Le temps sur la pancarte passe vingt fois plus vite que le vrai : quand t’es pogné, ça paraît toujours plus long. */
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701012051';
+import {tas,matiere} from './tas.js?v=2701012242';
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},pige=L=>L[Math.floor(Math.random()*L.length)],CLE='chezmoi_pogne',VITE=20,DES=15,PI=Math.PI;
 /* ce qui est écrit sur la pancarte, selon le temps (en minutes de pancarte) — Fred pis Jess en ôtent ou en rajoutent */
 export const PANCARTE=[[15,'Ça sera pas long'],[25,'Y’a personne qui répond'],[35,'Envoyez du manger'],[42,'Encore 42, pis je bois ma flaque'],[60,'Adresse temporaire'],[90,'Maison à vendre, vue sur la bouette'],[130,'C’est la grenouille qui mène, là'],[200,'Laissez un message']];
@@ -17,7 +17,7 @@ const TRUC={gonfle:'Un vrai truc, par exemple : dégonfle tes tires. Ça mord de
 const GRADES=[[1000,'Légende vivante'],[500,'Sa Majesté la Bouette'],[250,'Docteur en bouette'],[100,'Maître beurré'],[50,'Beurré certifié'],[10,'Beurré débutant']],MAIN='"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive';
 const duree=m=>m<60?m+' MIN':m<1440?Math.floor(m/60)+' H '+String(m%60).padStart(2,'0'):Math.floor(m/1440)+' JOURS',dire_=m=>m<60?m+' minutes':m<1440?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):Math.floor(m/1440)+' jours';
 export function pogne(k){/* k : scene, truck() → {x,z,c,l,L,v,colle,gonfle,winch}|null (x, z dans le monde), pos(), amis() → [{id,x,z,c,l,L,pg}], dire, clac, sonne, marmonner(n,fache), moment, nom(), doigt(), tr(t) */
- let P={r:0,n:0};try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q)P={r:+q.r||0,n:+q.n||0}}catch(e){}const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}},tr=t=>k.tr?.(t)??t;
+ let P={r:0,n:0};try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q)P={r:+q.r||0,n:+q.n||0}}catch(e){}addEventListener('chezmoi-relu',()=>{try{const q=JSON.parse(localStorage.getItem(CLE)||'null');if(q)P={r:Math.max(P.r,+q.r||0),n:Math.max(P.n,+q.n||0)}}catch(e){}});const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}},tr=t=>k.tr?.(t)??t;
  let T=0,sec=0,anc=null,colleT=-99,mienne=null,tA=-1e9,appelle=false,tM=0;const S=new Map(),minutes=()=>{const m=Math.floor(sec/60*VITE);return m<DES?0:m};
  /* ---------- la pancarte ---------- un bout de carton cloué sur un bâton */
  function pancarte(){const G=new THREE.Group(),t=tas(),c=document.createElement('canvas');c.width=512;c.height=368;const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=4;t.b(matiere('bois','#a98556'),.06,1.86,.036,0,.76,0);t.finir();const m=new THREE.MeshStandardMaterial({map:x,roughness:.92}),g=new THREE.PlaneGeometry(1.26,.905);for(const s of[1,-1]){const q=new THREE.Mesh(g,m);q.position.set(0,1.50,s*.024);q.rotation.y=s>0?0:PI;q.castShadow=s>0;q.receiveShadow=true;t.g.add(q)}G.add(t.g);G.name='pancarte';k.scene.add(G);return{G,c,x,m,g,t:0,fin:0,min:-1,i:t.g}}

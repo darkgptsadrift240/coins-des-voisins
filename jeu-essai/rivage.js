@@ -1,10 +1,10 @@
 /* La vie de la rivière, quand on la descend : une truite qui saute de temps en temps, des p’tites qui mangent sur le dessus dans les places calmes, pis des bêtes d’ici sur le bord.
    Jamais trop : des grands bouts où y a juste l’eau. Les bêtes sont celles du bois (faune3d.js), la truite celle de la pêche (truite.js). Rien l’hiver : c’est gelé. */
 import * as THREE from 'three';
-import {eauA,courant,SAISON} from './terrain.js?v=2701012051';
-import {trou} from './relief.js?v=2701012051';
-import {truite} from './truite.js?v=2701012051';
-import {beteOs,chargerBete} from './faune3d.js?v=2701012051';
+import {eauA,courant,SAISON} from './terrain.js?v=2701012242';
+import {trou} from './relief.js?v=2701012242';
+import {truite} from './truite.js?v=2701012242';
+import {beteOs,chargerBete} from './faune3d.js?v=2701012242';
 const PI=Math.PI,al=(a,b)=>a+Math.random()*(b-a),borne=(v,a,b)=>v<a?a:v>b?b:v,angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* qui on croise : o = où (bord, eau au bord, flotte), c = combien de chances, s = les saisons, n = combien ensemble, g = trop lourd pour un téléphone */
 const QUI={biche:{o:'bord',c:3,s:[1,2,3],n:[1,3],boit:1,v:7},cerf:{o:'bord',c:1.3,s:[2,3],n:[1,1],boit:1,v:7.5},orignale:{o:'eau',c:.8,s:[1,2,3],n:[1,1],boit:1,v:5},orignal:{o:'eau',c:.55,s:[2,3],n:[1,1],boit:1,v:5},castor:{o:'bord',c:1.1,s:[1,2,3],n:[1,2],v:1.6},heron:{o:'eau',c:1.5,s:[1,2],n:[1,1],v:0,pose:1},

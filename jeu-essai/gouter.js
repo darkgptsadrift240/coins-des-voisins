@@ -1,8 +1,8 @@
 /* Boire un café, manger une poutine ou de la tire : l'objet dans la main, la main à la bouche, pis un p'tit mot. */
 import * as THREE from 'three';
-import {bras} from './foule.js?v=2701012051';
-import {saisir} from './prise.js?v=2701012051';
-import {bouche} from './vie.js?v=2701012051';
+import {bras} from './foule.js?v=2701012242';
+import {saisir} from './prise.js?v=2701012242';
+import {bouche} from './vie.js?v=2701012242';
 /* rayon où la main serre, à quel point elle ferme, à quelle hauteur de l’objet */const PRISE={tasse:[.039,.60,-.006],canette:[.031,.70,-.006],gobelet:[.037,.62,-.012],sac:[.030,.70,-.02],barre:[.013,.9,-.035],tire:[.006,1,-.055],beigne:[.020,.78,0]};
 /* pour boire ou mordre : la pente de l’objet, pis où y touche la bouche (en haut, en avant) */const LEVRE={tasse:[-.62,.050,.040],canette:[-.75,.056,.026],gobelet:[-.20,.168,.014],sac:[-.5,.07,.02],barre:[-.2,.055,.006],tire:[-.95,.080,.030],beigne:[-.25,.004,.046]};
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);

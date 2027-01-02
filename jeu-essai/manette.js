@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2701012051';
-import {manetteDirecte} from './hid.js?v=2701012051';
+import {boutonBoite} from './boite.js?v=2701012242';
+import {manetteDirecte} from './hid.js?v=2701012242';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -24,10 +24,10 @@ const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(choix))}catch(e){}
 relire();
 const MARCHE=['a','r','g','d','frein','arriere','nitro'];
 const clic=id=>{const b=$(id);if(b&&!b.hidden)b.click()};
-const FAIRE={petite:()=>k.petite?.(),winch:()=>k.winch?.(),courir:()=>marche()&&clic('bcourir'),porte:pad=>{const a=$('bauto'),b=$('bporte');if(a&&!a.hidden&&voit(a))a.click();else if(b&&!b.hidden&&voit(b))b.click();else{/* à la manette, ✕ saute quand y a rien d’autre à faire que d’amener un animal */const L=choixEcran(),u=pad?L.find(b=>!/Amener un animal/.test(b.textContent)):L[0];if(u)u.click();else if(!(pad&&k.sauter?.()))L[0]?.click()}},sauter:()=>k.sauter?.(),mou:()=>marche()&&k.mou?.(),clip:()=>k.clip?.(),coucou:()=>clic('bcoucou'),tel:()=>clic('bappeler'),dodo:()=>clic('bdodo'),chien:()=>k.boite?.(-1)||clic('bchien'),vue:()=>clic('byeux'),vitp:()=>k.boite?.(1),vitm:()=>k.boite?.(-1),feux:()=>k.phares?.(),flash:()=>k.flasher?.(),promener:()=>clic('bmarche'),menu:()=>k.menuJeu?.()||clic('bplus'),route:()=>k.remettre?.()};
+const FAIRE={petite:()=>k.petite?.(),winch:()=>k.winch?.(),courir:()=>marche()&&clic('bcourir'),porte:pad=>{const a=$('bauto'),b=$('bporte');if(a&&!a.hidden&&voit(a))a.click();else if(b&&!b.hidden&&voit(b))b.click();else{/* à la manette, ✕ saute quand y a rien d’autre à faire que d’amener un animal */const L=choixEcran(),u=pad?/* un jeu, une porte, un char passent avant la jasette */L.find(b=>!/Amener un animal|💬 Jaser avec/.test(b.textContent))||L.find(b=>!/Amener un animal/.test(b.textContent)):L[0];if(u)u.click();else if(!(pad&&k.sauter?.()))L[0]?.click()}},sauter:()=>k.sauter?.(),mou:()=>marche()&&k.mou?.(),clip:()=>k.clip?.(),coucou:()=>clic('bcoucou'),tel:()=>clic('bappeler'),dodo:()=>clic('bdodo'),chien:()=>k.boite?.(-1)||clic('bchien'),vue:()=>clic('byeux'),vitp:()=>k.boite?.(1),vitm:()=>k.boite?.(-1),feux:()=>k.phares?.(),flash:()=>k.flasher?.(),promener:()=>clic('bmarche'),menu:()=>k.menuJeu?.()||clic('bplus'),route:()=>k.remettre?.()};
 
 /* les gros boutons de téléphone : juste quand on joue au doigt */
-const doigt=v=>{const c=document.body.classList;if(c.contains('physique')===v)c.toggle('physique',!v)};addEventListener('pointerdown',e=>{if(e.pointerType==='touch')doigt(true)},true);{const c=document.createElement('style');c.textContent='body.physique .pad,body.physique #joy{display:none!important}';document.head.append(c)}
+const doigt=v=>{const c=document.body.classList;if(c.contains('physique')===v)c.toggle('physique',!v)};addEventListener('pointerdown',e=>{if(e.pointerType==='touch')doigt(true)},true);{const c=document.createElement('style');c.textContent='body.physique .pad,body.physique #joy,body.physique.touche #bcourir,body.physique.touche #bsauter{display:none!important}';document.head.append(c)}
 /* ---------- les boutons d’action à l’écran, au clavier : 1 à 9, E = le premier, Échap = fermer, H = l’aide ---------- */
 const choixEcran=()=>[...document.querySelectorAll('#ract button,#vact button,#tbar button,#hrbar button,#manon:not([hidden]) button,#rmus:not([hidden]) .f')].filter(b=>!b.disabled&&voit(b)).slice(0,9);
 const fermeture=()=>{const P=panneau();if(!P)return false;const f=[...P.querySelectorAll('button')].filter(voit).find(b=>/^(✕|×|fermer|retour|annuler|laisse faire|me lever)/i.test(b.textContent.replace(/^[^\p{L}✕×]+/u,'').trim()));if(f)f.click();else if(P.id==='plus')menu.fermer();else return false;return true};
@@ -86,8 +86,8 @@ function toucher(dt,e){const v=choix.confort.vibre;if(!v)return;phV+=dt*(6+Math.
 
 /* ---------- les menus à la croix ---------- */
 const voit=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'};
-/* les barres de pilotage sont pas des menus : sinon la manette choisit des boutons au lieu de conduire */const BARRES=new Set(['hebar','drbar','tbar','kay','rvb','lbar','chbar','pact','rlx','derb','cirv',/* la p’tite barre du film reste ouverte pendant qu’on conduit */'filmb']);
-function panneau(){let m=null,mz=4;for(const e of document.body.children){if(!(e instanceof HTMLElement)||e.hidden||BARRES.has(e.id)||['SCRIPT','STYLE','CANVAS'].includes(e.tagName))continue;const s=getComputedStyle(e);if(s.display==='none'||s.position!=='fixed'||s.pointerEvents==='none')continue;const z=+s.zIndex||0;if(z<5||z<mz)continue;if(e.querySelectorAll('button,input,select,a').length<1||!voit(e)||e.getBoundingClientRect().height<80&&e.id!=='plus')continue;m=e;mz=z}return m}
+/* les barres de pilotage sont pas des menus : sinon la manette choisit des boutons au lieu de conduire */const BARRES=new Set(['hebar','drbar','tbar','kay','rvb','lbar','chbar','pact','rlx','derb','cirv',/* la p’tite barre du film reste ouverte pendant qu’on conduit */'filmb',/* les p’tits jeux du party : la manette vise, elle se promène pas dans les boutons */'kerm',/* la rangée de droite (micro, téléphone, son) est toujours là : c’est pas un menu ouvert */'rang']);
+function panneau(){let m=null,mz=4;for(const e of document.body.children){if(!(e instanceof HTMLElement)||e.hidden||BARRES.has(e.id)||['SCRIPT','STYLE','CANVAS'].includes(e.tagName))continue;const s=getComputedStyle(e);if(s.display==='none'||s.position!=='fixed'||s.pointerEvents==='none')continue;const z=+s.zIndex||0;if(z<5||z<mz)continue;if(e.querySelectorAll('button,input,select,a').length<1||!voit(e))continue;const q=e.getBoundingClientRect();/* une colonne de p’tits boutons au bord de l’écran, c’est pas un menu */if((q.height<80||q.width<140)&&e.id!=='plus')continue;m=e;mz=z}return m}
 let vise=null;const stv=document.createElement('style');stv.textContent='.pvise{outline:3px solid #ffb43b!important;outline-offset:2px}';document.head.append(stv);
 const viser=e=>{if(vise&&vise!==e)vise.classList.remove('pvise');vise=e;if(e){e.classList.add('pvise');e.scrollIntoView?.({block:'nearest',inline:'nearest'})}};
 function naviguer(P,dx,dy){const L=[...P.querySelectorAll('button,input,select,a')].filter(e=>!e.disabled&&voit(e));if(!L.length)return;if(!vise||!L.includes(vise)){viser(P.querySelector('.on')&&L.includes(P.querySelector('.on'))?P.querySelector('.on'):L[0]);return}
@@ -98,7 +98,7 @@ function menus(p,neuf,t){const P=panneau();if(!P){viser(null);direction=null;ret
  const x=p.axes[0]||0,y=p.axes[1]||0,h=s=>valeur(p,s)>.5,dx=(x>.55||bval(p.buttons[15]||0)>.5?1:0)-(x<-.55||bval(p.buttons[14]||0)>.5?1:0),dy=(y>.55||bval(p.buttons[13]||0)>.5?1:0)-(y<-.55||bval(p.buttons[12]||0)>.5?1:0),c=dx||dy?dx+','+dy:null;
  if(vise&&!P.contains(vise))viser(null);if(!vise)naviguer(P,0,0);
  if(c!==direction){direction=c;if(c){naviguer(P,dy?0:dx,dy);navT=t+380}}else if(c&&t>navT){naviguer(P,dy?0:dx,dy);navT=t+110}
- if(neuf[0]&&vise){const v=vise;v.click();requestAnimationFrame(()=>{if(!document.contains(v))viser(null)})}
+ if(neuf[0]&&vise){const v=vise;/* un bouton qui part dès qu’on pèse (souque à la corde…) : la manette pèse pour vrai */if(v.onpointerdown){try{v.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'mouse',pointerId:77,isPrimary:true}))}catch(e){v.click()}}else v.click();requestAnimationFrame(()=>{if(!document.contains(v))viser(null)})}
  if(neuf[1]||neuf[9]){const f=[...P.querySelectorAll('button')].filter(voit).find(b=>/^(fermer|✕|×|retour|annuler)/i.test(b.textContent.trim()));if(f)f.click();else if(P.id==='plus')menu.fermer();viser(null)}
  return true}
 
@@ -112,6 +112,7 @@ function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.m
  const appuye=p.buttons.map(b=>bval(b)>.5),neuf=appuye.map((v,i)=>v&&!avant[i]);avant=appuye;if(neuf.includes(true)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.6)doigt(false);
  if(attente&&attente.sorte!=='touche'){apprendre(p,neuf);return}
  if(menus(p,neuf,t)){lacher();return}
+ /* un p’tit jeu a la manette au complet : le bâton vise, le bonhomme marche pas */if(k.prise?.(neuf,appuye,p)){lacher();return}
  const enChar=!!k.enChar?.(),jeu=!!k.jeu?.();const z=choix.confort.zone;
  if(enChar){const g=zone(valeur(p,source(p,'gauche')),z),d=zone(valeur(p,source(p,'droite')),z),brut=g-d,cr=bval(p.buttons[14]||0)-bval(p.buttons[15]||0),s=Math.sign(brut)*Math.pow(Math.abs(brut),1.45),dir=Math.max(-1,Math.min(1,(cr&&source(p,'gauche')[0]!=='b'?cr:s*(.65+.35*choix.confort.sens))));
   etat.dir=dir;etat.gaz=zone(valeur(p,source(p,'gaz')),.05);etat.frein=zone(valeur(p,source(p,'frein')),.05);etat.main=valeur(p,source(p,'main'))>.4;etat.arriere=valeur(p,source(p,'arriere'))>.5;etat.nitro=valeur(p,source(p,'nitro'))>.5;etat.clutch=valeur(p,source(p,'clutch'))>.5;

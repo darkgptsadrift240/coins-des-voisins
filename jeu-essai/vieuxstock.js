@@ -1,7 +1,7 @@
 /* Le vieux stock : du fer, de l’huile usée, des batteries, du recyclage pis des pneus laissés au chemin ou aux garages. Tu ramasses, tu vas porter ça au Dépôt du coin (les deux cours à scrap) : des points de bon citoyen pis un peu d’argent. Ça change à tous les jours. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2701012051';
-import {BAIES} from './coupieces.js?v=2701012051';
+import {soudeur} from './souder.js?v=2701012242';
+import {BAIES} from './coupieces.js?v=2701012242';
 const PI=Math.PI,R=n=>{let g=n;return()=>(g=(g*16807)%2147483647)/2147483647};
 /* i : l’image ; le, un : pour les phrases ; bon : bon citoyen ; sous : l’argent ; baie : sa place au dépôt */
 export const SORTES={fer:{i:'🔩',le:'le vieux fer',un:'Vieux fer',bon:2,sous:2,baie:0},huile:{i:'🛢️',le:'l’huile usée',un:'Huile usée',bon:3,sous:0,baie:1},batterie:{i:'🔋',le:'la vieille batterie',un:'Vieille batterie',bon:3,sous:3,baie:2},recyclage:{i:'♻️',le:'le recyclage',un:'Recyclage',bon:2,sous:1,baie:3},pneus:{i:'🛞',le:'les vieux pneus',un:'Vieux pneus',bon:2,sous:0,baie:0}};

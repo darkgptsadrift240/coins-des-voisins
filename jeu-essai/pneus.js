@@ -19,3 +19,5 @@ export function prise(gm,surface,hiver){if(!gm||!PNEUS[gm])return 1;const D=defa
 /* dans la rue, l’hiver ou à la pluie : un pneu de course part même pas. Comme le vrai monde, t’as deux jeux de pneus : les tiens pour le circuit, ceux de saison pour la rue. Rend le pneu qui touche vraiment à terre (0 = celui de la saison) */
 export function pourLaRue(gm,surface,hiver){const k={mouille:'m',neige:'n'}[surface];return gm&&k&&PNEUS[gm]&&PNEUS[gm].S[k]<defaut(hiver)[k]?0:gm||0}
 export const gommeDe=(gm,hiver)=>PNEUS[gm||(hiver?6:1)].f;
+/* dans le bois : un truck de trail part déjà avec ses pneus de bouette, les autres machines avec leurs pneus ordinaires. Des pneus de course restent au garage : ça nuit jamais. t : la sorte de sol (hors3.js) */
+export function auBois(gm,t,hiver,trail){const k={dur:hiver?'n':'s',glace:'g',tapee:'n',poudre:'n',bouette:'b',trail:'t',sable:'t',bois:'t',gazon:'t',roc:'t'}[t];if(!k||!gm||!PNEUS[gm])return 1;const D=trail?PNEUS[8].S:defaut(hiver);return Math.max(1,Math.min(1.6,Math.pow(PNEUS[gm].S[k]/D[k],.8)))}

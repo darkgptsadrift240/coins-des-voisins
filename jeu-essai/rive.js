@@ -1,28 +1,28 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2701012051';
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701012051';
+import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2701012242';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701012242';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2701012051';
-import {feuVivant} from './feuvivant.js?v=2701012051';
-import {objet as vraiObjet} from './objets.js?v=2701012051';
-import {roche as uneRoche,matRoche} from './nature.js?v=2701012051';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2701012051';
-import {ecouter as entendre,graphe} from './basse.js?v=2701012051';
-import {bar} from './bar.js?v=2701012051';
-import {chute} from './chute.js?v=2701012051';
-import {feux} from './feux.js?v=2701012051';
-import {epluchette} from './epluchette.js?v=2701012051';
-import {kermesse} from './kermesse.js?v=2701012051';
+import {foyer as batirFeu,troncs} from './feu.js?v=2701012242';
+import {feuVivant} from './feuvivant.js?v=2701012242';
+import {objet as vraiObjet} from './objets.js?v=2701012242';
+import {roche as uneRoche,matRoche} from './nature.js?v=2701012242';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2701012242';
+import {ecouter as entendre,graphe} from './basse.js?v=2701012242';
+import {bar} from './bar.js?v=2701012242';
+import {chute} from './chute.js?v=2701012242';
+import {feux} from './feux.js?v=2701012242';
+import {epluchette} from './epluchette.js?v=2701012242';
+import {kermesse} from './kermesse.js?v=2701012242';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2701012051';
-import {dansLaMain} from './prise.js?v=2701012051';
-import {fete} from './fete.js?v=2701012051';
-import {vie,porter,epi,serrer} from './vie.js?v=2701012051';
-import {tatou,LIEU} from './tatou.js?v=2701012051';
-import {festival} from './festival.js?v=2701012051';
-import {manon,QX,FIN,ILE} from './manon.js?v=2701012051';
-import {pagayer} from './pagayer.js?v=2701012051';
-import {tableEchecs} from './tableechecs.js?v=2701012051';
+import {plusDeGestes,personne} from './foule.js?v=2701012242';
+import {dansLaMain} from './prise.js?v=2701012242';
+import {fete} from './fete.js?v=2701012242';
+import {vie,porter,epi,serrer} from './vie.js?v=2701012242';
+import {tatou,LIEU} from './tatou.js?v=2701012242';
+import {festival} from './festival.js?v=2701012242';
+import {manon,QX,FIN,ILE} from './manon.js?v=2701012242';
+import {pagayer} from './pagayer.js?v=2701012242';
+import {tableEchecs} from './tableechecs.js?v=2701012242';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -34,7 +34,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2701012051';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2701012242';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -117,11 +117,11 @@ let soleil=null,hemi=null;
 /* ---------- le ciel de l’espace : on l’allume avec le bouton ou en touchant le ciel ---------- */
 let CP=null,cpEn=null,cpAvant=null,cpVeut=false;
 async function espace(v,garde){if(v===cpVeut&&(!v||CP?.on))return;cpVeut=v;try{localStorage.setItem('chezmoi_cielparty',v?'1':'')}catch(e){}if(!v){CP?.eteindre();bCiel.textContent='🌌 Ciel de l’espace';bCiel.setAttribute('aria-pressed','false');if(!garde&&cpAvant){const m=cpAvant;cpAvant=null;choisirMoment(m)}else if(dedans)eclairer();return}
- bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2701012051').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
+ bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2701012242').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
  if(!cpVeut||!dedans)return;if(moment!=='nuit'){cpAvant=moment;choisirMoment('nuit')}CP.allumer();eclairer();bCiel.textContent='🌙 Ciel normal';bCiel.setAttribute('aria-pressed','true');if(!espace.dit){espace.dit=1;dire('🌌 Les planètes sont dans le bon ordre. Touche-en une pour savoir c’est quoi !',6500)}}
 /* un doigt sur le ciel : pas à travers la scène ni les kiosques */
 const libre_=ray=>{const b=new THREE.Box3(),o=new THREE.Vector3(),dy=G.position.y;return![...MURS_,ECRAN_].some(q=>{b.min.set(RX+q[0],dy,q[2]);b.max.set(RX+q[1],dy+q[4],q[3]);const h=ray.ray.intersectBox(b,o);return h&&h.distanceTo(ray.ray.origin)<60})};
-function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2701012051').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
+function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2701012242').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
 function choisirMoment(m){if(CP?.on&&m!=='nuit')espace(false,true);moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
 function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;
@@ -310,7 +310,7 @@ function prendreVerre(q,m){const os=k.main();/* il cale le reste du verre d’av
 /* pendant la grande chute, le party est caché derrière la falaise : on le dessine pas pour rien */
 let arriveeT=0,jeuT=0,jeuQ=null,clapQ=-1,jStyle='';
 /* la toune change : on applaudit. Un numéro de feu finit : ceux d’à côté applaudissent */
-function feter(dt,p){if(!Y)return;Y.maj(dt,k.hEcran());/* le grand feu part : la caméra lève les yeux tranquillement */if(Y.depuis<1.9&&!K?.actif()&&!T?.seance&&!E?.actif)k.leverLesYeux?.(dt*.2);const ec=Y.eclat;if(ec>.01||feter.e){feter.e=ec>.01;hemi.intensity=MOMENTS[moment].hemi[2]*1.5*(1+ec*(moment==='nuit'?1.0:.3));/* la lueur prend la couleur de ce qui vient de péter */hemi.color.set(MOMENTS[moment].hemi[0]).lerp(Y.teinte,ec*(moment==='nuit'?.5:.2))}
+function feter(dt,p){if(!Y)return;Y.maj(dt,k.hEcran());const ec=Y.eclat;if(ec>.01||feter.e){feter.e=ec>.01;hemi.intensity=MOMENTS[moment].hemi[2]*1.5*(1+ec*(moment==='nuit'?1.0:.3));/* la lueur prend la couleur de ce qui vient de péter */hemi.color.set(MOMENTS[moment].hemi[0]).lerp(Y.teinte,ec*(moment==='nuit'?.5:.2))}
  const i=joueQqch()?quoiJoue():null,q=i?(i.u+'|'+i.t):null;jeuT+=dt;if(q!==jeuQ){if(jeuQ&&jeuT>45&&!K?.actif()&&Math.abs(p.x-RX)<27&&!calme)Y.applaudir({fort:Math.max(.15,1-Math.hypot(p.x-RX-6.8,p.z-1.4)/26)});jeuQ=q;jeuT=0}
  const w=W?.jongle?.();if(w){if(w.fin!==clapQ){if(clapQ>=0&&w.pres<14)Y.applaudir({pres:w.o,rayon:8,fort:Math.max(0,.6-w.pres/26)});clapQ=w.fin}/* elle danse selon la toune, ses mains continuent de jongler */const st=joueQqch()?stCle:'';if(st!==jStyle){jStyle=st;const g=st?gestesDe(st,1):['dancing_cool'];w.I.jouer('f_'+g[Math.floor(rnd()*g.length)],{fondu:.8,vitesse:st?.9:.72})}if(st&&w.pres<19){w.I.racine.updateWorldMatrix(true,true);choregraphie(w.I,stCle,w.I.racine.getWorldPosition(V(0,0,0)),w.I.racine.rotation.y,H_.b,{w:.55})}}}
 let caches=null;function cacherParty(q){if(q&&!caches){caches=[];const w=V(0,0,0);for(const o of G.children){if(o===Z?.groupe||o===ciel||o===lampes.solM||o===lampes.eauM||o.userData.kayak||o.userData.feux||o.isLight)continue;if(o.isInstancedMesh&&o.count>200&&!o.userData.party)continue;caches.push([o,o.visible]);o.visible=false}}else if(!q&&caches){for(const[o,v]of caches)o.visible=v;caches=null}}
@@ -349,7 +349,7 @@ let moi_=null;return moi_={
  chargerChute(){if(pret)return pret;seul=true;return pretSeul||(pretSeul=batirSeul_().catch(e=>{pretSeul=null;seul=false;console.warn('chute',e.stack||e);if(G){G.removeFromParent();G=null}throw e}))},
  sauter(m,fin){sansParty=true;momentAv=moment;if(MOMENTS[m])moment=m;if(!seul)cacherParty(true);if(dedans)eclairer();K.partir({tache:'saut',fin:n=>{fin?.(n)}})},finirSaut(){sansParty=false;if(momentAv){moment=momentAv;momentAv=null}cacherParty(false)},get sansParty(){return sansParty||seul},
  charger(){if(seul)defaireSeul();return pret||(pret=batir_().catch(e=>{pret=null;console.warn('rive',e.stack||e);if(G){G.removeFromParent();G=null}gens=[];obst=[];dire('Le bord de l’eau n’a pas pu se charger. Vérifie ta connexion.');throw e}))},
- get feuVif(){return feu?.W},get chaudron(){return P_?.vit},get mix(){return mixP()},ecoute:p=>sonner(p),pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get style(){return stCle},horloge:H_,maDanse:()=>danse&&!monDuo?stCle:null,get duo(){return monDuo},danserAvec,dansons,choreVoisin:(I,st,o,cap)=>{if(GENRES[st])choregraphie(I,st,o,cap,H_.b)},gesteDe:(st,f,i)=>{const L=gestesDe(GENRES[st]?st:'club',f);return L[i%L.length]},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},get bar(){return J},get chute(){return Z},get epluchette(){return P_},get kermesse(){return Q_},get feux(){return Y},/* un nouveau voisin arrive : on fête ça */arrivee(nom){if(!Y||temps-(arriveeT||-99)<25)return;arriveeT=temps;Y.spectacle(true);if(nom)F?.annonce?.('BIENVENUE '+String(nom).slice(0,24).toUpperCase()+' !',14)},portee:x=>K?.actif()?Z?.portee(x-RX)||0:0,tropBu:()=>!!J?.tropBu(),ivresse:(dt,cam)=>J?.effet(dt,cam),croche:()=>J?.croche?.()||0,/* un doigt sur l’écran géant */touche:ray=>!!F?.toucheEcran(ray)||toucherCiel(ray),espace,get cielPlus(){return CP},toucherCiel,/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif||P_?.actif||Q_?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},/* le feeling : proche des caisses, la basse fait trembler l’image un tout petit peu */secouer(c){degager(c);/* sous le ciel de l’espace, baisser la vue au plus bas lève la tête */if(CP?.f>0&&vueLibre_()){const l=CP.leve(k.pente?.()??.5);if(l>.001){c.rotateX(l);c.updateMatrixWorld()}}const f=calme?0:oreille.coeur*(joueQqch()?1:0);if(f<.12||k.enAuto())return;const a=coup()*f*f*.011,t=temps*61;c.position.x+=Math.sin(t)*a;c.position.y+=Math.sin(t*1.31+1)*a*1.2;c.rotation.z+=Math.sin(t*.9)*a*.22},get oreille(){return oreille},camera:(c,dt)=>T?.seance?T.camera(c,dt):P_?.actif?P_.camera(c,dt):Q_?.actif?Q_.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,sonner,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
+ get feuVif(){return feu?.W},get chaudron(){return P_?.vit},get mix(){return mixP()},ecoute:p=>sonner(p),pret:()=>!!G,musiquePanneau(){pan.hidden=!pan.hidden;if(!pan.hidden)peindre()},get fete(){return F},get style(){return stCle},horloge:H_,maDanse:()=>danse&&!monDuo?stCle:null,get duo(){return monDuo},danserAvec,dansons,choreVoisin:(I,st,o,cap)=>{if(GENRES[st])choregraphie(I,st,o,cap,H_.b)},gesteDe:(st,f,i)=>{const L=gestesDe(GENRES[st]?st:'club',f);return L[i%L.length]},get vie(){return W},get tatou(){return T},corps,get pagaye(){return K},get echecs(){return E},get festival(){return N},dansTatou:(x,z)=>Math.abs(x-RX-LIEU[0])<3.7&&Math.abs(z-LIEU[1]+.3)<3.3,lacher(){lacher();if(danse||assis){danse=null;assis=false;k.geste(null)}},get manon(){return B},get bar(){return J},get chute(){return Z},get epluchette(){return P_},get kermesse(){return Q_},get feux(){return Y},/* un nouveau voisin arrive : on fête ça. Quatre qui rentrent en même temps, ça fait quatre bienvenues mais un seul feu d’artifice */arrivee(nom){if(!Y)return;if(nom)F?.annonce?.('BIENVENUE '+String(nom).slice(0,24).toUpperCase()+' !',14);if(Y.actif||arriveeT&&temps-arriveeT<120)return;arriveeT=temps;Y.spectacle(true)},portee:x=>K?.actif()?Z?.portee(x-RX)||0:0,tropBu:()=>!!J?.tropBu(),ivresse:(dt,cam)=>J?.effet(dt,cam),croche:()=>J?.croche?.()||0,/* un doigt sur l’écran géant */touche:ray=>!!Q_?.touche?.(ray)||!!F?.toucheEcran(ray)||toucherCiel(ray),espace,get cielPlus(){return CP},toucherCiel,/* quelqu’un d’autre mène tes pas */get fige(){return !!(E?.actif||N?.actif||B?.actif||P_?.actif||Q_?.actif)},scenario:dt=>B?.actif?B.scenario(dt):N?.actif?N.scenario(dt):false,quoiJoue,titre:t=>{if(t!==titreEcran){titreEcran=t;F?.titre?.(t)}},/* le feeling : proche des caisses, la basse fait trembler l’image un tout petit peu */secouer(c){degager(c);/* sous le ciel de l’espace, baisser la vue au plus bas lève la tête */if(CP?.f>0&&vueLibre_()){const l=CP.leve(k.pente?.()??.5);if(l>.001){c.rotateX(l);c.updateMatrixWorld()}}const f=calme?0:oreille.coeur*(joueQqch()?1:0);if(f<.12||k.enAuto())return;const a=coup()*f*f*.011,t=temps*61;c.position.x+=Math.sin(t)*a;c.position.y+=Math.sin(t*1.31+1)*a*1.2;c.rotation.z+=Math.sin(t*.9)*a*.22},get oreille(){return oreille},camera:(c,dt)=>T?.seance?T.camera(c,dt):P_?.actif?P_.camera(c,dt):Q_?.actif?Q_.camera(c,dt):E?.actif?E.camera(c,dt):N?.actif&&N.camera(c,dt)?true:K?.actif()?K.camera(c,dt):false,la:()=>dedans,soleil:()=>MOMENTS[moment].sol[2],lampes,get gens(){return gens},get obst(){return obst},musique,postes,sonner,jouerPoste,couper,volumeA,choisirMoment,moment:()=>moment,mixer,siteJoue,prendre,unKayak:(...a)=>unKayak(...a),pagaie:(...a)=>pagaie(...a),modeles:()=>modeles,groupe:()=>G,eclairer,
  permis(x,z){const a=x-RX;if(K?.actif())return true;if(surQuai(a,z))return true;if(T&&!T.permis(a,z))return false;if(N&&!N.permis(a,z,k.enAuto()?.5:.18))return false;if(z<-9.2||z>36||Math.abs(a)>24.5&&!(a>0&&a<27&&z>9.5&&z<21))return false;if(z>25.5&&Math.abs(a-17.5)>4)return false;const au=k.enAuto(),r=au?.35:.18;for(const o of obst){if(o[2]<0||au&&o[3]||!au&&o[4])continue;const dx=a-o[0],dz=z-o[1],s=o[2]+r;if(dx*dx+dz*dz<s*s)return false}return true},
  hauteur:(x,z)=>K?.actif()&&!k.enAuto()?K.hauteur():J?.siege?haut(x-RX,z)+.41:T?.hauteur(x-RX,z)??(surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+(k.enAuto()?0:enjambe(x-RX,z))+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6)),
  sol:()=>G?-G.position.y:0,terrain:(x,z)=>surQuai(x-RX,z)?0:Math.min(haut(x-RX,z)+enjambe(x-RX,z)+(x-RX>3.2&&x-RX<10.4&&z>-1.8&&z<4.6?.11:0),6),

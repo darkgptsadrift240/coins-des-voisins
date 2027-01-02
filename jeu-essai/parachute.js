@@ -1,7 +1,7 @@
 /* Le parachute : tu sautes de l’hélico, tu tombes à plat ventre, tu l’ouvres quand tu veux (il s’ouvre tout seul à 60 m), pis tu le diriges jusqu’en bas. Fait ici de A à Z. */
 import * as THREE from 'three';
-import {jambe} from './foule.js?v=2701012051';
-import {saisir} from './prise.js?v=2701012051';
+import {jambe} from './foule.js?v=2701012242';
+import {saisir} from './prise.js?v=2701012242';
 const borne=(v,a,b)=>v<a?a:v>b?b:v,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* la voile : neuf caissons gonflés, une aile courbée, les suspentes pis les élévateurs */
 function batirVoile(){const g=new THREE.Group(),N=9,L=7.2,C=2.7,H=4.3,nz=8,P=[],U=[],I=[],K=[],c=new THREE.Color(),CO=['#143f7c','#f1f2ef','#f0a02a'];

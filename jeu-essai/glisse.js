@@ -1,17 +1,17 @@
 /* Les chars de drift, montés pièce par pièce. Carrosseries allégées, sans écussons ni plaques, toutes en CC BY 4.0 :
    « 1992 Nissan Silvia S13 » de bagged_ls, « Toyota AE86 Sprinter Trueno Zenki » de Martin Trafas, « FREE 1975 Porsche 911 (930) Turbo » de Lionsharp Studios, « Mazda RX-7 FC » et « Mazda Miata MX-5 NA » de Lexyc16.
    Les pièces (aileron, ailes, capot, jupes, mags, échappement) sont faites ici, aux mesures de chaque char. */
-import {lustrer} from './lustre.js?v=2701012051';
-import {perfo} from './perfo.js?v=2701012051';
-import {pieces as piecesDe} from './bourse.js?v=2701012051';
+import {lustrer} from './lustre.js?v=2701012242';
+import {perfo} from './perfo.js?v=2701012242';
+import {pieces as piecesDe} from './bourse.js?v=2701012242';
 import * as THREE from 'three';
-import {monter} from './habitacle.js?v=2701012051';
-import {pentures,pareBrise,bouger} from './portes.js?v=2701012051';
-import {essuies} from './essuie.js?v=2701012051';
-import {gabarit} from './ouvrants.js?v=2701012051';
-import {redresser,deplier} from './cabosse.js?v=2701012051';
-import {phares,peauFiltre,feuxTunes,clignTunes} from './leve.js?v=2701012051';
-import {vitrer} from './optique.js?v=2701012051';
+import {monter} from './habitacle.js?v=2701012242';
+import {pentures,pareBrise,bouger} from './portes.js?v=2701012242';
+import {essuies} from './essuie.js?v=2701012242';
+import {gabarit} from './ouvrants.js?v=2701012242';
+import {redresser,deplier} from './cabosse.js?v=2701012242';
+import {phares,peauFiltre,feuxTunes,clignTunes} from './leve.js?v=2701012242';
+import {vitrer} from './optique.js?v=2701012242';
 
 /* ceux qui ont des phares qui lèvent */const QUI_LEVE=['panda','rotor','roadster'],C_FILTRE=[null,'#c4141c','#1457c8','#f2bd00','#1f8a3c','#26282c','#6b2fa0','#e8620c','#e9eaec'],C_BORD=[null,'#17181b',null,'#b3141c','#1457c8','#eeeeec','#f2bd00','#aeb4bb','#c9a24a'];
 export const KIT=[['c2','🖌️ 2e couleur',null,0],['li','⚡ Livrée',['Aucune','Deux tons','Éclair','Bandes','Éclats'],300],['ai','🪽 Aileron',['Aucun','Queue de canard','Aileron de course','Géant'],400],['la','💪 Ailes larges',['Non','Oui'],600],
@@ -116,7 +116,7 @@ export function fabriquer(p,char,reglage,{COULEURS,VITRES,neon,finir}){/* le cha
  /* le filtre en cône, un vrai (voir CREDITS.txt), dans le trou du phare */
  const poserFiltre=on=>{const L=pret.L,c=reglage()||{},h=paintHSL();/* par défaut : un char rouge ou orange a un filtre bleu, les autres un filtre rouge ; le contour suit le char */
   const fil=()=>{if(L.filtre)L.filtre.userData.couleur.set(C_FILTRE[c.cf||0]||(h.s>.35&&h.l>.03&&(h.h<.11||h.h>.90)?'#1457c8':'#c4141c'))},b=c.cl||0;L.lv.contour(b===2||!b&&on?'#'+pret.paint.color.getHexString():b>2?C_BORD[b]:null,b!==1);
-  if(!on||L.filtre){L.lv.poser(on);fil();allume();return}if(L.cherche)return;L.cherche=true;import('./objets.js?v=2701012051').then(o=>o.forme('pflow','v8')).then(f=>{L.cherche=false;if(!f)return;L.filtre=peauFiltre(f.t);L.lv.poser(!!(reglage()||{}).fi,L.filtre,f.G);poserFiltre(!!(reglage()||{}).fi)}).catch(e=>{L.cherche=false;console.warn('filtre',e)})},paintHSL=()=>pret.paint.color.getHSL({});
+  if(!on||L.filtre){L.lv.poser(on);fil();allume();return}if(L.cherche)return;L.cherche=true;import('./objets.js?v=2701012242').then(o=>o.forme('pflow','v8')).then(f=>{L.cherche=false;if(!f)return;L.filtre=peauFiltre(f.t);L.lv.poser(!!(reglage()||{}).fi,L.filtre,f.G);poserFiltre(!!(reglage()||{}).fi)}).catch(e=>{L.cherche=false;console.warn('filtre',e)})},paintHSL=()=>pret.paint.color.getHSL({});
  const allume=()=>{const L=pret?.L;if(!L?.lv)return;const n=L.n||0,on=n&&L.lv.leve>.72;L.phare.emissive.set(on?'#fff3d6':'#8a8f94');L.phare.emissiveIntensity=on?[0,2.2,5][n]:.35;if(on)L.tout.add(L.g);else L.g.removeFromParent();L.sol.opacity=n===2?.75:.42;L.halo.opacity=n===2?1:.6;const bo=L.lv.borgne;L.lv.brume.emissive.set(on?'#ffe7a6':'#6d654c');L.lv.brume.emissiveIntensity=on?[0,2.6,4.5][n]:.5;L.halos.forEach((h,i)=>{const p=i&&bo;h.scale.setScalar((n===2?1.25:.7)*(p?.62:1));if(i){h.userData.p=h.userData.p||h.position.clone();if(p)h.position.set(...L.lv.bout);else h.position.copy(h.userData.p)}})};
  /* ---------- l’usure ---------- */
  let bosses=-1;const SEPT=[[1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[.5,0,.5],[0,.5,.5],[.34,.33,.33]];

@@ -1,13 +1,14 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2701012051';
-import {hauteur,REL,trailA,raidir,PONT,socle} from './relief.js?v=2701012051';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2701012051';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2701012051';
-import {profond,courantDoux,PASSE} from './gue.js?v=2701012051';
-import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2701012051';
-import {reglages} from './autos.js?v=2701012051';
-import {surREU} from './donnees.js?v=2701012051';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2701012242';
+import {hauteur,REL,trailA,raidir,PONT,socle} from './relief.js?v=2701012242';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2701012242';
+import {auBois} from './pneus.js?v=2701012242';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2701012242';
+import {profond,courantDoux,PASSE} from './gue.js?v=2701012242';
+import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2701012242';
+import {reglages} from './autos.js?v=2701012242';
+import {surREU} from './donnees.js?v=2701012242';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
@@ -67,7 +68,9 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
    /* tant qu’il avance, il garde son élan */tBr=Math.max(0,tBr-(Math.abs(M.etat.v)>.55&&s?dt*.3:dt));if(!tBr)elan=0}
   /* les bris de trail : ce qui est brisé change le truck, pis ce que tu y fais endurer se paye */k.bris?.avant(e,M,{cle,st,dt,b:s0.t==='bouette'});
   /* la remorque : le moteur la traîne, les freins aussi */const rq=k.charge?.()||null,rk=(rq?rq.k:1)*M.leger;const A=(D.veut||D.a0*1.3)*1.18*(e.sup||1)*(e.coupe?.45:1)*rk,P=D.P*(e.sup||1)*(e.coupe?.5:1)*rk;
-  M.avancer(dt,{gaz:e.gaz,frein:e.frein,recul:e.recul,main:e.main,dir:e.dir,direct:e.direct,A:(e.tire!==undefined&&e.tire!==null?Math.min(A,D.P*e.tire*(e.sup||1)*1.05):A)*(tBr>0?1.35:1),P,V:D.V*(st==='neige'?1:1),D:D.D,tire2:rq?rq.f:null,fr:D.fr*1.42*(st==='neige'?.75:1)*(.15+.85*rk),mu:(e.mu||1)*(1+.13*elan)*(SAISON.value<.5&&(st==='vtt'||st==='quad'||st==='vttsport'||st==='vttcourse'||st.startsWith('vtt3'))?1.12:1),trac:e.trac,bar:trac.bar&&truck,bas,vb:petite.mx,mou:trac.mou,aide:e.aide,fou:e.fou,mi:st==='neige'?.08:truck?.07:.05,tire:tir,tas:Math.min(1,elan/6)});
+  /* ce que tes pièces donnent à terre : des bons pneus, un différentiel qui pousse avec les quatre, pis un moteur plus fort qui se sent dès le départ. D’origine, ça change rien */
+  const pi_=(()=>{const q=(D.G||1)/(D.G0||D.G||1),hiv=SAISON.value<.5,gm=reglages[cle]?.gm||0,sec=s0.t==='dur'&&!hiv;return(sec?bo(q,.85,1.45):auBois(gm,s0.t,hiv,/^trail_/.test(cle))*(1+.35*Math.max(0,q/(D.gs||1)-1)))*(1+.06*(D.dif||0))*(1+.05*bo((D.H||1)-1,0,2.2))})();
+  M.avancer(dt,{gaz:e.gaz,frein:e.frein,recul:e.recul,main:e.main,dir:e.dir,direct:e.direct,A:(e.tire!==undefined&&e.tire!==null?Math.min(A,D.P*e.tire*(e.sup||1)*1.05):A)*(tBr>0?1.35:1),P,V:D.V*(st==='neige'?1:1),D:D.D,tire2:rq?rq.f:null,fr:D.fr*1.42*(st==='neige'?.75:1)*(.15+.85*rk),mu:(e.mu||1)*pi_*(1+.13*elan)*(SAISON.value<.5&&(st==='vtt'||st==='quad'||st==='vttsport'||st==='vttcourse'||st.startsWith('vtt3'))?1.12:1),trac:e.trac,bar:trac.bar&&truck,bas,vb:petite.mx,mou:trac.mou,aide:e.aide,fou:e.fou,mi:st==='neige'?.08:truck?.07:.05,tire:tir,tas:Math.min(1,elan/6)});
   const t=M.etat;k.bris?.apres(e,M,t,{cle,st,dt,roches,prof:prof_,bar:trac.bar&&truck,mou:trac.mou,noye});rug+=((M.roues.reduce((a,o)=>a+(o.sol.rug||0),0)/M.roues.length)-rug)*Math.min(1,dt*6);
   /* pogné : les roues virent, le char bouge pas */const veut=e.gaz>.3||e.recul>.3,vt=Math.abs(t.v);if(veut&&vt<.45&&t.creux>.05&&t.contacts>1)colle=Math.min(2.4,colle+dt);else if(vt>.9||!veut&&t.creux<.05)colle=Math.max(0,colle-dt*(vt>.9?4:.4));
   if(colle>1.5&&!piege&&T-colleDit>9){colleDit=T;k.dire(k.winch(cle)?'🟤 T’es pogné ! Brasse-le : gaz, recul, gaz, recul. Sinon, sors le winch 🪝':'🟤 T’es pogné ! Brasse-le : gaz, recul, gaz, recul',4600)}
