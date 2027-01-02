@@ -1,6 +1,6 @@
 /* Le char pris dans le fossé, dans le banc de neige ou dans la bouette : une sangle, ton char qui force, pis il sort tranquillement. Tout est inventé. */
 import * as THREE from 'three';
-import {hauteur,REL,raidir,coucher} from './relief.js?v=2701011724';
+import {hauteur,REL,raidir,coucher} from './relief.js?v=2701011904';
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 export function victime(k){/* k : scene, RX, objet(), longueur(g), kilos(), haut(x,z), zone() ; à plusieurs — autres() : les forces des autres [{x, z}], suit() : c’est un autre qui mène, on le regarde bouger */
  let bt=1.95,g=null,o=null,x=0,z=0,cap=0,enf=0,enf0=0,rou=0,rou0=0,S0=0,use=0,tT=0,besoin=3.4,fait=0,v=0,lie=null,L0=0,winch=false,T=0,cable=null,t_=0,tension=0,dX=0,dZ=1,but=null,moi=[0,0];const ref={get dy(){return hauteur(x,z)-REL.h0}},ch={k:1,f:[0,0,0,0]},cl=new THREE.MeshBasicMaterial({color:'#ff9a1a'}),feux=[];

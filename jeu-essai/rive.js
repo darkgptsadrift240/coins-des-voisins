@@ -1,28 +1,28 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2701011724';
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701011724';
+import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2701011904';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701011904';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2701011724';
-import {feuVivant} from './feuvivant.js?v=2701011724';
-import {objet as vraiObjet} from './objets.js?v=2701011724';
-import {roche as uneRoche,matRoche} from './nature.js?v=2701011724';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2701011724';
-import {ecouter as entendre,graphe} from './basse.js?v=2701011724';
-import {bar} from './bar.js?v=2701011724';
-import {chute} from './chute.js?v=2701011724';
-import {feux} from './feux.js?v=2701011724';
-import {epluchette} from './epluchette.js?v=2701011724';
-import {kermesse} from './kermesse.js?v=2701011724';
+import {foyer as batirFeu,troncs} from './feu.js?v=2701011904';
+import {feuVivant} from './feuvivant.js?v=2701011904';
+import {objet as vraiObjet} from './objets.js?v=2701011904';
+import {roche as uneRoche,matRoche} from './nature.js?v=2701011904';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2701011904';
+import {ecouter as entendre,graphe} from './basse.js?v=2701011904';
+import {bar} from './bar.js?v=2701011904';
+import {chute} from './chute.js?v=2701011904';
+import {feux} from './feux.js?v=2701011904';
+import {epluchette} from './epluchette.js?v=2701011904';
+import {kermesse} from './kermesse.js?v=2701011904';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2701011724';
-import {dansLaMain} from './prise.js?v=2701011724';
-import {fete} from './fete.js?v=2701011724';
-import {vie,porter,epi,serrer} from './vie.js?v=2701011724';
-import {tatou,LIEU} from './tatou.js?v=2701011724';
-import {festival} from './festival.js?v=2701011724';
-import {manon,QX,FIN,ILE} from './manon.js?v=2701011724';
-import {pagayer} from './pagayer.js?v=2701011724';
-import {tableEchecs} from './tableechecs.js?v=2701011724';
+import {plusDeGestes,personne} from './foule.js?v=2701011904';
+import {dansLaMain} from './prise.js?v=2701011904';
+import {fete} from './fete.js?v=2701011904';
+import {vie,porter,epi,serrer} from './vie.js?v=2701011904';
+import {tatou,LIEU} from './tatou.js?v=2701011904';
+import {festival} from './festival.js?v=2701011904';
+import {manon,QX,FIN,ILE} from './manon.js?v=2701011904';
+import {pagayer} from './pagayer.js?v=2701011904';
+import {tableEchecs} from './tableechecs.js?v=2701011904';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -34,7 +34,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2701011724';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2701011904';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -117,11 +117,11 @@ let soleil=null,hemi=null;
 /* ---------- le ciel de l’espace : on l’allume avec le bouton ou en touchant le ciel ---------- */
 let CP=null,cpEn=null,cpAvant=null,cpVeut=false;
 async function espace(v,garde){if(v===cpVeut&&(!v||CP?.on))return;cpVeut=v;try{localStorage.setItem('chezmoi_cielparty',v?'1':'')}catch(e){}if(!v){CP?.eteindre();bCiel.textContent='🌌 Ciel de l’espace';bCiel.setAttribute('aria-pressed','false');if(!garde&&cpAvant){const m=cpAvant;cpAvant=null;choisirMoment(m)}else if(dedans)eclairer();return}
- bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2701011724').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
+ bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2701011904').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
  if(!cpVeut||!dedans)return;if(moment!=='nuit'){cpAvant=moment;choisirMoment('nuit')}CP.allumer();eclairer();bCiel.textContent='🌙 Ciel normal';bCiel.setAttribute('aria-pressed','true');if(!espace.dit){espace.dit=1;dire('🌌 Les planètes sont dans le bon ordre. Touche-en une pour savoir c’est quoi !',6500)}}
 /* un doigt sur le ciel : pas à travers la scène ni les kiosques */
 const libre_=ray=>{const b=new THREE.Box3(),o=new THREE.Vector3(),dy=G.position.y;return![...MURS_,ECRAN_].some(q=>{b.min.set(RX+q[0],dy,q[2]);b.max.set(RX+q[1],dy+q[4],q[3]);const h=ray.ray.intersectBox(b,o);return h&&h.distanceTo(ray.ray.origin)<60})};
-function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2701011724').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
+function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2701011904').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
 function choisirMoment(m){if(CP?.on&&m!=='nuit')espace(false,true);moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
 function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;
@@ -248,7 +248,7 @@ async function postes(style){if(musique.listes[style])return musique.listes[styl
 /* deux lecteurs : un qui passe par la table (basses, balance, battement pour vrai), pis un tout simple pour les postes qui refusent */
 let oreille={v:1,pan:0,db:0,hz:18000,coeur:0};
 function lecteur(riche){const q=riche?'riche':'simple';if(musique[q])return musique[q];const s=new Audio();s.preload='none';if(riche)s.crossOrigin='anonymous';/* une toune à nous est finie : la suivante du même poste */s.addEventListener('ended',()=>{if(musique.son===s&&musique.veut&&nousDe(musique.poste)){prochaine(musique.poste,true);partir_();peindre()}});s.addEventListener('error',()=>{if(!musique.veut||musique.son!==s||!s.getAttribute('src'))return;if(riche&&musique.sansAnalyse!==musique.poste?.u){/* ce poste refuse la table : on l’écoute quand même */musique.sansAnalyse=musique.poste.u;partir_();return}suivant()});if(riche){musique.table=graphe(musique.actx.createMediaElementSource(s),musique.actx)}return musique[q]=s}
-function table_(){if(musique.sansTable)return false;try{const A=musique.actx||(musique.actx=new(window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume().catch(()=>{});return A.state==='running'}catch(e){musique.sansTable=true;return false}}
+function table_(){if(musique.sansTable)return false;try{const A=musique.actx||(musique.actx=new(window.AudioContext||window.webkitAudioContext)());/* la musique va jamais dans un clip (les droits) */A.__prive=true;if(A.state==='suspended')A.resume().catch(()=>{});return A.state==='running'}catch(e){musique.sansTable=true;return false}}
 addEventListener('pointerdown',()=>{if(musique.actx?.state==='suspended')musique.actx.resume().catch(()=>{})});
 function jouerPoste(p){if(musique.mix)musique.mix.choisi();prochaine(p,musique.poste===p);musique.poste=p;musique.veut=true;musique.rate=0;if(!dedansOuProche(k.position()))musique.ici=true;choisirMoment(moment);partir_();peindre()}
 function partir_(){if(!musique.poste)return;const riche=musique.sansAnalyse!==musique.poste.u&&table_();const s=lecteur(riche),v=musique.son;if(v&&v!==s){v.pause();v.removeAttribute('src');v.load()}musique.son=s;s.src=musique.poste.u;s.volume=riche?1:0;s.play().catch(()=>{});dernierVol=0;/* un poste qui reste muet : on passe au suivant */clearTimeout(musique.guet);const u=musique.poste.u;musique.guet=setTimeout(()=>{if(musique.veut&&musique.son===s&&musique.poste?.u===u&&!s.paused&&!s.currentTime){dire('📻 Ce poste répond pas. J’essaie le suivant.',2500);suivant()}},9000)}

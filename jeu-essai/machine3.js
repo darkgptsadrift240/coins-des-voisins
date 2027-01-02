@@ -4,6 +4,7 @@
    Écrit ici au complet, d’après des travaux publics : Bekker (l’enfoncement selon la pression), Wong et Reece (la résistance du sol tassé), Janosi et Hanamoto
    (la traction monte avec le glissement : 1 - exp(-glissement / K)). Aucune librairie : ça roule sur un vieux portable pis sur un téléphone.
    Repère du char : X = à gauche, Y = en haut, Z = en avant. Une unité de vitesse = 6,2 km/h au cadran. */
+import {ttDe} from './banque.js?v=2701011904';
 export const G0=7.9;/* la gravité du jeu : la même échelle que la prise des pneus en balade */
 const bo=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI,H=Math.hypot;
 /* ce qui change d’une sorte de machine à l’autre.
@@ -20,7 +21,7 @@ const SORTES={
  cote:{deb:.34,aff:.11,f:1.45,am:[.40,.62],barre:.45,hcg:.47,pil:[.02,.02],bra:.62},
  truck:{deb:.32,aff:.12,f:1.35,am:[.36,.55],barre:.30,hcg:.46,pil:[0,0],bra:.60}};
 export const sorteDe=c=>SORTES[c]?c:/^moto(neige|sport|travail|ancienne)/.test(c)?'neige':/^cote/.test(c)?'cote':'truck';
-export const machine3Peut=c=>/^(vtt|quad|cote_|trail_|toutterrain|vus|camion|gratte)/.test(c)||/^moto(neige|sport|travail|ancienne)$/.test(c);
+/* les trois vieux 4x4 de la banque (Coureur des bois 78, Grand-père levé, Vieux de l’armée) aussi */export const machine3Peut=c=>/^(vtt|quad|cote_|trail_|toutterrain|vus|camion|gratte)/.test(c)||/^moto(neige|sport|travail|ancienne)$/.test(c)||!!ttDe(c);
 
 export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit s {mu,K,mou,cr,eau,glace,neige,rab} */
  /* ---- l’état ---- */

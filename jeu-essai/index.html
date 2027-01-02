@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Chez moi — aperçu</title>
-<link rel="modulepreload" href="p/jeu-MGTOY5JL.js">
+<link rel="modulepreload" href="p/jeu-4KRSPDNF.js">
 <link rel="modulepreload" href="p/m-GFQBAMOM.js">
 <link rel="modulepreload" href="p/m-LV2QG77U.js">
 <link rel="modulepreload" href="p/m-BNGJC2HY.js">
@@ -12,15 +12,15 @@
 <link rel="modulepreload" href="p/m-2YTLAFID.js">
 <link rel="modulepreload" href="p/m-O5P7HCQW.js">
 <link rel="modulepreload" href="p/m-TJILYRDH.js">
-<link rel="modulepreload" href="p/m-R4DPSKZO.js">
-<link rel="modulepreload" href="p/m-DF4SEM6Z.js">
+<link rel="modulepreload" href="p/m-YLGFRID4.js">
+<link rel="modulepreload" href="p/m-VVPSHURY.js">
 <link rel="modulepreload" href="p/m-DZ5GBJ5W.js">
 <link rel="modulepreload" href="p/m-2JIXUIZE.js">
 <link rel="modulepreload" href="p/m-HLOSPPOB.js">
 <link rel="modulepreload" href="p/m-S6H7FZLX.js">
 <link rel="modulepreload" href="p/m-S3ZHIZN6.js">
 <link rel="modulepreload" href="p/m-7ZL64RJQ.js">
-<link rel="modulepreload" href="p/m-MGNPVNSP.js">
+<link rel="modulepreload" href="p/m-YKJYYVL5.js">
 <link rel="modulepreload" href="p/m-GBQIKLEU.js">
 <link rel="modulepreload" href="p/m-3RYWMYUD.js">
 <link rel="modulepreload" href="p/m-A2AJBZL6.js">
@@ -131,7 +131,7 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 #sel label{font-size:17px;padding:8px 13px}
 </style>
 <div class="pad" id="pg"><button data-k="g" aria-label="Tourner à gauche">◀</button><button data-k="d" aria-label="Tourner à droite">▶</button></div>
-<div class="pad" id="pc" style="right:12px;bottom:96px"><button id="bsaut" aria-label="Sauter">⤴️</button><button id="bcourir" aria-label="Courir" aria-pressed="false">🏃</button></div>
+<div class="pad" id="pc" style="right:12px;bottom:96px"><button id="bmou" aria-label="Me laisser tomber" title="Me laisser tomber (O)" hidden>🤸</button><button id="bsaut" aria-label="Sauter">⤴️</button><button id="bcourir" aria-label="Courir" aria-pressed="false">🏃</button></div>
 <div class="pad" id="pd"><button data-k="r" aria-label="Reculer">▼</button><button data-k="a" aria-label="Avancer">▲</button></div>
 
 <style>
@@ -147,9 +147,9 @@ body.marche #bas{display:none}body.marche .pad{display:flex}
 <div id="liens"></div>
 <script>/* pas de 3D dans ce navigateur : on le dit, au lieu de laisser la page noire */(()=>{let fait=0;const voir=()=>{if(fait||window.__j)return;let g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}if(g){g.getExtension('WEBGL_lose_context')?.loseContext();return}fait=1;let en=false;try{en=localStorage.getItem('chezmoi_langue')==='en'||/[?&]langue=en/.test(location.search)}catch(e){}const d=document.createElement('div');d.id='sans3d';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#0b1220;color:#eef3ff;font:500 18px/1.5 system-ui,sans-serif;padding:20px;text-align:center';const b=document.createElement('div');b.style.maxWidth='520px';for(const[t,c]of en?[['This browser can\u2019t show 3D','font-size:26px;font-weight:800'],['The game needs it. Try another browser (Chrome, Edge, Firefox or Safari, up to date), or turn on \u201chardware acceleration\u201d in its settings, then restart it.','margin:12px 0 18px']]:[['Ce navigateur-l\u00e0 est pas capable d\u2019afficher la 3D','font-size:26px;font-weight:800'],['Le jeu en a besoin. Essaie un autre navigateur (Chrome, Edge, Firefox ou Safari, \u00e0 jour), ou allume \u00ab l\u2019acc\u00e9l\u00e9ration mat\u00e9rielle \u00bb dans ses r\u00e9glages, pis repars-le.','margin:12px 0 18px']]){const e=document.createElement('div');e.textContent=t;e.style.cssText=c;b.append(e)}const l=document.createElement('a');l.href='../';l.textContent=en?'\u2190 Back to the neighbourhood site':'\u2190 Retourner au site des voisins';l.style.cssText='display:inline-block;background:#c2541b;color:#fff;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:700';b.append(l);d.append(b);document.body.append(d)};addEventListener('error',()=>setTimeout(voir,300));addEventListener('unhandledrejection',()=>setTimeout(voir,300));setTimeout(voir,8000)})()</script>
 
-<script>/* tous les sons ouverts, pour pouvoir les mettre sur pause ensemble */(()=>{const L=window.__sons=new Set();for(const n of["AudioContext","webkitAudioContext"]){const A=window[n];if(typeof A!=="function")continue;try{window[n]=class extends A{constructor(...a){super(...a);L.add(this)}}}catch(e){}}
+<script>/* tous les sons ouverts, pour pouvoir les mettre sur pause ensemble */(()=>{const L=window.__sons=new Set();for(const n of["AudioContext","webkitAudioContext"]){const A=window[n];if(typeof A!=="function")continue;try{window[n]=class extends A{constructor(...a){super(...a);L.add(this);/* une sortie commune : les clips entendent ce que toi t’entends. La voix des chums pis la radio passent à côté (__prive, __vrai) */try{const v=super.destination,g=super.createGain();g.connect(v);this.__vrai=v;this.__bus=g}catch(e){}}get destination(){return this.__bus||super.destination}}}catch(e){}}
 /* le mode essai (Kodak) : on note par où sort le son, pour pouvoir l’enregistrer. Rien de ça quand le mode est fermé */try{if(localStorage.getItem('rm_essais_on')==='1'&&window.AudioNode){/* F9 = photo, avant tout le monde : même quand un autre jeu prend le clavier */for(const t of['keydown','keyup','keypress'])addEventListener(t,e=>{/* la liste est ouverte : le jeu en arrière entend rien */if(window.rmEssais?.ouvert?.()){if(t==='keydown'&&e.key==='Escape'&&!document.getElementById('es-gros')){e.preventDefault();rmEssais.fermer()}if(e.key!=='Escape'||!document.getElementById('es-gros'))e.stopImmediatePropagation()}},true);addEventListener('keydown',e=>{if(e.key==='F9'&&window.rmKodak&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();rmKodak.photo()}},true);const M=window.__bouts=new Map(),P=AudioNode.prototype,C=P.connect,X=P.disconnect,q=c=>{let v=M.get(c);if(!v)M.set(c,v={n:new Set(),enr:null});return v};P.connect=function(d,...a){if(d&&d===this.context.destination){const v=q(this.context);v.n.add(this);if(v.n.size>300)v.n.delete(v.n.values().next().value);if(v.enr)try{C.call(this,v.enr)}catch(e){}}return C.call(this,d,...a)};P.disconnect=function(...a){const v=M.get(this.context);if(v&&(!a.length||a[0]===this.context.destination))v.n.delete(this);return X.apply(this,a)}}}catch(e){}})()</script>
 <script src="../signaler.js" defer></script>
-<script type="module" src="p/jeu-MGTOY5JL.js" onerror="if(!/secours/.test(location.hash))location.replace('dev.html'+location.search+'#secours')"></script>
+<script type="module" src="p/jeu-4KRSPDNF.js" onerror="if(!/secours/.test(location.hash))location.replace('dev.html'+location.search+'#secours')"></script>
 </body>
 </html>

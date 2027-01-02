@@ -2,9 +2,9 @@
    Emplacements © les contributeurs d’OpenStreetMap. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {matieres,boiteI as boite,neiger} from './ponts.js?v=2701011724';
-import {lacA} from './ruisseaux.js?v=2701011724';
-import {SAISON} from './terrain.js?v=2701011724';
+import {matieres,boiteI as boite,neiger} from './ponts.js?v=2701011904';
+import {lacA} from './ruisseaux.js?v=2701011904';
+import {SAISON} from './terrain.js?v=2701011904';
 const PI=Math.PI;let MB=null;
 /* une matière ajoutée par quelqu’un d’autre (une enseigne, de la tôle) */export const matiere=(n,m)=>{mats()[n]=m;m.name=m.name||'parc-'+n};
 function mats(){if(MB)return MB;const M=matieres(),std=(c,r=.5,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o}),tx=(f,s)=>{const t=new THREE.TextureLoader().load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(s,s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};

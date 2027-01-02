@@ -1,5 +1,5 @@
 /* Appeler un vrai voisin au téléphone, avec ou sans la caméra. L’image va direct d’un appareil à l’autre : personne d’autre la voit, rien est enregistré, rien coûte. Une caméra s’ouvre juste quand SON propriétaire pèse dessus. La voix passe par le micro du jeu (voix.js), qui met les autres sur pause le temps de l’appel. */
-import {trousseau} from './secret.js?v=2701011724';import {detour} from './detour.js?v=2701011724';import {filImage} from './filimage.js?v=2701011724';
+import {trousseau} from './secret.js?v=2701011904';import {detour} from './detour.js?v=2701011904';import {filImage} from './filimage.js?v=2701011904';
 const CLE='chezmoi_appels',SONNE=35000;
 const el=(t,p,o={})=>{const e=Object.assign(document.createElement(t),o);p?.append(e);return e};
 /* k : envoyer(id,o), moi(), presents(), nomDe(id), bloque(id), voix(), dire, ecran(etat,{id,nom,type}) → le téléphone du jeu, fini(pourquoi), leger(), vol() */

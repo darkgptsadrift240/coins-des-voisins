@@ -1,24 +1,24 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2701011724';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701011724';
-import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701011724';
-import {surToit} from './toit.js?v=2701011724';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2701011724';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701011724';
+import {plierRue} from './morceaux.js?v=2701011904';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701011904';
+import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701011904';
+import {surToit} from './toit.js?v=2701011904';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2701011904';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701011904';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701011724';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701011904';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701011724';
-import {chaleur} from './chaleur.js?v=2701011724';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701011724';
-import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701011724';
-import {BANQUE,estBanque} from './banque.js?v=2701011724';
-import {SAISON as SA_} from './terrain.js?v=2701011724';
-import {reel as reel_} from './specs.js?v=2701011724';
-import {machine3Peut} from './machine3.js?v=2701011724';
-import {aPiece,pieces as piecesDe} from './bourse.js?v=2701011724';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2701011724';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701011904';
+import {chaleur} from './chaleur.js?v=2701011904';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701011904';
+import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701011904';
+import {BANQUE,estBanque} from './banque.js?v=2701011904';
+import {SAISON as SA_} from './terrain.js?v=2701011904';
+import {reel as reel_} from './specs.js?v=2701011904';
+import {machine3Peut} from './machine3.js?v=2701011904';
+import {aPiece,pieces as piecesDe} from './bourse.js?v=2701011904';
+import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2701011904';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -170,7 +170,7 @@ export function conduite(k){
  const mesures=new Map(),taille=g=>{let n=0;g.traverse(o=>{if(o.isMesh&&o.visible)n+=1+(o.geometry.attributes.position?.count||0)});const c=g.userData.cle+'|'+g.scale.x.toFixed(2)+'|'+n;let m=mesures.get(c);if(!m){const r=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);/* l’ombre, le néon pis la lueur des phares font pas partie du char */const caches=[];g.traverse(o=>{if(o.name==='ombre'||o.name==='neon'||o.isSprite||o.isMesh&&o.material?.blending===THREE.AdditiveBlending)caches.push([o,o.parent])});for(const[o]of caches)o.removeFromParent();const s=new THREE.Box3().setFromObject(g,true).getSize(new THREE.Vector3());for(const[o,q]of caches)q.add(o);g.rotation.y=r;g.updateMatrixWorld(true);m=[s.x/2,s.z/2];if(mesures.size>60)mesures.clear();mesures.set(c,m)}return[m[0],m[1]]};
  const boiteDe=o=>{const b=new THREE.Box3().setFromObject(o);if(!k.vehicule(o.userData.cle))return b;const[w,l]=taille(o),c=Math.abs(Math.cos(o.rotation.y)),s=Math.abs(Math.sin(o.rotation.y)),hx=c*w+s*l,hz=s*w+c*l,p=o.position;b.min.x=p.x-hx;b.max.x=p.x+hx;b.min.z=p.z-hz;b.max.z=p.z+hz;return b};
  /* jusqu’où chaque sorte peut aller : 0 = la rue pis son bord, 1 = les 4x4, un peu dans le champ, 2 = motoneiges, 4 roues et côte à côte : partout autour des maisons */
- const TOUT={toutterrain:2,vus:2,camion:2,gratte:1},FLOTTE={motoneige:.12,motosport:.10,mototravail:.09,motoancienne:.16,quad:.45,vtt:.40,vttsport:.50,vttcourse:.55,toutterrain:.62,vus:.85,camion:.80,gratte:.45,cote_carcajou:.42,cote_castor:.40,trail_eclaireur:.55,trail_quatrevents:.34,trail_sauterelle:.45,trail_tetu:.40,trail_grandduc:.46,trail_maringouin:.44,trail_tarentule:.38,trail_grosjean:.30,trail_coureur:.50,vtt3sport:.34,vtt3travail:.32};let tt_=0,flotte=1;const niveauTT=c=>TOUT[c]??(SIMPLES.has(c)||/^cote/.test(c)?2:/^trail/.test(c)?2:0);
+ const TOUT={toutterrain:2,vus:2,camion:2,gratte:1},FLOTTE={motoneige:.12,motosport:.10,mototravail:.09,motoancienne:.16,quad:.45,vtt:.40,vttsport:.50,vttcourse:.55,toutterrain:.62,vus:.85,camion:.80,gratte:.45,cote_carcajou:.42,cote_castor:.40,trail_eclaireur:.55,trail_quatrevents:.34,trail_sauterelle:.45,trail_tetu:.40,trail_grandduc:.46,trail_maringouin:.44,trail_tarentule:.38,trail_grosjean:.30,trail_coureur:.50,vtt3sport:.34,vtt3travail:.32};let tt_=0,flotte=1;const niveauTT=c=>TOUT[c]??(SIMPLES.has(c)||/^(cote|trail)/.test(c)||/* les trois vieux 4x4 de la banque : y étaient pas permis dans le bois, y restaient collés */BANQUE[c]?.tt?2:0);
  const dansTerrain=(x,z)=>(k.permisAuto||k.permis)(x,z,tt_);
  function cogne(x,z,cap){const [we,l]=dim,w=x<-400?Math.min(we,.75):we,s=Math.sin(cap),c=Math.cos(cap);/* sur ma rue, la lame passe par-dessus les poteaux du bord */
   for(const [a,b] of[[-1,1],[0,1],[1,1],[-1,0],[1,0],[-1,-1],[0,-1],[1,-1]]){const px=x+a*w*.9*c+b*l*.94*s,pz=z-a*w*.9*s+b*l*.94*c;coup=[a,b];
