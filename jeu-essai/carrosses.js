@@ -1,16 +1,16 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe,vierge} from './cabosse.js?v=2701012349';
-import {BANQUE} from './banque.js?v=2701012349';
+import {usureTole,embouable,boueDe,vierge} from './cabosse.js?v=2701020316';
+import {BANQUE} from './banque.js?v=2701020316';
 import * as THREE from 'three';
-import {perfo} from './perfo.js?v=2701012349';
-import {relever,viser} from './releve.js?v=2701012349';
+import {perfo} from './perfo.js?v=2701020316';
+import {relever,viser} from './releve.js?v=2701020316';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2701012349';
-import {ouvrants} from './ouvrants.js?v=2701012349';
-import {CAMIONS,fiche,COTES,ficheCote,chenille,surInscription} from './trail.js?v=2701012349';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2701012349';
-import {TROIS,ficheTrois} from './troisroues.js?v=2701012349';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2701020316';
+import {ouvrants} from './ouvrants.js?v=2701020316';import {oterBarres,arceau,grillage,enGrillage} from './arceau.js?v=2701020316';
+import {CAMIONS,fiche,COTES,ficheCote,chenille,surInscription} from './trail.js?v=2701020316';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2701020316';
+import {TROIS,ficheTrois} from './troisroues.js?v=2701020316';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -42,7 +42,7 @@ const ficheDe=c=>{const n=NEUFS[c];return n?.neuf?{...n,...n.neuf}:n};
 export function carrosse(p,cle,o){const N=ficheDe(cle),K=N.e;let on_='',der=[0,false,false];const reserve=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.3,4.2),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.65;reserve.name='reserve';p.add(reserve);let pret=null;
  const habiller=()=>{if(!pret)return;const c=o.reglage()||{},{peint,rep,vitre,jante,roues,acc,cab,I,ou}=pret,T=o.teinteDe(c);
   if(peint){peint.color.set(T||N.col);o.finir(peint,c)}else if(rep){rep.userData.u.tk.value=T||N.t==='blanc'?1:0;rep.userData.u.tc.value.set(T||N.col);o.finir(rep,c)}
-  vitre.color.set(o.vitres[c.v||0]||'#28323d');const g=o.mags[c.r||0];if(N.jz){const u=jante.userData.u;u.jc.value.set(g?g[0]:'#ffffff');u.jm.value.set(g?g[1]:-1,g?g[2]:-1)}else jante.color.set(g?g[0]:'#ffffff');if(!g&&N.t==='blanc')jante.color.set('#b9bec5');if(g&&!N.jz){jante.metalness=g[1];jante.roughness=g[2]}else{jante.metalness=pret.j0[0];jante.roughness=pret.j0[1]}
+  if(!N.S?.gr)vitre.color.set(o.vitres[c.v||0]||'#28323d');const g=o.mags[c.r||0];if(N.jz){const u=jante.userData.u;u.jc.value.set(g?g[0]:'#ffffff');u.jm.value.set(g?g[1]:-1,g?g[2]:-1)}else jante.color.set(g?g[0]:'#ffffff');if(!g&&N.t==='blanc')jante.color.set('#b9bec5');if(g&&!N.jz){jante.metalness=g[1];jante.roughness=g[2]}else{jante.metalness=pret.j0[0];jante.roughness=pret.j0[1]}
   /* les gros pneus lèvent le char pour vrai : jamais une roue dans l’aile */const gros=c.p?1.20:1;let dy=0;for(const r of roues){const R=r.r*gros;r.pivot.scale.set(c.p?1.12:1,gros,gros);r.pivot.position.y=R;const jeu=r.jeu;dy=Math.max(dy,2*R-(2*r.r+jeu)+.045)}dy=c.p?dy:0;
   if(c.h===1)dy+=.10;else if(c.h===2&&!c.p)dy=-Math.max(0,Math.min(.075,...roues.map(r=>r.jeu-.012)));{const b=pret.PF?.bas()||0;if(b)dy=-Math.max(0,Math.min(b,...roues.map(r=>r.jeu-.018)))}pret.dy=dy;if(pret.PG)pret.PG.position.y=dy;p.userData.essieux?.();cab.position.y=dy;acc.position.y=dy;pret.serie.position.y=dy;if(pret.sn)pret.sn.visible=c.sn!==1;if(pret.bag)pret.bag.visible=!(c.s||c.a||c.ky);ou?.vitres();
   for(const q of[...acc.children]){acc.remove(q);q.traverse(m=>m.geometry?.dispose())}o.accessoires(acc,c,I);o.neon(p,I.larg,I.L,c.n||0);pret.PF?.maj();
@@ -55,7 +55,7 @@ export function carrosse(p,cle,o){const N=ficheDe(cle),K=N.e;let on_='',der=[0,f
   M.corps.updateMatrixWorld(true);M.corps.traverse(q=>{if(!q.isMesh)return;const g=enFlot(q.geometry).applyMatrix4(q.matrixWorld).applyMatrix4(E);for(const n in g.attributes)if(!/^(position|normal|uv)$/.test(n))g.deleteAttribute(n);(G[q.material.name]||=[q.material,[]])[1].push(g)});
   const mats={},corps=[];let verre=null;const mel=L=>L.length>1?mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g)):L[0];
   /* des feux d’en arrière coulés dans la même vitre que les fenêtres : on les sort de là, en rouge */if(N.fa&&G.vitre){const F=[],[zf,yf]=N.fa;G.vitre[1]=G.vitre[1].map(g=>{const q=g.index?g.toNonIndexed():g,P=q.attributes.position,A=[],B=[];for(let i=0;i<P.count;i+=3)((P.getZ(i)+P.getZ(i+1)+P.getZ(i+2))/3<zf*K&&(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3<yf*K?B:A).push(i,i+1,i+2);if(!B.length)return g;const t=L=>{const h=new THREE.BufferGeometry();for(const n in q.attributes){const a=q.attributes[n],k=a.itemSize,f=new Float32Array(L.length*k);L.forEach((v,i)=>{for(let c=0;c<k;c++)f[i*k+c]=a.array[v*k+c]});h.setAttribute(n,new THREE.BufferAttribute(f,k))}return h};F.push(t(B));return t(A)});if(F.length){const q=new THREE.Mesh(mel(F),new THREE.MeshStandardMaterial({color:'#8c0f12',roughness:.12,metalness:.15,emissive:'#5a0406',emissiveIntensity:.35}));q.name='feux-ar';q.material.name='feux-ar';q.receiveShadow=true;cab.add(q)}}
-  for(const n of['peinture','caisse','vitre'])if(G[n]){const m=mats[n]=G[n][0].clone(),q=new THREE.Mesh(mel(G[n][1]),m);q.castShadow=n!=='vitre';q.receiveShadow=true;q.userData.sorte=n;cab.add(q);if(n==='vitre')verre=q;else corps.push(q)}/* le collant de la minoune */if(G.collant){const q=new THREE.Mesh(mel(G.collant[1]),G.collant[0]);q.receiveShadow=true;q.name='collant';cab.add(q)}
+  for(const n of['peinture','caisse','vitre'])if(G[n]){const m=mats[n]=G[n][0].clone(),q=new THREE.Mesh(mel(G[n][1]),m);q.castShadow=n!=='vitre';q.receiveShadow=true;q.userData.sorte=n;cab.add(q);if(n==='vitre')verre=q;else corps.push(q)}/* les barres qui passaient en dehors du char : ôtées, pis une vraie roll cage en dedans à la place */if(N.ote&&verre)verre.geometry=oterBarres(verre.geometry,N.ote);if(N.cage){const q=new THREE.Mesh(arceau(N.cage),new THREE.MeshStandardMaterial({name:'arceau',color:'#dfe3e8',roughness:.38,metalness:.30}));q.castShadow=q.receiveShadow=true;q.name='arceau';cab.add(q)}if(N.grille)cab.add(grillage(N.grille));if(N.S?.gr&&verre)mats.vitre=enGrillage(verre);/* le collant de la minoune */if(G.collant){const q=new THREE.Mesh(mel(G.collant[1]),G.collant[0]);q.receiveShadow=true;q.name='collant';cab.add(q)}
   const jante=G.caisse[0].clone();if(N.t==='blanc'){jante.metalness=.75;jante.roughness=.3;jante.metalnessMap=jante.roughnessMap=null}if(N.jz)juste(jante,N.jz);if(N.t)repeint(mats.caisse,N.t);if(N.t&&mats.caisse.roughness>.6)mats.caisse.roughness=.5;
   /* un char sans une seule vitre : une pièce vide tient la place */if(!verre){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,.9,0,0,.9,.001,0,.901,0],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));mats.vitre=new THREE.MeshStandardMaterial({color:'#28323d'});verre=new THREE.Mesh(g,mats.vitre);cab.add(verre)}const vitre=mats.vitre;vitre.metalness=.6;vitre.roughness=.07;vitre.transparent=false;vitre.opacity=1;
   p.add(cab,acc,serie);p.remove(reserve);
@@ -82,8 +82,8 @@ export const ENGINS={
 for(const c in COTES)ENGINS[c]=ficheCote(c);for(const c in MOTOS)ENGINS[c]=ficheMoto(c);for(const c in TROIS)ENGINS[c]=ficheTrois(c);
 /* tout ce qui se conduit à califourchon : pas d’intérieur, pas de portes */
 export const SIMPLES=new Set(['quad',...Object.keys(ENGINS)]);
-/* où s’assoit le conducteur : [hauteur du siège, recul, guidon] ; le 4 roues d’origine a déjà son monsieur */
-export const siegeDe=cle=>{const n=ENGINS[cle];return n?[n.s[0]*n.e,n.s[1]*n.e,n.g,(n.x||0)*n.e,n.banc||0]:null};/* les chenilles se posent sur les 4 roues pis les côte à côte */export const chenillable=c=>/^(vtt(?!3)|cote)/.test(c);
+/* où s’assoit le conducteur : [hauteur du siège, recul, guidon] */
+export const siegeDe=cle=>{const n=ENGINS[cle];return n?[n.s[0]*n.e,n.s[1]*n.e,n.g,(n.x||0)*n.e,n.banc||0]:cle==='quad'?[.73,-.20,.25,0,0]:null};/* les chenilles se posent sur les 4 roues pis les côte à côte */export const chenillable=c=>/^(vtt(?!3)|cote)/.test(c);
 export function engin(p,cle,o){const N=ENGINS[cle],K=N.e;const reserve=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,2.4),new THREE.MeshBasicMaterial({visible:false}));reserve.position.y=.55;reserve.name='reserve';p.add(reserve);let pret=null;
  p.userData.habiller=()=>{if(!pret)return;const c=o.reglage()||{},T=o.teinteDe(c);if(pret.peint){pret.peint.color.set(T||N.col);o.finir(pret.peint,c)}else if(pret.rep){pret.rep.userData.u.tk.value=T||N.t!=='jaune'?1:0;pret.rep.userData.u.tc.value.set(T||N.col)}o.neon(p,pret.l,pret.L,c.n||0);
   /* roues ou chenilles */if(chenillable(cle))for(const r of pret.roues){if(c.ch&&!r.ch){r.ch=chenille();r.ch.g.scale.setScalar(Math.max(.72,r.r/r.ch.r));r.ch.g.position.y=r.ch.r*r.ch.g.scale.x-r.r;r.pivot.add(r.ch.g)}if(r.ch)r.ch.g.visible=!!c.ch;r.tourne.visible=!c.ch}};

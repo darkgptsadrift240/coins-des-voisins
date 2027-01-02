@@ -1,5 +1,5 @@
 /* Le courrier : un mot en privé à une seule personne, même un gros bout de texte collé. Chiffré de l’un à l’autre, les autres voient rien. Gardé juste sur les deux appareils : pas de serveur, pas de frais. Si l’autre est pas là, le mot attend dans la boîte pis y part tout seul quand vous êtes en ligne les deux. */
-import {trousseau} from './secret.js?v=2701012349';
+import {trousseau} from './secret.js?v=2701020316';
 const CLE='chezmoi_courrier',MAX=20000,BOUT=9000;
 export function courrier(k){/* k : envoyer(id,o), moi() → id, presents() → [id], gens() → [{id,nom}], nomDe(id), bloque(id), dire, toc, change() */
  const el=(t,p,o={})=>{const e=Object.assign(document.createElement(t),o);p?.append(e);return e};

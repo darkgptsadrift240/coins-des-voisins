@@ -2,7 +2,7 @@
    Dessinées ici, à la main. Sources : quebec.ca (reconnaître et éliminer l’herbe à la puce ; reconnaître et limiter l’herbe à poux ; allergies causées par l’herbe à la puce), Santé Canada, Espace pour la vie. */
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import * as M from './ch_monde.js?v=2701012349';
+import * as M from './ch_monde.js?v=2701020316';
 const PI=Math.PI,h2=M.h2;
 /* ---------- ce que le guide en dit ---------- */
 export const PLANTES={

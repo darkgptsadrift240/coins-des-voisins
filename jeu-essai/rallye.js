@@ -1,16 +1,17 @@
 /* Le rallye : quatre vrais chemins de campagne fermés à la circulation, un copilote qui te lit la route, le chrono, pis des temps à battre.
    Les virages sont calculés à partir du vrai tracé (© les contributeurs d’OpenStreetMap) ; le relief est le vrai. Aucun nom de vrai rallye, aucun vrai pilote. */
 import * as THREE from 'three';
-import {NEUF,travaux} from './degats.js?v=2701012349';
-import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2701012349';
-import {croquis} from './croquis.js?v=2701012349';
-import {foule} from './paddock.js?v=2701012349';
-import {toile} from './tas.js?v=2701012349';
-import {asseoir} from './bonshommes.js?v=2701012349';
-import {poudre,fumer} from './poudre.js?v=2701012349';
-import {hauteur} from './relief.js?v=2701012349';
-import {PNEUS} from './pneus.js?v=2701012349';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2701012349';
+import {NEUF,travaux} from './degats.js?v=2701020316';
+import {tolerie,balayer_,morceauxDans,volent} from './morceaux.js?v=2701020316';
+import {croquis} from './croquis.js?v=2701020316';
+import {foule} from './paddock.js?v=2701020316';
+import {toile} from './tas.js?v=2701020316';
+import {asseoir} from './bonshommes.js?v=2701020316';
+import {poudre,fumer} from './poudre.js?v=2701020316';
+import {hauteur} from './relief.js?v=2701020316';
+import {ligneChar} from './choixchar.js?v=2701020316';
+import {PNEUS} from './pneus.js?v=2701020316';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2701020316';
 export const SPECIALES=[
  {id:'bois',n:'Le Grand Bois',s:'forêt serrée, ça monte sans arrêt',a:[-536,-5311],b:[249,-7800]},
  {id:'village',n:'La Spéciale du Village',s:'des coins à 90, des maisons proches : freine tôt',a:[-277,-2965],b:[-1030,-1120]},
@@ -62,10 +63,11 @@ export function rallye(k){const{scene,RX,dire}=k,petit=matchMedia('(max-width:82
  function preparer(){const q=SPECIALES.find(q=>q.id===O.sp),L=k.trajet(q.a[0],q.a[1],q.b[0],q.b[1]);if(!L)return false;T=tracer(L,!!O.inv);marge=28;N=noter(T).filter(o=>o.s>marge+6&&o.s<T.L-marge-4);const F=k.phys?.();ref=F?reference(T,F,mu()):null;best=lire()['m_'+cleB()]||null;return true}
  const medaille=x=>ref&&x?x<ref.t*1.10?'🥇':x<ref.t*1.22?'🥈':x<ref.t*1.42?'🥉':'':'';
  function panneau(){phase=phase==='roule'?phase:'';pan.hidden=false;pan.textContent='';el('h2',pan,{textContent:'🏔️ Rallye du Coin'});el('p',pan,{textContent:'Les chemins sont fermés, y a pas un char. Ton copilote te lit la route : « Gauche 3, 80 » veut dire un virage moyen à gauche, pis 80 mètres après. 1, c’est très serré ; 6, à fond.'});const M=lire();
+  if(k.monChar)ligneChar(pan,k.monChar(),()=>k.changerChar());
   for(const q of SPECIALES){const c=q.id+(O.inv?'r':'')+'·'+(k.quel?.()||''),m=M['m_'+c],b=el('button',pan,{className:'s'+(O.sp===q.id?' on':''),onclick:()=>{O.sp=q.id;garder({o:O});panneau()}});el('b',b,{textContent:q.n});el('span',b,{textContent:m?mn(m.t):'pas encore fait'});el('em',b,{textContent:q.s});el('span',b,{textContent:m?.med||''})}
   const o=el('div',pan,{className:'o'}),bt=(t,on,f)=>el('button',o,{textContent:t,className:on?'on':'',onclick:()=>{f();garder({o:O});panneau()}});bt('↔️ Sens inverse',O.inv,()=>O.inv=O.inv?0:1);bt('🎧 Voix du copilote',O.cop,()=>O.cop=O.cop?0:1);bt('🔨 Dommages',O.niv,()=>O.niv=O.niv?0:1);
   if(!pneuBon())el('p',pan,{textContent:'⚠️ T’as des pneus '+(PNEUS[k.gomme()]?.n||'').toLowerCase()+' : sur la neige, ça tiendra pas. Les pneus d’hiver ou à clous se mettent au garage.'});
-  el('button',pan,{className:'go',textContent:'🏁 Au départ',onclick:()=>partir()});el('button',pan,{textContent:'🏠 Revenir',style:'margin-top:8px',onclick:()=>quitter(true)})}
+  el('button',pan,{className:'go',textContent:'🏁 Jouer',onclick:()=>partir()});el('button',pan,{textContent:'🏠 Revenir',style:'margin-top:8px',onclick:()=>quitter(true)})}
  /* ---------- la partie ---------- */
  async function partir(){pan.hidden=true;if(!preparer()){dire('Le chemin est pas prêt, donne-moi une seconde.');return}await k.vider?.();remiseANeuf();const i=Math.max(1,(marge/T.pas|0)-2),c=Math.atan2(T.D[i][0],T.D[i][1]);phase='place';affiche('On s’installe au départ…',true,9);k.placer(RX+T.P[i][0],T.P[i][1],c);decor();await k.charger?.();idx=i;s=sMax=i*T.pas;t=pen=hors=sens=0;prochaine=0;splits=[];trace=[];dep=5.4;phase='depart';hud.hidden=bar.hidden=false;bx.hidden=false;nomVue();if(k.vueN?.()>4)dire('🎥 T’es en vue « '+k.nomVue()+' ». Pour changer : le bouton 🎥, la touche V ou △ sur ta manette',6000);for(const q of bar.querySelectorAll('u'))q.remove();for(const q of[1/3,2/3])el('u',bar,{style:'bottom:'+q*100+'%'});gros.textContent='';k.debut?.();if(!coPil&&!k.animal?.()){const o=k.objet?.();if(o){coPil=asseoir(o.userData.int||o,{passager:true,casque:'#e8e8ec',linge:'#1f4fa0',g:2})}}parle(N[0]?'Prêt ? '+N[0].dit:'Prêt ?',1.15);prochaine=0}
  function remiseANeuf(){moi?.tole?.neuf?.();const o=k.objet?.();moi={D:NEUF(),tole:o?tolerie(o.userData.int||o):null,eff:null,reel:1,apres(r){for(const[c,n]of r.L)if(!['mirg','mird'].includes(c)){affiche(n,true,2);break}}}}

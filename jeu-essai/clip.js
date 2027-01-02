@@ -1,7 +1,7 @@
 /* 🎬 « Garde les 20 dernières secondes ». Le jeu garde les vingt dernières secondes (l’image pis les bruits du jeu) dans la mémoire de ton appareil, rien que ça.
    Un piton, pis t’as un p’tit film debout (TikTok, Reels, Shorts) ou couché (YouTube, Facebook), avec une phrase en haut si tu veux. Rien part tout seul : c’est toi qui le mets en ligne.
    La voix de tes chums pis la musique de la radio sont jamais dedans. Chez les voisins (la rue), ça garde rien pantoute. */
-import {mp4} from './mp4.js?v=2701012349';
+import {mp4} from './mp4.js?v=2701020316';
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},att=ms=>new Promise(r=>setTimeout(r,ms)),
  oct=b=>b instanceof ArrayBuffer?new Uint8Array(b.slice(0)):new Uint8Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)),toile_=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const CLE='chezmoi_clip',SIGNE='🛻 Chez moi',DUREE=20000,IPS=1000/30,TAILLES=[[1920,1080],[1600,900],[1280,720],[1024,576],[848,480]];

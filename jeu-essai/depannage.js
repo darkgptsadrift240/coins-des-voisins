@@ -1,8 +1,8 @@
 /* Se sortir du trouble : les ancres qu’on plante dans la terre (elles restent là, pour toi pis pour ta gang), pis les deux madriers qu’on glisse en dessous des roues.
    Un madrier, ça fait un p’tit pont : ses deux bouts s’accotent sur la terre, pis la roue roule sur du bois sec. Tout est bâti ici, aucun modèle téléchargé. */
 import * as THREE from 'three';
-import {hauteur,REL} from './relief.js?v=2701012349';
-import {SAISON} from './terrain.js?v=2701012349';
+import {hauteur,REL} from './relief.js?v=2701020316';
+import {SAISON} from './terrain.js?v=2701020316';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const CLE='chezmoi_ancres',MIENNES=3,PI=Math.PI,bo=(v,a,b)=>v<a?a:v>b?b:v,H=Math.hypot;
 export const DEMI=1.15,LARG=.27,EPAIS=.055;/* un madrier : 2,30 m de long, 54 cm de large, 5 cm et demi d’épais */

@@ -1,7 +1,7 @@
 /* Manettes (PlayStation 2 à 5, Xbox, n’importe quoi en USB) et clavier, avec les boutons qu’on veut.
    À pied, en char, en kayak, à la pêche pis dans les menus. Chaque manette garde ses réglages. */
-import {boutonBoite} from './boite.js?v=2701012349';
-import {manetteDirecte} from './hid.js?v=2701012349';
+import {boutonBoite} from './boite.js?v=2701020316';
+import {manetteDirecte} from './hid.js?v=2701020316';
 export function manette(k){
 const {$,touches,marche,incliner,menu,dire}=k;
 /* [clé, nom, touche de clavier, bouton de manette] */
@@ -29,7 +29,7 @@ const FAIRE={petite:()=>k.petite?.(),winch:()=>k.winch?.(),courir:()=>marche()&&
 /* les gros boutons de téléphone : juste quand on joue au doigt */
 const doigt=v=>{const c=document.body.classList;if(c.contains('physique')===v)c.toggle('physique',!v)};addEventListener('pointerdown',e=>{if(e.pointerType==='touch')doigt(true)},true);{const c=document.createElement('style');c.textContent='body.physique .pad,body.physique #joy,body.physique.touche #bcourir,body.physique.touche #bsauter{display:none!important}';document.head.append(c)}
 /* ---------- les boutons d’action à l’écran, au clavier : 1 à 9, E = le premier, Échap = fermer, H = l’aide ---------- */
-const choixEcran=()=>[...document.querySelectorAll('#ract button,#vact button,#tbar button,#hrbar button,#manon:not([hidden]) button,#rmus:not([hidden]) .f')].filter(b=>!b.disabled&&voit(b)).slice(0,9);
+const choixEcran=()=>[...document.querySelectorAll('#viea button,#ract button,#vact button,#tbar button,#hrbar button,#manon:not([hidden]) button,#rmus:not([hidden]) .f')].filter(b=>!b.disabled&&voit(b)).slice(0,9);
 const fermeture=()=>{const P=panneau();if(!P)return false;const f=[...P.querySelectorAll('button')].filter(voit).find(b=>/^(✕|×|fermer|retour|annuler|laisse faire|me lever)/i.test(b.textContent.replace(/^[^\p{L}✕×]+/u,'').trim()));if(f)f.click();else if(P.id==='plus')menu.fermer();else return false;return true};
 {const c=document.createElement('style');c.textContent='body.physique #ract{counter-reset:touche}body.physique #ract button::before{counter-increment:touche;content:counter(touche);display:inline-block;min-width:1.25em;margin-right:7px;padding:1px 3px;border-radius:5px;background:#ffb43b;color:#1a1206;font-size:.78em;font-weight:900;text-align:center;line-height:1.35}#aide[hidden]{display:none!important}#aide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;background:#0f1726f7;border:1px solid #ffffff30;border-radius:16px;padding:16px 18px;color:#eef3ff;font-size:14px}#aide h3{margin:0 0 10px;font-size:18px}#aide .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px 18px}#aide .g div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff14;padding:4px 0}#aide kbd{background:#ffffff1c;border-radius:6px;padding:2px 8px;font:700 13px system-ui,sans-serif;white-space:nowrap}#aide button{margin-top:12px}';document.head.append(c)}
 const aide=document.createElement('div');aide.id='aide';aide.hidden=true;document.body.append(aide);
@@ -42,11 +42,12 @@ addEventListener('keydown',e=>{
  if(attente&&e.code==='Escape'){attente=null;assistant=null;dessinerPanneau();return}
  if(e.target.closest?.('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
  const a=ACTIONS.find(x=>choix.touche[x[0]]===e.code)?.[0]||FLECHES[e.key]||(e.code==='ShiftRight'&&choix.touche.courir==='ShiftLeft'?'courir':null);
+ if(k.cmd?.()?.aide()){e.preventDefault();if(e.code==='Escape')k.cmd().rendre();else if(a&&(!e.repeat||MARCHE.includes(a)))k.cmd().touche(e.code,a,1);return}
  if(!a){doigt(false);const n=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(n&&!e.repeat){const b=choixEcran()[n[1]-1];if(b){e.preventDefault();b.click()}}else if(e.code==='Escape'){if(!aide.hidden)aide.hidden=true;else fermeture()}else if(e.code==='KeyH'&&!e.repeat)montrerAide();return}doigt(false);if(!premiere){premiere=true;try{if(!localStorage.getItem('chezmoi_aide')){localStorage.setItem('chezmoi_aide','1');dire('⌨️ H : voir toutes les commandes',5000)}}catch(e){}}
  if(a==='courir'&&k.enChar?.()){/* en char, la touche pour courir devient la clutch */touches.clutch=1;tient.set(e.code,'clutch');e.preventDefault();return}
  if(MARCHE.includes(a)){if(marche()){if(a==='frein'&&!e.repeat&&k.pied?.())k.sauter?.();if(a==='frein')document.activeElement?.blur?.();touches[a]=1;tient.set(e.code,a);e.preventDefault()}}
  else if(!e.repeat)FAIRE[a]()});
-addEventListener('keyup',e=>{const a=tient.get(e.code);if(a){touches[a]=0;tient.delete(e.code)}});
+addEventListener('keyup',e=>{k.cmd?.()?.touche(e.code,null,0);const a=tient.get(e.code);if(a){touches[a]=0;tient.delete(e.code)}});
 
 /* ---------- lire la manette, peu importe la sorte ---------- */
 const propre=id=>id.replace(/\s+/g,' ').trim().slice(0,80),nomDe=id=>id.replace(/\(.*?\)/g,'').trim().slice(0,36)||'Manette';
@@ -105,12 +106,22 @@ function menus(p,neuf,t){const P=panneau();if(!P){viser(null);direction=null;ret
 /* ---------- à chaque image ---------- */
 const mettre=(a,v)=>{v=v?1:0;if(v!==(axes[a]||0)){touches[a]=v;axes[a]=v}},lacher=()=>{for(const a of MARCHE)mettre(a,0);if(k.analog)k.analog.x=k.analog.y=0;etat.actif=false;etat.dir=etat.gaz=etat.frein=etat.rx=0;etat.main=etat.arriere=etat.nitro=etat.clutch=false};
 let bouge=0;
+/* les commandes qu’un ami m’envoie. Un menu ouvert chez moi : c’est à moi, y touche pas */
+function auLoin(L,t,dt){avant=[];if(panneau()){lacher();return}const enChar=!!k.enChar?.();if(enChar){/* ici, à gauche, c’est positif */etat.dir=-L.x;etat.gaz=L.g;etat.frein=L.f;etat.main=!!L.m;etat.arriere=!!L.b;etat.nitro=!!L.n;etat.clutch=false;etat.rx=0;etat.actif=true;for(const a of['a','r','g','d','frein'])mettre(a,0);mettre('arriere',etat.arriere);if(k.analog)k.analog.x=k.analog.y=0;return}
+ etat.actif=false;const jeu=!!k.jeu?.(),pied=!!k.analog&&k.pied()&&marche()&&!jeu,pousse=pied&&Math.hypot(L.x,L.y)>.2;if(k.analog){k.analog.x=pousse?L.x:0;k.analog.y=pousse?L.y:0}const veut=pied?{}:{a:L.y<-.4||jeu&&L.g>.5,r:L.y>.4||jeu&&L.f>.5,g:L.x<-.35,d:L.x>.35};for(const a of MARCHE)mettre(a,veut[a]&&marche());if(pied&&L.w!==null)k.regarder?.(L.w,dt)}
+/* ce que ma manette veut dire, pour le jeu de l’autre */
+function pourLui(p,neuf){const c=k.cmd(),z=choix.confort.zone,g=zone(valeur(p,source(p,'gauche')),z),d=zone(valeur(p,source(p,'droite')),z),brut=g-d,s=Math.sign(brut)*Math.pow(Math.abs(brut),1.45),auChar=!!c.etat.H&&c.auChar();c.lu({x:auChar?Math.max(-1,Math.min(1,-s*(.65+.35*choix.confort.sens))):p.axes[0]||0,y:p.axes[1]||0,g:zone(valeur(p,source(p,'gaz')),.05),f:zone(valeur(p,source(p,'frein')),.05),m:valeur(p,source(p,'main'))>.4,b:valeur(p,source(p,'arriere'))>.5,n:valeur(p,source(p,'nitro'))>.5});
+ if(neuf[9]){c.rendre();return}if(auChar){for(const a of['porte','feux','flash','vue']){const v=valeur(p,source(p,a))>.5;if(v&&!avSrc[a])c.touche('',a,1);avSrc[a]=v}if(neuf[14])c.bouton('winch');if(neuf[15])c.bouton('petite')}else{if(neuf[0])c.bouton('porte');if(neuf[2])c.bouton('sauter');if(neuf[7])c.bouton('courir')}
+ const rx=p.axes[2]||0,ry=p.axes[3]||0;if(Math.abs(rx)>.22)k.pivoter?.(-rx*Math.abs(rx)*.05);if(Math.abs(ry)>.3)incliner(ry*.022)}
+/* un bouton pesé par l’ami qui a mes commandes : embarquer, débarquer, cogner… jamais acheter ni effacer */
+function faireLoin(a){if(panneau())return;if(a==='porte'){const x=$('bauto'),b=$('bporte');if(x&&!x.hidden&&voit(x))x.click();else if(k.enChar?.())k.debarquer?.();else if(b&&!b.hidden&&voit(b))b.click();return}if(a==='route')k.remettre?.();else FAIRE[a]?.(true)}
 function tour(t){requestAnimationFrame(tour);if(k.casque?.())return;/* dans le casque, c’est lui qui bat la mesure */battre(t)}
-function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();
+function battre(t){const dt=Math.min((t-dernier)/1000,.05);dernier=t;k.volant?.maj();const p=lire();/* « Prends mes commandes » : un ami a les miennes… */const loin_=k.cmd?.()?.loin();if(loin_){if(p&&(p.buttons.some(b=>bval(b)>.5)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.6))k.cmd().reprendre();else{auLoin(loin_,t,dt);return}}
  const nom=p?propre(p.id):'';if(nom!==vue_){vue_=nom;repos=p?p.axes.map(v=>v):null;reposDe=nom;avant=[];if(nom){dire('🎮 Manette branchée : '+nomDe(nom)+(p.mapping==='standard'||choix.pads[nom]?'':' · choisis tes boutons dans ☰ Plus → Contrôles'),5000)}else if(reposDe!==undefined)lacher();boutonE();if(nom&&attendBt){attendBt=false;mot_='';pan.style.display='none'}if(ouvert())dessinerPanneau()}
  if(!p){if(etat.actif)lacher();return}
  const appuye=p.buttons.map(b=>bval(b)>.5),neuf=appuye.map((v,i)=>v&&!avant[i]);avant=appuye;if(neuf.includes(true)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.6)doigt(false);
  if(attente&&attente.sorte!=='touche'){apprendre(p,neuf);return}
+ /* … ou c’est moi qui a les siennes : ma manette joue chez lui */if(k.cmd?.()?.aide()){pourLui(p,neuf);lacher();return}
  if(menus(p,neuf,t)){lacher();return}
  /* un p’tit jeu a la manette au complet : le bâton vise, le bonhomme marche pas */if(k.prise?.(neuf,appuye,p)){lacher();return}
  const enChar=!!k.enChar?.(),jeu=!!k.jeu?.();const z=choix.confort.zone;
@@ -180,5 +191,5 @@ const bE=el('button','⏻ Éteindre la manette');bE.id='bmeteint';bE.hidden=true
 function boutonE(){bE.textContent=eteinte?'🎮 Rallumer la manette dans le jeu':'⏻ Éteindre la manette';bE.hidden=!eteinte&&!vue_}
 /* éteinte pis rallumée avec son bouton : elle revient toute seule */addEventListener('gamepaddisconnected',()=>{if(eteinte)eteinte='partie';setTimeout(boutonE,50)});addEventListener('gamepadconnected',()=>{if(eteinte==='partie'){eteinte=false;setTimeout(boutonE,50)}});
 const b=el('button','🎮 Contrôles');b.id='bctrl';b.onclick=()=>{menu.fermer();pan.style.display='block';dessinerPanneau()};menu.ajouter(b);menu.ajouter(bE);
-return{etat,vibrer,toucher,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),eteindre,rallumer,get eteinte(){return!!eteinte},donnees:()=>choix,charger(d){appliquer(d);garder()}};
+return{loin:faireLoin,etat,vibrer,toucher,battre,nom:()=>vue_?nomDe(vue_):'',nomTouche:a=>nomTouche(choix.touche[a]||''),eteindre,rallumer,get eteinte(){return!!eteinte},donnees:()=>choix,charger(d){appliquer(d);garder()}};
 }

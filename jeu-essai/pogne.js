@@ -1,7 +1,7 @@
 /* Les petites drôleries quand t’es pogné : la pancarte « Pogné depuis 42 minutes » que tes chums voient aussi, mononcle qui t’appelle pour rire de toi, pis le diplôme de sorteux.
    Le temps sur la pancarte passe vingt fois plus vite que le vrai : quand t’es pogné, ça paraît toujours plus long. */
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701012349';
+import {tas,matiere} from './tas.js?v=2701020316';
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},pige=L=>L[Math.floor(Math.random()*L.length)],CLE='chezmoi_pogne',VITE=20,DES=15,PI=Math.PI;
 /* ce qui est écrit sur la pancarte, selon le temps (en minutes de pancarte) — Fred pis Jess en ôtent ou en rajoutent */
 export const PANCARTE=[[15,'Ça sera pas long'],[25,'Y’a personne qui répond'],[35,'Envoyez du manger'],[42,'Encore 42, pis je bois ma flaque'],[60,'Adresse temporaire'],[90,'Maison à vendre, vue sur la bouette'],[130,'C’est la grenouille qui mène, là'],[200,'Laissez un message']];

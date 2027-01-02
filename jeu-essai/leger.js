@@ -2,7 +2,7 @@
    Même jeu, mêmes places : juste les calculs que l’œil voit presque pas en moins (relief des matières, ombres lues 17 fois, reflets sur du mat).
    Le signal, c’est le type d’ombre « basic » : il change tout seul la recette de chaque matière. */
 import * as THREE from 'three';
-import {lisse} from './relief.js?v=2701012349';
+import {lisse} from './relief.js?v=2701020316';
 const MATS=new Set();let file=[],pret=false,R=null,compte=0;
 /* chaque matière passe ici quand elle se fabrique (relief.js) */
 export const inscrire=m=>{if(m&&!m._lg){m._lg=1;MATS.add(new WeakRef(m))}};

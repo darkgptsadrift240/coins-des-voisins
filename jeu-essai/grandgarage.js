@@ -1,32 +1,32 @@
 /* Le gros garage : une vraie bâtisse où on entre à pied (ou en char). En bas, l’atelier avec les autos pis le drift ; en haut, un étage par sorte de char, avec un monte-charge (etages.js).
    On marche jusqu’à celui qu’on veut, on le modifie sur place, on embarque, pis on sort par la porte avec.
    Juste les chars proches sont chargés pour vrai ; les autres dorment sous leur housse. Réservé à l’administrateur : les voisins gardent « Mon garage » avec trois places. */
-import {tissu} from './housse.js?v=2701012349';
-import {editeur} from './livree.js?v=2701012349';
+import {tissu} from './housse.js?v=2701020316';
+import {editeur} from './livree.js?v=2701020316';
 import * as THREE from 'three';
-import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2701012349';
-import {tr as tr_} from './langue.js?v=2701012349';
+import {tas,matiere as m,toile,ecrit as ecrit_} from './tas.js?v=2701020316';
+import {tr as tr_} from './langue.js?v=2701020316';
 /* les pancartes parlent la langue du joueur */const ecrit=(x,t,...a)=>ecrit_(x,tr_(t),...a);
-import {objet} from './proches.js?v=2701012349';
-import {matieres} from './lueur.js?v=2701012349';
-import {vitre,placer} from './regard.js?v=2701012349';
-import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2701012349';
-import {pieces,mettrePieces,estPatron} from './bourse.js?v=2701012349';
-import {atelier as formes,reserve} from './trail.js?v=2701012349';
-import {coque} from './motoneige.js?v=2701012349';
-import {brasier} from './brasier.js?v=2701012349';
-import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2701012349';
-import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2701012349';
-import {chemin,conducteur} from './valet.js?v=2701012349';
-import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2701012349';
-import {PALETTE} from './atelier.js?v=2701012349';
-import {OX} from './quartier.js?v=2701012349';
-import {moteurMort,reparerMoteur} from './boite.js?v=2701012349';
-import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2701012349';
-import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701012349';
-import {artisteDe,artistesDe} from './banque.js?v=2701012349';
-import {noteDe,boiteNotes} from './noteschars.js?v=2701012349';
-import {estChef as chef_} from './bourse.js?v=2701012349';
+import {objet} from './proches.js?v=2701020316';
+import {matieres} from './lueur.js?v=2701020316';
+import {vitre,placer} from './regard.js?v=2701020316';
+import {reglages,VEHICULES,FINIS,teinteDe,traction} from './autos.js?v=2701020316';
+import {pieces,mettrePieces,estPatron} from './bourse.js?v=2701020316';
+import {atelier as formes,reserve} from './trail.js?v=2701020316';
+import {coque} from './motoneige.js?v=2701020316';
+import {brasier} from './brasier.js?v=2701020316';
+import {mecanique,listeMeca,usure as usureM,etatGeneral,aNeuf,activer,quandPiece} from './mecano.js?v=2701020316';
+import {sections,PLAN,SECTIONS,BAIE} from './sections.js?v=2701020316';
+import {chemin,conducteur} from './valet.js?v=2701020316';
+import {courbes,conseiller,bilan,STYLES,moteurDe} from './dyno.js?v=2701020316';
+import {PALETTE} from './atelier.js?v=2701020316';
+import {OX} from './quartier.js?v=2701020316';
+import {moteurMort,reparerMoteur} from './boite.js?v=2701020316';
+import {disposer,monteCharge,tour,salle,murPhotos,rang,court,HE,CA,OUV} from './etages.js?v=2701020316';
+import {RANGEES,sorteDe,genreDe,derniers,noterSorti,catalogue} from './catalogue.js?v=2701020316';
+import {artisteDe,artistesDe} from './banque.js?v=2701020316';
+import {noteDe,boiteNotes} from './noteschars.js?v=2701020316';
+import {estChef as chef_} from './bourse.js?v=2701020316';
 /* la salle est plus large que longue : la grande porte au milieu, les chars tout le tour, deux îlots de petites machines, les sections côte à côte dans le fond */
 const PI=Math.PI,X0=920,WR=36,XM=-12.2/* le monte-charge, en bas */,PLEIN=22/* passé ça, une sorte s’en va sur son étage à elle */,H=6.0,FOND=PLAN.bande,XD=PLAN.X.dyno,XL=PLAN.X.lift,PAS=3.45,PENCHE=.16,LP=4.6,HP=3.5,NF=7/* places de chaque bord de la porte */,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const surGar=x=>x>700&&x<1150;
@@ -136,7 +136,7 @@ export function grandGarage(k){
  async function chargerIci(p){if(!p.g||p.etat!==2){file=null;if(!p.g)sortirDuSol(p);file=p;for(let i=0;i<160&&p.etat!==2;i++){suivreFile(.06);await new Promise(r=>setTimeout(r,60))}}if(p.g){poseG(p);p.g.visible=true}p.u=1;p.but=1;drap(p,p.i)}
  /* ---------- les étages ---------- */
  const pretEtage=e=>{const f=F[e];if(f.pret)return Promise.resolve();return f.att||(f.att=salle(f,{H,petit,rendu:k.rendu,ruche:SE.ruche,souffle,fiches:poserFiches,libre:poserLibre}).then(()=>{GT.add(f.g);f.g.visible=false;return k.compiler(f.g)}).then(()=>{f.pret=true}).catch(er=>{f.att=null;console.warn('étage',e,er);throw er}))};
- function mettreEtage(e){const f=F[e];ET=e;W=f.W;D=f.D;AL=f.AL;OB=f.OB;for(const q of F)if(q.g){q.g.visible=q===f;q.g.position.y=0}f.g.add(housses,houssesP,ombresH);for(const p of P){if(p.g)poseG(p);drap(p,p.i)}MC.poser(e);barriere();tScan=0;if(la)alleger()}
+ function mettreEtage(e){const f=F[e];if(la&&e!==ET)ranger_(null);ET=e;W=f.W;D=f.D;AL=f.AL;OB=f.OB;for(const q of F)if(q.g){q.g.visible=q===f;q.g.position.y=0}f.g.add(housses,houssesP,ombresH);for(const p of P){if(p.g)poseG(p);drap(p,p.i)}MC.poser(e);barriere();tScan=0;if(la)alleger()}
  /* la barrière du rez-de-chaussée : on passe juste quand elle est ouverte */const barriere=()=>{if(!obC)return;const o=!ET&&MC.av>.75&&!MC.seul;obC[0]=o?1e6:obC.pli[0];obC[1]=o?1e6+1:obC.pli[1]},fermee=()=>MC.av<.01&&MC.ar<.01;
  /* toi dans la cabine, à pied, au volant, ou avec un char qui se conduit tout seul (p) */
  function monter(e,p=null){if(RI||SEUL||e===ET||!F[e])return Promise.resolve();return new Promise(fin=>{const c=CAM?.position,[x,z]=centre(ET);RI={de:ET,a:e,p,fin,ph:0,t:0,tv:0,u:0,h0:ET*HE,h1:e*HE,cadre:ET,ts:0,son:null,c0:c?[c.x-X0-x,c.y,c.z-z]:[1.3,2.6,ET?-3.4:3.4],q0:CAM?.quaternion.clone()||null};MC.avB=MC.arB=0;if(p){p.va=true;GT.add(p.g);k.montrerMoi(false);drap(p,p.i)}k.arret();if(!p&&!k.auto()){const j=k.position();k.aller(j.x,j.z,e?PI:0)}if(pano)fermerPano();k.sonPorte();pretEtage(e).catch(()=>{if(RI)RI.rate=1})})}
@@ -157,7 +157,7 @@ export function grandGarage(k){
   else if(q.ph===2){if(q.t<.3||!q.pret){q.t=Math.min(q.t,.3);return}const u=Math.min(1,(q.t-.3)/(q.mode==='part'?1.8:2.6));mettre(Yh*(1-sm(u)),q.mode==='vient');if(u>=1){q.son?.fin();MC.monterSeul(0);if(q.mode==='vient'){p.y=0;poseG(p);drap(p,p.i);k.ding?.()}MC.avB=ET?0:1;MC.arB=ET?1:0;k.sonPorte();q.ph=3}}
   else if((ET?MC.ar:MC.av)>.85){SEUL=null;q.fin()}}
  /* un char prend le monte-charge jusqu’à l’étage e, pis toi avec. À la fin il est dans la cabine, la porte ouverte */
- async function parCabine(p,e){const a=p.et;if(a===e)return;if(vite_||!p.g||p.etat!==2||MC.occupe||SEUL){if(ET!==e){await pretEtage(e);mettreEtage(e)}const[x,z]=centre(e);Object.assign(p,{et:e,x,z,cap:e?PI:0,y:0});poseG(p);drap(p,p.i);return}
+ async function parCabine(p,e){const a=p.et;if(a===e)return;ranger_((x,z)=>p.et===ET&&CABINE_(x,z));if(vite_||!p.g||p.etat!==2||MC.occupe||SEUL){if(ET!==e){await pretEtage(e);mettreEtage(e)}const[x,z]=centre(e);Object.assign(p,{et:e,x,z,cap:e?PI:0,y:0});poseG(p);drap(p,p.i);return}
   if(ET!==a){await pretEtage(a);mettreEtage(a)}const[x,z]=centre(a);await rouler(p,{x,z,cap:a?0:PI,marche:'nez'});if(la&&p.et===a)await monter(e,p)}
  /* devant la grande porte, le nez vers la rue : prêt à partir */const DEHORS_=()=>({x:0,z:F[0].D-5,cap:0,marche:'nez'}),pretPartir=async p=>{for(const q of P)if(q!==p&&q.sortie)liberer(q);await rouler(p,DEHORS_());if(!la)return;p.sortie=true;p.va=false;drap(p,p.i);k.montrerMoi(true);const c=Math.cos(p.cap),n=Math.sin(p.cap),e=p.d[0]+.8;k.aller(X0+p.x+c*e,p.z-n*e+.2,Math.atan2(-c,n));tScan=0};
  /* « fais-le descendre » : tu restes en bas, la cabine va le chercher, il débarque pis il s’en vient devant la porte */
@@ -170,8 +170,8 @@ export function grandGarage(k){
  async function devant(p){await pretEtage(p.et);if(ET!==p.et)mettreEtage(p.et);const a=aCote(p);k.aller(X0+a[0],a[1],Math.atan2(p.x-a[0],p.z-a[1]));tScan=0;scan(k.position())}
  function allerVoir(p){if(p&&occ&&la)return apres_(()=>allerVoir(p));if(!p||occ||RI||!la)return;finModif(true);if(pano)fermerPano();if(p.y||p.va)return dire('Il est en chemin. Donne-lui deux secondes.');occ=true;k.noircir(()=>devant(p)).catch(e=>{console.warn('devant',e);dire('Cet étage-là est coincé. Réessaie.')}).finally(()=>{occ=false})}
  /* changer d’étage : dans la cabine on monte pour vrai ; d’ailleurs, on est rendu d’un coup (au volant, le char va prendre la cabine tout seul) */
- function prendre(e){if(occ&&la&&F[e])return apres_(()=>prendre(e));if(occ||RI||e===ET||!F[e]||!la)return;if(pano)fermerPano();const j=k.position();if(MC.occupe||SEUL)return dire('🛗 Le monte-charge travaille. Donne-lui deux secondes.');if(dansCab(j.x-X0,j.z,.2))return void monter(e);if(k.auto())return void conduireA(e);occ=true;k.noircir(async()=>{await pretEtage(e);mettreEtage(e);e?k.aller(X0,D-2.1,PI):k.aller(X0+XM+1.2,ZI+6.6,1.1);tScan=0;scan(k.position())}).catch(er=>console.warn('étage',er)).finally(()=>{occ=false})}
- async function conduireA(e){const o=k.auto(),p=o&&P.find(c=>c.cle===o.userData.cle);if(!p||occ||RI||MC.occupe||SEUL)return;if(VA)arreterVA();occ=true;let bon=false;try{k.arret();await descendreDe(p,o);await parCabine(p,e);if(!la)return;if(e)await rouler(p,{x:0,z:F[e].AL.Z.at(-1)-2,cap:PI,marche:'nez'});else{for(const q of P)if(q!==p&&q.sortie)liberer(q);await rouler(p,DEHORS_())}bon=la}catch(er){console.warn('conduire',er)}finally{occ=false;p.va=false}if(bon)embarquer(p,true)}
+ function prendre(e){if(occ&&la&&F[e])return apres_(()=>prendre(e));if(occ||RI||e===ET||!F[e]||!la)return;if(pano)fermerPano();const j=k.position();if(MC.occupe||SEUL)return dire('🛗 Le monte-charge travaille. Donne-lui deux secondes.');if(dansCab(j.x-X0,j.z,.2)){diRange_(ranger_(CABINE_));return void monter(e)}if(k.auto())return void conduireA(e);occ=true;k.noircir(async()=>{await pretEtage(e);mettreEtage(e);e?k.aller(X0,D-2.1,PI):k.aller(X0+XM+1.2,ZI+6.6,1.1);tScan=0;scan(k.position())}).catch(er=>console.warn('étage',er)).finally(()=>{occ=false})}
+ async function conduireA(e){const o=k.auto(),p=o&&P.find(c=>c.cle===o.userData.cle);if(!p||occ||RI||MC.occupe||SEUL)return;if(VA)arreterVA();diRange_(ranger_(CABINE_));occ=true;let bon=false;try{k.arret();await descendreDe(p,o);await parCabine(p,e);if(!la)return;if(e)await rouler(p,{x:0,z:F[e].AL.Z.at(-1)-2,cap:PI,marche:'nez'});else{for(const q of P)if(q!==p&&q.sortie)liberer(q);await rouler(p,DEHORS_())}bon=la}catch(er){console.warn('conduire',er)}finally{occ=false;p.va=false}if(bon)embarquer(p,true)}
  /* au volant, la cabine t’aide à rentrer drette */
  function aideCabine(dt){const o=k.auto();if(!o||RI||occ||MC.occupe||!k.tirer)return;const[cx,cz]=centre(ET),dx=o.position.x-X0-cx,dz=(o.position.z-cz)*(ET?-1:1),v=k.vitesse();if(Math.abs(dx)>2.3||dz>9.5||dz<-.4||Math.abs(v)<.25)return;const c=o.rotation.y,but=Math.cos(c)>0?0:PI,e=ang(but-c);if(Math.abs(e)>.62)return;k.tirer(-dx*Math.min(1,dt*Math.abs(v)*.5),0,but,dt*Math.min(2,Math.abs(v))*.9)}
  /* ---------- passer d’une section à l’autre, sans jamais couper l’image ---------- */
@@ -263,6 +263,7 @@ export function grandGarage(k){
  async function embarquer(p,muet){if(occ&&la)return apres_(()=>embarquer(p,muet));if(occ||k.auto()||visite||p.et!==ET||p.y)return;if(VA?.p===p)arreterVA();finModif(true);occ=true;try{p.va=true;await baisser(p);detacher(p);const g=k.creer(p.cle,X0+p.x,p.z,p.cap);g.visible=false;for(let i=0;i<120&&g.userData.int.getObjectByName('reserve');i++)await new Promise(r=>setTimeout(r,60));if(!la){scene.remove(g);const i=items.dehors.indexOf(g);if(i>=0)items.dehors.splice(i,1);return}p.occ=false;if(p.g)p.g.visible=false;chezLui(p);poseG(p);p.u=0;p.va=false;drap(p,p.i);g.visible=true;k.clac();k.monter(g);noterSorti(p.cle);if(!muet)dire(dejaV?'':'🚗 Rentre au volant dans la section que tu veux, ou sors par la grande porte.',4500);dejaV=1}finally{occ=false;p.va=false}}
  let dejaV=0;async function stationner(){const o=k.auto();if(o&&occ&&la)return apres_(()=>stationner());if(!o||occ)return;const p=P.find(q=>q.cle===o.userData.cle);if(!p){descendreMoi();return}if(VA)arreterVA();occ=true;try{k.arret();await descendreDe(p,o);const b=p.ho;if(b[3]!==p.et){/* sa place est sur un autre étage : tu débarques, pis il s’en va tout seul */const c=Math.cos(p.cap),q=Math.sin(p.cap),e=p.d[0]+.8,L=[[p.x+c*e,p.z-q*e],[p.x-c*e,p.z+q*e]],a=L.find(a=>api.permis(X0+a[0],a[1]))||L[0];k.montrerMoi(true);k.aller(X0+a[0],a[1],p.cap);tScan=0;k.sauver();dire('🛗 Il s’en va tout seul à sa place : '+rang(b[3]).toLowerCase(),3600);occ=false;remettre(p);return}const pres=Math.hypot(p.x-b[0],p.z-b[1])<1.8,e=Math.cos(p.cap-b[2]);if(pres&&Math.abs(e)>.8)await rouler(p,{x:b[0],z:b[1],cap:e>0?b[2]:ang(b[2]+PI)},{glisse:true});else await rouler(p,{x:b[0],z:b[1],cap:b[2],marche:'cul'});p.base=null;if(!la)return;k.montrerMoi(true);const a=aCote(p);k.aller(X0+a[0],a[1],Math.atan2(p.x-a[0],p.z-a[1]));tScan=0;scan(k.position());k.sauver()}catch(e){console.warn('stationner',e)}finally{occ=false;p.va=false}}
  const aCote=p=>{/* debout dans l’allée, le nez vers le char */const s=Math.sin(p.cap),c=Math.cos(p.cap),r=p.d[1]+1.25,ok_=(x,z)=>Math.abs(x)<W-.5&&z<D-.6&&z>-D+.5;return ok_(p.x+s*r,p.z+c*r)?[p.x+s*r,p.z+c*r]:[p.x-s*r,p.z-c*r]};
+ /* un char laissé dans le monte-charge, ou dans l’allée quand on change d’étage : il retourne à sa place d’un coup, sans rouler */const CABINE_=(x,z)=>dansCab(x,z,-.7);function ranger_(ou){let c=null;for(const g of[...items.dehors]){if(g===k.auto()||!surGar(g.position.x)||!VEHICULES.has(g.userData.cle)||ou&&!ou(g.position.x-X0,g.position.z))continue;if(g.userData.pret)k.rendrePret();else{scene.remove(g);const i=items.dehors.indexOf(g);if(i>=0)items.dehors.splice(i,1)}c=g.userData.cle}if(ou)for(const p of P)if(p.sortie&&!p.va&&p.g&&p.et===ET&&ou(p.x,p.z)){liberer(p);c=p.cle}if(c){tScan=0;k.sauver()}return c}let tCab=0;const diRange_=c=>c&&dire('🛗 '+defs[c].nom.replace(/ \(.*/,'')+' est retourné à sa place',2600);
  function ramener(p){const g=dehorsDe(p.cle);if(!g||g===k.auto())return;scene.remove(g);items.dehors.splice(items.dehors.indexOf(g),1);tScan=0;scan(k.position());k.sauver();dire('🏠 '+defs[p.cle].nom+' : rentré à sa place',2600)}
 
  /* ---------- modifier sur place ---------- */
@@ -391,6 +392,7 @@ if(VA?.voir&&VA.cam){const q=VA.p,c=VA.cam,ce=Math.cos(c.e);const cab_=ET&&q.z>D
    if(!surGar(p.x)){/* parti autrement (téléphone, carte…) */fermer();return}
    majRide(dt);majSeul(dt);MC.maj(dt,RI?.ph===1||SEUL&&SEUL.ph<3);barriere();if(FONDU&&(FONDU.t+=dt)>.7)FONDU=null;if(FILM){FILM.t+=dt;const q=FILM.suit;if(q&&(q.z>ZI+CA.l/2+2.6||!VA)){FILM=null;if(VA)VA.cam=null}}
    majVA(dt);if(ET)document.body.classList.remove('auposte');else aideBaie(dt);aideCabine(dt);if(!RI&&(tScan-=dt)<=0){tScan=.35;scan(p)}suivreFile(dt);majLift(dt);SE.maj(dt,ET?LOIN_:p,modif?.poste==='montre');
+   /* t’arrives avec un char, pis y’en a un autre dans la cabine : il s’en va avant que tu le touches */if(!RI&&!SEUL&&!occ&&!MC.occupe&&k.auto()&&(tCab-=dt)<0){tCab=.15;const a=k.auto(),c=centre(ET);if(Math.hypot(a.position.x-X0-c[0],a.position.z-c[1])<CA.l/2+k.dim()[1]+3.2)diRange_(ranger_(CABINE_))}
    /* arrêté dans la cabine : le panneau des étages ouvre tout seul */if(!RI){const dc=dansCab(p.x-X0,p.z,.25);if(!dc)dansC=false;else if(!dansC&&!occ&&!pano&&!modif&&!bouge&&!MC.occupe&&(!k.auto()||Math.abs(k.vitesse())<.3)){dansC=true;ouvrirPano('etages')}}
 for(const O of ouv)if(!O.maj(dt)){ouv.delete(O);SE.change()}else SE.change();if(modif?.poste){const b=document.getElementById('gavance');if(b)b.style.width=Math.round(SE.avance(modif)*100)+'%'}else if(modif?.lift){const b=document.getElementById('gavance');if(b)b.style.width=Math.round((ME.actif()?ME.avance():LI.job?LI.job.t/(LI.job.q==='tout'?4.2:3):0)*100)+'%'}ambiance();if(DY?.p){majDyno(dt);if(DY.run)copierEcran()}
    P.forEach((q,i)=>{if(q.etat!==2||!q.occ)return;const b=q.but??0;if(q.u===b)return;q.u=b>q.u?Math.min(1,q.u+dt/.75):Math.max(0,q.u-dt/.6);if(q.g){q.g.visible=q.u>.02}drap(q,i)});

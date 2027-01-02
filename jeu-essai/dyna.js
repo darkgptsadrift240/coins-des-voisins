@@ -2,8 +2,8 @@
    Modèle à deux essieux, formule « magique » des pneus en version simple (les travaux publics de Pacejka, pis la page de Marco Monster) : écrit ici au complet.
    Vitesses en unités du jeu : 1 unité = 6,2 km/h au cadran. */
 const borne=(v,a,b)=>v<a?a:v>b?b:v,mel=(a,b,t)=>a+(b-a)*t;
-import {reel,ECHELLE} from './specs.js?v=2701012349';
-import {auSec} from './pneus.js?v=2701012349';
+import {reel,ECHELLE} from './specs.js?v=2701020316';
+import {auSec} from './pneus.js?v=2701020316';
 export const POINTE=13.5*2.87;const CENT=100/6.2,GE=9.81/ECHELLE;/* GE : un g, dans les mètres du jeu */
 /* ce que les pièces donnent en puissance : moteur monté, turbo, puce */
 export const puissance=(R,pf,kit=true,cle='')=>{const tu=pf.t||cle==='turbo';return[1,1.14,1.32][R.m||0]*(1+(cle==='turbo'?.13:.20)*(pf.t||0)+(tu?.04*(pf.e||0):0))*(1+.025*(pf.a||0))*(1+.02*(R.fi||0))*(1+.035*(pf.l||0))*(1+(tu?.075:.035)*(pf.i||0))*(1+.05*(pf.k||0))*(kit?1+.07*(R.pu||0):1)};
@@ -13,7 +13,7 @@ function caler(c,trac){const k=c+trac;if(CAL.has(k))return CAL.get(k);const[hp,,
 /* tout ce qu’il faut pour un char : a0 = ce que les roues peuvent mettre à terre, P = la puissance, D = l’air, V = la pointe */
 export function profil(cle,T,R={},pf={},kit=true,trac='ar'){const S=reel(cle),C=caler(cle,trac),H=puissance(R,pf,kit,cle),kg=C.kg*(1-(kit?.05*(R.po||0):0))*(1-.035*(pf.w||0))+[0,48,165][R.rf||0]/* les renforts pèsent */,al=(C.kg+C.pil)/(kg+C.pil),P=C.P*H*al,D=C.D*al*(kit?1+.035*(R.ap||0):1)*(1+.03*(pf.z||0)),rap=kit?[1,.90,1.12][R.rp||0]:1,Vp=C.V*Math.cbrt(P/C.P*C.D/D),V=Math.min(66,Vp*(rap>1?1.02:1),C.V*Math.pow(H,.36)*rap*1.01),
   G=C.G*auSec(R.gm||0)*(kit?[1,1.04,.90][R.pn||0]*(1+.015*(R.ap||0)):1)*(1+.075*(pf.q||0))*(1+.02*(pf.u||0))*(1-.02*(pf.c||0)),veut=C.A*Math.pow(H,.85)*al/rap,a0=Math.min(veut,C.pr*(G/C.G)*(1+.07*(pf.g||0))*(kit?[1,1.05,1.03][R.df||0]:1)),lag0=cle==='turbo'?.30:0;
- return{cle,H,/* la prise d’origine, pis ce que le différentiel ajoute : la vraie physique du bois s’en sert */G0:C.G,dif:(pf.g||0)+(kit?[0,.8,.5][R.df||0]:0),gs:auSec(R.gm||0),kg:Math.round(kg),hp:Math.round(S[0]*H),tq:S[1]*H,a0,P,D,V,Vp,G,trac,wf:C.wf,/* la décélération à fond, à 100 km/h */fr:CENT*CENT/(2*S[6]/ECHELLE)*(1+.05*(kit?R.fr||0:0))*(1+.05*(pf.f||0))*Math.pow(G/C.G,.8)*Math.pow(al,.25),/* ce que le turbo donne, pis le temps qu’il prend à souffler */lag:pf.t?(.15*pf.t)/(1+.15*pf.t)+.05*pf.t+lag0*.6:lag0,tau:pf.t||lag0?(.34+.24*(pf.t||1.6))/(1+.55*(pf.e||0)):1,appui:.0005*(pf.z||0)+(kit?.0003*(R.ap||0):0),roulis:1-.20*(pf.u||0),nitro:pf.n||0,veut}}
+ return{cle,H,/* la prise d’origine, pis ce que le différentiel ajoute : la vraie physique du bois s’en sert */G0:C.G,dif:(pf.g||0)+(kit?[0,.8,.5][R.df||0]:0),gs:auSec(R.gm||0),kg:Math.round(kg),hp:Math.round(S[0]*H),tq:S[1]*H,a0,P,D,V,Vp,G,trac,wf:C.wf,/* la décélération à fond, à 100 km/h */fr:CENT*CENT/(2*S[6]/ECHELLE)*(1+.09*(kit?R.fr||0:0))*(1+.09*(pf.f||0))*Math.pow(G/C.G,.8)*Math.pow(al,.25),/* ce que le turbo donne, pis le temps qu’il prend à souffler */lag:pf.t?(.15*pf.t)/(1+.15*pf.t)+.05*pf.t+lag0*.6:lag0,tau:pf.t||lag0?(.34+.24*(pf.t||1.6))/(1+.55*(pf.e||0)):1,appui:.0005*(pf.z||0)+(kit?.0003*(R.ap||0):0),roulis:1-.20*(pf.u||0),nitro:pf.n||0,veut}}
 /* ce que le différentiel change quand ça glisse. Les cinq premiers chars de drift partent avec un différentiel ouvert qui colle un peu plus ; les autres gardent leur façon d’avant tant que tu y touches pas */
 const CINQ=new Set(['glisse','panda','rotor','turbo','roadster']);export const diffGlisse=(c,df)=>(CINQ.has(c)?[1.12,1,.86]:[1,.91,.79])[df||0];
 /* l’accélération possible à une vitesse, le moteur donnant la part « pc » de sa puissance */
