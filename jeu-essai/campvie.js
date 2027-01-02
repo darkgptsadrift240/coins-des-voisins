@@ -1,15 +1,15 @@
 /* La vie au p’tit camp : t’assir dans ta chaise avec une bière, la déménager au bord de l’eau pour pêcher ben assis, le p’tit feu dans son bac en métal, rentrer te coucher dans la tente pour vrai,
    te réveiller, t’étirer, te faire à déjeuner su’l feu, pis ramasser tes affaires avant de crisser ton camp. Le camp lui-même est dans campement.js. Tout est bâti ici. */
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701021059';
-import {hauteur} from './relief.js?v=2701021059';
-import {eauA} from './terrain.js?v=2701021059';
-import {foyer} from './feu.js?v=2701021059';
-import {bras,jambe} from './foule.js?v=2701021059';
-import {saisir} from './prise.js?v=2701021059';
-import {objet as stock_} from './roches_vraies.js?v=2701021059';
-import {bache,table,guirlande,hamac,beauFoyer,fondre,clarte,HAM,PRO} from './campstock.js?v=2701021059';
-import {rougir} from './campmag.js?v=2701021059';
+import {tas,matiere} from './tas.js?v=2701021332';
+import {hauteur} from './relief.js?v=2701021332';
+import {eauA} from './terrain.js?v=2701021332';
+import {foyer} from './feu.js?v=2701021332';
+import {bras,jambe} from './foule.js?v=2701021332';
+import {saisir} from './prise.js?v=2701021332';
+import {objet as stock_} from './roches_vraies.js?v=2701021332';
+import {bache,table,guirlande,hamac,beauFoyer,fondre,clarte,HAM,PRO} from './campstock.js?v=2701021332';
+import {rougir} from './campmag.js?v=2701021332';
 const CLE='chezmoi_campvie',PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=x=>{x=bo(x);return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),UP=V(0,1,0);
 /* où sont les affaires, dans le repère du camp (la porte de la tente regarde vers +z). Le feu : à deux mètres et demi de la toile au moins, à la première place où y’a rien */
 const GLA=[-1.30,1.62],porteDe=a=>a.grande?[0,2.05]:[.42,1.95],FEUX=[[.10,3.95],[1.4,3.8],[-1.4,3.8],[2.9,2.6],[-3.1,2.9],[3.5,.4],[-3.9,.4],[3.3,-1.8],[-3.3,-1.8],[.1,-3.9],[.1,3.5]],AUTOUR=[2.0,1.14,-1.14,-2.0,.3,-.3,2.7,-2.7];

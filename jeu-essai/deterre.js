@@ -1,8 +1,8 @@
 /* Ce que tes roues déterrent : quand ça spinne dans la bouette, des fois y a de quoi qui sort du trou, pis ça revole. Une botte, un nain de jardin, un bol de toilette.
    Ça rebondit pour vrai, ça peut atterrir su’l hood, pis tu peux débarquer le ramasser. Tout est dessiné pis bruité ici : aucun modèle, aucun son téléchargé. */
 import * as THREE from 'three';
-import {tas,matiere,toile} from './tas.js?v=2701021059';
-import {REL,raidir,vraiY} from './relief.js?v=2701021059';
+import {tas,matiere,toile} from './tas.js?v=2701021332';
+import {REL,raidir,vraiY} from './relief.js?v=2701021332';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,V=(x,y,z)=>new THREE.Vector3(x,y,z);
 /* ---------- les dix-huit affaires ---------- */
 const M=(n,c,o)=>matiere(n,c,o),lath=(P,n=26)=>new THREE.LatheGeometry(P.map(([a,b])=>new THREE.Vector2(a,b)),n),boule=(r,a=18,b=14)=>new THREE.SphereGeometry(r,a,b),tube=(P,r,n=20,m=8,ferme=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>V(...p)),ferme),n,r,m,ferme);

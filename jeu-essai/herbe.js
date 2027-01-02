@@ -1,11 +1,11 @@
 /* Le gazon, le foin, les fleurs pis les fougères autour de toi : des cartes faites avec de vraies plantes scannées (Poly Haven, CC0).
    Un carré de 6 m à la fois, toujours les mêmes plantes à la même place. Un seul coup de pinceau pour tout. */
-import {HAUT} from './haut.js?v=2701021059';
+import {HAUT} from './haut.js?v=2701021332';
 import * as THREE from 'three';
-import {REL} from './relief.js?v=2701021059';
-import {ORN,ORN_GL} from './ornieres.js?v=2701021059';
-import {opaque_} from './conifere.js?v=2701021059';
-import {SAISON,tondu,bois,sable,partage,uTerrain,PHARE,PHARE_GL} from './terrain.js?v=2701021059';
+import {REL} from './relief.js?v=2701021332';
+import {ORN,ORN_GL} from './ornieres.js?v=2701021332';
+import {opaque_} from './conifere.js?v=2701021332';
+import {SAISON,tondu,bois,sable,partage,uTerrain,PHARE,PHARE_GL} from './terrain.js?v=2701021332';
 /* [x, y, largeur, hauteur dans la planche ; largeur, hauteur en mètres] */
 const T=[[0, 0, 1024, 64, 1.2, 0.075], [0, 64, 1024, 64, 1.2, 0.075], [0, 128, 1024, 64, 1.2, 0.075], [0, 192, 1024, 64, 1.2, 0.075], [1024, 0, 1024, 256, 1.6, 0.4], [0, 256, 1024, 256, 1.6, 0.4], [1024, 256, 1024, 256, 1.6, 0.4], [0, 512, 256, 256, 0.268, 0.268], [256, 512, 256, 256, 0.227, 0.227], [512, 512, 256, 256, 0.267, 0.267], [768, 512, 256, 256, 0.287, 0.287], [1024, 512, 256, 256, 1.029, 1.029], [1280, 512, 256, 256, 0.909, 0.909], [1536, 512, 256, 256, 0.638, 0.638], [1792, 512, 256, 256, 0.303, 0.303], [0, 768, 256, 256, 1.757, 1.757], [256, 768, 256, 256, 1.567, 1.567], [512, 768, 256, 256, 2.376, 2.376], [768, 768, 256, 256, 1.278, 1.278], [1024, 768, 256, 256, 0.607, 0.607], [1280, 768, 256, 256, 0.808, 0.808], [1536, 768, 256, 256, 1.351, 1.351], [1792, 768, 256, 256, 0.222, 0.222]];
 const HAUTE=[4,5,6],FLEUR=[7,8,9,10],FOUG=[11,12,13],HERBE=[14,22],ARB=[15,16,17,18,19],SEC=[20,21];
@@ -40,7 +40,7 @@ float surSol(vec2 p){float s=${(petit?2.5:2).toFixed(1)}*uEc;vec2 gc=floor(uC/(s
     if(t<0||sable(x,z)>.45&&h2(x*7.1,z*1.3)>.10||!permis(x,z,t)||trou(x,z))continue;a[n*4]=x;a[n*4+1]=z;a[n*4+2]=u*43.7;a[n*4+3]=e;b[n*2]=t;b[n*2+1]=h2(x*.37,z*.41)*.6+v*.4;n++}
   for(;n<fin;n++){a[n*4]=0;a[n*4+1]=-1e6;a[n*4+3]=0}
   A.addUpdateRange(k*cap*4,cap*4);B.addUpdateRange(k*cap*2,cap*2);A.needsUpdate=B.needsUpdate=true}
- return{objet:o,densite(d){dens=d},
+ return{objet:o,densite(d){dens=d},/* le terrain a changé là : on replante */refaire(x,z,r){for(let k=0;k<cases.length;k++){if(!cases[k])continue;const[i,j]=cases[k].split(',').map(Number);if(Math.abs((i+.5)*PAS-x)<r+PAS&&Math.abs((j+.5)*PAS-z)<r+PAS)cases[k]=null}ix=1e9},
   maj(dt,x,z){U.uT.value+=dt;U.uJ.value.set(x,z);const i=Math.floor(x/PAS),j=Math.floor(z/PAS);if(i!==ix||j!==iz){ix=i;iz=j;const M=(N-1)/2;file.length=0;for(let a=-M;a<=M;a++)for(let b=-M;b<=M;b++){const I_=i+a,J_=j+b,k=((I_%N+N)%N)*N+((J_%N+N)%N);if(cases[k]!==I_+','+J_)file.push([k,I_,J_,a*a+b*b])}file.sort((p,q)=>q[3]-p[3])}
    if(file.length){/* quelques carrés par image : ça saccade pas */const t0=performance.now();let n=0;while(file.length&&(n++<1||performance.now()-t0<1.6)){const[k,a,b]=file.pop();semer(k,a,b)}}
    g.instanceCount=N*N*cap;o.visible=dens>0},
@@ -57,7 +57,7 @@ attribute vec3 aB;attribute vec2 aC;uniform float uT,uR;uniform vec2 uJ;uniform 
   .replace('#include <begin_vertex>',`vec2 ce=floor(uJ/${PS.toFixed(2)})+aC;float hc=hb(ce),ro=floor(hc*4.)*1.5707963;vec2 lo=mat2(cos(ro),sin(ro),-sin(ro),cos(ro))*position.xy,p0=(ce+.5+lo)*${PS.toFixed(2)};
 vec4 nt=textureLod(uNat,(p0-uNa.xy)/(uNa.zw*8.),0.);float bo=nt.b*31.9,to=smoothstep(-1.5,1.5,(nt.g*255.-128.)*.5),de=(nt.r*255.-128.)*.5;vec2 mq=p0-uMc.xy;vec4 pv4=uMc.z>1.?textureLod(uMa,vec2(mq.x,-mq.y)/uMc.z*.5+.5,0.):vec4(0.);float pv=pv4.r,pe_=pv4.g;
 float d_=distance(p0,uJ),ok=(1.-smoothstep(.25,.50,nt.a))*(1.-smoothstep(1.6,3.2,bo))*step(.7,de)*(1.-step(.25,pv))*(1.-step(.40,pe_))*(1.-smoothstep(uR*.62,uR,d_));
-/* pas de gazon dans les ornières ni dans la bouette de la trail */if(uFinA.w>0.){vec2 fu=(p0-uFinA.xy)*uFinA.z+uFinA.z;if(fu.x>0.&&fu.y>0.&&fu.x<1.&&fu.y<1.){vec4 q_=textureLod(uFin,fu,0.);float l_=length((q_.gb-.50196)*10.04);ok*=max(smoothstep(.95,1.3,l_-q_.a*.45),(1.-smoothstep(.10,.24,l_))*(1.-step(.06,q_.a))*.8);}}
+/* pas de gazon dans les ornières ni dans la bouette de la trail */if(uFinA.w>0.){vec2 fu=(p0-uFinA.xy)*uFinA.z+uFinA.z;if(fu.x>0.&&fu.y>0.&&fu.x<1.&&fu.y<1.){vec4 q_=textureLod(uFin,fu,0.);vec2 v_=(q_.gb-.50196)*10.04;float l_=length(v_);vec2 ts_=vec2(textureSize(uFin,0));ivec2 ti_=ivec2(fu*ts_);vec2 n_=(texelFetch(uFin,ti_,0).gb-.50196)*10.04+((vec2(ti_)+.5)/ts_-fu)/uFinA.z-v_;if(dot(n_,n_)>4.)l_=4.;ok*=max(smoothstep(.95,1.3,l_-q_.a*.45),(1.-smoothstep(.10,.24,l_))*(1.-step(.06,q_.a))*.8);}}
 for(int i=0;i<5;i++)if(uCa[i].z>0.)ok*=smoothstep(uCa[i].z*.62,uCa[i].z,distance(p0,uCa[i].xy));
 /* écrasé par les roues pis les pieds */if(uOrC.w>.5)ok*=1.-.93*smoothstep(.03,.15,textureLod(uOr,p0/uOrC.z,0.).r*orn_(p0));
 float ha=mix(.20+.30*aB.y*aB.y,.045+.055*aB.y,to)*(.8+.4*hc)*ok,la=mix(.0085,.0078,to)*(1.+d_*.17)*step(.004,ha);float ti=1.-abs(position.z),ve=sin(uT*1.9+p0.x*.45+p0.y*.31)*.5+sin(uT*3.7+p0.x*1.3)*.25;

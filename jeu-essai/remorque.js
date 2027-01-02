@@ -1,7 +1,7 @@
 /* La remorque : attachée à ton char, elle suit pour vrai (elle coupe les coins, elle recule de travers). Elle porte une carcasse, une corde de bois ou ton char de course. Dessinée ici. */
 import * as THREE from 'three';
-import {hauteur,REL,raidir,coucher} from './relief.js?v=2701021059';
-import {tas,matiere} from './tas.js?v=2701021059';
+import {hauteur,REL,raidir,coucher} from './relief.js?v=2701021332';
+import {tas,matiere} from './tas.js?v=2701021332';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* une vraie roue de remorque : le pneu avec ses crampons, un mag noir usiné à six fenêtres, ses écrous. L’axe est en X, la belle face du bord +X. R : le rayon, l : la largeur. Bâtie une fois par grosseur */
 const ROUES=new Map();export function roueT(R,l){const c=R.toFixed(3)+'|'+l;if(ROUES.has(c))return ROUES.get(c).clone();const t=tas(),pn=matiere('caout','#161718',{roughness:.95}),al=matiere('inox','#cfd4d9',{roughness:.30}),no=matiere('peint','#101113',{roughness:.45,metalness:.5}),fo=matiere('caout','#08090a'),h=l/2,J=R*.61,V2=(a,b)=>new THREE.Vector2(a,b),tour=(L,n)=>new THREE.LatheGeometry(L.map(([a,b])=>V2(a,b)),n).rotateZ(-PI/2);

@@ -1,0 +1,24 @@
+/* Aller chercher de l’aide : t’es pogné pour de bon, tu débarques ton quatre-roues, tu vas à la grange, tu pars avec le gros truck à mononcle, pis tu reviens sortir le tien. Ton truck reste dans son trou pendant ce temps-là.
+   La sangle, le winch pis le poids : la même affaire que les appels à l’aide (victime.js). */
+import {victime} from './victime.js?v=2701021332';
+import {hauteur,trailA,creuseA} from './relief.js?v=2701021332';
+const H=Math.hypot,PI=Math.PI,GROS='trail_grosjean',PETIT='quad';
+/* k : scene, RX, oeil, objet(), cle(), enChar(), pos(), la(), longueur(g), kilos(), fabriquer(cle), prendre(cle,X,z,cap), libre(x,z,r), boue(x,z), grange() → [x,z,cap], gps(q), sansGps(), aWinch(), winchPris(), freiner(v), dire, clac, ding, gagner(), attente(v) */
+export function aide4r(k){const RX=k.RX;let J=null,occ=false,T=0,mot=0;
+ const VI=victime({oeil:k.oeil,scene:k.scene,RX,objet:()=>k.enChar()?k.objet():null,longueur:k.longueur,kilos:k.kilos,haut:()=>0,zone:()=>true});
+ const loc=()=>{const p=k.pos();return[p.x-RX,p.z]};
+ /* une place à côté pour débarquer le quatre-roues : pas dans la bouette, pas dans un arbre */
+ function place(x,z,c,r0){for(const d of[r0,r0+1,r0+2.2,r0+3.6,r0+5.2])for(const a of[PI/2,-PI/2,PI*.7,-PI*.7,PI*.3,-PI*.3,PI,0]){const X=x+Math.sin(c+a)*d,Z=z+Math.cos(c+a)*d;if(!k.libre(X,Z,1.2)||creuseA(X,Z)||k.boue(X,Z)>.25)continue;if(Math.abs(hauteur(X,Z)-hauteur(x,z))>2)continue;return[X,Z]}return null}
+ async function partir(){const o=k.objet();if(J||occ||!o)return false;occ=true;try{const cle=k.cle(),x=o.position.x-RX,z=o.position.z,c=o.rotation.y,q=place(x,z,c,3.6);if(!q)return null;k.attente?.(true);const obj=await k.fabriquer(cle);if(!obj||k.objet()!==o)return false;const l=k.longueur(o)||2.1;J={et:0,cle,x,z,c,t:0};await k.prendre(PETIT,RX+q[0],q[1],c);obj.userData.boue?.(1);/* ton truck reste là, calé */VI.mettre({objet:obj,x,z,cap:c,enf:.30,rou:.09,S:4.6,besoin:4.4,bout:l,sansFeux:true});J.l=l;const g=k.grange();k.gps({i:'🛖',n:'La grange à mononcle',x:g[0],z:g[1]});k.dire('🏍️ Ton truck t’attend là. Va à la grange : mononcle prête son gros truck',5200);return true}catch(e){console.warn('aide',e);finir();return false}finally{k.attente?.(false);occ=false}}
+ function finir(){if(VI.lie)k.freiner?.(false);VI.oter();J=null}
+ async function gros(){if(occ||!J||J.et!==0)return;occ=true;try{const g=k.grange(),q=place(g[0],g[1],g[2],.1)||g;await k.prendre(GROS,RX+q[0],q[1],g[2]+PI);J.et=1;J.t=0;const r=VI.place;k.gps({i:'🛻',n:'Ton truck, dans son trou',x:r.x,z:r.z});k.dire('🛻 Retourne à ton truck, accroche ta sangle, pis tire',4600)}finally{occ=false}}
+ async function reprendre(){if(occ||!J||J.et!==2)return;occ=true;try{const r=VI.place;VI.oter();await k.prendre(J.cle,RX+r.x,r.z,r.cap);k.dire('🛻 Te v’là dans ton truck. Mononcle a repris le sien',4200);J=null;k.sansGps?.()}finally{occ=false}}
+ function sangle(){if(VI.lie){VI.decrocher();k.freiner?.(false);k.clac?.();return}if(k.winchPris?.()){k.dire('🪝 Une seule attache par truck : rentre ton câble avant',2400);return}if(VI.accrocher()){k.clac?.();k.dire('🪝 Ta sangle est accrochée. Tire doucement, dans le sens de la trail',3600)}else k.dire('🛟 Trop loin : approche ton truck à une longueur du sien',2400)}
+ return{partir,finir,VI,get actif(){return!!J},get etat(){return J&&{et:J.et,cle:J.cle,x:VI.place.x,z:VI.place.z,fait:VI.fait,lie:VI.lie}},get charge(){return J?VI.charge:null},
+  /* son nom dans la barre, pour toujours savoir où c’est rendu */get marque(){return J&&VI.la?{x:VI.place.x,z:VI.place.z,n:'Ton truck'}:null},
+  dur(X,z){if(!J||!VI.la)return false;const r=VI.place,x=X-RX;if(Math.abs(x-r.x)>5||Math.abs(z-r.z)>5)return false;const s=Math.sin(r.cap),c=Math.cos(r.cap),l=(J.l||2)-.75;for(const u of[-1,0,1])if(H(x-r.x-s*l*u,z-r.z-c*l*u)<.86)return true;return false},
+  actions(){if(!J||occ)return[];const[x,z]=loc(),L=[];if(J.et===0){const g=k.grange();if(H(g[0]-x,g[1]-z)<15)L.push(['🛻 Prendre le gros truck à mononcle',gros,'or'])}
+   else if(J.et===1&&k.enChar()){if(VI.lie){if(k.aWinch())L.push([VI.winch?'⏸ Arrêter le winch':'⚙️ Tirer au winch',()=>{VI.winch=!VI.winch;k.freiner?.(VI.winch);k.clac?.()},'lance']);L.push(['✖ Décrocher ma sangle',sangle])}else if(VI.portee()<9.5)L.push(['🪝 Accrocher ma sangle',sangle,'lance'])}
+   else if(J.et===2){const r=VI.place;if(H(r.x-x,r.z-z)<14)L.push(['🔑 Reprendre mon truck',reprendre,'or'])}return L},
+  maj(dt){T+=dt;if(!J)return;/* parti ailleurs (la maison, le village…) : ton truck est revenu tout seul */if(!k.la()){if((J.h=(J.h||0)+dt)>7&&!occ){finir();k.sansGps?.()}return}J.h=0;J.t+=dt;const r=VI.maj(dt);if(r==='casse'){k.freiner?.(false);k.dire('💥 La sangle a lâché. Accroche-la encore',2600)}else if(r==='sorti'&&J.et===1){J.et=2;VI.decrocher();k.freiner?.(false);VI.retient=0;k.ding?.();k.gagner?.();k.dire('💪 Y’est sorti ! Reprends ton truck quand tu veux',5000)}
+   if(J.et===1&&VI.lie&&(mot-=dt)<0){mot=2.5}}}}

@@ -1,15 +1,15 @@
 /* Le sol de toute la municipalité : un seul grand tapis qui te suit, fin à tes pieds pis plus gros au loin, posé sur le vrai relief.
    Neige, sous-bois, forêt au loin, rivière qui coule, lacs pis glace : tout est peint par la carte graphique à partir de deux p’tites images. */
-import {ORN,ORN_GL} from './ornieres.js?v=2701021059';
-import {NEO} from './neo.js?v=2701021059';
+import {ORN,ORN_GL} from './ornieres.js?v=2701021332';
+import {NEO} from './neo.js?v=2701021332';
 import * as THREE from 'three';
-import {lacA,pochoirEau} from './ruisseaux.js?v=2701021059';
-import {REL,relU,DECL,hauteur} from './relief.js?v=2701021059';
-import {PHARE,PHARE_GL} from './phare.js?v=2701021059';
-import {neigeMat,tex} from './sol.js?v=2701021059';
-import {pits} from './donnees.js?v=2701021059';
-import {ondes} from './nature.js?v=2701021059';
-import {avantImage} from './clarte.js?v=2701021059';
+import {lacA,pochoirEau} from './ruisseaux.js?v=2701021332';
+import {REL,relU,DECL,hauteur} from './relief.js?v=2701021332';
+import {PHARE,PHARE_GL} from './phare.js?v=2701021332';
+import {neigeMat,tex} from './sol.js?v=2701021332';
+import {pits} from './donnees.js?v=2701021332';
+import {ondes} from './nature.js?v=2701021332';
+import {avantImage} from './clarte.js?v=2701021332';
 const s0_=(()=>{let v=new URLSearchParams(location.search).get('saison');try{/* une saison prêtée par un voisin : à la prochaine ouverture du jeu, on te remet la tienne */const p=JSON.parse(localStorage.getItem('chezmoi_saison_pret')||'null');if(p&&!sessionStorage.getItem('chezmoi_invite')){if(p.v===null)localStorage.removeItem('chezmoi_saison');else localStorage.setItem('chezmoi_saison',p.v);localStorage.removeItem('chezmoi_saison_pret')}}catch(e){}try{if(v===null)v=localStorage.getItem('chezmoi_saison');/* la toute première fois : l’été, pour que la bouette revole */if(v===null&&!localStorage.getItem('chezmoi1')&&!navigator.webdriver){v='2';localStorage.setItem('chezmoi_saison','2')}}catch(e){}v=Math.round(+v||0);return v>=0&&v<4?v:0})();export const SAISON={value:s0_};/* 0 hiver, 1 printemps, 2 été, 3 automne */
 /* les sols en vraies photos, dans une seule pile : 0 gravier de grève, 1 gazon, 2 sous-bois de la saison, 3 herbe haute, 4 bouette, 5 chemin de roches */
 const uSols={value:null};function sols(petit){if(uSols.value)return uSols;const T=petit?512:1024,F=['m/rive/grave.jpg',...(SAISON.value?['m/sol/gazon.webp',`m/sol/bois_${SAISON.value}.webp`,'m/sol/haute.webp','m/sol/boue.webp','m/sol/chemin.webp']:[])],faire=(d,t,n)=>{const q=new THREE.DataArrayTexture(d,t,t,n);q.format=THREE.RGBAFormat;q.type=THREE.UnsignedByteType;q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=petit?4:8;q.needsUpdate=true;return q};uSols.value=faire(new Uint8Array(4*F.length).map((_,k)=>[96,92,66,255][k%4]),1,F.length);
@@ -109,7 +109,7 @@ vec2 w=vP;gX=dFdx(vP);gY=dFdy(vP);{float a_=.5*log2(max(dot(gX,gX),1e-12)),b_=.5
 #ifdef EAU
 /* les ruisseaux pis le p’tit lac, dans le pochoir */{vec2 q_=w-uMc.xy;float m_=max(abs(q_.x),abs(q_.y));vec4 ms=vec4(0.);if(uMc.z>1.){if(m_<uMc.z-2.)ms=textureLod(uMa,vec2(q_.x,-q_.y)/uMc.z*.5+.5,0.);else{vec2 k_=w-uMd;if(max(abs(k_.x),abs(k_.y))<uMc.w-4.)ms=textureLod(uMb,vec2(k_.x,-k_.y)/uMc.w*.5+.5,0.);}}float dN=(na.r*255.-128.)/2.,dF=(.52-ms.g)/.12,kF=smoothstep(.012,.035,ms.g),la_=1.-step(.08,ms.b+ms.a);gFin=kF;gRu=kF*(1.-la_)*step(dF,dN);gDe=mix(dN,la_>.5?dF:min(dF,dN),kF);if(gRu>.5){vec2 v_=(ms.ba-.55)/.45;gCo=v_/max(length(v_),.001);}}
 #endif
-/* la trail tracée au laser */if(uFinA.w>0.&&vD<900.){vec2 fu=(w-uFinA.xy)*uFinA.z+uFinA.z;if(fu.x>0.&&fu.y>0.&&fu.x<1.&&fu.y<1.){vec4 q_=textureLod(uFin,fu,0.);vec2 v_=(q_.gb-.50196)*10.04;float l_=length(v_);if(l_<2.6){gTv=v_/max(l_,.02);gTd=l_+(b2.g-.5)*.34+(b2.b-.5)*.16;gTb=q_.a*(1.-smoothstep(1.1,1.7,l_));gTr=(1.-smoothstep(.82,1.22,gTd-gTb*.25))*(1.-smoothstep(500.,900.,vD));}}}
+/* la trail tracée au laser */if(uFinA.w>0.&&vD<900.){vec2 fu=(w-uFinA.xy)*uFinA.z+uFinA.z;if(fu.x>0.&&fu.y>0.&&fu.x<1.&&fu.y<1.){vec4 q_=textureLod(uFin,fu,0.);vec2 v_=(q_.gb-.50196)*10.04;float l_=length(v_);vec2 ts_=vec2(textureSize(uFin,0));ivec2 ti_=ivec2(fu*ts_);vec2 n_=(texelFetch(uFin,ti_,0).gb-.50196)*10.04+((vec2(ti_)+.5)/ts_-fu)/uFinA.z-v_;if(l_<2.6&&dot(n_,n_)<4.){gTv=v_/max(l_,.02);gTd=l_+(b2.g-.5)*.34+(b2.b-.5)*.16;gTb=q_.a*(1.-smoothstep(1.1,1.7,l_));gTr=(1.-smoothstep(.82,1.22,gTd-gTb*.25))*(1.-smoothstep(500.,900.,vD));}}}
 /* la neige : la photo lue à deux grosseurs, pour qu’on voie pas le carreau */vec2 su=w*.294,sv=mat2(.8,.6,-.6,.8)*w*.109+.31;float me=smoothstep(.35,.65,b1.g);vec3 ne=vec3(1.);float bo=na.b*31.9;gLoin=smoothstep(3.,7.,bo+b2.r*2.-1.)*max(max(smoothstep(uFo.x,uFo.y,vD),uHt),uCi*smoothstep(300.,430.,distance(w,uPj)));if(gLoin>0.)gCa=textureGrad(uCan,w/128.,gX/128.*.7,gY/128.*.7);if(uSa<.5){
 #ifdef LOIN
 ne=texture2D(map,sv).rgb*(.93+.12*b3.r);

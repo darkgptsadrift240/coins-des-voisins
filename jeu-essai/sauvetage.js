@@ -1,13 +1,13 @@
 /* Le sauvetage en trail : quelqu’un a calé son truck dans un trou, pis y appelle sur le CB. Tu y vas, tu accroches ta sangle, tu tires (ou tu winches).
    À plusieurs, c’est un plus gros truck, plus creux : un seul en vient pas à bout, faut que tout le monde accroche sa sangle pis tire du même bord.
    Un seul ordinateur fait le calcul (celui qui a reçu l’appel) ; les autres envoient leur force pis regardent le truck bouger. Tout le monde est inventé. */
-import {plus} from './monnaie.js?v=2701021059';
+import {plus} from './monnaie.js?v=2701021332';
 import * as THREE from 'three';
-import {victime} from './victime.js?v=2701021059';
-import {cordage} from './cordage.js?v=2701021059';
-import {hauteur,trailA,REL} from './relief.js?v=2701021059';
-import {eauA} from './terrain.js?v=2701021059';
-import {personne} from './foule.js?v=2701021059';
+import {victime} from './victime.js?v=2701021332';
+import {cordage} from './cordage.js?v=2701021332';
+import {hauteur,trailA,REL} from './relief.js?v=2701021332';
+import {eauA} from './terrain.js?v=2701021332';
+import {personne} from './foule.js?v=2701021332';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui le retient, selon combien on est : deux trucks, ça prend presque deux fois plus fort */
 export const FORCE=[4.6,9.2,13.4,17.2,20.6,23.6];

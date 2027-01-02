@@ -2,8 +2,8 @@
    Modèle à deux essieux, formule « magique » des pneus en version simple (les travaux publics de Pacejka, pis la page de Marco Monster) : écrit ici au complet.
    Vitesses en unités du jeu : 1 unité = 6,2 km/h au cadran. */
 const borne=(v,a,b)=>v<a?a:v>b?b:v,mel=(a,b,t)=>a+(b-a)*t;
-import {reel,ECHELLE} from './specs.js?v=2701021059';
-import {auSec} from './pneus.js?v=2701021059';
+import {reel,ECHELLE} from './specs.js?v=2701021332';
+import {auSec} from './pneus.js?v=2701021332';
 export const POINTE=13.5*2.87;const CENT=100/6.2,GE=9.81/ECHELLE;/* GE : un g, dans les mètres du jeu */
 /* ce que les pièces donnent en puissance : moteur monté, turbo, puce */
 export const puissance=(R,pf,kit=true,cle='')=>{const tu=pf.t||cle==='turbo';return[1,1.14,1.32][R.m||0]*(1+(cle==='turbo'?.13:.20)*(pf.t||0)+(tu?.04*(pf.e||0):0))*(1+.025*(pf.a||0))*(1+.02*(R.fi||0))*(1+.035*(pf.l||0))*(1+(tu?.075:.035)*(pf.i||0))*(1+.05*(pf.k||0))*(kit?1+.07*(R.pu||0):1)};

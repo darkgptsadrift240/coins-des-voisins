@@ -4,7 +4,7 @@
    Écrit ici au complet, d’après des travaux publics : Bekker (l’enfoncement selon la pression), Wong et Reece (la résistance du sol tassé), Janosi et Hanamoto
    (la traction monte avec le glissement : 1 - exp(-glissement / K)). Aucune librairie : ça roule sur un vieux portable pis sur un téléphone.
    Repère du char : X = à gauche, Y = en haut, Z = en avant. Une unité de vitesse = 6,2 km/h au cadran. */
-import {ttDe} from './banque.js?v=2701021059';
+import {ttDe} from './banque.js?v=2701021332';
 export const G0=7.9;/* la gravité du jeu : la même échelle que la prise des pneus en balade */
 const bo=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI,H=Math.hypot;
 /* ce qui change d’une sorte de machine à l’autre.
@@ -51,6 +51,8 @@ export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit
  function poser(x,z,cap,v0=0){const s=Math.sin(cap),c=Math.cos(cap),h=(a,b)=>k.haut(x+a*c+b*s,z-a*s+b*c),za=L*.5,xa=B*.5,av=(h(xa,za)+h(-xa,za))/2,ar=(h(xa,-za)+h(-xa,-za))/2,ga=(h(xa,za)+h(xa,-za))/2,dr=(h(-xa,za)+h(-xa,-za))/2,t=-Math.atan2(av-ar,L),r=Math.atan2(ga-dr,B);
   /* cap, puis tangage, puis roulis */const e=(ax,a)=>{const s=Math.sin(a/2);return[ax===0?s:0,ax===1?s:0,ax===2?s:0,Math.cos(a/2)]},m=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],Q=m(m(e(1,cap),e(0,t)),e(2,r));q[0]=Q[0];q[1]=Q[1];q[2]=Q[2];q[3]=Q[3];norme();matrice();
   const y=(av+ar)/2+.01;p[0]=x+R[1]*cg[1]+R[2]*cg[2];p[1]=y+R[4]*cg[1]+R[5]*cg[2];p[2]=z+R[7]*cg[1]+R[8]*cg[2];v[0]=R[2]*v0;v[1]=R[5]*v0;v[2]=R[8]*v0;w[0]=w[1]=w[2]=0;for(const o of W){o.u=o.av&&o.ski?0:v0;o.c=o.c0=o.aff;o.e=o.cr=0;o.N=o.N0}lean[0]=lean[1]=0;ancre=null;tVire=0;tAir=0;enAir=0;tour=v0;delta=0;return this_}
+ /* pendue au bout d’un crochet : la pose est imposée (y : la vraie hauteur du dessous), les roues pendent dans le vide */
+ function tenir(x,y,z,cap,t,r,dt){const e=(ax,a)=>{const s=Math.sin(a/2);return[ax===0?s:0,ax===1?s:0,ax===2?s:0,Math.cos(a/2)]},m=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],Q=m(m(e(1,cap),e(0,t)),e(2,r));q[0]=Q[0];q[1]=Q[1];q[2]=Q[2];q[3]=Q[3];norme();matrice();p[0]=x+R[1]*cg[1]+R[2]*cg[2];p[1]=y+R[4]*cg[1]+R[5]*cg[2];p[2]=z+R[7]*cg[1]+R[8]*cg[2];v[0]=v[1]=v[2]=w[0]=w[1]=w[2]=0;for(const o of W){o.u*=Math.exp(-dt*1.5);o.e=o.cr=0;o.air=1;o.N=0;o.c+=-o.c*Math.min(1,dt*4)}lean[0]=lean[1]=0;ancre=null;tVire=tAir=enAir=tour=delta=contacts=patine=0;return this_}
  /* ---- un p’tit pas ---- */
  const V3=[0,0,0];
  function pas(h,c){F[0]=F[2]=0;F[1]=-G0;T[0]=T[1]=T[2]=0;matrice();
@@ -141,5 +143,5 @@ export function machine3(k){/* k.haut(x,z) : le sol dur ; k.sol(x,z,s) : remplit
   /* un coup de clutch, un nitro : les roues partent d’un coup */lancer(du,trac){for(const o of W)if(!o.ski&&(o.chenille||trac==='4'||trac==='ar'&&!o.av||trac==='av'&&o.av))o.u+=du},
   /* le monde a arrêté le char (un arbre, un mur) : nouvelle place, nouvelle vitesse */heurter(x,z,dcap,vf,vl,f=.3){ancre=null;const o=this.pose(),dx=x-o.x,dz=z-o.z;p[0]+=dx;p[2]+=dz;if(dcap){tourne(dcap);matrice()}const n=cap(),s=Math.sin(n),k_=Math.cos(n);v[0]=s*vf+k_*vl;v[2]=k_*vf-s*vl;for(let i=0;i<3;i++)w[i]*=f;for(const r of W)if(!r.ski)r.u=vf},
   pousser(ax,ay,az,wx=0,wy=0,wz=0){v[0]+=ax;v[1]+=ay;v[2]+=az;w[0]+=wx;w[1]+=wy;w[2]+=wz},
-  /* remettre sur ses roues, à la même place */redresser(){const o=this.pose();return poser(o.x,o.z,o.cap,0)}};
+  /* remettre sur ses roues, à la même place */tenir,redresser(){const o=this.pose();return poser(o.x,o.z,o.cap,0)}};
  return this_}

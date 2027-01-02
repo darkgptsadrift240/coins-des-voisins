@@ -1,6 +1,6 @@
 /* Ce qui habille les salles : des photos encadrées (prises dans le jeu), des plantes, des avis, des affaires qui traînent là pour vrai.
    Tout ça est fondu avec le reste de la salle : presque pas un dessin de plus. */
-import {cout} from './monnaie.js?v=2701021059';
+import {cout} from './monnaie.js?v=2701021332';
 import * as THREE from 'three';
 const PI=Math.PI;let CAD=null;
 /* les photos du village : 0 village à l’automne, 1 église l’hiver, 2 patinoire, 3 l’île, 4 la vallée, 5 la route, 6 du haut des airs, 7 le 4x4 */

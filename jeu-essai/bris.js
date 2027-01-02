@@ -3,9 +3,9 @@
    Un seul bris à la fois. Il se replace tout seul après un bout de temps, ou tu débarques le « patenter » avec ce que t’as dans ton sac. Trois patentes dans le sac, pis on le remplit au départ de la trail ou au garage.
    Tout est dessiné pis bruité ici : aucun modèle, aucun son téléchargé. */
 import * as THREE from 'three';
-import {REL,raidir,socle,hauteur} from './relief.js?v=2701021059';
-import {bras,jambe} from './foule.js?v=2701021059';
-import {poing} from './prise.js?v=2701021059';
+import {REL,raidir,socle,hauteur} from './relief.js?v=2701021332';
+import {bras,jambe} from './foule.js?v=2701021332';
+import {poing} from './prise.js?v=2701021332';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=t=>{t=bo(t);return t*t*(3-2*t)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),CLE='chezmoi_bris',SAC=3;
 /* le réglage : à quel point ça s’use, pis en combien de secondes ça se replace tout seul (0 = jamais, faut le patenter) */
@@ -137,6 +137,7 @@ export function bris(k){/* k : scene, RX, dire, clac, ac, sortie, perso, char, h
  const fumer=(o,n)=>{const c=o.rotation.y,l=k.char.dim()[1];for(let i=0;i<n;i++)k.vapeur?.(o.position.x+Math.sin(c)*l*.72+(Math.random()-.5)*.7,(l<1.4?.55:.85)+(o.userData.int?.position.y||0),o.position.z+Math.cos(c)*l*.72+(Math.random()-.5)*.7,0,0)};
  return{avant,apres,cogne,tension,roues,patenter,corps,camera,/* le câble cassé : pas de winch */get cable(){return!!B&&B.ph===1&&B.t==='cable'},repare:()=>!!J,reste:()=>J?'🧰 '+MOTS[B.t].et[Math.max(0,J.et)]+' · '+Math.ceil(J.D-J.t)+' s':'',angle:()=>0,/* le soir, on allume la lampe de travail : elle éclaire de la caméra vers la job */lampe(){if(!J?.cam)return null;const C=J.C,dx=C.x-J.cam.x,dz=C.z-J.cam.z,l=H(dx,dz)||1,s=dx/l,q=dz/l;return[C.x-RX-s*3.3,C.z-q*3.3,s,q]},get etat(){return{B:B&&{t:B.t,i:B.i,ph:B.ph,T:B.T,n:B.n,ch:B.ch,fin:B.fin},J:J&&{t:J.t,D:J.D,et:J.et},U:{...U},sac,niv:NIVEAUX[niv][0]}},
   nom:()=>'🔧 Bris en trail : '+NIVEAUX[niv][0],suivant(){niv=(niv+1)%NIVEAUX.length;if(!NIVEAUX[niv][1]){if(J)annuler(true);B=null;U={};MEM.clear()}else if(B)B.fin=NIVEAUX[niv][2];garder();dire(['🔧 Aucun bris : ton truck est en béton','🔧 Tranquille : ça brise pas souvent, pis ça se replace tout seul en une minute','🔧 Normal : ça se replace tout seul en 3 minutes, ou tu le patentes en 15 secondes','🔧 Dur : ça brise plus vite, pis faut que tu patentes'][niv],3600)},
+  /* une patente de plus dans le sac, si y reste de la place */ajouter(){if(sac>=SAC)return false;sac++;garder();return true},
   /* le garage : tout est remis à neuf */aNeuf(){if(J)annuler(true);B=null;U={};MEM.clear();sac=SAC;garder()},
   /* pour les essais */forcer(t,i=0,ph=1){if(J)annuler(true);B={t,i,c:t+i,ph:0,T:9,n:0,s:bord(i),ch:0};if(ph)briser()},
   maj(dt){T+=dt;const la=!!k.trois()?.actif,o=la?k.char.objet():null;if(B){B.T+=dt;if(B.ph===1&&B.fin&&B.T>=B.fin&&!J){const ici=la;if(ici)guerir(true);else{B=null;U={}}}}for(const m of MEM.values())if(m.B&&m.B!==B){m.B.T+=dt;if(m.B.ph===0||m.B.fin&&m.B.T>=m.B.fin)m.B=null}if(la)boucler(dt);if(J){if(!la)annuler(true);else travailler(dt)}

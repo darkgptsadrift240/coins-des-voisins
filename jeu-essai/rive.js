@@ -1,28 +1,29 @@
 /* Le bord de l’eau : en bas de la rue, l’été. Un feu, du blé d’Inde, un DJ, du monde qui danse, les kayaks pis le quai pour pêcher. */
-import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2701021059';
-import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701021059';
+import {DIRECT} from './endirect.js?v=2701021332';
+import {NOS,adresse,nomDe as nomNous,toune} from './nosradios.js?v=2701021332';
+import {prendreLumiere,rendreLumiere} from './lumieres.js?v=2701021332';
 import * as THREE from 'three';
-import {foyer as batirFeu,troncs} from './feu.js?v=2701021059';
-import {feuVivant} from './feuvivant.js?v=2701021059';
-import {objet as vraiObjet} from './objets.js?v=2701021059';
-import {roche as uneRoche,matRoche} from './nature.js?v=2701021059';
-import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2701021059';
-import {ecouter as entendre,graphe} from './basse.js?v=2701021059';
-import {bar} from './bar.js?v=2701021059';
-import {chute} from './chute.js?v=2701021059';
-import {feux} from './feux.js?v=2701021059';
-import {epluchette} from './epluchette.js?v=2701021059';
-import {kermesse} from './kermesse.js?v=2701021059';
+import {foyer as batirFeu,troncs} from './feu.js?v=2701021332';
+import {feuVivant} from './feuvivant.js?v=2701021332';
+import {objet as vraiObjet} from './objets.js?v=2701021332';
+import {roche as uneRoche,matRoche} from './nature.js?v=2701021332';
+import {STYLES as GENRES,styleDe,horloge,choregraphie,couple,tenir} from './styles.js?v=2701021332';
+import {ecouter as entendre,graphe} from './basse.js?v=2701021332';
+import {bar} from './bar.js?v=2701021332';
+import {chute} from './chute.js?v=2701021332';
+import {feux} from './feux.js?v=2701021332';
+import {epluchette} from './epluchette.js?v=2701021332';
+import {kermesse} from './kermesse.js?v=2701021332';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {plusDeGestes,personne} from './foule.js?v=2701021059';
-import {dansLaMain} from './prise.js?v=2701021059';
-import {fete} from './fete.js?v=2701021059';
-import {vie,porter,epi,serrer} from './vie.js?v=2701021059';
-import {tatou,LIEU} from './tatou.js?v=2701021059';
-import {festival} from './festival.js?v=2701021059';
-import {manon,QX,FIN,ILE} from './manon.js?v=2701021059';
-import {pagayer} from './pagayer.js?v=2701021059';
-import {tableEchecs} from './tableechecs.js?v=2701021059';
+import {plusDeGestes,personne} from './foule.js?v=2701021332';
+import {dansLaMain} from './prise.js?v=2701021332';
+import {fete} from './fete.js?v=2701021332';
+import {vie,porter,epi,serrer} from './vie.js?v=2701021332';
+import {tatou,LIEU} from './tatou.js?v=2701021332';
+import {festival} from './festival.js?v=2701021332';
+import {manon,QX,FIN,ILE} from './manon.js?v=2701021332';
+import {pagayer} from './pagayer.js?v=2701021332';
+import {tableEchecs} from './tableechecs.js?v=2701021332';
 export const RX=2400;
 export const surRive=x=>x>2000&&x<2900;
 export const DEPART_V={x:RX+17.5,z:27,cap:Math.PI};
@@ -34,7 +35,7 @@ export const haut=(x,z)=>{const on=.09*Math.sin(x*.21+1)*Math.sin(z*.17)+.05*Mat
  /* la p’tite île */if(z<-34&&z>-60&&x<-14&&x>-40){const a=Math.atan2(z-ILE[1],x-ILE[0]),d=Math.hypot((x-ILE[0])*.82,z-ILE[1])/(6.6+.9*Math.sin(a*3+1)+.5*Math.sin(a*5));h+=(1-lisse(.35,1.25,d))*3.75+(1-lisse(0,.6,d))*.35}
  h+=lisse(24,46,z)*4.2;h+=bord*lisse(-14,2,z)*(1.6+on*8);return h+on*lisse(-6,2,z)*bord};
 
-import {mixPartage,lirePlatines} from './mixpart.js?v=2701021059';
+import {mixPartage,lirePlatines} from './mixpart.js?v=2701021332';
 export function rive(k){
 const {scene,dire,$}=k;
 let P_=null,Q_=null,G=null,pret=null,temps=0,moment='soir',lampes={},feu=null,gens=[],obst=[],eauN=null,dalle=null,boules=null,ciel=null,avantCiel=null,dedans=false,etincelles=null,barres=[];
@@ -117,11 +118,11 @@ let soleil=null,hemi=null;
 /* ---------- le ciel de l’espace : on l’allume avec le bouton ou en touchant le ciel ---------- */
 let CP=null,cpEn=null,cpAvant=null,cpVeut=false;
 async function espace(v,garde){if(v===cpVeut&&(!v||CP?.on))return;cpVeut=v;try{localStorage.setItem('chezmoi_cielparty',v?'1':'')}catch(e){}if(!v){CP?.eteindre();bCiel.textContent='🌌 Ciel de l’espace';bCiel.setAttribute('aria-pressed','false');if(!garde&&cpAvant){const m=cpAvant;cpAvant=null;choisirMoment(m)}else if(dedans)eclairer();return}
- bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2701021059').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
+ bCiel.textContent='🌌 Ça s’en vient…';try{if(!CP)await(cpEn||(cpEn=import('./cielparty.js?v=2701021332').then(m=>m.cielParty({groupe:G,dome:ciel.material,eau:lampes.eau,petit,qualite:()=>k.qualite?.()??1,pente:()=>k.pente?.()??.5,leverLesYeux:d=>k.leverLesYeux?.(d)})).then(c=>{CP=c}).catch(e=>{cpEn=null;throw e})))}catch(e){console.warn('ciel',e);cpVeut=false;bCiel.textContent='🌌 Ciel de l’espace';dire('🌌 Le ciel a pas voulu charger. Vérifie ta connexion, pis réessaie.',3500);return}
  if(!cpVeut||!dedans)return;if(moment!=='nuit'){cpAvant=moment;choisirMoment('nuit')}CP.allumer();eclairer();bCiel.textContent='🌙 Ciel normal';bCiel.setAttribute('aria-pressed','true');if(!espace.dit){espace.dit=1;dire('🌌 Les planètes sont dans le bon ordre. Touche-en une pour savoir c’est quoi !',6500)}}
 /* un doigt sur le ciel : pas à travers la scène ni les kiosques */
 const libre_=ray=>{const b=new THREE.Box3(),o=new THREE.Vector3(),dy=G.position.y;return![...MURS_,ECRAN_].some(q=>{b.min.set(RX+q[0],dy,q[2]);b.max.set(RX+q[1],dy+q[4],q[3]);const h=ray.ray.intersectBox(b,o);return h&&h.distanceTo(ray.ray.origin)<60})};
-function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2701021059').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
+function toucherCiel(ray){if(!G||!dedans||K?.actif?.()&&!CP?.on)return false;const y=ray.ray.direction.y;if(y<.2||!libre_(ray))return false;if(!CP?.on){if(y<.34)return false;espace(true);return true}const id=CP.quoi(ray.ray);if(!id)return false;CP.montrer(id);import('./fiches_ciel.js?v=2701021332').then(m=>m.ouvrirFiche(id)).catch(()=>dire('La fiche a pas voulu charger.',2500));return true}
 function choisirMoment(m){if(CP?.on&&m!=='nuit')espace(false,true);moment=m;try{localStorage.setItem('chezmoi_rive',JSON.stringify({m,p:musique.poste,v:musique.vol}))}catch(e){}try{bMom.textContent=MOMENTS[m].nom}catch(e){}if(dedans)eclairer()}
 function eclairer(){const o=MOMENTS[moment];if(!avantCiel){soleil=scene.userData.soleil;scene.traverse(n=>{if(n.isHemisphereLight&&!hemi)hemi=n});avantCiel=true;prendreLumiere('rive',scene,soleil,hemi)}
  scene.background=null;scene.environment=null;scene.fog.color.set(o.brume);soleil.color.set(o.sol[0]);soleil.intensity=o.sol[1];hemi.color.set(o.hemi[0]);hemi.groundColor.set(o.hemi[1]);hemi.intensity=o.hemi[2]*1.5;
@@ -217,7 +218,7 @@ function changerStyle(q){stCle=q;for(const I of gens)if(I.danseur){const f=I.nom
 /* le même poste qu’un voisin : on le retrouve par son nom dans l’annuaire public, jamais par une adresse reçue de quelqu’un */
 const connus=new Map();async function trouverPoste(nom){const m=x=>String(x).toLowerCase().trim();if(connus.has(m(nom)))return connus.get(m(nom));let q=null;for(const l of Object.values(musique.listes))q=q||l.find(x=>m(x.n)===m(nom));if(!q)for(const s of SERVEURS)try{const r=await fetch(`${s}/json/stations/search?name=${encodeURIComponent(nom)}&hidebroken=true&is_https=true&order=clickcount&reversed=true&limit=10`),j=await r.json(),bon=j.filter(x=>!x.hls&&/mp3|aac/i.test(x.codec)&&/^https:/.test(x.url_resolved||x.url)),x=bon.find(x=>m(x.name)===m(nom))||bon[0];if(x){q={n:String(x.name||'').trim().slice(0,46),u:x.url_resolved||x.url,s:String(x.tags||'').split(',')[0].slice(0,16)||'dance'};break}}catch(e){}if(q)connus.set(m(nom),q);return q}
 let mix_=null;const mixP=()=>mix_||(mix_=mixPartage({musique,graphe,table:()=>table_(),trouver:n=>trouverPoste(n),etat:()=>siteJoue()&&cadre?lirePlatines(cadre.contentDocument):null,siteJoue:()=>siteJoue(),radioJoue:()=>!!k.radioJoue?.(),ici:()=>surRive(k.position().x)&&!!G,autres:()=>(k.voisinage?.()?.auParty?.()||[]).length,envoyer:o=>k.voisinage?.()?.diffuser?.({t:'mix',...o}),a:(id,o)=>k.voisinage?.()?.envoyerA?.(o.t,id,o),dire,partir:()=>{if(musique.poste&&musique.veut)partir_()},annonce:(t,s)=>F?.annonce?.(t,s),ouvrir:()=>mixer()}));
-async function ecouterComme(v){if(siteJoue()){dire('Ferme ta radio du site pour écouter le poste de '+v.nom,4500);return}dire('🎵 Je cherche « '+v.po.n+' »…',3000);const m=x=>x.toLowerCase().trim();let q=null;const connu=STYLES.some(s=>s[0]===v.po.s)?v.po.s:null;if(connu)q=(await postes(connu)).find(x=>m(x.n)===m(v.po.n));if(!q)for(const s of SERVEURS)try{const r=await fetch(`${s}/json/stations/search?name=${encodeURIComponent(v.po.n)}&hidebroken=true&is_https=true&order=clickcount&reversed=true&limit=8`),j=await r.json(),x=j.find(x=>!x.hls&&/mp3|aac/i.test(x.codec)&&/^https:/.test(x.url_resolved||x.url));if(x){q={n:String(x.name||'').trim().slice(0,46),u:x.url_resolved||x.url,s:connu||String(x.tags||'').split(',')[0].slice(0,16)||'dance'};break}}catch(e){}if(q){jouerPoste(q);dire('🎵 Même poste que '+v.nom+' : '+q.n,4000)}else dire('Je trouve pas ce poste-là',3500)}
+async function ecouterComme(v){if(DIRECT){dire('🔴 En direct : juste la musique du jeu',3000);return}if(siteJoue()){dire('Ferme ta radio du site pour écouter le poste de '+v.nom,4500);return}dire('🎵 Je cherche « '+v.po.n+' »…',3000);const m=x=>x.toLowerCase().trim();let q=null;const connu=STYLES.some(s=>s[0]===v.po.s)?v.po.s:null;if(connu)q=(await postes(connu)).find(x=>m(x.n)===m(v.po.n));if(!q)for(const s of SERVEURS)try{const r=await fetch(`${s}/json/stations/search?name=${encodeURIComponent(v.po.n)}&hidebroken=true&is_https=true&order=clickcount&reversed=true&limit=8`),j=await r.json(),x=j.find(x=>!x.hls&&/mp3|aac/i.test(x.codec)&&/^https:/.test(x.url_resolved||x.url));if(x){q={n:String(x.name||'').trim().slice(0,46),u:x.url_resolved||x.url,s:connu||String(x.tags||'').split(',')[0].slice(0,16)||'dance'};break}}catch(e){}if(q){jouerPoste(q);dire('🎵 Même poste que '+v.nom+' : '+q.n,4000)}else dire('Je trouve pas ce poste-là',3500)}
 function danserAvecVoisin(v){if(monDuo)finDuo();const p=k.position(),s=Math.sin(v.cap),c=Math.cos(v.cap),x=v.x+s*1.05,z=v.z+c*1.05;p.x=x;p.z=z;k.cap(Math.atan2(v.x-x,v.z-z));styleForce=v.da;tStyle=0;if(danse)dansons(false);stCle=GENRES[v.da]?v.da:stCle;dansons(true);dire('💃 Tu danses avec '+v.nom+' !',3000)}
 function dansons(on){if(!on)styleForce=null;if(on===!!danse)return;danse=on?pasDe(stCle):null;k.geste(danse)}
 function finDuo(mot){const D=monDuo;if(!D)return;monDuo=null;const I=D.I;I.enDuo=0;I.retour={t:0,p:I.racine.position.clone(),c:I.racine.rotation.y};I.jouer(I.gestes[0],{fondu:.6});if(mot)F?.dit(I,mot);danse=null;k.geste(null)}
@@ -239,7 +240,7 @@ function salutations(p){/* quelqu’un te voit arriver : il te salue une fois */
 /* ---------- la musique : les vrais postes de radio ---------- */
 const memo=(()=>{try{return JSON.parse(localStorage.getItem('chezmoi_rive'))||{}}catch(e){return{}}})();if(MOMENTS[memo.m])moment=memo.m;
 const SERVEURS=['de1','fi1','de2','all'].map(s=>'https://'+s+'.api.radio-browser.info'),STYLES=[['nous','🔥 Nos postes'],['dance','💃 Dance'],['house','🏠 House'],['techno','⚙️ Techno'],['trance','🌌 Trance'],['psytrance','🍄 Psy'],['drum and bass','🥁 D&B'],['dubstep','🤖 Dubstep'],['hardstyle','🔨 Hardstyle'],['synthwave','🌇 Synthwave'],['chillout','🌊 Relax'],['pop','⭐ Pop'],['80s','🕺 80'],['90s','📼 90'],['disco','🪩 Disco'],['funk','🎷 Funk'],['country','🤠 Country'],['hip hop','🎤 Hip-hop'],['rnb','💜 R&B'],['rock','🎸 Rock'],['metal','🤘 Métal'],['punk','🧷 Punk'],['alternative','🎙️ Alternatif'],['rockabilly','🥤 Rock and roll'],['reggae','🌴 Reggae'],['latin','💃 Latino'],['afrobeat','🪘 Afro'],['blues','🎺 Blues'],['jazz','🎷 Jazz'],['folk','🪕 Folk'],['quebec','⚜️ Québec'],['classical','🎻 Classique'],['love','💞 Slow'],['christmas','🎄 Noël']];
-const musique={poste:memo.p&&typeof memo.p.u==='string'&&/^https:/.test(memo.p.u)?memo.p:null,vol:typeof memo.v==='number'?borne(memo.v,0,1):.7,listes:{},son:null,actx:null,an:null,buf:null,veut:true,rate:0};
+/* en direct, les vrais postes de radio sont fermés : leurs tounes appartiennent à du monde */if(DIRECT)STYLES.length=1;const musique={poste:(!DIRECT||memo.p?.s==='nous')&&memo.p&&typeof memo.p.u==='string'&&/^https:/.test(memo.p.u)?memo.p:null,vol:typeof memo.v==='number'?borne(memo.v,0,1):.7,listes:{},son:null,actx:null,an:null,buf:null,veut:true,rate:0};
 /* on demande à deux serveurs en même temps : le premier qui répond gagne. La dernière bonne liste reste dans l’appareil une semaine. */
 const enCours={},demander_=(srv,style)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);return fetch(`${srv}/json/stations/search?tag=${encodeURIComponent(style)}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=60${style==='quebec'?'&countrycode=CA':''}`,{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(j=>{const vus=new Set(),l=[];for(const x of j){const u=x.url_resolved||x.url,n=String(x.name||'').trim().slice(0,46);if(!/^https:/.test(u)||/\.(m3u8?|pls)(\?|$)/i.test(u)||x.hls||!/mp3|aac/i.test(x.codec)||!n||vus.has(n)||vus.has(u))continue;vus.add(n);vus.add(u);l.push({n,u,s:style})}if(!l.length)throw new Error('vide');return l.slice(0,14)}).finally(()=>clearTimeout(t))};
 const garde_=s=>{try{const g=JSON.parse(localStorage.getItem('chezmoi_postes')||'{}')[s];return g&&Date.now()-g.t<6048e5&&Array.isArray(g.l)?g.l.filter(p=>p&&typeof p.n==='string'&&/^https:/.test(p.u)):null}catch(e){return null}},garder_=(s,l)=>{try{const G=JSON.parse(localStorage.getItem('chezmoi_postes')||'{}');G[s]={t:Date.now(),l};localStorage.setItem('chezmoi_postes',JSON.stringify(G))}catch(e){}};

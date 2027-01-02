@@ -1,33 +1,33 @@
 /* Les vraies pistes : le tracé vient d’OpenStreetMap (© les contributeurs d’OpenStreetMap), les noms et les commanditaires sont inventés.
    Essais libres, course contre trois chars, pis tandem : tu colles le char d’en avant en drift. */
 import * as THREE from 'three';
-import {regimeSimple} from './boite.js?v=2701021059';
-import {DRIFT} from './lesdrifts.js?v=2701021059';
-import {TRACES,AUTOUR} from './traces.js?v=2701021059';
-import {ambiance} from './ambiance.js?v=2701021059';
-import {matSol,plantes} from './nature.js?v=2701021059';
-import {asseoir} from './bonshommes.js?v=2701021059';
-import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2701021059';
-import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2701021059';
-import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2701021059';
-import {croquis} from './croquis.js?v=2701021059';
-import {pit} from './pit.js?v=2701021059';
-import {surDerby} from './derby.js?v=2701021059';
-import {meteo as meteoP} from './meteo.js?v=2701021059';
-import {fondu} from './nature.js?v=2701021059';
-import {cinema,TAILLE as FT} from './reprise.js?v=2701021059';
-import {permis,epreuves,MEDAILLES,PERMIS} from './permis.js?v=2701021059';
-import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2701021059';
-import {poudre,fumer} from './poudre.js?v=2701021059';
-import {realisateur} from './realisateur.js?v=2701021059';
-import {radio} from './radio.js?v=2701021059';
-import {equipe} from './equipe.js?v=2701021059';
-import {telemetrie} from './telemetrie.js?v=2701021059';
-import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2701021059';
-import {reel} from './specs.js?v=2701021059';
-import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2701021059';
-import {stand} from './stand.js?v=2701021059';
-import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2701021059';
+import {regimeSimple} from './boite.js?v=2701021332';
+import {DRIFT} from './lesdrifts.js?v=2701021332';
+import {TRACES,AUTOUR} from './traces.js?v=2701021332';
+import {ambiance} from './ambiance.js?v=2701021332';
+import {matSol,plantes} from './nature.js?v=2701021332';
+import {asseoir} from './bonshommes.js?v=2701021332';
+import {NEUF,choc as chocD,effets as effetsD,fini as finiD,mecaDe,caisseDe,travaux,reparer as reparerD} from './degats.js?v=2701021332';
+import {touche,cogner as cognerC,mur,pneus as roulerC,inertie} from './corps2d.js?v=2701021332';
+import {tolerie,morceauxDans,volent,balayer_} from './morceaux.js?v=2701021332';
+import {croquis} from './croquis.js?v=2701021332';
+import {pit} from './pit.js?v=2701021332';
+import {surDerby} from './derby.js?v=2701021332';
+import {meteo as meteoP} from './meteo.js?v=2701021332';
+import {fondu} from './nature.js?v=2701021332';
+import {cinema,TAILLE as FT} from './reprise.js?v=2701021332';
+import {permis,epreuves,MEDAILLES,PERMIS} from './permis.js?v=2701021332';
+import {mouiller,uEau,uCiel,uHeure,uGomme,bruitPluie} from './mouille.js?v=2701021332';
+import {poudre,fumer} from './poudre.js?v=2701021332';
+import {realisateur} from './realisateur.js?v=2701021332';
+import {radio} from './radio.js?v=2701021332';
+import {equipe} from './equipe.js?v=2701021332';
+import {telemetrie} from './telemetrie.js?v=2701021332';
+import {env as envD,poser as refleter,oter as sansReflet} from './reflets.js?v=2701021332';
+import {reel} from './specs.js?v=2701021332';
+import {GOMMES,NOMS,NIVEAUX,options,pp,reglePP,etatChar,adherence,user,usureMoy,autonomie,puissance,vitesseMax,dureeArret,partsArret,mouil,useEau,servir} from './course.js?v=2701021332';
+import {stand} from './stand.js?v=2701021332';
+import {placer as placeLibre,placerPaddock,creux,batirPaddock,viePaddock} from './paddock.js?v=2701021332';
 export const surCircuit=x=>x>15000;
 export const CIRCUITS=[['mirabel','✈️ Circuit du Vieil Aéroport','routier · 3,3 km','Un grand tracé rapide sur les anciennes pistes d’avion',12.5,2],['montmagny','🌾 Circuit de la Côte-du-Sud','routier · 1,5 km','Une longue droite, pis des virages serrés',11,3],['croix','⛪ Circuit Lotbinière','routier · 1,4 km','L’ovale, pis l’épingle au bout du champ',10.5,3],['ovale1','🔁 Ovale de la Côte-du-Sud','ovale · 600 m','Court, serré, ça joue du coude',13,6],['ovale2','🔁 Ovale Lotbinière','ovale · 830 m','Le classique du samedi soir',12.5,5],['rallye','🏔️ Rallye du Coin','six spéciales · 2 à 4 km','De vrais chemins de campagne, un copilote, pis le chrono',0,0],['derby','💥 Arène du Village','derby de démolition','La bouette, les vieux bazous, pis le dernier qui roule gagne',0,0]];
 const CLE='chezmoi_circuit',V=(x,y,z)=>new THREE.Vector3(x,y,z),lisse=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -167,6 +167,7 @@ const liberer_=(a,c)=>{if(!a.libre)a.tl=0;a.libre=c};
 function neuf(){CI.fermer();PE.fin();E.dg?.tole?.neuf();neufAutos();neufTemps();if(la&&T&&(O.temps||moment!==mD))eclairer();RAD.vider();RAD.mettre(O.equipe);TL.neuf();RB=[];rAv=0;tele.hidden=true;const mien=k.reglages?.()||{};E=etatChar(O.gomme,1);E.vrai=true;plan={pneus:true,essence:1,reparer:2,gomme:O.gomme};service=null;PIT.oublier();film={t:0,L:[]};return mien}
 const nAutos=()=>Math.min(petit?3:7,O.autres);
 async function arriver(cle,mode){if(la&&T&&T.cle!==cle&&G)G.visible=false;if(!T||T.cle!==cle){qualif=null;fantome.oublier()}const r=batir(cle);T=r.t;G=r.G;X=r.X;vie.loger(r);G.visible=true;garder({...lire(),piste:cle});choix.piste=cle;eclairerApres=true;if(mode==='net')return null;
+ /* la course de la semaine (defisem.js) : tout seul, beau temps, deux tours */if(mode==='hebdo'){O={...O,meteo:0,temps:0,autres:0,arrets:0,fantome:O.fantome};const P=await partir('qualif');if(jeu)jeu.hebdo=1;return P}
  if(['course','essai','drift','tandem'].includes(mode)){O.mode=mode;return partir(mode==='essai'?'essais':mode==='course'?'grille':mode)}return stand_()}
 let eclairerApres=false;
 /* au stand : le char est dans sa boîte, les autres tournent */
@@ -291,7 +292,7 @@ function rejouer(dt){const L=film.L;if(!L.length)return;if(CI.on())jeu.r=CI.maj(
 /* ---------- le stand (le panneau) ---------- */
 const vie=viePaddock({position:()=>k.position(),dire,petit,autos:()=>autos,cam:()=>k.cam().position,aller:(x,z,c)=>k.aPied(x,z,c),gagner:(n,q)=>n&&k.gagner?.(n,q),pecher:o=>k.pecher({...o,moment:()=>moment}),enPeche:()=>!!k.enPeche?.(),musique:()=>k.musique?.(),geste:g=>k.geste?.(g),bouge:()=>k.bouge?.(),arret:()=>k.arret?.(),vueNormale:()=>k.vueNormale?.(),monChar:()=>api.auxPuits()});let derPass=0;
 const debarquer=()=>{if(!la||!T)return;jeu={phase:'pied',t:0,best:0};vue=null;barreVue();panneau.fermer();document.body.classList.add('apied');const q=vie.depart();k.aPied(q.x,q.z,q.cap,true);vie.ouvrir();dire('🚶 Promène-toi : le coin DJ, la patate, les estrades, pis le lac',5000)};
-const api={};const panneau=stand({debarquer:()=>debarquer(),k,CIRCUITS,chrono,el,dire,get O(){return O},poserO(c,v){O=options({...O,[c]:v});if(c==='gomme'){plan.gomme=v;if(jeu?.phase==='stand')E.gomme=v}garderO();if(c==='ligne')ligneIdeale(v);if(['autres','niveau'].includes(c)&&jeu?.phase==='stand')stand_().then(()=>{})},remplacer(o){O=options(o);garderO()},E:()=>E,T:()=>T,la:()=>la,moment:()=>moment,poserMoment(m){moment=mD=m;garderO();if(la)eclairer()},choix,lire,garder,qualif:()=>qualif,partir:async ph=>{await partir(ph)},partirPermis,permis:()=>({E:T?epreuves(T,calP||(calibrer(),calP)):[],L:PE.lire(),nom:T?PERMIS[T.cle]:'',PE}),regarder(tv){if(!autos.length&&!nAutos()){dire('Mets au moins un adversaire dans le règlement');return}if(tv){partirTele();return}vue={i:0};panneau.fermer();barreVue()},allerPiste:c=>k.aller(c,'stand'),reparer(){E.caisse=E.moteur=0;reparerD(E.D);debosser();if(E.dg)E.dg.eff=null},neufs(){E.pneus=[0,0,0,0];E.essence=1},rentrer:()=>k.rentrer(),cinema:()=>{if(jeu?.phase!=='reprise'||!film?.L.length)return dire('Y’a rien à revoir');panneau.fermer();k.evenement?.('reprise');CI.ouvrir(film.L,['Toi',...autos.map(a=>a.nom)])},encore:()=>{const a=jeu?.apres;if(a==='tele'){partirTele();return}if(a?.startsWith('permis:')){partirPermis(a.slice(7));return}partir(a==='grille'||a==='course'?'grille':a||'essais')},auStand:()=>stand_().then(q=>k.placer(q.x,q.z,q.cap))});
+const api={};const panneau=stand({debarquer:()=>debarquer(),k,CIRCUITS,chrono,el,dire,get O(){return O},poserO(c,v){O=options({...O,[c]:v});if(c==='gomme'){plan.gomme=v;if(jeu?.phase==='stand')E.gomme=v}garderO();if(c==='ligne')ligneIdeale(v);if(['autres','niveau'].includes(c)&&jeu?.phase==='stand')stand_().then(()=>{})},remplacer(o){O=options(o);garderO()},E:()=>E,T:()=>T,la:()=>la,moment:()=>moment,poserMoment(m){moment=mD=m;garderO();if(la)eclairer()},choix,lire,garder,qualif:()=>qualif,partir:async ph=>{await partir(ph)},partirPermis,permis:()=>({E:T?epreuves(T,calP||(calibrer(),calP)):[],L:PE.lire(),nom:T?PERMIS[T.cle]:'',PE}),regarder(tv){if(!autos.length&&!nAutos()){dire('Mets au moins un adversaire dans le règlement');return}if(tv){partirTele();return}vue={i:0};panneau.fermer();barreVue()},allerPiste:c=>k.aller(c,'stand'),reparer(){E.caisse=E.moteur=0;reparerD(E.D);debosser();if(E.dg)E.dg.eff=null},neufs(){E.pneus=[0,0,0,0];E.essence=1},rentrer:()=>k.rentrer(),cinema:()=>{if(jeu?.phase!=='reprise'||!film?.L.length)return dire('Y’a rien à revoir');panneau.fermer();k.evenement?.('reprise');CI.ouvrir(film.L,['Toi',...autos.map(a=>a.nom)])},encore:()=>{const a=jeu?.apres;if(a==='tele'){partirTele();return}if(a==='hebdo'){arriver(T.cle,'hebdo');return}if(a?.startsWith('permis:')){partirPermis(a.slice(7));return}partir(a==='grille'||a==='course'?'grille':a||'essais')},auStand:()=>stand_().then(q=>k.placer(q.x,q.z,q.cap))});
 return Object.defineProperties(api,Object.getOwnPropertyDescriptors({regarde,get cine(){return CI},partirPermis,permis_:()=>panneau&&{E:T?epreuves(T,calP):[]},menu:()=>la&&T?api.auStand():panneau.pistes(),arriver,charger:cle=>{const r=batir(cle);return r},partir,batir,CIRCUITS,course,camera,frapper,degats:monDegat,ligneIdeale,classement,get T(){return T},get autos(){return autos},get jeu(){return jeu},get E(){return E},get O(){return O},poserO:o=>{O=options({...O,...o});garderO()},get qualif(){return qualif},get vue(){return vue},regarder(i){vue={i};panneau.fermer();barreVue()},etat:()=>({...etat}),la:()=>la,soleil:()=>air.soleil(),X:()=>X,eclairer,suivi,pluie:()=>la?pluie:0,eau:()=>la?eau:0,get reculer(){return reculer},partirTele,TL,RAD,get equi(){return equi},forcerPluie(p,e){pluie=p;eau=e;O=options({...O,meteo:p>.7?2:p>0?1:0})},
  partirNet,apresNet:()=>{if(jeu?.net){finNet();const q=stand_(false);return q.then(q=>k.placer(q.x,q.z,q.cap))}},voisin(id,d){const a=autos.find(a=>a.nid===id);if(a)a.n={x:d[0],z:d[1],cap:d[2],vx:d[3],vz:d[4],s:d[5],vo:Math.max(-1,Math.min(1,d[6])),fl:d[7]|0,t:performance.now()}},finDe(id,t,p){const a=autos.find(a=>a.nid===id);if(a){a.fin=t;a.pen=p}},perdu(id){const a=autos.find(a=>a.nid===id);if(a){a.perdu=true;a.o.visible=false}},
  get vie(){return vie},debarquer,aPied:()=>jeu?.phase==='pied',pilote:dt=>PIT.pilote(dt),PIT,/* en course, 🅿️ : tu choisis, pis le char y va tout seul. Ailleurs : retour au stand */auxPuits(){if(PIT.possible()){PIT.bouton();return}api.auStand()},auStand(){if(!la||!T)return;if(jeu?.phase==='stand'&&!vue){panneau.ouvrir();return}stand_().then(q=>k.placer(q.x,q.z,q.cap))},
@@ -331,7 +332,7 @@ return Object.defineProperties(api,Object.getOwnPropertyDescriptors({regarde,get
    if(etat.prog>=O.tours*T.L){jeu.fin=jeu.t;const manque=Math.max(0,O.arrets-(jeu.arrets||0));if(manque){jeu.pen+=20*manque}if(jeu.net){/* entre voisins : les résultats attendent tout le monde */jeu.fini=true;const N=jeu.net;jeu.phase='fini';if(autos.some(q=>!q.fin&&!q.perdu)){vue={i:Math.max(0,autos.findIndex(q=>!q.fin&&!q.perdu))};barreVue()}gros.textContent='';N.fini({t:jeu.fin,pen:jeu.pen,mt:jeu.mt<1e9?jeu.mt:0,propre:jeu.propre});return}for(const a of autos)if(!a.fin){a.est=jeu.t+(O.tours*T.L-a.s)/(T.L/refTour()*a.force);}
     const C=autos.map(a=>({nom:a.nom,teinte:a.teinte,t:(a.fin||a.est)+a.pen})).concat({nom:'Toi',teinte:'#ff4a2c',t:jeu.fin+jeu.pen,moi:true}).sort((a,b)=>a.t-b.t),po=C.findIndex(a=>a.moi)+1,nb=C.length,f=[1,1.3,1.7,2.2][O.niveau]*Math.min(3,.5+O.tours*T.L/5000);
     k.evenement?.('course',{rang:po,n:nb,propre:!!jeu.propre&&!jeu.pen,pluie:O.meteo>0,heure:O.temps>0,arret:O.arrets>0&&!manque,long:O.tours>=10});finir(['','🥇 T’as gagné !','🥈 Deuxième !','🥉 Troisième !'][po]||'🏁 '+po+'ᵉ',[(jeu.mt<1e9?'Ton meilleur tour : '+chrono(jeu.mt):'')+(jeu.rangDepart?' · parti '+jeu.rangDepart+(jeu.rangDepart===1?'ᵉʳ':'ᵉ'):''),manque?'Il te manquait '+manque+' arrêt : +'+20*manque+' s':'',jeu.propre?'✨ Course propre : paye +20 %':jeu.pen?'Pénalités : +'+jeu.pen+' s':''].filter(Boolean),Math.round((nb-po+1)/nb*420*f*(jeu.propre?1.2:1)),C)}}
-  else if(jeu.phase==='qualif'){hb.textContent=nt<1?'—':chrono(jeu.t-jeu.deb);h1.textContent='⏱️ Qualification · tour '+Math.max(1,Math.min(2,nt))+' / 2';h2.textContent=jeu.mt<1e9?'Ton temps '+chrono(jeu.mt):'';hcl.textContent='';if(etat.prog>=2*T.L){const t=jeu.mt,rt=refTour(),temps_={};for(const a of autos)temps_[a.nom]=rt/a.force*(1.015+((a.id*53)%17)/17*.02);const L=[...autos.map(a=>({nom:a.nom,teinte:a.teinte,t:temps_[a.nom]})),{nom:'Toi',teinte:'#ff4a2c',t,moi:true}].sort((a,b)=>a.t-b.t),rang=L.findIndex(a=>a.moi);qualif={rang,temps:temps_,mien:t};finir('⏱️ Tu pars '+(rang+1)+(rang?'ᵉ':'ᵉʳ'),['Ton meilleur tour : '+chrono(t)],60,L);jeu.apres='qualif'}}
+  else if(jeu.phase==='qualif'){hb.textContent=nt<1?'—':chrono(jeu.t-jeu.deb);h1.textContent=(jeu.hebdo?'🏆 La course de la semaine · tour ':'⏱️ Qualification · tour ')+Math.max(1,Math.min(2,nt))+' / 2';h2.textContent=jeu.mt<1e9?'Ton temps '+chrono(jeu.mt):'';hcl.textContent='';if(jeu.hebdo&&etat.prog>=2*T.L){const t=jeu.mt,b=t<1e8;finir('🏁 La course de la semaine',[b?'Ton meilleur tour : '+chrono(t):'Aucun bon tour : reste sur la piste',...(k.hebdo?.(b?Math.round(t*1000):0)||[])],0,k.hebdoListe?.());jeu.apres='hebdo'}else if(etat.prog>=2*T.L){const t=jeu.mt,rt=refTour(),temps_={};for(const a of autos)temps_[a.nom]=rt/a.force*(1.015+((a.id*53)%17)/17*.02);const L=[...autos.map(a=>({nom:a.nom,teinte:a.teinte,t:temps_[a.nom]})),{nom:'Toi',teinte:'#ff4a2c',t,moi:true}].sort((a,b)=>a.t-b.t),rang=L.findIndex(a=>a.moi);qualif={rang,temps:temps_,mien:t};finir('⏱️ Tu pars '+(rang+1)+(rang?'ᵉ':'ᵉʳ'),['Ton meilleur tour : '+chrono(t)],60,L);jeu.apres='qualif'}}
   else if(jeu.phase==='permis')permisMaj(dt,q,v,go);
   else if(jeu.phase==='essais'){hb.textContent=jeu.tour<1?'🔧':chrono(jeu.t-jeu.deb);h1.textContent='Essais libres'+(jeu.dernier?' · dernier '+chrono(jeu.dernier):'');h2.textContent='meilleur '+(jeu.best?chrono(jeu.best):'—');hcl.textContent=''}
   else if(jeu.phase==='drift'){const e=D;if(e&&go){const b=Math.abs(e.beta),sur=q&&q.d<T.large/2+1;if(e.actif&&b>.18&&e.vit>5&&sur){jeu.serie=(jeu.serie||0)+dt;jeu.pts+=e.vit*Math.min(b,.95)*20*Math.min(4,1+jeu.serie/2.2)*(e.vit>12?1.25:1)*dt}else if(!sur||!e.actif)jeu.serie=0}const N=Math.min(3,O.tours);hb.textContent=Math.round(jeu.pts).toLocaleString('fr-CA');h1.textContent=`💨 Drift · tour ${Math.min(Math.max(1,nt),N)} / ${N}`;h2.textContent=jeu.serie>.4?'×'+Math.min(4,1+jeu.serie/2.2).toFixed(1):'';hcl.textContent='';if(etat.prog>=N*T.L){const p_=Math.round(jeu.pts),m=lire(),b=m.drift?.[T.cle]||0;if(p_>b)garder({...m,drift:{...m.drift,[T.cle]:p_}});finir(p_>b?'💨 Record de drift !':'💨 Drift fini',[p_.toLocaleString('fr-CA')+' points',b?'Ton record : '+Math.max(b,p_).toLocaleString('fr-CA'):''].filter(Boolean),p_*.35)}}

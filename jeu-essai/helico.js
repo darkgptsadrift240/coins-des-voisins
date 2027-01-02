@@ -1,11 +1,11 @@
 /* L’hélico de Fred : rien qu’à lui (l’admin). Les autres voisins le voient jamais, pis sa position part pas en ligne pendant qu’il vole.
    Un p’tit quatre places à deux pales, dessiné ici de A à Z (aucune marque). Il vole pour vrai : il penche pour avancer, il dérape, il a de l’élan, il se pose sur la pente. */
 import * as THREE from 'three';
-import {hauteur,REL} from './relief.js?v=2701021059';
-import {SAISON} from './terrain.js?v=2701021059';
-import {saisir,poing} from './prise.js?v=2701021059';
-import {jambe} from './foule.js?v=2701021059';
-import {parachute} from './parachute.js?v=2701021059';
+import {hauteur,REL} from './relief.js?v=2701021332';
+import {SAISON} from './terrain.js?v=2701021332';
+import {saisir,poing} from './prise.js?v=2701021332';
+import {jambe} from './foule.js?v=2701021332';
+import {parachute} from './parachute.js?v=2701021332';
 const borne=(v,a,b)=>v<a?a:v>b?b:v,liss=(a,b,x)=>{const t=borne((x-a)/(b-a),0,1);return t*t*(3-2*t)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 /* ---------- la machine ---------- */
 /* la coque, tranche par tranche : [z, bas, haut, demi-largeur, rondeur] ; z vers l’avant, le mât à zéro */
@@ -30,7 +30,7 @@ function peinture(){const c=document.createElement('canvas');c.width=LT;c.height
   x.save();x.translate(X(-.93),Y(1.04));if(s>0)x.scale(-1,1);x.fillStyle='#fff';x.font='800 24px system-ui,sans-serif';x.textAlign='center';x.fillText('LE COIN',0,0);x.fillText('DES VOISINS',0,27);x.restore();
   /* le caoutchouc autour des vitres, pis le trou */x.strokeStyle='#15181d';x.lineWidth=15;for(const p of[...vitres,bas_]){poly(p,.07);x.stroke()}x.globalCompositeOperation='destination-out';for(const p of[...vitres,bas_]){poly(p,.07);x.fill()}x.globalCompositeOperation='source-over';x.restore()}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-function batir(){const g=new THREE.Group(),mt=[],M=(c,o={})=>{const m=new THREE.MeshStandardMaterial({color:c,roughness:.5,...o});m.plat=true;mt.push(m);return m},met=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;p.add(o);return o},B=(w,h,d,r=.02)=>{const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-b-r);s.lineTo(a,-b-r);s.absarc(a,-b,r,-PI/2,0);s.lineTo(a+r,b);s.absarc(a,b,r,0,PI/2);s.lineTo(-a,b+r);s.absarc(-a,b,r,PI/2,PI);s.lineTo(-a-r,-b);s.absarc(-a,-b,r,PI,PI*1.5);const e=new THREE.ExtrudeGeometry(s,{depth:Math.max(.002,d-r*1.2),bevelEnabled:true,bevelSize:r*.6,bevelThickness:r*.6,bevelSegments:2,curveSegments:4});e.translate(0,0,-(d-r*1.2)/2);return e},tube=(pts,r,m,p=g,n=20)=>met(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>V(...q))),n,r,8),m,0,0,0,0,0,0,p);
+/* (sert aussi à l’hélico de secours : helisecours.js) */export function batir(){const g=new THREE.Group(),mt=[],M=(c,o={})=>{const m=new THREE.MeshStandardMaterial({color:c,roughness:.5,...o});m.plat=true;mt.push(m);return m},met=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;p.add(o);return o},B=(w,h,d,r=.02)=>{const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-b-r);s.lineTo(a,-b-r);s.absarc(a,-b,r,-PI/2,0);s.lineTo(a+r,b);s.absarc(a,b,r,0,PI/2);s.lineTo(-a,b+r);s.absarc(-a,b,r,PI/2,PI);s.lineTo(-a-r,-b);s.absarc(-a,-b,r,PI,PI*1.5);const e=new THREE.ExtrudeGeometry(s,{depth:Math.max(.002,d-r*1.2),bevelEnabled:true,bevelSize:r*.6,bevelThickness:r*.6,bevelSegments:2,curveSegments:4});e.translate(0,0,-(d-r*1.2)/2);return e},tube=(pts,r,m,p=g,n=20)=>met(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>V(...q))),n,r,8),m,0,0,0,0,0,0,p);
  const peint=M('#ffffff',{map:peinture(),alphaTest:.5,roughness:.26,metalness:.12,envMapIntensity:1.1,side:THREE.DoubleSide}),vitre=M('#8fa9b6',{transparent:true,opacity:.20,roughness:.04,metalness:.1,envMapIntensity:1.5,depthWrite:false,side:THREE.DoubleSide}),noir=M('#17191d',{roughness:.6}),alu=M('#b9c0c6',{metalness:.85,roughness:.32}),blanc=M('#f1f2ef',{roughness:.3}),cuir=M('#5a3a26',{roughness:.7}),tapis=M('#3a3d42',{roughness:.95}),gris=M('#5b6168',{roughness:.5,metalness:.3});
  const corps=met(coque(Z1-.03,-6.35,72),peint);corps.receiveShadow=false;const vt=met(coque(Z1-.05,-1.0,40,-.012),vitre);vt.castShadow=false;vt.renderOrder=4;
  /* le montant du pare-brise */tube([[0,1.10,2.425],[0,1.42,2.30],[0,1.74,2.04],[0,2.0,1.66],[0,2.14,1.30]],.016,noir);

@@ -1,10 +1,10 @@
 /* Le film de la journée : quand y arrive de quoi de drôle, le jeu garde cinq secondes de p’tites images, comme une vieille caméra super-8. Le soir, à côté d’un feu, tu montes le drap pis tu regardes ça avec ta gang.
    Après, le monde vote pour la pire niaiserie. Les images restent dans ton appareil ; en gang, elles passent direct d’un appareil à l’autre, pis elles sont jetées le lendemain. Aucun film, aucun son téléchargé. */
 import * as THREE from 'three';
-import {tas,matiere} from './tas.js?v=2701021059';
-import {REL,raidir} from './relief.js?v=2701021059';
-import {plus} from './monnaie.js?v=2701021059';
-import {tr} from './langue.js?v=2701021059';
+import {tas,matiere} from './tas.js?v=2701021332';
+import {REL,raidir} from './relief.js?v=2701021332';
+import {plus} from './monnaie.js?v=2701021332';
+import {tr} from './langue.js?v=2701021332';
 const W=240,H_=180,COL=8,N=40,IPS=8,PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,MAX=10,PAQ=9000;
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 /* ---------- la boîte à souliers : les bouts de la journée, dans l’appareil (IndexedDB) ---------- */
@@ -39,7 +39,7 @@ export function super8(k){const{RX,dire}=k;let anneau=null,xa=null,ia=0,na=0,tI=
   else if(f.et==='gagne'){const p=f.P.find(p=>p.id===f.g);if(p?.im){const q=Math.floor(f.t*IPS*.92)%p.n;x.drawImage(p.im,(q%COL)*W,Math.floor(q/COL)*H_,W,H_,0,0,480,360)}x.fillStyle='rgba(10,7,4,.62)';x.fillRect(0,270,480,90);texte(x,tr('🏆 La pire niaiserie du jour'),300,30,'#ffd76a');texte(x,p?.qui||'',334,22)}
   x.restore();vieillir(x);tx.needsUpdate=true}
  /* ---------- la séance ---------- */
- const mes=()=>L.slice(-4),dateL=()=>{try{return new Date().toLocaleDateString(k.langue?.()==='en'?'en-CA':'fr-CA',{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
+ const mes=()=>L.slice(-4),dateL=()=>{try{return new Date().toLocaleDateString((q=>q==='en'?'en-CA':!q||q==='fr'?'fr-CA':q)(document.documentElement.lang),{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
  const charger=b=>new Promise(ok=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);ok(null)};i.src=u});
  function preparer(de){const f=k.foyer();if(!f)return false;k.arreter();F={et:'att',t:0,i:0,ti:0,P:[],V:new Map(),R:new Map(),hote:de||k.moi(),date:dateL(),gx:[90+Math.random()*120,260+Math.random()*130],tp:0};S=monterDrap(f);ronron(true);k.vue?.(true);mes().forEach(async q=>{const im=await charger(q.b);if(F&&im)ajouter({id:q.id,n:q.n,im,qui:k.nom(),de:k.moi(),t:q.t})});return true}
  const ajouter=p=>{if(!F||F.P.some(q=>q.id===p.id)||F.P.length>=9)return;F.P.push(p);F.P.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))};

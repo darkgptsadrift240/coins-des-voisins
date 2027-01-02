@@ -2,11 +2,11 @@
    pis à côté, le frigo-partage : tu y laisses des légumes de ton jardin, des œufs ou de l’épicerie de chez vous. Une pancarte dit où donner pour vrai.
    Le nom, le logo pis la bâtisse sont inventés. Ce qu’on fait avec l’argent : bourse.js. */
 import * as THREE from 'three';
-import {matiere as m,toile,ecrit} from './tas.js?v=2701021059';
-import {SAISON} from './terrain.js?v=2701021059';
-import {solde,surToi,aLaCaisse,deposer,retirer,interets,releve} from './bourse.js?v=2701021059';
-import {GAINS,SORTIES,ENTREES} from './economie.js?v=2701021059';
-import {MONNAIE,sous,cout} from './monnaie.js?v=2701021059';
+import {matiere as m,toile,ecrit} from './tas.js?v=2701021332';
+import {SAISON} from './terrain.js?v=2701021332';
+import {solde,surToi,aLaCaisse,deposer,retirer,interets,releve} from './bourse.js?v=2701021332';
+import {GAINS,SORTIES,ENTREES} from './economie.js?v=2701021332';
+import {MONNAIE,sous,cout} from './monnaie.js?v=2701021332';
 const PI=Math.PI,CLE='chezmoi_dons',el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e},nb=n=>Math.round(n).toLocaleString('fr-CA');
 /* la bâtisse : où, de quelle grandeur, tournée vers la grande rue. route.js la met dans la liste des commerces */
 export const LOT={x:531.6,z:-2981.4,w:11,d:7.6,t:-PI/2};

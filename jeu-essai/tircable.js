@@ -1,10 +1,10 @@
 /* Le tir au câble de trucks : cul à cul, une grosse sangle entre les deux, pis une ligne au milieu. Le premier qui traîne l’autre de quatre mètres gagne.
    Avec un chum (chacun calcule son truck, la sangle se tend pareil chez les deux), ou ben contre le beau-frère. Le gaz dans le fond creuse un trou ; celui qui dose gagne. Écrit ici au complet. */
 import * as THREE from 'three';
-import {cordage} from './cordage.js?v=2701021059';
-import {REL,hauteur,raidir} from './relief.js?v=2701021059';
-import {tas,matiere} from './tas.js?v=2701021059';
-import {plus} from './monnaie.js?v=2701021059';
+import {cordage} from './cordage.js?v=2701021332';
+import {REL,hauteur,raidir} from './relief.js?v=2701021332';
+import {tas,matiere} from './tas.js?v=2701021332';
+import {plus} from './monnaie.js?v=2701021332';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),L0=4.6,BUT=4,DUREE=30;
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 /* k : scene, RX, cam(), auto() → {o,cle,v}|null, tailleDe(o,c) → [l,L], crochet(o,b) → [x,y,z], tirer(ax,az,f,bout,h), freiner(v), placer(x,z,cap), fabriquer(cle), jeterChar(o), rouler(o,X,z,ds), gerbe(x,z,cap,f), mou(x,z) → {b,e}, libre(x,z,r), gang() → {envoyer(o,id), ids()}|null, ami(id), nomDe(id), dire, ding, clac, bruit(s,f,x,z), donner(n), la(), moment(), hiver(), vue() (vrai : y a choisi une autre vue) */
@@ -37,4 +37,4 @@ export function tirCable(k){const{RX,dire}=k;let M=null,C=null,S=null,lig=null,h
   S.poser([h1[0],h1[1],h1[2]],[h2[0],h2[1],h2[2]],{T:bo(M.f/8,.04,1),mou:Math.max(0,L0-d),dt,sale:.25});
   /* où est le milieu de la sangle, le long de la ligne */const mx=(h1[0]+h2[0])/2-a.x,mz=(h1[2]+h2[2])/2-a.z,p=mx*s+mz*q;M.pos=p;if(M.et==='go'){if(M.f>11&&T-(M.cr||0)>1.4){M.cr=T;k.bruit('mou',.35,h1[0],h1[2])}if(p>=BUT&&(!adv.id||M.cote>0)){gagne(1);return}if(p<=-BUT&&(!adv.id||M.cote>0)){gagne(-1);return}if(M.t>DUREE&&(!adv.id||M.cote>0)){gagne(p>.35?1:p<-.35?-1:0);return}}peindre()}
  function recu(id,o){if(o.a==='inv'&&[o.x,o.z,o.c].every(Number.isFinite)){demander(id,{x:+o.x,z:+o.z,c:+o.c});return}if(o.a==='non'){if(inv?.id===id){inv=null;dire('🪢 '+k.nomDe(id)+' : pas asteure',2600)}return}if(o.a==='oui'){if(inv?.id===id){const a=inv.a;inv=null;commencer(a,1,{id,n:k.nomDe(id)})}return}if(o.a==='fin'&&M?.adv.id===id){const m=M,v=Math.sign(+o.v||0),g=v>0?k.donner(6):v<0?k.donner(2):k.donner(3);if(v>0)k.ding();k.moment?.();finir();dire((v>0?'🏆 Gagné contre '+m.adv.n:v<0?'🪢 '+m.adv.n+' a gagné':'🪢 Égal')+(g?' · '+plus(g):''),4200)}}
- return{maj,camera,seul,inviter,recu,finir,chercher,actions(){if(M)return M.et==='go'&&M.t>6?[['✖ J’arrête',()=>gagne(-1),'tc']]:[];const A=k.auto(),L=[];if(!A||Math.abs(A.v)>1||inv||rep)return L;const p=A.o.position;for(const id of k.gang()?.ids()||[]){const b=k.ami(id);if(b&&H(b.x-p.x,b.z-p.z)<16&&H(...(b.w||[0,0]))<1)L.push(['🪢 Tir au câble avec '+k.nomDe(id),()=>inviter(id)])}if(!L.length&&k.coin?.(p.x-RX,p.z))L.push(['🪢 Tir au câble',()=>seul()]);return L},get etat(){return M},get actif(){return!!M}}}
+ return{maj,camera,seul,inviter,recu,finir,chercher,actions(){if(M)return M.et==='go'&&M.t>6?[['✖ J’arrête',()=>gagne(-1),'tc']]:[];const A=k.auto(),L=[];if(!A||Math.abs(A.v)>1||inv||rep||/* quelqu’un est pogné : c’est le temps d’aider, pas de jouer */k.pris?.())return L;const p=A.o.position;for(const id of k.gang()?.ids()||[]){const b=k.ami(id);if(b&&H(b.x-p.x,b.z-p.z)<16&&H(...(b.w||[0,0]))<1)L.push(['🪢 Tir au câble avec '+k.nomDe(id),()=>inviter(id)])}if(!L.length&&k.coin?.(p.x-RX,p.z))L.push(['🪢 Tir au câble',()=>seul()]);return L},get etat(){return M},get actif(){return!!M}}}

@@ -2,10 +2,10 @@
    1) tes roues déterrent des affaires, pis ça revole (deterre.js) ; 2) à pied dans un trou, ton soulier peut rester là ; 3) tu peux pousser un truck pogné, pis te faire arroser ;
    4) quand un truck vire à l’envers, tout ce qui traînait dedans sort ; 5) la winch arrache le bumper (bumper.js). Rien arrête ta partie, rien se perd, pis le hasard brasse toujours le paquet au complet avant de recommencer. */
 import * as THREE from 'three';
-import {volants,TRESORS,CLES,bruitDe,flouc,formes} from './deterre.js?v=2701021059';
-import {bumper} from './bumper.js?v=2701021059';
-import {bras} from './foule.js?v=2701021059';
-import {hauteur,REL,raidir} from './relief.js?v=2701021059';
+import {volants,TRESORS,CLES,bruitDe,flouc,formes} from './deterre.js?v=2701021332';
+import {bumper} from './bumper.js?v=2701021332';
+import {bras} from './foule.js?v=2701021332';
+import {hauteur,REL,raidir} from './relief.js?v=2701021332';
 const PI=Math.PI,H=Math.hypot,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,CLE='chezmoi_fou',ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const el=(t,p,o={})=>{const e=document.createElement(t),{css,...r}=o;Object.assign(e,r);if(css)e.style.cssText=css;p?.append(e);return e};
 /* ce qui traîne dans un truck, quand y vire à l’envers */const TRAINE=['cone','botte','casque','poele','valise','cellulaire','canard','grille'];
@@ -27,12 +27,14 @@ export function fouRire(k){const{RX,dire}=k;let T=0;
  /* ---------- le paquet de cartes : tout passe une fois avant de recommencer, pis jamais la même deux fois de suite ---------- */
  const piger=()=>{if(!P.sac.length){const L=CLES.filter(c=>Math.random()<TRESORS[c][6]);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}if(L.length>1&&L[L.length-1]===P.der)L.unshift(L.pop());P.sac=L}/* la toute première, dans sa vie : une drôle pour vrai */if(!P.der&&!P.n){const D=['toilette','bobettes','flamant','nain','televiseur'],c=D[Math.floor(Math.random()*D.length)];P.sac=P.sac.filter(q=>q!==c);P.sac.push(c)}const c=P.sac.pop();P.der=c;garder();return c};
  /* ---------- 1) ça sort du trou ---------- */
- let spin=0,but=1.3+Math.random()*1.2,nb=0,sansRien=0;
+ let spin=0,but=1.3+Math.random()*1.2,nb=0,sansRien=0,tBoue=0,tRoche=-60;
  function deterrer(o={}){const t=k.trois(),g=k.char();if(!t?.actif||!g)return null;const E=t.etat,W=t.M.roues.filter(w=>!w.ski&&!w.air&&w.x_!==undefined);if(!W.length)return null;const w=W.filter(q=>q.sol.t==='bouette').sort((a,b)=>(b.gli||0)-(a.gli||0)+(a.av?.3:0)-(b.av?.3:0))[0]||W[W.length-1],c=o.c||piger(),cap=g.rotation.y,S=Math.sin(cap),K=Math.cos(cap),sg=w.u-E.v>=0?1:-1,cx=g.position.x-RX,cz=g.position.z,[dl,dL]=k.taille(),vx=S*E.v,vz=K*E.v,x=w.x_-S*sg*.25,z=w.z_-K*sg*.25,y=k.sol(x,z)+.06,r=Math.random(),sorte=o.sorte||(r<.38?'arriere':r<.66?'capot':r<.78?'toit':'cote');
   let v;if(sorte==='arriere')v=[-S*sg*(2.4+Math.random()*2.6)+(Math.random()-.5)*2.4,5.0+Math.random()*2,-K*sg*(2.4+Math.random()*2.6)+(Math.random()-.5)*2.4];
   else{/* ça vise : su’l hood, su’l toit, ou juste à côté de ta porte */const ou=sorte==='capot'?[(Math.random()-.5)*dl*.5,dL*(.56+Math.random()*.16)]:sorte==='toit'?[(Math.random()-.5)*dl*.5,-dL*(.05+Math.random()*.2)]:[(Math.random()<.5?1:-1)*(dl+.9+Math.random()*.8),dL*(Math.random()*.9-.2)],h=sorte==='capot'?1.15:sorte==='toit'?1.9:0,d=sorte==='cote'?1.15:1.42,tx=cx+ou[0]*K+ou[1]*S+vx*d,tz=cz-ou[0]*S+ou[1]*K+vz*d;v=[(tx-x)/d,(k.sol(tx,tz)+h-y)/d+4.8*d,(tz-z)/d]}
   const a=Vo.lancer(c,[x,y,z],v,{moi:true});if(!a)return null;nb++;sansRien=0;const A=k.ac?.();if(A?.ac&&k.son()>.02)flouc(A.ac,A.sortie,k.son());k.gicler(x,z,16,cap,.9);k.gang()?.envoyer({t:'fou',d:c,i:a.id,p:[x,y,z].map(q=>+q.toFixed(2)),v:v.map(q=>+q.toFixed(2)),w:a.w.map(q=>+q.toFixed(1))});return a}
- function roues(dt){const t=k.trois();if(!t?.actif||k.hiver()){spin=Math.max(0,spin-dt*.1);return}let s=0;for(const w of t.M.roues)if(!w.ski&&!w.air&&w.sol?.t==='bouette'&&(w.gli||0)>1.1)s=Math.max(s,bo(w.gli/3.2));if(s<=0)return;spin+=dt*s;if(spin>but){spin=0;/* la première arrive vite ; après, de plus en plus espacé, jamais réglé comme une horloge */but=nb<1?3.2+Math.random()*3:nb<4?7+Math.random()*11:14+Math.random()*24;deterrer()}}
+ /* une vraie roche, ou un vrai fossile : ça roule à côté du truck, pis ça attend que tu débarques (roches.js). Jamais dans la première minute, pis pas plus qu’une par minute et demie */
+  function roche(){if(!k.roche||tBoue<60||tBoue-tRoche<90||Math.random()>.45)return false;const t=k.trois(),g=k.char();if(!t?.actif||!g)return false;const W=t.M.roues.filter(w=>!w.ski&&!w.air&&w.x_!==undefined&&w.sol?.t==='bouette').sort((a,b)=>(b.gli||0)-(a.gli||0))[0];if(!W)return false;const c=g.rotation.y,S=Math.sin(c),K=Math.cos(c),[dl]=k.taille(),u=(W.x_-(g.position.x-RX))*K-(W.z_-g.position.z)*S,d=Math.sign(u||1)*(dl+1.5+Math.random()*.9)-u;const x=W.x_+K*d-S*(.4+Math.random()),z=W.z_-S*d-K*(.4+Math.random());tRoche=tBoue;k.roche(W.x_,W.z_,x,z);const A=k.ac?.();if(A?.ac&&k.son()>.02)flouc(A.ac,A.sortie,k.son());k.gicler(W.x_,W.z_,16,c,.9);return true}
+  function roues(dt){const t=k.trois();if(!t?.actif||k.hiver()){spin=Math.max(0,spin-dt*.1);return}let s=0;for(const w of t.M.roues)if(!w.ski&&!w.air&&w.sol?.t==='bouette'&&(w.gli||0)>1.1)s=Math.max(s,bo(w.gli/3.2));if(s<=0)return;tBoue+=dt;spin+=dt*s;if(spin>but){spin=0;/* la première arrive vite ; après, de plus en plus espacé, jamais réglé comme une horloge */but=nb<1?3.2+Math.random()*3:nb<4?7+Math.random()*11:14+Math.random()*24;roche()||deterrer()}}
  /* ramasser */
  const combien=()=>{let n=0;for(let i=0;i<CLES.length;i++)if(P.vu>>i&1)n++;return n};
  function prendre(a){if(!Vo.L.includes(a))return;Vo.oter(a);const T_=TRESORS[a.c],i=CLES.indexOf(a.c),nv=!(P.vu>>i&1);P.vu|=1<<i;P.n++;const v=k.donner(T_[3]);garder();k.gang()?.envoyer({t:'fou',o:a.id});k.clac?.();const n=combien();dire(T_[0]+' '+T_[1]+(nv?' · '+n+' sur '+CLES.length:''),2600);if(nv&&n===CLES.length&&!P.fin){P.fin=1;garder();k.donner(30);k.ding?.()}return v}

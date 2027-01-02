@@ -1,7 +1,7 @@
 /* La bourse : l’argent du jeu, pour vrai à UNE seule place. Son nom est dans monnaie.js ; ce que chaque affaire donne pis coûte, dans economie.js. Rien ne s’achète avec du vrai argent.
    chezmoi_argent : a ce que t’as sur toi, c ce que t’as à la Caisse, g gagné en tout, d dépensé en tout, q pis x : par sorte d’affaire, h les derniers mouvements, j la journée, i le jour des derniers intérêts,
    vu pis vg : les vieux points pis les vieux boulons de la grange déjà changés. chezmoi_bourse garde les pièces des chars, pis l’ancien solde, jamais effacé : on peut revenir en arrière. */
-import {DEPART,valeur,etiquette} from './economie.js?v=2701021059';
+import {DEPART,valeur,etiquette} from './economie.js?v=2701021332';
 const CLE='chezmoi_bourse',SOUS='chezmoi_argent',GRANGE='chezmoi_grange';
 export const PIECES={t:{nom:'🌀 Turbo',effet:'Plus vite, plus de reprise',prix:[2500,6000]},c:{nom:'🧷 Pneus à clous',effet:'Se replace mieux en glisse',prix:[2000,5000]},s:{nom:'🔧 Suspension de drift',effet:'Tourne plus sec en glisse',prix:[2000,5000]},
  /* les vraies pièces de mécanique : chacune change la fiche du char. e = il faut un turbo ; gros = pas pour les 4 roues pis les motoneiges */

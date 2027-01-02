@@ -34,6 +34,10 @@ export const GAINS={
  tresors:{i:'🥾',n:'Ramasser ce que tes roues déterrent',c:1,m:40,v:1.7,t:1.3,g:'dehors',ou:'la bouette : fais spinner tes roues, pis débarque'},
  film:{i:'🎞️',n:'La pire niaiserie du jour, votée au film',c:1,m:8,v:6,t:3,g:'jour',ou:'un feu de camp, le soir'},
  tir:{i:'🪢',n:'Un tir au câble de trucks',c:1,m:8,v:4.5,t:2.4,g:'char',ou:'☰ Plus → 🪢 Tir au câble de trucks'},
+ aventure:{i:'🏕️',n:'L’aventure, jusqu’au camp du bout (la première fois)',c:1,m:200,v:60,t:40,g:'job',ou:'☰ Plus → 🏕️ L’aventure'},
+ epave:{i:'🔧',n:'Démonter une épave dans le bois',c:6,m:6,v:1,t:3.3,g:'job',ou:'les vieux chars rouillés le long des trails'},
+ trousem:{i:'🟤',n:'Le trou de la semaine (une fois par semaine)',c:1,m:40,v:5.7,t:3,g:'jour',ou:'☰ Plus → 🏆 Les défis de la semaine'},
+ defisem:{i:'🏆',n:'La course, le golf ou le kayak de la semaine (la première fois)',c:1,m:25,v:25,t:12,g:'jour',ou:'☰ Plus → 🏆 Les défis de la semaine'},
  lousse:{i:'📦',n:'Livrer du stock lousse, sans sangles',c:1,m:30,v:13,t:7.5,g:'job',ou:'☰ Plus → 📦 Livrer du stock lousse'},
  trail:{i:'🛻',n:'Un passage tough dans la trail',c:.050,v:150,t:4.5,g:'dehors',ou:'☰ Plus → 🛞 L’off-road'},
  skate:{i:'🛹',n:'Un run de skate',c:.034,m:14,v:95,t:2,g:'dehors',ou:'☰ Plus → 🛹 Le Hangar'},
@@ -68,6 +72,6 @@ export const etiquette=(n,q='manger')=>n>0?Math.max(1,Math.round(n*(COUTS[q]??.1
 /* ce qu’une affaire ordinaire donne, pis à l’heure */
 export const typique=q=>{const g=GAINS[q];return g?Math.max(1,Math.round(valeur(q,g.v))):0},alheure=q=>{const g=GAINS[q];return g?valeur(q,g.v)/g.t*60:0};
 /* où l’argent s’en va : pour le relevé de la Caisse */
-export const SORTIES={meubles:['🛋️','Les meubles de ta maison'],depanneur:['🏪','Le dépanneur'],epicerie:['🛒','Les magasins du village'],resto:['🍟','Le service à l’auto'],gaz:['⛽','Le gaz'],piece:['🏎️','Les pièces de tes chars'],look:['🎨','Le look de tes chars'],grange:['🔧','Ta minoune'],camp:['🏕️','Ton p’tit camp'],terrain:['🏡','Ton terrain pis ton chalet'],encan:['🔨','L’encan'],gage:['🌙','Les gageures'],tip:['💵','Le pot à tip'],lampion:['🕯️','Les lampions'],police:['🚓','Les contraventions'],pompe:['🚒','La facture de la pompe'],autre:['🧾','Autre']};
+export const SORTIES={meubles:['🛋️','Les meubles de ta maison'],depanneur:['🏪','Le dépanneur'],epicerie:['🛒','Les magasins du village'],resto:['🍟','Le service à l’auto'],gaz:['⛽','Le gaz'],piece:['🏎️','Les pièces de tes chars'],look:['🎨','Le look de tes chars'],grange:['🔧','Ta minoune'],camp:['🏕️','Ton p’tit camp'],terrain:['🏡','Ton terrain pis ton chalet'],encan:['🔨','L’encan'],gage:['🌙','Les gageures'],tip:['💵','Le pot à tip'],lampion:['🕯️','Les lampions'],police:['🚓','Les contraventions'],pompe:['🚒','La facture de la pompe'],helico:['🚁','L’hélico de secours'],autre:['🧾','Autre']};
 /* l’argent qui rentre sans être une job : revendre, se faire rembourser… */
 export const ENTREES={revente:['💰','L’encan : revendu'],gage:['🌙','Les gageures gagnées'],interet:['🏦','Les intérêts de la Caisse'],bouette:['🛻','Dans la bouette'],depart:['🎁','Pour partir'],rembourse:['🚗','Des chars retirés'],tip:['💵','Le pot à tip']};
