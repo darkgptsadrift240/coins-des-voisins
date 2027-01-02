@@ -2,10 +2,10 @@
    À plusieurs, c’est un plus gros truck, plus creux : un seul en vient pas à bout, faut que tout le monde accroche sa sangle pis tire du même bord.
    Un seul ordinateur fait le calcul (celui qui a reçu l’appel) ; les autres envoient leur force pis regardent le truck bouger. Tout le monde est inventé. */
 import * as THREE from 'three';
-import {victime} from './victime.js?v=2701011904';
-import {hauteur,trailA,REL} from './relief.js?v=2701011904';
-import {eauA} from './terrain.js?v=2701011904';
-import {personne} from './foule.js?v=2701011904';
+import {victime} from './victime.js?v=2701012051';
+import {hauteur,trailA,REL} from './relief.js?v=2701012051';
+import {eauA} from './terrain.js?v=2701012051';
+import {personne} from './foule.js?v=2701012051';
 const H=Math.hypot,PI=Math.PI,bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,au=L=>L[Math.floor(Math.random()*L.length)];
 /* ce qui le retient, selon combien on est : deux trucks, ça prend presque deux fois plus fort */
 export const FORCE=[4.6,9.2,13.4,17.2,20.6,23.6];
@@ -41,7 +41,7 @@ export function sauvetage(k){/* k : scene, RX, dire, ding, clac, gagner(n), fabr
   if(o.a==='fin'&&S&&S.de===de)sorti(false);if(o.a==='non'&&S&&S.de===de)oter()}
  /* ---------- la sangle ---------- */
  function sangle(){if(!S)return;if(VI.lie){VI.decrocher();k.freiner?.(false);k.clac?.();env({a:'d'});return}if(k.winchPris?.()){k.dire('🪝 Une seule attache par truck : rentre ton câble avant',2400);return}if(VI.accrocher()){k.clac?.();const n=1+F.size;k.dire(k.gang?.()&&amis(S.x,S.z,60).length&&n<2?'🪝 Ta sangle est accrochée. Y’est trop pesant pour toi tout seul : attends que ta gang accroche la leur':'🪝 Ta sangle est accrochée. Tire doucement, dans le sens de la trail',3600)}else k.dire('🛟 Trop loin : approche ton truck à une longueur du sien',2400)}
- function sorti(hote){if(!S||S.fini)return;S.fini=1;fini=T;const n=Math.max(1,n0,1+F.size),p=VI.lie||F.size||S.aide?300+150*(n-1):0;VI.decrocher();k.freiner?.(false);F.clear();S.ph='sorti';VI.retient=0;S.I?.jouer((S.h||'m')+'_cheer_01',{fondu:.3});if(p){k.gagner(p);k.ding?.()}k.dire('💪 Y’est sorti ! '+S.qui.m+(p?' +'+p+' points':''),6500);if(hote)env({a:'fin'});S.t=0;tA=170+Math.random()*120}
+ function sorti(hote){if(!S||S.fini)return;S.fini=1;fini=T;const n=Math.max(1,n0,1+F.size),p=VI.lie||F.size||S.aide?300+150*(n-1):0;VI.decrocher();k.freiner?.(false);F.clear();S.ph='sorti';VI.retient=0;S.I?.jouer((S.h||'m')+'_cheer_01',{fondu:.3});if(p){k.gagner(p);k.ding?.();k.boulon?.(10)}k.dire('💪 Y’est sorti ! '+S.qui.m+(p?' +'+p+' points':''),6500);if(hote)env({a:'fin'});S.t=0;tA=170+Math.random()*120}
  const pastille=t=>{if(!el){el=document.createElement('div');el.id='sauvp';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:grid;gap:4px;background:#14202fe6;color:#eaf3ff;border:2px solid #4d9be6;border-radius:14px;padding:7px 14px;font:700 15px/1.25 system-ui,sans-serif;pointer-events:none;z-index:4;text-align:center;max-width:calc(100vw - 24px);box-sizing:border-box';const a=document.createElement('span'),b=document.createElement('i'),c=document.createElement('i');b.style.cssText='display:block;height:7px;width:190px;max-width:60vw;margin:0 auto;border-radius:4px;background:#ffffff26;overflow:hidden';c.style.cssText='display:block;height:100%;width:0;background:#5fd38a';b.append(c);el.append(a,b);el.t=a;el.b=c;el.c=b;document.body.append(el)}el.hidden=!t;if(t&&el.t.textContent!==t)el.t.textContent=t};
  /* le câble des autres, pour les voir tirer */
  function cordes(){let i=0;for(const q of F.values()){if(T-q.t>1.3||q.hx===null)continue;let c=cables[i];if(!c){c=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(17*3),3)),new THREE.LineBasicMaterial({color:'#e8c33a'}));c.frustumCulled=false;c.name='cable';k.scene.add(c);cables[i]=c}const r=VI.place,b=q.b,x=r.x+Math.sin(r.cap)*(S.l||2)*b,z=r.z+Math.cos(r.cap)*(S.l||2)*b,P=c.geometry.attributes.position;for(let j=0;j<17;j++){const u=j/16;P.setXYZ(j,k.RX+x+(q.hx-x)*u,.46+.05*u,z+(q.hz-z)*u)}P.needsUpdate=true;c.visible=true;i++}for(;i<cables.length;i++)cables[i].visible=false}

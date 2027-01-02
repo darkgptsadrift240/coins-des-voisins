@@ -1,6 +1,6 @@
 /* Le GPS : tu choisis une place (ou tu piques un point sur la carte), il trace le chemin par les vraies rues, pis il te dit où tourner. */
 import * as THREE from 'three';
-import {pretBois,trajetBois} from './gpsbois.js?v=2701011904';import {vitRue} from './circulation.js?v=2701011904';
+import {pretBois,trajetBois} from './gpsbois.js?v=2701012051';import {vitRue} from './circulation.js?v=2701012051';
 const PI=Math.PI,angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const NOMS={epicerie:['🛒','Marché du Village'],pharmacie:['💊','Pharmacie Bonne Santé'],sousmarin:['🥖','Le Sous-Marin Vert'],resto:['🍟','Chez Ti-Gus'],casse:['☕','Café-beignes Chez Lulu'],quincaillerie:['🔨','Quincaillerie du Rang'],moto:['🏍️','Sports motorisés Laval-Nord'],poste:['📮','Bureau de poste'],salon:['🛍️','Le Gros Dollar'],mairie:['🏛️','Hôtel de ville'],caserne:['🚒','Caserne 33'],eglise:['⛪','Église'],cabane:['🍁','Cabane à sucre'],garage:['🔧','Garage Chez Ben · lave-auto'],concession:['🚗','Autos Beau-Rang · concession']},STATION={station:'Gaz du Nord',express:'Gaz Express',coin:'Dépanneur du Coin',domaine:'La Fringale'};
 export function guide(k){

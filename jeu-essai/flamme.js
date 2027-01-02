@@ -1,6 +1,6 @@
 /* La flamme au bout du tuyau quand ça pète : un éclair bleu pis orange, le temps de le dire. */
 import * as THREE from 'three';
-import {boutsDe} from './perfo.js?v=2701011904';
+import {boutsDe} from './perfo.js?v=2701012051';
 let tx=null;const image=()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');/* des langues qui s’étirent, pas un cigare */const la=(x0,l,h,y,c)=>{const g=x.createLinearGradient(x0,0,x0+l,0);c.forEach(([p,q])=>g.addColorStop(p,q));x.fillStyle=g;x.beginPath();x.moveTo(x0,32);x.bezierCurveTo(x0+l*.10,32-h,x0+l*.5,32-h*.8+y*.5,x0+l,32+y);x.bezierCurveTo(x0+l*.55,32+h*.7+y*.5,x0+l*.12,32+h,x0,32);x.fill()};x.filter='blur(2.2px)';
  const O=[[0,'rgba(255,150,40,.9)'],[.45,'rgba(255,92,14,.75)'],[1,'rgba(255,60,0,0)']];la(5,118,17,-7,O);la(5,98,20,9,O);la(5,84,15,-1,[[0,'rgba(255,240,170,1)'],[.5,'rgba(255,190,60,.9)'],[1,'rgba(255,130,20,0)']]);la(4,40,10,0,[[0,'rgba(210,232,255,1)'],[.55,'rgba(120,175,255,.85)'],[1,'rgba(90,140,255,0)']]);tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx};
 /* on cherche le morceau « tuyau » du char : les points les plus en arrière */

@@ -1,13 +1,13 @@
 /* Le lien entre la vraie physique (machine3.js) pis le jeu : quel sol est sous chaque roue, les roches qu’on monte, le chauffeur qui se penche, les roues qui bougent, être pogné, virer à l’envers. */
 import * as THREE from 'three';
-import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2701011904';
-import {hauteur,REL,trailA,raidir,PONT,socle} from './relief.js?v=2701011904';
-import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2701011904';
-import {boueA,petite,trac,capable} from './horsroute.js?v=2701011904';
-import {profond,courantDoux,PASSE} from './gue.js?v=2701011904';
-import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2701011904';
-import {reglages} from './autos.js?v=2701011904';
-import {surREU} from './donnees.js?v=2701011904';
+import {machine3,machine3Peut,sorteDe,G0} from './machine3.js?v=2701012051';
+import {hauteur,REL,trailA,raidir,PONT,socle} from './relief.js?v=2701012051';
+import {SAISON,bois,sable,eauA,nature,tondu} from './terrain.js?v=2701012051';
+import {boueA,petite,trac,capable} from './horsroute.js?v=2701012051';
+import {profond,courantDoux,PASSE} from './gue.js?v=2701012051';
+import {aSnorkel,hautSnorkel,hautPrise} from './trail.js?v=2701012051';
+import {reglages} from './autos.js?v=2701012051';
+import {surREU} from './donnees.js?v=2701012051';
 const bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,doux=(a,b,x)=>{x=bo((x-a)/(b-a));return x*x*(3-2*x)};
 /* le vrai sol du coin : 0 = roc, .5 = terre à roches, 1 = sable */const codeSol=(x,z)=>{const N=nature();if(!N.c)return .5;const i=bo(Math.round((x-N.x0)/N.pas-.5),0,N.W-1),j=bo(Math.round((z-N.z0)/N.pas-.5),0,N.H-1);return N.c[(j*N.W+i)*4+3]/240};
 export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicler(X,z,n,cap,f,eau), nuage?(…), pret() */
@@ -51,7 +51,7 @@ export function hors3(k){/* k : RX, mou(X,z), pluie(), troncs(x,z,r), dire, gicl
  const pres=(x,z)=>{roches.length=0;if(PONT.sur){bain=false;return}bain=eauA(x,z)<7;for(const o of k.troncs(x,z,5.5))if(o.h!==undefined&&o.h<=passe&&o.h>.02)roches.push({x:o.x,z:o.z,r:o.r*1.02,h:o.h,y:hauteur(o.x,o.z)})};
  /* ---- une image ---- e : {dt, gaz, frein, recul, main, dir, direct, D (profil), sup, coupe, tire, trac, aide, v (la vitesse que le jeu connaît), lat, bas…} ; rend la place voulue */
  /* l’eau : plus c’est creux plus le courant pousse, pis passé la prise d’air le moteur noie. Le winch, lui, marche à batterie */
- function mouiller(x,z,c,dt,e){const s_=sorteDe(cle);{/* la hauteur de l’eau sur la machine, au moteur : ses roues calent dans le fond, pis elle pique du nez */const ex=x+Math.sin(c)*M.L*.35,ez=z+Math.cos(c)*M.L*.35,q=bain?profond(ex,ez):0;prof_=q>.02?bo(hauteur(ex,ez)-((O.y??hauteur(x,z)-q)+(M.etat.pente||0)*M.L*.35),0,q+.5):0}const tuba=aSnorkel(cle)&&reglages[cle]?.sn!==1,li=tuba?hautSnorkel(cle)+(I.getObjectByName('caisse')?.position.y||0):aSnorkel(cle)?hautPrise(cle):PASSE(cle),V=Math.abs(M.etat.v);/* une motoneige lancée glisse par-dessus */const vole=s_==='neige'&&V>(vole_?2.6:4.2)&&!noye;vole_=vole;if(prof_>.12&&!vole){const q=courantDoux(x,z),f=Math.min(.9,prof_)*(.55+.9*q[2])*dt;M.pousser(q[0]*f*1.5,0,q[1]*f*1.5)}
+ function mouiller(x,z,c,dt,e){const s_=sorteDe(cle);{/* la hauteur de l’eau sur la machine, au moteur : ses roues calent dans le fond, pis elle pique du nez */const ex=x+Math.sin(c)*M.L*.35,ez=z+Math.cos(c)*M.L*.35,q=bain?profond(ex,ez):0;prof_=q>.02?bo(hauteur(ex,ez)-((O.y??hauteur(x,z)-q)+(M.etat.pente||0)*M.L*.35),0,q+.5):0}const tuba=aSnorkel(cle)&&reglages[cle]?.sn!==1,li=tuba?hautSnorkel(cle)+(I.getObjectByName('caisse')?.position.y||0):aSnorkel(cle)||/^trail_minoune/.test(cle)?hautPrise(cle):PASSE(cle),V=Math.abs(M.etat.v);/* une motoneige lancée glisse par-dessus */const vole=s_==='neige'&&V>(vole_?2.6:4.2)&&!noye;vole_=vole;if(prof_>.12&&!vole){const q=courantDoux(x,z),f=Math.min(.9,prof_)*(.55+.9*q[2])*dt;M.pousser(q[0]*f*1.5,0,q[1]*f*1.5)}
   if(prof_>li&&!vole){noyT+=dt*(tuba?2.2:1.2)*(1+(prof_-li)*4);secT=0;if(!noye&&T-creuxDit>7&&noyT>.15){creuxDit=T;k.dire('🌊 C’est creux ! Recule, ou garde ton gaz pis sors de là',2600)}if(!noye&&noyT>2.6){noye=true;k.dire(tuba?'🌊 L’eau passe par-dessus le snorkel : le moteur a calé. Le winch 🪝 marche encore, lui. Sinon « Me remettre ».':'🌊 L’eau est rentrée dans la prise d’air : le moteur a calé. Le winch 🪝 marche encore, lui. Sinon « Me remettre ».',5600);k.noye?.(true)}}else{noyT=Math.max(0,noyT-dt*.8);if(noye){if(prof_<li*.62)secT+=dt;if(secT>2.2){noye=false;noyT=0;k.dire('💨 L’eau est sortie du moteur. Y repart !',2600);k.noye?.(false)}}}
   if(noye){e.gaz=0;e.recul=0}}
  let lest='';function conduire(g,dim,e){prendre(g,dim,e.D);/* le stock attaché dessus (voyages.js) */{const q=k.stock?.(g)||null,c=q?q.kg+'|'+q.y.toFixed(2)+'|'+q.z.toFixed(2):'';if(c!==lest){lest=c;M.lester(q?.kg||0,q?.y,q?.z)}}const x=g.position.x-k.RX,z=g.position.z,c=g.rotation.y,dt=e.dt;T+=dt;tracV=e.trac;REL.passe=passe;

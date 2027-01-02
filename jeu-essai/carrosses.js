@@ -1,16 +1,16 @@
 /* Les chars de tous les jours, refaits avec les vrais modèles détaillés (les mêmes que dans le village, voir CREDITS.txt) :
    roues à part qui tournent pis qui braquent, portes, capot, intérieur, phares, lumières de frein, peinture au choix. */
-import {usureTole,embouable,boueDe,vierge} from './cabosse.js?v=2701011904';
-import {BANQUE} from './banque.js?v=2701011904';
+import {usureTole,embouable,boueDe,vierge} from './cabosse.js?v=2701012051';
+import {BANQUE} from './banque.js?v=2701012051';
 import * as THREE from 'three';
-import {perfo} from './perfo.js?v=2701011904';
-import {relever,viser} from './releve.js?v=2701011904';
+import {perfo} from './perfo.js?v=2701012051';
+import {relever,viser} from './releve.js?v=2701012051';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2701011904';
-import {ouvrants} from './ouvrants.js?v=2701011904';
-import {CAMIONS,fiche,COTES,ficheCote,chenille} from './trail.js?v=2701011904';
-import {MOTOS,ficheMoto} from './motoneige.js?v=2701011904';
-import {TROIS,ficheTrois} from './troisroues.js?v=2701011904';
+import {charger,enFlot,halo,matOmbre,geoOmbre} from './vehicules.js?v=2701012051';
+import {ouvrants} from './ouvrants.js?v=2701012051';
+import {CAMIONS,fiche,COTES,ficheCote,chenille,surInscription} from './trail.js?v=2701012051';
+import {MOTOS,ficheMoto} from './motoneige.js?v=2701012051';
+import {TROIS,ficheTrois} from './troisroues.js?v=2701012051';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /* f : le modèle, e : l’échelle, col : la couleur d’usine, S : les lignes de portes et du capot (mesurées à la règle sur le modèle), ph / fr : hauteur des phares et des feux, t : comment on peinture */
 export const NEUFS={
@@ -27,7 +27,7 @@ export const NEUFS={
  camion:{f:'pickup',e:.93,col:'#9c1d18',ph:.86,fr:.86,S:{z:[-.05,1.0],y:[.55,1.19],x:.66,pb:[1.12,.62],k:{x:.62,y:.90,z:[1.16,2.24]},f:'glisse',fond:-.20,plancher:.0},boite:[-.34,-2.30,.62,1.10,.66],/* le pick-up neuf : notre devant, notre derrière, nos roues. jz : le coin de l’image qui est le mag (le pneu garde ses lettres blanches) ; plus : les autres lumières [x, y, z, couleur, grosseur, 1 : juste sur les hautes] */neuf:{f:'orignal',ph:.842,fr:.86,pz:[.541,2.45],fz:[.735,-2.50],jz:[648/1024,584/1024,712/1024,648/1024],plus:[[.505,.572,2.47,'#ffcf5a',.42],[-.505,.572,2.47,'#ffcf5a',.42],[0,.962,2.56,'#eef4ff',.95,1],[.140,1.99,-.36,'#fff2cf',.46,1],[-.140,1.99,-.36,'#fff2cf',.46,1],[.405,1.99,-.36,'#ffcf5a',.46,1],[-.405,1.99,-.36,'#ffcf5a',.46,1]]}},
  gratte:{f:'leve',e:.96,col:'#e58a12',ph:.84,fr:.90,S:{z:[.03,.95],y:[.50,1.15],x:.64,pb:[1.08,.65],k:{x:.58,y:.88,z:[1.12,1.98]},f:'glisse',fond:-.36,plancher:.0},boite:[-.55,-2.15,.60,1.05,.62]},
  remorqueuse:{f:'remorque',e:.80,ft:[[.931,.669,-3.506],[.225,.10,.0875]],col:'#e0a100',ph:.75,fr:.95,t:'jaune',S:{z:[2.50,3.70],y:[.80,1.83],yv:1.62,x:.84,pb:[3.92,3.62],fond:2.16,plancher:.18,toit:2.5,avant:3.84,gx:.10}}};
-for(const c in CAMIONS)NEUFS[c]=fiche(c);for(const c in BANQUE)NEUFS[c]={f:'@'+c,...BANQUE[c].x};
+for(const c in CAMIONS)NEUFS[c]=fiche(c);surInscription(c=>{NEUFS[c]=fiche(c)});for(const c in BANQUE)NEUFS[c]={f:'@'+c,...BANQUE[c].x};
 /* la boîte du pick-up, pour y asseoir du monde ou un chien : [avant, arrière, plancher, haut, demi-largeur] en mètres du jeu */
 export const boiteDe=cle=>{const n=NEUFS[cle];return n?.boite?n.boite.map(v=>v*n.e):null};
 /* peinturer un modèle qui a pas de matière « peinture » : on repeint juste ce qui est blanc (ou jaune) dans l’image */
@@ -55,7 +55,7 @@ export function carrosse(p,cle,o){const N=ficheDe(cle),K=N.e;let on_='',der=[0,f
   M.corps.updateMatrixWorld(true);M.corps.traverse(q=>{if(!q.isMesh)return;const g=enFlot(q.geometry).applyMatrix4(q.matrixWorld).applyMatrix4(E);for(const n in g.attributes)if(!/^(position|normal|uv)$/.test(n))g.deleteAttribute(n);(G[q.material.name]||=[q.material,[]])[1].push(g)});
   const mats={},corps=[];let verre=null;const mel=L=>L.length>1?mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g)):L[0];
   /* des feux d’en arrière coulés dans la même vitre que les fenêtres : on les sort de là, en rouge */if(N.fa&&G.vitre){const F=[],[zf,yf]=N.fa;G.vitre[1]=G.vitre[1].map(g=>{const q=g.index?g.toNonIndexed():g,P=q.attributes.position,A=[],B=[];for(let i=0;i<P.count;i+=3)((P.getZ(i)+P.getZ(i+1)+P.getZ(i+2))/3<zf*K&&(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3<yf*K?B:A).push(i,i+1,i+2);if(!B.length)return g;const t=L=>{const h=new THREE.BufferGeometry();for(const n in q.attributes){const a=q.attributes[n],k=a.itemSize,f=new Float32Array(L.length*k);L.forEach((v,i)=>{for(let c=0;c<k;c++)f[i*k+c]=a.array[v*k+c]});h.setAttribute(n,new THREE.BufferAttribute(f,k))}return h};F.push(t(B));return t(A)});if(F.length){const q=new THREE.Mesh(mel(F),new THREE.MeshStandardMaterial({color:'#8c0f12',roughness:.12,metalness:.15,emissive:'#5a0406',emissiveIntensity:.35}));q.name='feux-ar';q.material.name='feux-ar';q.receiveShadow=true;cab.add(q)}}
-  for(const n of['peinture','caisse','vitre'])if(G[n]){const m=mats[n]=G[n][0].clone(),q=new THREE.Mesh(mel(G[n][1]),m);q.castShadow=n!=='vitre';q.receiveShadow=true;q.userData.sorte=n;cab.add(q);if(n==='vitre')verre=q;else corps.push(q)}
+  for(const n of['peinture','caisse','vitre'])if(G[n]){const m=mats[n]=G[n][0].clone(),q=new THREE.Mesh(mel(G[n][1]),m);q.castShadow=n!=='vitre';q.receiveShadow=true;q.userData.sorte=n;cab.add(q);if(n==='vitre')verre=q;else corps.push(q)}/* le collant de la minoune */if(G.collant){const q=new THREE.Mesh(mel(G.collant[1]),G.collant[0]);q.receiveShadow=true;q.name='collant';cab.add(q)}
   const jante=G.caisse[0].clone();if(N.t==='blanc'){jante.metalness=.75;jante.roughness=.3;jante.metalnessMap=jante.roughnessMap=null}if(N.jz)juste(jante,N.jz);if(N.t)repeint(mats.caisse,N.t);if(N.t&&mats.caisse.roughness>.6)mats.caisse.roughness=.5;
   /* un char sans une seule vitre : une pièce vide tient la place */if(!verre){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,.9,0,0,.9,.001,0,.901,0],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));mats.vitre=new THREE.MeshStandardMaterial({color:'#28323d'});verre=new THREE.Mesh(g,mats.vitre);cab.add(verre)}const vitre=mats.vitre;vitre.metalness=.6;vitre.roughness=.07;vitre.transparent=false;vitre.opacity=1;
   p.add(cab,acc,serie);p.remove(reserve);

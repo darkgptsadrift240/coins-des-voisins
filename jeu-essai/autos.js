@@ -1,24 +1,24 @@
 /* les véhicules : on les choisit dans « Garage », on les place, on les peinture, pis on les conduit */
-import {plierRue} from './morceaux.js?v=2701011904';
-import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701011904';
-import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701011904';
-import {surToit} from './toit.js?v=2701011904';
-import {ouvrants,OUVRE} from './ouvrants.js?v=2701011904';
-import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701011904';
+import {plierRue} from './morceaux.js?v=2701012051';
+import {rouler as userMeca,effets as effetsMeca,cogner as cognerMeca} from './mecano.js?v=2701012051';
+import {profil,pousse as tirer_,virer,extra,collant,arret,diffGlisse} from './dyna.js?v=2701012051';
+import {surToit} from './toit.js?v=2701012051';
+import {ouvrants,OUVRE} from './ouvrants.js?v=2701012051';
+import {carrosse,NEUFS,engin,ENGINS,SIMPLES,siegeDe,chenillable} from './carrosses.js?v=2701012051';
 export {SIMPLES,chenillable};
 import * as THREE from 'three';
-import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701011904';
+import {boite,aVariateur,partSon,reparerMoteur,modeManuel,manuelPossible,fragile} from './boite.js?v=2701012051';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701011904';
-import {chaleur} from './chaleur.js?v=2701011904';
-import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701011904';
-import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701011904';
-import {BANQUE,estBanque} from './banque.js?v=2701011904';
-import {SAISON as SA_} from './terrain.js?v=2701011904';
-import {reel as reel_} from './specs.js?v=2701011904';
-import {machine3Peut} from './machine3.js?v=2701011904';
-import {aPiece,pieces as piecesDe} from './bourse.js?v=2701011904';
-import {CAMIONS,APTITUDE,COTES} from './trail.js?v=2701011904';
+import {fabriquer,KIT,CHARS,REGLES} from './glisse.js?v=2701012051';
+import {chaleur} from './chaleur.js?v=2701012051';
+import {choc as chocD,effets as effetsD,fini as finiD} from './degats.js?v=2701012051';
+import {PNEUS,prise,gommeDe,pourLaRue} from './pneus.js?v=2701012051';
+import {BANQUE,estBanque} from './banque.js?v=2701012051';
+import {SAISON as SA_} from './terrain.js?v=2701012051';
+import {reel as reel_} from './specs.js?v=2701012051';
+import {machine3Peut} from './machine3.js?v=2701012051';
+import {aPiece,pieces as piecesDe} from './bourse.js?v=2701012051';
+import {CAMIONS,APTITUDE,COTES,surInscription,minouneDe,aMorceau} from './trail.js?v=2701012051';import {REEL} from './specs.js?v=2701012051';import {MOTEUR_DE} from './sons.js?v=2701012051';
 
 export const COULEURS=[null,'#b3141c','#1457c8','#eeeeec','#17171a','#9ca3aa','#1f5c33','#f2bd00','#e8620c','#5a1423','#22a7c9'];
 export const NOMS_C=['D’origine','Rouge','Bleu','Blanc','Noir','Argent','Vert','Jaune','Orange','Bordeaux','Turquoise'];
@@ -143,8 +143,10 @@ export function declarer({A,defs,cats}){
  {const d=defs.quad;if(d){const f=d.fab;d.fab=(p,t)=>{f(p,t);p.userData.habiller=()=>neon(p,1.1,1.8,(p.userData.fixe||reglages.quad)?.n||0);p.userData.habiller()}}}
  for(const cle in ENGINS){const{emo,nom}=ENGINS[cle],fab=p=>engin(p,cle,{reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,neon});if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🚚 Garage',cle,emo,nom,fab)}
  for(const ch of CHARS)A('dehors','🚚 Garage',ch[0],ch[1],ch[2],p=>fabriquer(p,ch,()=>p.userData.fixe||reglages[ch[0]],{COULEURS,VITRES,neon,finir}));
- for(const [cle,caisse,emo,nom,long] of LISTE){const fab=p=>NEUFS[cle]?carrosse(p,cle,{pieces:()=>p.userData.fixe?p.userData.fixeP||{}:piecesDe(cle),reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,mags:MAGS,vitres:VITRES,mesurer,accessoires,neon,ajouts}):construire(p,cle,caisse,long);
-  if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});else A('dehors','🚚 Garage',cle,emo,nom,fab)}}
+ const fabDe=(cle,caisse,long)=>p=>NEUFS[cle]?carrosse(p,cle,{pieces:()=>p.userData.fixe?p.userData.fixeP||{}:piecesDe(cle),reglage:()=>p.userData.fixe||reglages[cle],teinteDe,finir,mags:MAGS,vitres:VITRES,mesurer,accessoires,neon,ajouts}):construire(p,cle,caisse,long);
+ for(const [cle,caisse,emo,nom,long] of LISTE){const fab=fabDe(cle,caisse,long);if(defs[cle])Object.assign(defs[cle],{emo,nom,fab});/* la minoune se gagne à la grange : elle est pas dans le catalogue de la cour */else if(minouneDe(cle)>=0)defs[cle]={emo,nom,fab};else A('dehors','🚚 Garage',cle,emo,nom,fab)}
+ surInscription(c=>{VEHICULES.add(c);TEMPER[c]=APTITUDE[c].t;moteurMinoune(c);defs[c]={emo:'🛻',nom:CAMIONS[c].nom,fab:fabDe(c,'offroad',CAMIONS[c].L*.92)}})}
+/* le p’tit quatre cylindres fatigué, ou ben le gros V8 */const moteurMinoune=c=>{const v8=aMorceau(minouneDe(c),'moteur');REEL[c]=v8?[255,350,1620,.56,9.8,150,62,.55,4200]:[72,98,1420,.56,19.5,118,72,.52,4000];MOTEUR_DE[c]=v8?'v8':'quatre'};for(const c in CAMIONS)if(minouneDe(c)>=0)moteurMinoune(c);
 
 /* chaque char a son tempérament, en balade (les courses ont leurs propres réglages) : a = accélération, v = pointe, d = tenue dans les courbes, b = freins, r = roulis */
 /* quelles roues poussent : av = traction, ar = propulsion, 4 = les quatre */

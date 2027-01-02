@@ -1,9 +1,9 @@
 /* L’aérodrome du coin : une piste d’herbe (de neige l’hiver) à l’écart, avec son hangar. Inventée au complet.
    La place a été choisie toute seule d’après la carte (© les contributeurs d’OpenStreetMap) : 300 mètres de plat, aucune maison autour, rien au bout. */
 import * as THREE from 'three';
-import {SAISON} from './terrain.js?v=2701011904';
-import {REL,aplanir} from './relief.js?v=2701011904';
-import {matiere} from './parcs.js?v=2701011904';
+import {SAISON} from './terrain.js?v=2701012051';
+import {REL,aplanir} from './relief.js?v=2701012051';
+import {matiere} from './parcs.js?v=2701012051';
 const PI=Math.PI;
 /* x, z : le milieu ; t : par où elle va ; L, W : longueur, largeur ; h : la hauteur du sol ; bout(±1) : les deux seuils */
 export const PISTE={x:-389,z:817,t:.26,L:300,W:24,h:0,pret:false,

@@ -1,14 +1,14 @@
 /* Le dépanneur du Gaz du Nord : on rentre pour vrai, on se promène entre les tablettes, on ramasse des affaires pis on va payer Nancy au comptoir.
    Tout est inventé, les marques aussi. Ça se paye avec les points du jeu, jamais avec du vrai argent. */
 import * as THREE from 'three';
-import {soudeur} from './souder.js?v=2701011904';
-import {personne,plusDeGestes} from './foule.js?v=2701011904';
-import {bulle} from './village.js?v=2701011904';
-import {tas,matiere as mt_} from './tas.js?v=2701011904';
-import {matieres} from './lueur.js?v=2701011904';
-import {rayons} from './rayons.js?v=2701011904';
-import {objet} from './proches.js?v=2701011904';
-import {SAISON} from './terrain.js?v=2701011904';
+import {soudeur} from './souder.js?v=2701012051';
+import {personne,plusDeGestes} from './foule.js?v=2701012051';
+import {bulle} from './village.js?v=2701012051';
+import {tas,matiere as mt_} from './tas.js?v=2701012051';
+import {matieres} from './lueur.js?v=2701012051';
+import {rayons} from './rayons.js?v=2701012051';
+import {objet} from './proches.js?v=2701012051';
+import {SAISON} from './terrain.js?v=2701012051';
 const PI=Math.PI,pige=L=>L[Math.floor(Math.random()*L.length)];
 /* posé loin de la carte : personne y arrive à pied */
 export const DX=4180;const W=4.8,D=3.8,HT=2.9;
@@ -45,7 +45,7 @@ export function depanneur(k){
    T_.b(bo,.05,1.25,.05,X-1.08,1.45,Z).b(bo,.05,1.25,.05,X+1.08,1.45,Z).b(mt_('peint','#2f6b3a'),2.21,.30,.05,X,1.98,Z);for(const s of[1,-1])plan(1.95,.27,mat(toile(640,90,x=>{x.fillStyle='#2f6b3a';x.fillRect(0,0,640,90);texte(x,'FRUITS FRAIS · MINI-ÉPICERIE',320,47,40,'#fff6d8',600)}),.6),X,1.98,Z+s*.028,s>0?0:PI);
    /* quatre caisses : pommes, oranges, bananes, tomates */const g2=new THREE.Group(),K_=.74,pt=!!k.petit||(k.niveau?.()??0)>=2;g2.position.set(X,.895-.93*K_,Z);g2.rotation.y=PI/2;g2.scale.setScalar(K_);G.add(g2);const T2=tas();
    const poser=async(n,P)=>{if(!P.length)return;const M=new THREE.Matrix4(),q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),U=new THREE.Vector3();for(const{m,g}of await objet(n)){const o=new THREE.InstancedMesh(g,m,P.length);P.forEach(([x,y,z,r=0,s=1],i)=>o.setMatrixAt(i,M.compose(V.set(x,y,z),q.setFromEuler(E.set(0,r,0)),U.set(s,s,s))));o.receiveShadow=true;o.name='epicerie-'+n;g2.add(o)}};
-   import('./pieces.js?v=2701011904').then(async m=>{await m.etalFruits({G:g2,T:T2,m:mt_,petit:pt,poser},[[0,-.76],[0,.76]],['pomme','orange','banane','tomate']);const q=T2.finir({ombre:false});while(q.children.length)g2.add(q.children[0])}).catch(e=>console.warn('fruits',e))}
+   import('./pieces.js?v=2701012051').then(async m=>{await m.etalFruits({G:g2,T:T2,m:mt_,petit:pt,poser},[[0,-.76],[0,.76]],['pomme','orange','banane','tomate']);const q=T2.finir({ombre:false});while(q.children.length)g2.add(q.children[0])}).catch(e=>console.warn('fruits',e))}
   /* le coin café pis slush */{B(.68,.92,3.6,'#6d4526',W-.35,.46,-1.0,L);B(.74,.05,3.7,'#2f3238',W-.36,.945,-1.0,L);for(const z of[-2.2,-1.6]){B(.42,.62,.40,'#1c1e22',W-.36,1.28,z,L);R(.085,.075,.17,'#3a1f12',W-.52,1.10,z,.3,12);R(.09,.09,.02,'#d0342c',W-.52,1.195,z,.35,12);B(.02,.10,.20,'#ffb43b',W-.575,1.48,z,.8)}for(let i=0;i<5;i++)R(.045,.034,.52-i*.06,'#f1ece0',W-.46,1.24-i*.03,-1.12+i*.115,L,10);
    for(const[z,c]of[[-.18,'#1f9df0'],[.32,'#e23b5a']]){B(.46,.36,.42,'#d9dde2',W-.36,1.15,z,L);R(.19,.19,.40,c,W-.36,1.56,z,.75,18);R(.20,.20,.03,'#e9eef2',W-.36,1.775,z,L,18);R(.03,.03,.09,'#16181c',W-.60,1.22,z,L,8)}
    plan(3.2,.62,mat(toile(768,150,x=>{x.fillStyle='#2a1710';x.fillRect(0,0,768,150);texte(x,'☕ CAFÉ FRAIS',210,54,52,'#ffe9c0',400);texte(x,'5 points',210,112,34,'#ffb43b');texte(x,'🧊 SLUSH',590,54,52,'#7fd3ff',330);texte(x,'8 points',590,112,34,'#ffb43b')}),.75),W-.015,2.16,-1.0,-PI/2)}
