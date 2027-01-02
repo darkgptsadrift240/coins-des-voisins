@@ -1,13 +1,13 @@
 /* La grange à mononcle : tu pars avec une minoune rouillée, pis tu la remontes un morceau à la fois, avec les boulons que tu gagnes dans la bouette.
    Mononcle est aux toilettes (voir becosse.js) : c’est son beau-frère qui travaille. Un endroit inventé, à l’entrée de la trail. Tout est bâti ici, aucune marque. */
 import * as THREE from 'three';
-import {tas,matiere,toile,ecrit} from './tas.js?v=2701012242';
-import {tex} from './sol.js?v=2701012242';
-import {REL,aplanir,dy} from './relief.js?v=2701012242';
-import {SAISON} from './terrain.js?v=2701012242';
-import {PHARE} from './phare.js?v=2701012242';
-import {personne,plusDeGestes,vieux} from './foule.js?v=2701012242';
-import {MORCEAUX,nomMinoune,aMorceau,inscrireMinoune,minouneDe,APTITUDE} from './trail.js?v=2701012242';
+import {tas,matiere,toile,ecrit} from './tas.js?v=2701012320';
+import {tex} from './sol.js?v=2701012320';
+import {REL,aplanir,dy} from './relief.js?v=2701012320';
+import {SAISON} from './terrain.js?v=2701012320';
+import {PHARE} from './phare.js?v=2701012320';
+import {personne,plusDeGestes,vieux} from './foule.js?v=2701012320';
+import {MORCEAUX,nomMinoune,aMorceau,inscrireMinoune,minouneDe,APTITUDE} from './trail.js?v=2701012320';
 const PI=Math.PI,CLE='chezmoi_grange',H_=Math.hypot,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),bo=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=x=>{x=bo(x);return x*x*(3-2*x)},pige=L=>L[Math.floor(Math.random()*L.length)];
 /* la place : le centre de la grange, pis où elle regarde (vers l’entrée de la trail) */
 export const GRANGE={x:304,z:5212,t:-1.92};const SI=Math.sin(GRANGE.t),CO=Math.cos(GRANGE.t),P=(u,v)=>[GRANGE.x+CO*u+SI*v,GRANGE.z-SI*u+CO*v];

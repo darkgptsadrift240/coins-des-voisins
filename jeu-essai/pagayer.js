@@ -1,12 +1,12 @@
 /* Le kayak devant le party : la même rivière, le même monde, la même musique. On se promène, on pêche assis dedans, pis on accoste au quai. */
 import * as THREE from 'three';
-import {viser,bras} from './foule.js?v=2701012242';
-import {saisir} from './prise.js?v=2701012242';
-import {QX,FIN,ILE,COIN_P} from './manon.js?v=2701012242';
-import {crete,rives,courant,H as HAUTEUR} from './chute.js?v=2701012242';
-import {devant,DEPART,chrono} from './devant.js?v=2701012242';
-import {compagnon} from './compagnon.js?v=2701012242';
-import {souffle} from './elan.js?v=2701012242';
+import {viser,bras} from './foule.js?v=2701012320';
+import {saisir} from './prise.js?v=2701012320';
+import {QX,FIN,ILE,COIN_P} from './manon.js?v=2701012320';
+import {crete,rives,courant,H as HAUTEUR} from './chute.js?v=2701012320';
+import {devant,DEPART,chrono} from './devant.js?v=2701012320';
+import {compagnon} from './compagnon.js?v=2701012320';
+import {souffle} from './elan.js?v=2701012320';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),borne=(x,a,b)=>Math.max(a,Math.min(b,x)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),EAU=-.42;
 export const ASSISE=EAU-.335;
 const QUAI=[QX-1.55,-13.1],SUR=[QX,-12.0],SCENE=[6.8,6.5];
